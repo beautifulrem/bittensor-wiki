@@ -34,4 +34,4 @@ dTAO 用平滑价格分配，早期高价的子网即使资金持续流出，也
 
 2026 年 6 月 23 日的 v421 回到平滑价格，同时加入烧毁惩罚，直接针对第二条。半年后，流量的想法以另一种形式回来：12 月启用的 [资金成熟度折扣](../mechanisms/subnet-share.md#第一步资金成熟度折扣) 用流入时间来打折，另有一个资金流门槛写好了但没开。
 
-[^src]: 三方：[Learn Bittensor 的 TaoFlow 分析](https://learnbittensor.org)、[taostats 文档](https://docs.taostats.io/docs/tao-emission) 及 tao.media 报道，2026-04 至 06。
+[^src]: 三方：销毁数字见 [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)（引 taostats 2026-04-16 数据）。77 个子网排放为零见链上读数（区块 8,305,598）。

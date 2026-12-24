@@ -1,10 +1,10 @@
 # 烧毁惩罚
 
-> **状态**：已失效（2026-06-23 至 2026-12-14）  
+> **状态**：已失效（2026-06-23 至 2026-12-15）  
 > **核对**：v421、v430、v440、v501、v505、v602 源码，2026-12-24  
 > **相关**：[子网份额](../mechanisms/subnet-share.md)、[子网内部拆分](../mechanisms/emission-split.md)
 
-2026 年下半年，子网烧掉多少矿工奖励，就按比例少分多少 TAO。规则从 v421（6 月 23 日）执行到 v502，v505（12 月 14 日打标签，16 日前后上线）取消。
+2026 年下半年，子网烧掉多少矿工奖励，就按比例少分多少 TAO。规则从 v421（6 月 23 日）执行到 v502，v505（12 月 14 日打标签）的内容在 12 月 15 日随运行时 506 上线后取消。
 
 ```text
 权重 = 平滑价格份额 × (1 − MinerBurned)，再归一化
@@ -24,7 +24,7 @@ TaoFlow 时期，烧掉矿工奖励成了普遍做法，2026 年 4 月过半子�
 
 ## 取消
 
-Etao（v480，10 月 19 日）让子网主可以自定拆分，burn 成了正式的一栏。v505 去掉了折扣，并取消“矿工至少 33%”的下限。v602 源码仍记录 `MinerBurned`，注释写着只供观察。
+Etao（v481，10 月 19 日）让子网主可以自定拆分。burn、recycle 两栏起初必须为 0，后续版本才放开。v505 去掉了折扣，并取消“矿工至少 33%”的下限。v602 源码仍记录 `MinerBurned`，注释写着只供观察。
 
 ## 一处容易查错的地方
 
@@ -37,4 +37,5 @@ GitHub 仓库里 2026 年 8 月有过一对提交，先删掉烧毁折扣再加�
 ## 来源
 
 - 源码：[v440 `subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v440/pallets/subtensor/src/coinbase/subnet_emissions.rs)、[v602 同文件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)
+- 源码：[v505 同文件](https://github.com/RaoFoundation/subtensor/blob/v505/pallets/subtensor/src/coinbase/subnet_emissions.rs)（发布页没有提到这项改动）
 - 官方：[V505 发布页](https://www.bittensor.com/releases/v505-upgrade)，[PR #2781](https://github.com/RaoFoundation/subtensor/pull/2781)

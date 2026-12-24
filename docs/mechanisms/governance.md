@@ -33,9 +33,9 @@
 
 ## 管理密钥
 
-长期以来 sudo 是一个 2-of-3 多签。2026 年 12 月 21 日 21:02 UTC（区块 9,773,541）移交给一个新账户。到 12 月 23 日，新账户没有签过任何交易，外界不知道它由谁控制、是不是多签。[^sudo]
+长期以来 sudo 是一个 2-of-3 多签。2026 年 12 月 21 日 21:02 UTC（区块 9,773,541）移交给一个新的 2-of-3 多签。三位签名人的公钥写在仓库里（[PR #3537](https://github.com/RaoFoundation/subtensor/pull/3537)），背后是哪些人没有公开。经过见 [事件页](../events/2026-12-sudo-handover.md)。
 
-官方的发布流程文档仍写着由三人组 2-of-3 批准，与链上现状是否一致无法确认。
+官方发布流程文档写的三人组 2-of-3 批准，在结构上与链上现状一致。
 
 ## 参数改动的公开程度
 
@@ -61,5 +61,4 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 
 - 官方：[Release process](https://www.bittensor.com/docs/internals/release-process)，[V496 发布页](https://www.bittensor.com/releases/v496-upgrade)
 
-[^sudo]: 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12-22/23 更新记录。
 [^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，自动生成的 Discord 摘要。

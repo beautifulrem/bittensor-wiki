@@ -3,9 +3,9 @@
 > **核对**：GitHub Releases，2026-12-24，共 147 个版本  
 > **相关**：[排放规则变迁](emission-rules.md)、[治理与升级](../mechanisms/governance.md)
 
-GitHub 上全部正式发布，按月排列。日期是发布日，链上启用可能早或晚几小时到几天。v432 之后，GitHub 发布通常代表主网已在运行，v500 是例外，它没有启用就被 v501 取代。更早的版本没有这个对应关系。版本号跳号是正常的，未上主网的构建没有发布。
+GitHub 上全部正式发布，按月排列。日期是发布日，链上启用可能早或晚几小时到几天。v432 之后，发布条目多数对应主网运行时。例外两类：v471、v476、v489、v496、v500 发布后没有在主网运行；455 至 458、472 在主网运行过却没有发布条目。更早的版本没有这个对应关系。
 
-v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借贷模块、取消烧毁惩罚和矿工下限，随 12 月 15 至 16 日的版本生效。
+v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借贷模块、取消烧毁惩罚和矿工下限，12 月 15 日随运行时 506 生效。
 
 ## 重要版本
 
@@ -24,8 +24,8 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-03-19 | [v3.3.12-391](https://github.com/RaoFoundation/subtensor/releases/tag/v3.3.12-391) | 新的兑换池权重算法 |
 | 2026-06-23 | [v3.4.7-422](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.7-422) | 新子网默认关闭发放开关 |
 | 2026-06-23 | [v3.4.6-421](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.6-421) | 回到价格分配，加入烧毁惩罚 |
-| 2026-07-13 | [v430](https://github.com/RaoFoundation/subtensor/releases/tag/v430) | 去掉根比例项 |
-| 2026-07-14 | [v431](https://github.com/RaoFoundation/subtensor/releases/tag/v431) | 信念锁易主；单一仓库 |
+| 2026-07-13 | [v430](https://github.com/RaoFoundation/subtensor/releases/tag/v430) | 去掉根比例项（仅发布，内容随 v432 于 07-16 上主网） |
+| 2026-07-14 | [v431](https://github.com/RaoFoundation/subtensor/releases/tag/v431) | 信念锁易主；单一仓库（仅发布，内容随 v432 于 07-16 上主网） |
 | 2026-07-22 | [v437](https://github.com/RaoFoundation/subtensor/releases/tag/v437) | 注册押金 |
 | 2026-07-27 | [v440](https://github.com/RaoFoundation/subtensor/releases/tag/v440) | 价格门槛 |
 | 2026-08-03 | [v441](https://github.com/RaoFoundation/subtensor/releases/tag/v441) | Root Reborn |
@@ -33,10 +33,10 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-08-14 | [v447](https://github.com/RaoFoundation/subtensor/releases/tag/v447) | 易主改看单个 hotkey |
 | 2026-08-14 | [v446](https://github.com/RaoFoundation/subtensor/releases/tag/v446) | 易主门槛改用合格 alpha |
 | 2026-08-21 | [v448](https://github.com/RaoFoundation/subtensor/releases/tag/v448) | 移动质押的价格保护；联动限价单 |
-| 2026-08-27 | [v450](https://github.com/RaoFoundation/subtensor/releases/tag/v450) | 篮子权重（后删除） |
+| 2026-08-27 | [v450](https://github.com/RaoFoundation/subtensor/releases/tag/v450) | 篮子权重上限（篮子权重后删除） |
 | 2026-08-29 | [v452](https://github.com/RaoFoundation/subtensor/releases/tag/v452) | 修复 EVM 委托调用漏洞 |
-| 2026-09-15 | [v459](https://github.com/RaoFoundation/subtensor/releases/tag/v459) | 当日多数钱包无法发交易 |
-| 2026-09-17 | [v464](https://github.com/RaoFoundation/subtensor/releases/tag/v464) | 篮子交易相关修正 |
+| 2026-09-14 | 456、457（无发布条目） | 多数钱包约两小时无法发交易，458 修复 |
+| 2026-09-17 | [v464](https://github.com/RaoFoundation/subtensor/releases/tag/v464) | 加入 `swap_basket`（默认关闭），移除篮子权重调用 |
 | 2026-09-21 | [v468](https://github.com/RaoFoundation/subtensor/releases/tag/v468) | 主网开放篮子交易 |
 | 2026-10-07 | [v475](https://github.com/RaoFoundation/subtensor/releases/tag/v475) | Null 共识 |
 | 2026-10-19 | [v481](https://github.com/RaoFoundation/subtensor/releases/tag/v481) | Etao：自定拆分向量 |

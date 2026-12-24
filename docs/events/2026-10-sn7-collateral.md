@@ -1,7 +1,7 @@
 # 2026-10 SN7 矿工押金被罚走
 
 > **证据**：周报转述团队在 Discord 的说明  
-> **相关**：[注册押金](../mechanisms/collateral.md)、[验证为什么难](../analysis/verification.md)
+> **相关**：[注册押金](../mechanisms/collateral.md)（链上机制，与本事件的担保金是两回事）、[验证为什么难](../analysis/verification.md)
 
 SN7 Allways 是跨链兑换子网，矿工交押金担保兑换完成，超时就赔给对方。2026 年 10 月 20 日 06:22 至 07:10 UTC，一名用户利用验证者处理事件的漏洞，把已经完成的兑换标成超时，矿工的押金被划进他的钱包。
 
