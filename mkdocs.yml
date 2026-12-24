@@ -1,0 +1,93 @@
+site_name: Bittensor 中文 wiki
+docs_dir: docs
+site_dir: site
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+plugins:
+  - search
+markdown_extensions:
+  - footnotes
+  - tables
+  - attr_list
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+nav:
+  - 首页: index.md
+  - 入门:
+      - 概览: start/overview.md
+      - 角色: start/roles.md
+      - 一个 tempo 里发生了什么: start/one-tempo.md
+  - 现行机制:
+      - 发行与减半: mechanisms/issuance.md
+      - alpha 与兑换池: mechanisms/alpha-pool.md
+      - 子网份额: mechanisms/subnet-share.md
+      - 子网内部拆分: mechanisms/emission-split.md
+      - Yuma 共识: mechanisms/yuma.md
+      - Null 共识: mechanisms/null.md
+      - 多机制: mechanisms/multi-mechanism.md
+      - 提交揭示与承诺: mechanisms/commit-reveal.md
+      - 质押与兑换池: mechanisms/staking.md
+      - 根网与篮子: mechanisms/root.md
+      - Gamma 服务积分: mechanisms/gamma.md
+      - 做空与借贷: mechanisms/lending.md
+      - 子网生命周期: mechanisms/subnet-lifecycle.md
+      - UID 注册与淘汰: mechanisms/uid-registration.md
+      - 注册押金: mechanisms/collateral.md
+      - 信念锁与易主: mechanisms/conviction.md
+      - 出块与终局: mechanisms/chain-consensus.md
+      - 治理与升级: mechanisms/governance.md
+      - 钱包、代理与后量子: mechanisms/wallets.md
+      - EVM: mechanisms/evm.md
+      - 参数速查: mechanisms/parameters.md
+  - 沿革:
+      - 排放规则变迁: history/emission-rules.md
+      - 根网投票时代: history/root-voting.md
+      - TaoFlow: history/taoflow.md
+      - 烧毁惩罚: history/burn-penalty.md
+      - 其他已退役的规则: history/retired.md
+      - 运行时版本表: history/runtime-releases.md
+  - 事件:
+      - 总表: events/index.md
+      - 2021-05 Kusanagi 停摆: events/2021-05-kusanagi-halt.md
+      - 2023-06 矿工串通: events/2023-06-miner-collusion.md
+      - 2024-07 PyPI 盗币: events/2024-07-pypi-theft.md
+      - 2025-02 SN28 meme 子网: events/2025-02-sn28-meme.md
+      - 2025-12 首次减半: events/2025-12-first-halving.md
+      - 2026-04 Covenant 退出: events/2026-04-covenant-exit.md
+      - 2026-07 ORO 失窃: events/2026-07-oro-theft.md
+      - 2026-08 接管成本: events/2026-08-takeover-cost.md
+      - 2026-08 EVM 委托调用漏洞: events/2026-08-evm-delegatecall.md
+      - 2026-09 钱包停摆: events/2026-09-wallet-outage.md
+      - 2026-10 SN100 验证者停摆: events/2026-10-sn100-validator.md
+      - 2026-10 SN7 押金被罚走: events/2026-10-sn7-collateral.md
+      - 2026-11 名额扩到 160: events/2026-11-limit-160.md
+      - 2026-12 做空与杠杆做多上线: events/2026-12-shorting-launch.md
+      - 2026-12 sudo 移交: events/2026-12-sudo-handover.md
+  - 分析:
+      - 补贴与真实需求: analysis/subsidy-vs-demand.md
+      - 谁控制这条链: analysis/decentralisation.md
+      - 刷排放的手法史: analysis/gaming.md
+      - 验证为什么难: analysis/verification.md
+      - 护城河与退出: analysis/moat-and-exit.md
+      - 新子网的账: analysis/new-subnet-economics.md
+  - 子网:
+      - 头部子网一览: subnets/overview.md
+      - 个案笔记: subnets/cases.md
+  - 教训: lessons/index.md
+  - 参考:
+      - 术语表: reference/glossary.md
+      - 已失效的说法: reference/outdated-claims.md
+      - 官方文档与代码不一致处: reference/docs-vs-code.md
+      - 来源与证据等级: reference/sources.md
+      - 未核实清单: reference/unverified.md
+      - 写作规范: reference/style-guide.md
