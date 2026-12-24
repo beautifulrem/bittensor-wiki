@@ -25,7 +25,7 @@ Yuma 决定矿工和验证者怎么分钱，不参与出块。一个子网里 51
 |---|---|
 | 2021 年 1 月至 5 月 | 第一条网络 Kusanagi，因共识问题停摆，见 [事件页](../events/2021-05-kusanagi-halt.md) |
 | 2021 年 11 月起 | Nakamoto 网络 |
-| 2022 年至 2023 年 1 月 | 准备做 Polkadot 平行链，拿到插槽后放弃 |
+| 2022 年至 2023 年 3 月 | 准备做 Polkadot 平行链，2023 年 1 月拍到插槽，最终以独立链上线[^para] |
 | 2023-03-20 起 | Finney，独立 Substrate 链，PoA |
 
 不少媒体介绍里写的 PoW、PoS 或 “Proof of Intelligence”，都不描述现在的出块方式。
@@ -61,4 +61,5 @@ docker compose up -d mainnet-lite
 - 官方：[Chain consensus](https://www.bittensor.com/docs/concepts/chain-consensus)，[Running a node](https://www.bittensor.com/docs/guides/running-a-node)，[Post-quantum security](https://www.bittensor.com/docs/guides/post-quantum)
 
 [^nodes]: 三方：[Blockworks 披露文件](https://blockworks.com/token-transparency/filing/bittensor)，[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12。官方文档只说“permissioned set”，没有写数量和运营方。
-[^votes]: 三方：[Bittensor Daily 2026-12-19](http://www.1t1b.ai/2026-12-19)，自动生成的 Discord 摘要。
+[^votes]: 三方，单一来源：[Bittensor Daily 2026-12-19](http://www.1t1b.ai/2026-12-19)，社群消息整理。
+[^para]: 三方：[parachains.info](https://parachains.info/details/bittensor)，[Messari](https://messari.io/report/state-of-polkadot-q1-2023)。
