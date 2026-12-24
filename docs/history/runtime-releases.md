@@ -33,7 +33,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-08-14 | [v447](https://github.com/RaoFoundation/subtensor/releases/tag/v447) | 易主改看单个 hotkey |
 | 2026-08-14 | [v446](https://github.com/RaoFoundation/subtensor/releases/tag/v446) | 易主门槛改用合格 alpha |
 | 2026-08-21 | [v448](https://github.com/RaoFoundation/subtensor/releases/tag/v448) | 移动质押的价格保护；联动限价单 |
-| 2026-08-27 | [v450](https://github.com/RaoFoundation/subtensor/releases/tag/v450) | 篮子权重上限（篮子权重后删除） |
+| 2026-08-27 | [v450](https://github.com/RaoFoundation/subtensor/releases/tag/v450) | 开放篮子权重（后删除） |
 | 2026-08-29 | [v452](https://github.com/RaoFoundation/subtensor/releases/tag/v452) | 修复 EVM 委托调用漏洞 |
 | 2026-09-14 | 456、457（无发布条目） | 多数钱包约两小时无法发交易，458 修复 |
 | 2026-09-17 | [v464](https://github.com/RaoFoundation/subtensor/releases/tag/v464) | 加入 `swap_basket`（默认关闭），移除篮子权重调用 |
