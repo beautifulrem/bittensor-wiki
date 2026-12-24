@@ -7,15 +7,15 @@
 
 | 说法 | 现有证据 | 怎么核实 | 相关页 |
 |---|---|---|---|
-| 2023 年 6 月排放临时降低 90% | 一篇译文 | 找当时的官方公告；或归档节点查发行量 | [矿工串通](../events/2023-06-miner-collusion.md) |
-| 2024 年被盗总额约 32,000 TAO | 媒体与 Blockworks | 汇总攻击地址的转入 | [PyPI](../events/2024-07-pypi-theft.md) |
-| 2024 年事件是前员工所为，损失 2,800 万至 3,000 万美元 | 一家研究站，与其他来源冲突 | 查法院文件 | 同上，正文未采用 |
-| Covenant 的排放曾被暂停 | 当事一方声明，另一方否认 | 查 `SubnetEmissionEnabled` 等调用历史 | [Covenant](../events/2026-04-covenant-exit.md) |
-| 新 sudo 账户的控制人和签名结构 | 无 | 等它首次签名或官方说明 | [sudo 移交](../events/2026-12-sudo-handover.md) |
-| 出块节点约 20 个且由一家运营 | 三方与 Blockworks 披露文件 | 链上读 authorities；运营方只能靠披露 | [出块与终局](../mechanisms/chain-consensus.md) |
-| 9 月 15 日故障的根因 | 只有现象 | 对比前后版本的签名扩展 | [钱包停摆](../events/2026-09-wallet-outage.md) |
+| 2024 年被盗事件有前开发者参与 | 一起民事诉讼的指控，尚无判决 | 跟进法院判决 | [PyPI](../events/2024-07-pypi-theft.md)，正文未采用 |
+| Covenant 的排放被人为暂停 | 当事一方声明，另一方否认；链上排放降到 0，但 TaoFlow 下净流出也会归零 | 查当时的管理调用（网络注册开关） | [Covenant](../events/2026-04-covenant-exit.md) |
+| 新 sudo 多签的三位签名人是谁 | 只有公开的公钥 | 等官方说明 | [sudo 移交](../events/2026-12-sudo-handover.md) |
+| 出块节点由一家运营 | 三方与 Blockworks 披露文件；链上只能确认有 20 个 | 运营方只能靠披露 | [出块与终局](../mechanisms/chain-consensus.md) |
 | SN49 coldkey 12 月被转走 1,600 多 TAO | 单一三方 | 链上查该地址 | 正文未采用 |
 | 各子网收入 | 团队自报 | 独立购买记录，或支付方对账 | [补贴与真实需求](../analysis/subsidy-vs-demand.md) |
 | 朝鲜背景组织攻击 ORO | 团队归因 | 等第三方安全机构确认 | [ORO](../events/2026-07-oro-theft.md) |
 | 协议有过外部安全审计 | 发布说明提到“近期审计”，没有报告 | 向基金会索取 | [治理](../mechanisms/governance.md) |
 | 抵押借 TAO 何时开放 | 无日期 | 看 `IsLongingEnabled` | [做空与借贷](../mechanisms/lending.md) |
+| 抽查的 15 个头部子网没有一个能一条命令独立重算 | 作者抽查，逐仓库记录不全 | 逐仓库复跑 | [验证为什么难](../analysis/verification.md) |
+| 代币价格与回购额没有明显对应 | 作者观察，未做系统统计 | 对齐价格与回购的时间序列 | [补贴与真实需求](../analysis/subsidy-vs-demand.md) |
+| 某些 2025 年文章写“已挖出 36.95%，剩余 68.05%” | 原文没有找到 | 补链接，找不到就删 | [已失效的说法](outdated-claims.md) |
