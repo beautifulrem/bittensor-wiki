@@ -1,6 +1,6 @@
 # 子网内部拆分
 
-> **状态**：现行（代号 Etao，v480 起，2026-10-19）  
+> **状态**：现行（代号 Etao，v481 起，2026-10-19）  
 > **核对**：v602 源码，2026-12-24  
 > **相关**：[子网份额](subnet-share.md)、[根网与篮子](root.md)、[Gamma](gamma.md)
 
@@ -19,7 +19,7 @@
 | miner | 矿工 | 无下限（33% 下限在 v505 取消） |
 | gamma | 买入其他子网的 Gamma 积分 | 每个目标至多 10%，最多 16 个目标 |
 
-每次修改都要通过全部约束，违反哪条会返回哪条的错误名。同一子网两次修改至少间隔 360 块（`SubnetEmissionWeightsRateLimit`，链上值）。官方子网指南仍写每周一次，那是 v480 到 v493 的旧值。[^weights]
+每次修改都要通过全部约束，违反哪条会返回哪条的错误名。同一子网两次修改至少间隔 360 块（`SubnetEmissionWeightsRateLimit`，链上值）。官方子网指南仍写每周一次，那是 v481 到 v493 的旧值。[^weights]
 
 ## 根网先拿走一块
 
@@ -31,15 +31,15 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网 alpha 总量
 验证者与 alpha 质押者所得 = 验证者槽位 − 根网所得
 ```
 
-`r` 每块重算，与子网主怎么改向量无关。刚开的子网 A 很小，r 约 39%，验证者槽位几乎全归根网。随着 alpha 增发，r 下降，发行 646 万 alpha 的子网约为 5.4%。
+`r` 每块重算，与子网主怎么改向量无关。刚开的子网 A 很小，r 约 39%，验证者槽位几乎全归根网。随着 alpha 增发，r 下降，发行 646 万 alpha 的子网约为 5.7%（根网 TAO 约 577 万，区块 9,791,366）。
 
 只有全部合格子网的平滑价格之和大于 1 时，根网那份才会发放，否则回收。2026 年 12 月 24 日这个和是 1.11，离门槛不远。[^split]
 
 ## 发给子网主 UID 的矿工奖励
 
-验证者把权重打给子网主自己的 hotkey 时，对应的矿工奖励不会到账，默认销毁，也可以设成 recycle。这是子网常用的“暂时不发矿工奖励”的办法。直接把 miner 槽位调低、burn 槽位调高，效果相近而且更透明，任何人都能从向量里读出来。
+验证者把权重打给子网主 coldkey 名下任一已注册的 hotkey 时，对应的矿工奖励不会到账，默认销毁，也可以设成 recycle。这是子网常用的“暂时不发矿工奖励”的办法。直接把 miner 槽位调低、burn 槽位调高，效果相近而且更透明，任何人都能从向量里读出来。
 
-看一个子网时，“销毁 0%”并不保证矿工真拿到了钱。有的子网把奖励打给团队控制的另一个 UID 再转手，见 [个案笔记](../subnets/cases.md)。
+看一个子网时，“销毁 0%”并不保证矿工真拿到了钱。有的子网把奖励打给团队控制的另一个 UID 再转手，见 [刷排放的手法史](../analysis/gaming.md)。
 
 ## 改向量
 
@@ -55,10 +55,11 @@ btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --
 | 日期 | 版本 | 变化 |
 |---|---|---|
 | dTAO 前 | | 固定 18/41/41，全网同一开关 |
-| 2026-10-19 | v480/481 | 子网主可改；burn 加 recycle 至多 33%，矿工至少 33%，每 50,400 块改一次 |
+| 2026-10-19 | v481 | 子网主可改；burn、recycle 固定为 0，矿工至少 33%，每 50,400 块改一次 |
+| 2026-11-05 | v488 | 开放 burn、recycle，合计至多 33% |
+| 2026-11-20 | v490 | 增加 gamma 份额（代码 11-10 上主网，目标白名单 11-20 打开） |
 | 2026-11-23 | v494 | 修改间隔改成参数，默认 360 块 |
-| 2026-11-24 | v495 前后 | 增加 gamma 份额 |
-| 2026-12-14 | v505 | 取消矿工 33% 下限和 burn/recycle 上限 |
+| 2026-12-15 | v505（随 v506 上主网） | 取消矿工 33% 下限和 burn/recycle 上限 |
 
 [^weights]: 源码：[`emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)。官方：[Etao 发布页](https://www.bittensor.com/releases/etao)。
 [^split]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 第 375 至 497 行。

@@ -42,7 +42,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-10-19 | [v481](https://github.com/RaoFoundation/subtensor/releases/tag/v481) | Etao：自定拆分向量 |
 | 2026-11-20 | [v493](https://github.com/RaoFoundation/subtensor/releases/tag/v493) | Gamma 改由 hotkey 花费 |
 | 2026-11-23 | [v494](https://github.com/RaoFoundation/subtensor/releases/tag/v494) | 拆分修改间隔参数化；频道承诺 |
-| 2026-11-24 | [v495](https://github.com/RaoFoundation/subtensor/releases/tag/v495) | 用排放买 Gamma；Null 容量放宽 |
+| 2026-11-24 | [v495](https://github.com/RaoFoundation/subtensor/releases/tag/v495) | 排放开出的 Gamma 存款取消默认上限；Null 容量放宽 |
 | 2026-11-25 | [v496](https://github.com/RaoFoundation/subtensor/releases/tag/v496) | 根参数写入仓库 |
 | 2026-12-02 | [v498](https://github.com/RaoFoundation/subtensor/releases/tag/v498) | Gamma 可转让；EVM 接口 |
 | 2026-12-05 | [v499](https://github.com/RaoFoundation/subtensor/releases/tag/v499) | 修正多机制 Emission 读数；解除 hotkey 关联 |

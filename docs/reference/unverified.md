@@ -15,7 +15,6 @@
 | 出块节点约 20 个且由一家运营 | 三方与 Blockworks 披露文件 | 链上读 authorities；运营方只能靠披露 | [出块与终局](../mechanisms/chain-consensus.md) |
 | 9 月 15 日故障的根因 | 只有现象 | 对比前后版本的签名扩展 | [钱包停摆](../events/2026-09-wallet-outage.md) |
 | SN49 coldkey 12 月被转走 1,600 多 TAO | 单一三方 | 链上查该地址 | 正文未采用 |
-| Gamma 2026-11-09 启用、11-11 短暂停止铸造 | 二手来源 | 查 `GammaEnabled` 历史值 | [Gamma](../mechanisms/gamma.md) |
 | 各子网收入 | 团队自报 | 独立购买记录，或支付方对账 | [补贴与真实需求](../analysis/subsidy-vs-demand.md) |
 | 朝鲜背景组织攻击 ORO | 团队归因 | 等第三方安全机构确认 | [ORO](../events/2026-07-oro-theft.md) |
 | 协议有过外部安全审计 | 发布说明提到“近期审计”，没有报告 | 向基金会索取 | [治理](../mechanisms/governance.md) |

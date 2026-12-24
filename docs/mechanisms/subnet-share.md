@@ -46,7 +46,7 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 正好在第 48 名时拿一半；占比是门槛两倍的拿 89%；只有门槛一半的拿 11%；再往下接近零。θ 每 360 块更新一次，当前约 0.565%。
 
-门槛让收入随排名急降。区块 9,786,220 按价格排名、不考虑资金折扣的估算（区块 9,791,011 的链上实得与此接近，第 1、48、60、80 名分别为 464、14.5、4.5、1.6）：
+门槛让收入随排名急降。区块 9,786,220 按价格排名、不考虑资金折扣的估算（区块 9,791,011 时，价格排第 1、48、60、80 的子网实得 464、14.5、4.5、1.6）：
 
 | 排名 | 1 | 10 | 30 | 48 | 60 | 80 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -70,15 +70,14 @@ g(r) = 1 / (1 + exp((r − 48) / 50))
 
 ## 哪些事不影响份额
 
-- **烧掉矿工奖励**。v505（2026-12-14）起不再减少份额。此前半年会，见 [烧毁惩罚](../history/burn-penalty.md)。源码把 `MinerBurned` 标为仅供观察。
+- **烧掉矿工奖励**。2026-12-15（v505 的改动随运行时 506 上主网）起不再减少份额。此前半年会，见 [烧毁惩罚](../history/burn-penalty.md)。源码把 `MinerBurned` 标为仅供观察。
 - **alpha 总量或市值**。只看价格，不看发行量。
-- **根比例**。只影响注资方式和根网基线，6 月 30 日后不再进入份额公式。
+- **根比例**。只影响注资方式和根网基线，2026-07-16（v432 上主网）起不再进入份额公式。
 - **营收**。链不读取任何收入数据。
 
 ## 自己查
 
 ```bash
-btcli subnets bar                               # 当前门槛
 btcli query alpha-price --netuid 1 --json       # 现价
 btcli query subnet-emission-enabled --netuid 1  # 根权限开关
 ```
@@ -87,5 +86,5 @@ btcli query subnet-emission-enabled --netuid 1  # 根权限开关
 
 [^emit]: 源码：[`subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)，`get_subnets_to_emit_to` 与 `evaluate_emission_gate`。
 [^flow]: 源码：[`credited_flow.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs)。
-[^chain]: 链上：区块约 9,786,220，按 v602 公式重算后与 `SubnetTaoInEmission` 加 `SubnetExcessTao` 对照。
+[^chain]: 链上：区块约 9,790,900，按 v602 公式重算后与 `SubnetTaoInEmission` 加 `SubnetExcessTao` 对照。
 [^design]: 官方：[Credited flow 设计文档](https://github.com/RaoFoundation/subtensor/blob/v602/docs/design/credited-flow.md)，[V600 发布页](https://www.bittensor.com/releases/v600-upgrade)。
