@@ -29,14 +29,14 @@
 
 | 来源 | 适合查 | 注意 |
 |---|---|---|
-| [taostats](https://taostats.io) | 浏览器、历史数据、概念说明 | 部分旧文档仍写 TaoFlow |
+| [taostats](https://taostats.io) | 浏览器、历史数据、概念说明 | 旧文章可能描述已被取代的规则 |
 | [Khala Research](https://www.khala.io) | 年度综述、收入统计 | 收入多为团队自报 |
 | [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure) | 2026 年 5 月的数据快照 | 合著方经营子网数据产品 |
 | [Own Your Mind](https://ownyourmind.ai/projects/bittensor) | 治理和密钥变更、逐条核查 | 结论偏审慎 |
 | [Grey Area Labs](https://greyarealabs.co) | 减半与质押集中度 | |
 | [Cyber Capital](https://www.cyber.capital/research/zh/bittensor-subsidies-versus-demand) | 主要批评意见 | 立场鲜明 |
-| [tao.media](https://www.tao.media) | 升级解读 | 部分写于上线前，与最终实现不同 |
-| [1t1b.ai](https://www.1t1b.ai) | Discord 每日摘要 | 自动生成，引用前核实 |
+| [tao.media](https://www.tao.media) | 升级解读 | 写于功能上线前的解读可能与最终实现不同 |
+| [1t1b.ai](https://www.1t1b.ai) | Discord 每日摘要 | 社群消息的二次整理，引用前核实 |
 | [Bittensor Weekly](https://newsletter.bittensor.quest) | 子网事件 | |
 | [SubnetLedger](https://subnetledger.com) | 独立的购买记录 | 覆盖有限 |
 

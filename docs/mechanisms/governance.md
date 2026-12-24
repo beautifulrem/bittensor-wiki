@@ -61,4 +61,4 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 
 - 官方：[Release process](https://www.bittensor.com/docs/internals/release-process)，[V496 发布页](https://www.bittensor.com/releases/v496-upgrade)
 
-[^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，自动生成的 Discord 摘要。
+[^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，社群消息整理。

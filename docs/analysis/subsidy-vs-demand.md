@@ -47,7 +47,7 @@ Justin Bons 的文章把问题归为三条：增发是收入的二十多倍；�
 
 Targon 在 2026 年 3 月到 11 月收入 290 万美元，回购 136 万，矿工发放 929 万。Vanta 自 2 月 25 日起三项是 59.4 万、44.7 万、313 万。engy 自 7 月 4 日起是 51.4 万、44.3 万、约 285 万。[^khala]
 
-作者的观察（未做系统统计）：同期代币价格与回购额没有明显对应关系。2026 年夏天的行情也没有落在回购最多的子网上。回购提供了买盘，但按 Khala 的数字，都小于同期矿工发放额。
+回购提供了买盘，但按 Khala 的数字，这三家的回购都小于同期矿工发放额。
 
 [^src]: [Cyber Capital](https://www.cyber.capital/research/zh/bittensor-subsidies-versus-demand)；[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)（作者持有子网数据公司，已披露）；[Khala Research](https://www.khala.io/state-of-bittensor-2026-carbon-nova-404gen-reax-targon-vanta-engy)；[Own Your Mind](https://ownyourmind.ai/projects/bittensor)。倍数由作者按来源数字换算。
 [^ledger]: 三方：[SubnetLedger](https://subnetledger.com)，2026-12 读取。

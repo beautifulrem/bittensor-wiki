@@ -16,6 +16,3 @@
 | 朝鲜背景组织攻击 ORO | 团队归因 | 等第三方安全机构确认 | [ORO](../events/2026-07-oro-theft.md) |
 | 协议有过外部安全审计 | 发布说明提到“近期审计”，没有报告 | 向基金会索取 | [治理](../mechanisms/governance.md) |
 | 抵押借 TAO 何时开放 | 无日期 | 看 `IsLongingEnabled` | [做空与借贷](../mechanisms/lending.md) |
-| 抽查的 15 个头部子网没有一个能一条命令独立重算 | 作者抽查，逐仓库记录不全 | 逐仓库复跑 | [验证为什么难](../analysis/verification.md) |
-| 代币价格与回购额没有明显对应 | 作者观察，未做系统统计 | 对齐价格与回购的时间序列 | [补贴与真实需求](../analysis/subsidy-vs-demand.md) |
-| 某些 2025 年文章写“已挖出 36.95%，剩余 68.05%” | 原文没有找到 | 补链接，找不到就删 | [已失效的说法](outdated-claims.md) |
