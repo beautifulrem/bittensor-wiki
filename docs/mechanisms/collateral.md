@@ -1,6 +1,6 @@
 # 注册押金
 
-> **状态**：现行，子网主可选（v436 起，2026 年 7 月中下旬）  
+> **状态**：现行，子网主可选（v437 起，2026 年 7 月中下旬）  
 > **核对**：v602 与官方文档，2026-12-24  
 > **相关**：[UID 注册与淘汰](uid-registration.md)、[刷排放的手法史](../analysis/gaming.md)
 
@@ -23,7 +23,7 @@
 
 T = 1 TAO、p = 75%、k = 1 时，销毁 0.25，锁定价值 0.75 的 alpha。矿工赚到等值 0.75 的 alpha 后押金全部放出。k = 0.2 则要赚 3.75。
 
-一个打算刷完就跑的人，要在被抓之前至少赚到 `T / (1 + k)` 才不亏（这个值不会低于 `(1 − p) × T`）。k 越小，门槛越高。
+一个打算刷完就跑的人，要在被抓之前至少赚到 `max(T / (1 + k), (1 − p) × T)` 才不亏。k 越小，门槛越高。
 
 ## 规则细节
 
@@ -33,15 +33,15 @@ T = 1 TAO、p = 75%、k = 1 时，销毁 0.25，锁定价值 0.75 的 alpha。�
 - 矿工可以自愿加押（`add_collateral`），并设一个不放出的下限（`set_min_collateral`）。
 - 链不会没收押金。验证者可以在链下规定“押金不足就不给分”，由评分代码执行。
 
-官方给的常用组合：标准保证金 p = 75%、k = 1；评分容易被短期刷的子网 p = 83% 至 90%、k = 0.2 至 0.5。SN51 Lium 按每台机器 25 alpha 要求押金。
+官方给的常用组合：标准保证金 p = 75%、k = 1；评分容易被短期刷的子网 p = 83% 至 90%、k = 0.2 至 0.5。官方指南用按机器收押金的 Lium 式市场举例（25 alpha 是示例数字），[Lium 现行文档](https://docs.lium.io/llms-full.txt)写明已不再使用押金。
 
 ## 局限
 
 押金按注册时的价格计价。alpha 跌得多，押金的威慑也跟着跌。押金管不到不注册的合谋者，也管不到通过验证者漏洞拿分的人。
 
-SN7 在 2026 年 10 月出过反例：该子网自建的押金由验证者判定赔付，验证者的一次代码回退让对手方伪造事件，把矿工的押金罚走了，见 [事件页](../events/2026-10-sn7-collateral.md)。那套机制属于子网自己，与本页的链上押金无关。
+SN7 在 2026 年 10 月出过反例：该子网自建的押金由验证者判定赔付，验证者的一次代码回退让对手方伪造事件，把矿工的押金罚走了（单一来源，周报转述），见 [事件页](../events/2026-10-sn7-collateral.md)。那套机制属于子网自己，与本页的链上押金无关。
 
 ## 来源
 
-- 官方：[Registration collateral](https://www.bittensor.com/docs/guides/mining/collateral)，[V436 发布页](https://www.bittensor.com/releases/v436-upgrade)
+- 官方：[Registration collateral](https://www.bittensor.com/docs/guides/mining/collateral)，[V437 发布页](https://www.bittensor.com/releases/v436-upgrade)
 - 源码：[`collateral.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs)

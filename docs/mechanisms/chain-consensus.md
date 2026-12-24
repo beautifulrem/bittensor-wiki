@@ -13,7 +13,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 出块签名 | ML-DSA-44（2026-12-17 起） | 抗量子签名 |
 | 智能合约 | Frontier EVM，另有 WASM 合约 | 见 [EVM](evm.md) |
 
-授权节点约 20 个，据第三方整理都由 Rao Foundation 运行。[^nodes]
+授权节点 20 个（链上 `Aura.Authorities`，区块 9,791,397）。Blockworks 的披露文件称由 Rao Foundation 运行，Own Your Mind 写的是 Opentensor Foundation。[^nodes]
 
 ## 与子网共识的区别
 
@@ -28,11 +28,11 @@ Yuma 决定矿工和验证者怎么分钱，不参与出块。一个子网里 51
 | 2022 年至 2023 年 1 月 | 准备做 Polkadot 平行链，拿到插槽后放弃 |
 | 2023-03-20 起 | Finney，独立 Substrate 链，PoA |
 
-2020 年到 2021 年的白皮书和不少媒体介绍里写的 PoW、PoS 或 “Proof of Intelligence”，都不描述现在的出块方式。
+不少媒体介绍里写的 PoW、PoS 或 “Proof of Intelligence”，都不描述现在的出块方式。
 
 ## NPoS 计划
 
-官方文档的说法是“大致在未来一年内”转为提名权益证明，并注明这是估计。2026 年 12 月 Const 公开说过，要在 2027 年让子网和验证者参与投票。在链上启用之前，这条链仍是 PoA。
+官方文档的说法是“大致在未来一年内”转为提名权益证明，并注明这是估计。2026 年 12 月 Const 公开说过，要在 2027 年让子网和验证者参与投票。[^votes] 这是治理投票的设想，与出块方式是两件事。在链上启用之前，这条链仍是 PoA。
 
 ## 自己跑节点
 
@@ -60,4 +60,5 @@ docker compose up -d mainnet-lite
 
 - 官方：[Chain consensus](https://www.bittensor.com/docs/concepts/chain-consensus)，[Running a node](https://www.bittensor.com/docs/guides/running-a-node)，[Post-quantum security](https://www.bittensor.com/docs/guides/post-quantum)
 
-[^nodes]: 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12。官方文档只说“permissioned set”，没有写数量和运营方。
+[^nodes]: 三方：[Blockworks 披露文件](https://blockworks.com/token-transparency/filing/bittensor)，[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12。官方文档只说“permissioned set”，没有写数量和运营方。
+[^votes]: 三方：[Bittensor Daily 2026-12-19](http://www.1t1b.ai/2026-12-19)，自动生成的 Discord 摘要。

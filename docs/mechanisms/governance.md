@@ -42,13 +42,13 @@
 代码改动有 GitHub PR 和发布页。直接用管理密钥改参数则常常没有事先说明：
 
 - 2026-10-13，子网免疫期由 120 天改为 60 天；
-- 2026-11-23，名额改为 160、门槛名次改为 48，团队在社群争议后承诺以后在 GitHub 提前公示。
+- 2026-11-23，名额改为 160、门槛名次改为 48，团队在社群争议后表示正在把 sudo 调用改到 GitHub 上进行。[^github]
 
 v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/mainnet.toml)，改动可以在 PR 里看到。
 
 ## 安全披露
 
-漏洞通过 GitHub 安全公告披露。2026 年公开了十份，最严重的一份见 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。没有查到公开的第三方整体审计报告。
+漏洞通过 GitHub 安全公告披露。2026 年公开了十份，最严重的一份见 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。没有查到公开的第三方整体审计报告。2026-06-17 的发布说明（[v3.4.5-419](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.5-419)）提到修复了一次“近期安全审计”的发现，审计方和报告都没有公开。
 
 ## 怎么跟踪
 
@@ -62,3 +62,4 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 - 官方：[Release process](https://www.bittensor.com/docs/internals/release-process)，[V496 发布页](https://www.bittensor.com/releases/v496-upgrade)
 
 [^sudo]: 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12-22/23 更新记录。
+[^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，自动生成的 Discord 摘要。

@@ -65,14 +65,14 @@
 | 单子网可做空比例 | 20% | 50% |
 | 最长持仓 | 2,628,000 块 | 50,400 块 |
 | 最小名义额 | 0.25 TAO | 10 TAO |
-| 做空基础年利率 / 上限 | 18% / 200% | 18% / 200% |
+| 做空基础年利率 / 上限 | 实测质押收益 / 200% | 实测质押收益 / 200% |
 | 抵押借 TAO 开关（`IsLongingEnabled`） | 关 | 关 |
 | 杠杆做多开关（`IsBuyLongingEnabled`） | 开 | 关 |
 | 每个 coldkey 的仓位上限 | 256 | 256 |
 
 ## 子网参数
 
-以下是新子网的默认值。每个参数的改动间隔是 2 个 tempo，结算前最后 10 块不能改。
+以下是新子网的默认值。多数参数的改动间隔是 2 个 tempo（改 `tempo` 本身固定间隔 360 块，自动锁开关没有间隔限制），结算前最后 10 块不能改。
 
 ### 子网主可改
 
@@ -80,7 +80,7 @@
 |---|---:|---|
 | `tempo` | 360 | 360 至 50,400 块 |
 | `max_allowed_uids` | 256 | 不低于 64；Null 子网至多 2,500 |
-| `immunity_period` | 4,096 | UID 免疫期 |
+| `immunity_period` | 5,000 | UID 免疫期 |
 | `min_burn` / `max_burn` | 0.0005 / 100 TAO | 注册费上下限 |
 | `burn_half_life` | 360 | 注册费半衰期 |
 | `burn_increase_mult` | 1.26 | 每次注册涨价倍数 |
@@ -90,7 +90,7 @@
 | `serving_rate_limit` | 50 | 发布端点的间隔 |
 | `commit_reveal_weights_enabled` / `period` | 开 / 1 | 见 [提交揭示](commit-reveal.md) |
 | `epoch_consensus` | Yuma | 可改为 Null |
-| `yuma3_enabled`、`liquid_alpha_enabled` | 关 | 见 [Yuma](yuma.md) |
+| `yuma3_enabled` / `liquid_alpha_enabled` | 开 / 关 | 见 [Yuma](yuma.md) |
 | `bonds_moving_avg` | 900,000 | bonds 平滑 |
 | `transfers_enabled` | 开 | alpha 转让 |
 | `recycle_or_burn` | burn | 退回奖励怎么处理 |
@@ -98,12 +98,13 @@
 | `owner_immune_neuron_limit` | 1 | 至多 10 |
 | `collateral_lock_share` / `drain_ratio` | 0 / 1 | 见 [注册押金](collateral.md) |
 | `gamma_enabled` | 关 | 见 [Gamma](gamma.md) |
+| `min_difficulty`、`adjustment_alpha` | | 工作量证明难度相关 |
 
 拆分向量另用 `btcli subnets emission` 修改，见 [子网内部拆分](emission-split.md)。
 
 ### 只有根权限可改
 
-`kappa`、`max_weights_limit`、`weights_rate_limit`（100 块）、`max_validators`（128）、`adjustment_interval`、`adjustment_alpha`、`min_difficulty`、`subnet_emission_enabled`。
+`kappa`、`max_weights_limit`、`weights_rate_limit`（100 块）、`max_validators`（64）、`adjustment_interval`、`subnet_emission_enabled`。`max_weights_limit` 目前没有对应的设置调用。
 
 ## 来源
 
