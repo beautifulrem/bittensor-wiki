@@ -14,7 +14,6 @@
 | 新 sudo 账户的控制人和签名结构 | 无 | 等它首次签名或官方说明 | [sudo 移交](../events/2026-12-sudo-handover.md) |
 | 出块节点约 20 个且由一家运营 | 三方与 Blockworks 披露文件 | 链上读 authorities；运营方只能靠披露 | [出块与终局](../mechanisms/chain-consensus.md) |
 | 9 月 15 日故障的根因 | 只有现象 | 对比前后版本的签名扩展 | [钱包停摆](../events/2026-09-wallet-outage.md) |
-| 没有发生过信念锁易主 | 没有查到案例 | 扫描易主事件 | [信念锁](../mechanisms/conviction.md) |
 | SN49 coldkey 12 月被转走 1,600 多 TAO | 单一三方 | 链上查该地址 | 正文未采用 |
 | Gamma 2026-11-09 启用、11-11 短暂停止铸造 | 二手来源 | 查 `GammaEnabled` 历史值 | [Gamma](../mechanisms/gamma.md) |
 | 各子网收入 | 团队自报 | 独立购买记录，或支付方对账 | [补贴与真实需求](../analysis/subsidy-vs-demand.md) |

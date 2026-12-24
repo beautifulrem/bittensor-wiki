@@ -27,7 +27,7 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 | 日期 | 事件 |
 |---|---|
 | 04-10 | Steeves 发文否认 |
-| 04-13 | Const 用 Teutonic 机制重启 SN3；08-14 链上换主并改名 |
+| 04-13 | Const 用 Teutonic 机制重启 SN3；08-14 经 [信念锁](../mechanisms/conviction.md) 规则易主并改名 |
 | 05-28 | 信念锁随运行时 411 上线，让持有人能看到并约束子网主的承诺 |
 | 06-22 | Steeves 公布 18 个月去中心化路线图 |
 

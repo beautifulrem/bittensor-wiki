@@ -1,6 +1,6 @@
 # 信念锁与易主
 
-> **状态**：现行。锁定功能 2026-05-28/29 随运行时 411 上线，易主规则 v431 起，现行门槛 v447 起（2026-08-14）  
+> **状态**：现行。锁定功能 2026-05-28/29 随运行时 411 上线，易主规则 2026-07-16 随 v432 上线，现行门槛 v447 起（2026-08-14）  
 > **核对**：v602 源码；主网参数读于区块 9,790,995  
 > **相关**：[接管成本之争](../events/2026-08-takeover-cost.md)、[Covenant 退出](../events/2026-04-covenant-exit.md)
 
@@ -59,8 +59,9 @@ btcli conviction list
 
 ## 有没有用
 
-截至本页核对时，没有查到经由这条规则完成的易主案例，标为 [未核实](../reference/unverified.md)。它最直接的作用是让“子网主锁了多少”变成公开信息，持有人可以据此判断对方是否打算留下。
+第一例确认的易主发生在 SN3：2026-08-14（区块 8,843,504）链上发出 `SubnetOwnerChanged`，该子网随后以 Teutonic 的名字重新运行。[^sn3] 本 wiki 没有扫描其他子网的历史。对持有人来说，这条规则更常见的作用是让“子网主锁了多少”变成公开信息，持有人可以据此判断对方是否打算留下。
 
 它拦不住子网主停更代码、关掉网站，也拦不住子网主出售未锁定的部分。
 
+[^sn3]: 链上事件；三方佐证：[Crucible Labs，2026-08-21](https://cruciblelabs.substack.com/p/a-model-a-vote-and-a-new-owner)。
 [^study]: 官方：[Conviction normalization](https://www.bittensor.com/releases/conviction-normalization)，2026-08-14。其余规则见 [Conviction locks 指南](https://www.bittensor.com/docs/guides/conviction) 与源码 [`lock.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs)。
