@@ -41,7 +41,7 @@ v602　/　2026.12.26
 
 **入门** [概览](start/overview.md) [角色](start/roles.md) [一个 tempo 里发生了什么](start/one-tempo.md)
 
-**发币** [发行与减半](mechanisms/issuance.md) [alpha 与兑换池](mechanisms/alpha-pool.md) [子网份额](mechanisms/subnet-share.md) [子网内部拆分](mechanisms/emission-split.md)
+**发币** [发行与减半](mechanisms/issuance.md) [alpha 与兑换池](mechanisms/alpha-pool.md) [子网份额](mechanisms/subnet-share.md) [信用流量](mechanisms/credited-flow.md) [子网内部拆分](mechanisms/emission-split.md)
 
 **打分** [Yuma 共识](mechanisms/yuma.md) [Null 共识](mechanisms/null.md) [多机制](mechanisms/multi-mechanism.md) [提交揭示与承诺](mechanisms/commit-reveal.md)
 

@@ -4,7 +4,7 @@
 > **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
 > **相关**：[排放规则变迁](../history/emission-rules.md)、[刷排放的手法史](../analysis/gaming.md)、[新子网的账](../analysis/new-subnet-economics.md)
 
-每块新发的 TAO 怎么在符合条件的子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。算完以后把所有子网的结果归一化，总和为 1。
+每块新发的 TAO 怎么在符合条件的子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。只要可分配的正权重合计大于零，最后归一化到总和为 1。
 
 ```text
 权重 = 折扣后的平滑价格 × 价格门槛 × 资金流门槛（主网关闭）
@@ -22,10 +22,13 @@ v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEn
 池子里刚进来的 TAO 先不算数。链为每个子网维护一笔“未成熟资金”，包括最近的买入和开子网时的锁定金。这笔钱占池子 TAO 的比例越高，平滑价格打的折越狠：
 
 ```text
-折扣后价格 = 平滑价格 × (1 − λ × 未成熟资金 / 池中 TAO)
+未成熟比例 = min(1, 未成熟资金 / 池中 TAO)    池中没有 TAO 时取 1
+折扣后价格 = 平滑价格 × (1 − λ × 未成熟比例)
 ```
 
-主网 λ = 1，全额打折；测试网 λ = 0，不打折。未成熟资金按两个时钟一起衰减，成熟周期 216,000 块，流量衰减周期 432,000 块，合起来半衰期约 13.9 天。卖出、销毁或回收 alpha 时，先冲销最近买入的部分，来回倒手不会让老资金变新，也不会让新资金变老。锁定金单独记，从注册那一刻起算年龄，卖出冲销不到它。[^flow]
+主网 λ = 1，按未成熟比例全额打折；测试网 λ = 0，不打折。若一半资金尚未成熟，主网这里就只保留一半价格。未成熟额由两只时钟共同决定，半衰期约 13.9 天。开网锁定金和后来买入的钱分开记。普通卖出只能冲减后者。详见[一笔 100 TAO 买入的账](credited-flow.md)。[^flow]
+
+若所有有效价格都为零，初始份额全部为零，不会给各子网均分。代码会对未用完的 TAO 额度执行销毁或回收。另一种情况是原本有正份额，乘门槛后由于精度限制全部归零，这时会退回乘门槛之前的份额。[^empty]
 
 这一步 2026-12-18 21:27 UTC 起在主网生效（区块 9,752,064）。对新子网影响很大：[^chain]
 
@@ -40,13 +43,13 @@ v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEn
 
 ## 第二步：价格门槛
 
-令 `s` 为子网打折后的价格占比，`θ` 为第 48 名的占比，门槛函数是
+令 `s` 为子网打折后的价格占比，`θ` 为最近一次计算时取出的门槛占比，门槛函数是
 
 ```text
 g(s) = 1 / (1 + (θ / s)^3)
 ```
 
-正好在第 48 名时拿一半；占比是门槛两倍的拿 89%；只有门槛一半的拿 11%；再往下接近零。θ 每 360 块更新一次，在上述区块约为 0.6121%。
+占比等于门槛时，先保留一半权重；是门槛两倍时保留约 89%；只有门槛一半时保留约 11%。这些是通过比例，**还要和所有子网一起归一化**。
 
 <figure class="diagram trend">
   <strong>价格门槛的通过比例 · v602</strong>
@@ -62,6 +65,26 @@ g(s) = 1 / (1 + (θ / s)^3)
   <figcaption>横轴表示折扣后的价格占比相当于门槛的几倍。通过比例还要乘以折扣后的价格并归一化。</figcaption>
 </figure>
 
+### 从三张报价算到 0.5 TAO
+
+为方便手算，假设全网只有三个合格子网，价格门槛刚刷新，用第 2 名代替主网的第 48 名，指数仍为 3。三个子网都允许领 TAO，资金流门槛关闭。
+
+| 子网 | 慢线价格 | 未成熟比例 | 折扣后价格 | 价格占比 | 通过比例 | 相乘后 |
+|---|---:|---:|---:|---:|---:|---:|
+| 甲 | 0.08 | 0 | 0.08 | 4/7 | 8/9 | 32/63 |
+| 乙 | 0.04 | 0 | 0.04 | 2/7 | 1/2 | 9/63 |
+| 丙 | 0.04 | 50% | 0.02 | 1/7 | 1/9 | 1/63 |
+
+第 2 名乙的占比 2/7 成为门槛。最后一列相加为 42/63，每个数再除以这个合计，甲、乙、丙分别占 32/42、9/42、1/42。乘以本块 0.5 TAO 的预算，约为 **0.38095、0.10714、0.01190 TAO**。
+
+乙和丙原价相同。丙在第一步被打五折，经过第二步后只剩乙的 1/9。反过来看，乙虽然只通过一半，最终份额却是 9/42，超过原来 2/7 的一半。[^calc]
+
+### 名次变了，门槛不一定马上变
+
+主网把第 48 个正份额作为门槛。正份额不足 48 个时取最小的正值。链缓存的是这个数，通常在区块高度能被 360 整除时才重算。修改名次或首次开启资金流门槛会清掉缓存。区块 9,805,628 的门槛约为 0.6121%。两次刷新之间，即使排名互换，眼下第 48 名也未必正好通过一半。[^bar]
+
+通过初筛但被单独关掉 TAO 发放的子网，仍参与这一步的价格计算。它们不参与下一步的流量排名，最终分到零。[^rank]
+
 门槛让收入随排名急降。区块 9,786,220 按价格排名、不考虑资金折扣的估算（区块 9,791,011 时，价格排第 1、48、60、80 的子网实得 464、14.5、4.5、1.6）：
 
 | 排名 | 1 | 10 | 30 | 48 | 60 | 80 |
@@ -72,13 +95,15 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 ## 第三步：资金流门槛（未启用）
 
-代码在 v509 加入，v600 改了排名口径。每个子网有一个“信用流量” R，买入加、卖出减，过去的部分以 60 天周期衰减，新买入要成熟后才计入。子网按 `R / √池中 TAO` 排名，通过比例为
+v509 的原始排名直接用[信用流量 R](credited-flow.md)，v600 改成按 `R / √池中 TAO` 从高到低排。假设其他条件不变，R 同为正数时池子小的排前面；R 同为负数时池子大的排前面。按取样时名次参数 48、温度 50，开启后名次 r 的通过比例为
 
 ```text
 g(r) = 1 / (1 + exp((r − 48) / 50))
 ```
 
-第 1 名通过 72%，第 48 名 50%，第 132 名 16%。曲线平缓，不会像价格门槛那样把尾部清零。
+如果启用，第 1 名约通过 72%，第 48 名通过 50%，第 132 名约通过 16%。主网取样时，查询结果可以有流量名次，实际通过系数仍为 1。
+
+继续上面的三网例子，假设开启该门槛，为便于观察取中点 2、温度 1。若甲、乙、丙流量排第 3、2、1，系数约为 0.269、0.500、0.731。把 32∶9∶1 乘上相应系数再归一，约为 62.20%、32.52%、5.28%。丙的流量即使排第一，也只能放大已有份额的相对占比。价格步骤后为零的子网不参加排名。[^rank]
 
 启用需要管理密钥调用 `sudo_enable_flow_gate`，且只能开、不能关。主网从区块 9,750,434 开始累计流量数据，所以打开那天就有历史可用。
 
@@ -105,3 +130,7 @@ btcli query subnet-emission-enabled --netuid 1  # 根权限开关
 [^flow]: 源码：[`credited_flow.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs)。
 [^chain]: 链上：区块约 9,790,900，按 v602 公式重算后与 `SubnetTaoInEmission` 加 `SubnetExcessTao` 对照。
 [^design]: 官方：[Credited flow 设计文档](https://github.com/RaoFoundation/subtensor/blob/v602/docs/design/credited-flow.md)，[V600 发布页](https://www.bittensor.com/releases/v600-upgrade)。
+[^empty]: 源码：[v602 `evaluate_emission_gate`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L501-L528)、[处理剩余 TAO](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L302-L307)、[零和回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L832-L846)。
+[^calc]: 源码：[v602 先算价格占比](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L522-L552)、[门槛后归一化](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L809-L846)、[乘区块预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L111-L127)。
+[^bar]: 源码：[v602 修改名次](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L1091-L1095)、[开启资金流门槛](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/admin-utils/src/lib.rs#L3033-L3044)、[v602 `effective_emission_gate_bar`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L710-L792)。
+[^rank]: 源码：[v602 `evaluate_emission_gate` 的排名与再分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L555-L619)、[只读系数及 `flow_multiplier`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L669-L707)。链上：区块 9,805,628，`FlowGateEnabled = false`、`FlowGateTemperature = 50`。官方：[v600 排名](https://www.bittensor.com/releases/v600-upgrade)。

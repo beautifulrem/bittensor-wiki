@@ -1,0 +1,83 @@
+# 一笔买入怎样变成信用流量
+
+> **状态**：v602 主网已启用资金成熟度折扣，未启用资金流排名对发放的调整
+> **核对**：主网区块 9,805,628（2026-12-26）
+> **相关**：[子网份额](subnet-share.md)、[早期 TaoFlow](../history/taoflow.md)、[做空与借贷](lending.md)、[Gamma](gamma.md)
+
+有人花 100 TAO 买一个子网的 alpha。池里马上有了这笔钱，但链会等一段时间才把它计入信用流量。即使买家一直没卖，信用流量也会先升后降。理解这个现象，要分清“这笔资金还有多新”和“这笔交易离现在有多久”。
+
+## 两笔账各管什么
+
+| 符号 | 记录什么 | 用在哪里 |
+|---|---|---|
+| N | 带正负号、随时间衰减的净流入 | 信用流量的起点 |
+| U | 普通买入中还在等待成熟的部分 | 价格折扣和信用流量都会用到 |
+| F | 开网时投入、尚未成熟的锁定金 | 只用于价格折扣 |
+| H | 空头回补中暂不计入的部分 | 计算信用流量时单独扣掉 |
+
+- **给价格打折**时，分子取 `U + F`，再除以池中 TAO，最多取 1。主网折扣强度为 1。
+- **计算信用流量**时，`R = N − U − H`。这个数可能是负的。v602 里，即使不开资金流门槛，链也继续记这笔账。[^records]
+
+如果把查询返回的待成熟合计 `U + H` 塞进第一条公式，就会漏掉开网资金，又把空头回补算进去。
+
+## 只买一次，不再交易
+
+假设普通买入实际进池 100 TAO，之前各项为零，没有额外奖励。以每天 7,200 块近似，两个时间常数分别是 432,000 块（60 天）和 216,000 块（30 天）。天数 t 从买入开始。[^clocks]
+
+```text
+净流入余额 N = 100 × exp(−t / 60)
+未成熟余额 U = 100 × exp(−t / 60) × exp(−t / 30)
+信用流量 R   = N − U
+```
+
+| 经过时间 | N | U | R |
+|---|---:|---:|---:|
+| 刚买入 | 100.00 | 100.00 | 0.00 |
+| 14 天 | 79.19 | 49.66 | 29.53 |
+| 30 天 | 60.65 | 22.31 | 38.34 |
+| 60 天 | 36.79 | 4.98 | 31.81 |
+| 120 天 | 13.53 | 0.25 | 13.29 |
+
+<figure class="diagram trend">
+  <strong>这笔买入贡献的信用流量 · TAO</strong>
+  <div class="plot">
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100.00L15 81.90L30 67.20L45 55.38L60 46.02L75 38.71L90 33.15L105 29.05L120 26.17L135 24.32L150 23.32L165 23.02L180 23.30L195 24.05L210 25.17L225 26.61L240 28.28L255 30.13L270 32.13L285 34.22L300 36.38L315 38.58L330 40.80L345 43.02L360 45.23L375 47.40L390 49.54L405 51.64L420 53.68L435 55.67L450 57.60L465 59.46L480 61.27L495 63.01L510 64.68L525 66.29L540 67.84L555 69.33L570 70.76L585 72.12L600 73.43" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span style="left: 0%; --level: 100.00%"><b>0.00</b>0 天</span>
+    <span style="left: 25%; --level: 23.32%"><b>38.34</b>30 天</span>
+    <span style="left: 50%; --level: 36.38%"><b>31.81</b>60 天</span>
+    <span style="left: 100%; --level: 73.43%"><b>13.29</b>120 天</span>
+  </div>
+  <figcaption>纵轴从 0 到 50 TAO。曲线是公式演算，不代表可提取的余额或子网实际收入。</figcaption>
+</figure>
+
+前一个月 U 比 N 降得快，差值变大。后来 U 已经很小，N 仍在衰减，差值就开始回落。常说的“约 14 天减半”指 U；第 14 天的 R 约为 29.53，并没有得到 50 TAO 的信用。
+
+## 第 30 天发生不同操作
+
+从表中第 30 天的状态分别出发，每次只改一个条件，忽略该块的额外衰减和最小单位取整。主网该区块的销毁、锁定额外奖励都为零。
+
+| 操作 | N 的变化 | U 的变化 | 新的 R |
+|---|---|---|---:|
+| 普通卖出收到 30 TAO | 减 30 | 最多冲掉剩下的 22.31 | 30.65 |
+| 主动销毁可模拟卖出 30 TAO 的 alpha | 无真实卖出，N 不扣 | 同样冲掉 22.31 | 60.65 |
+| 又普通买入 30 TAO | 加 30 | 加 30 | 38.34 |
+| 在该子网用 TAO 购买 Gamma，实际买入额 30 TAO | 加 30 | 不增加 | 68.34 |
+
+普通交易按实际成交记录，同一子网合并记账，不会逐个追踪买家。主动销毁或回收用模拟卖出估值。向量里直接烧掉奖励、扣下子网主关联 UID 的奖励，走的都是内部处理流程，不能套用第二行。[^transactions]
+
+注册费中进入押金的部分按普通买入处理；其余实际买入额可以直接计入。借出 TAO 时扣减 N，不像普通卖出那样同时冲掉 U。空头回补能计入的金额受限，先登记在 H 里。以上为 v602 的处理，不能倒用到 [2025 年的流量分配](../history/taoflow.md)。[^other]
+
+## 读历史区块时
+
+v509 迁移从零建立流量净额。已有子网的开网资金，按从注册到迁移的时间先衰减一次再存入。用这条存储记录向前推时，要从记录附带的时钟起算。再从注册日算一次会重复打折。[^migration]
+
+原始运行时接口中，`EmissionGateInfo` 的价格、通过系数和最终份额是定点数原始位，除以 2⁶⁴；`flow_rank` 直接读整数，0 表示未参排。信用流量接口则把 N 直接记为整数 rao，U 与 H 的合计除以 2⁶⁴，R 保留符号并除以 2³²，才得到以 rao 表示的量。若 SDK 已换算，不要再除一次。[^wire]
+
+[^records]: 源码：[v602 `credited_flow_at`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L186-L230)、[价格折扣分子](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L502-L516)、[回补上限与单独计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L323-L340)。官方：[信用流量设计](https://www.bittensor.com/docs/design/credited-flow)。
+[^clocks]: 链上：`FlowDecayRate`、`FlowMaturityRate`、`FlowLockBonusBps`、`FlowBurnBonusBps`，区块 9,805,628。源码：[衰减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L11-L58)、[普通买入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L343-L354)、[卖出冲销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L251-L265)。
+[^transactions]: 源码：[v602 实付买入额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L1595-L1603)、[卖出所得](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L1435-L1444)、[v602 主动回收](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/recycle_alpha.rs#L59-L64)、[主动销毁](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/recycle_alpha.rs#L123-L127)、[`flow_burn`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L356-L375)、[向量处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L428-L432)、[矿工扣款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L785-L806)。
+[^other]: 源码：[v602 Gamma 实际买入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L222-L233)、[注册抵押分流](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs#L337-L378)、[借款和直接计入的流量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L266-L297)、[回补上限与单独计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L323-L340)。
+[^migration]: 源码：[初始化和旧锁定金的折算](https://github.com/RaoFoundation/subtensor/blob/v509/pallets/subtensor/src/coinbase/credited_flow.rs#L125-L166)。官方：[v509](https://www.bittensor.com/releases/v509-upgrade)。
+[^wire]: 源码：[v602 `EmissionGateInfo` 编码](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/flow_info.rs#L6-L20)、[两张只读表](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/flow_info.rs#L44-L84)、[`credited_flow_at` 类型及合计范围](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L214-L230)。

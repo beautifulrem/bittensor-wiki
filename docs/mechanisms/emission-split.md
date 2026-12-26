@@ -1,10 +1,10 @@
 # 子网内部拆分
 
 > **状态**：现行（代号 Etao，v481 起，2026-10-19）  
-> **核对**：v602 源码，2026-12-24  
+> **核对**：v602 源码，主网区块 9,805,628（2026-12-26）
 > **相关**：[子网份额](subnet-share.md)、[根网与篮子](root.md)、[Gamma](gamma.md)
 
-子网每个 tempo 铸出的 alpha 怎么分给子网主、验证者和矿工，由一个**拆分向量**决定。子网主可以自己改。默认值是子网主 18%、验证者 41%、矿工 41%。
+链每块铸出参与者的 alpha，按子网主设定的**拆分向量**分账。到子网结算时，链把累计的预算按评分分给参与者。默认比例约为子网主 18%、验证者 41%、矿工 41%。
 
 向量管的是 alpha 的内部分配，对子网能从全网分到多少 TAO 没有影响。
 
@@ -32,9 +32,35 @@
 
 每次修改都要通过全部约束，违反哪条会返回哪条的错误名。同一子网两次修改至少间隔 360 块（`SubnetEmissionWeightsRateLimit`，链上值）。官方子网指南仍写每周一次，那是 v481 到 v493 的旧值。[^weights]
 
+### 五个固定位置和一张目标表
+
+六类去向分两处存。`SubnetEmissionWeights` 顺序为销毁、回收、子网主、验证者、矿工。`SubnetGammaEmission` 另存目标子网及各自的份额。把两处的权重整数相加，应当正好是 `2⁶⁴ − 1`。只把第一处的五项加起来，有时会少一截。
+
+例如区块 9,805,628，SN33 把约一成划给 SN51，读数是 1,844,674,407,370,955,161。全网有 11 个非根子网的 Gamma 目标表非空。目标必须在白名单里并已启用 Gamma，不能指向自己。有有效租约的来源子网不能设置正的 Gamma 份额。[^slots]
+
+部分更新保留没指定的固定位置和原 Gamma 表。整组替换从零开始，要求各项按顺序写入。漏掉的旧项不会自动保留。检查变更前后，先弄清调用走哪种入口。
+
+### 余下一个最小单位给谁
+
+链先把 Gamma 的所有目标合成一项。以 6 个最小单位为例，假设三个非零槽位的比例是 1∶2∶2，满足当时的基线要求。
+
+| 槽位 | 精确值 | 先向下取整 | 余数分完后 |
+|---|---:|---:|---:|
+| 子网主 | 1.2 | 1 | 1 |
+| 验证者 | 2.4 | 2 | 3 |
+| 矿工 | 2.4 | 2 | 2 |
+
+先分了 5 个，还剩 1 个。小数部分大的优先，小数相同看权重，权重也相同才看槽位顺序。验证者排在矿工前面，因此拿到第 6 个。这里的取整方法和[按机制拆预算](multi-mechanism.md#一笔预算怎样拆两次)、[按 UID 发给矿工](null.md#手算一笔-11-个单位的预算)都不同。[^round]
+
+### 本块记账与本轮发放
+
+`SubnetAlphaOutEmission` 记录本块毛额，随后才销毁或回收。其他部分分别进入待发账户。某块之后改了向量，只影响后面新记的金额，不会重分已累计的部分。排队或输入状态不一致导致结算延期时，待发额可以跨过原定的结算点。[^pending]
+
+Gamma 还要在目标之间分一次。例如待分 11 个单位，两个目标按 2∶1 得到 7 和 3，剩余 1 还在待分账户里。目标兑换失败时，对应余额留待再试。若整组换掉目标，先按旧比例分账，再把被移除目标尚未兑换的余额转入待发矿工奖励。[^gamma]
+
 ## 根网先拿走一块
 
-根网质押者的收入从验证者槽位里先扣：
+根网部分先从验证者槽位里划出。以下用近似比例，根网 TAO 折算系数取自本页主网快照。
 
 ```text
 r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网 alpha 总量
@@ -44,7 +70,13 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网 alpha 总量
 
 `r` 每块重算，与子网主怎么改向量无关。刚开的子网 A 很小，r 约 39%，验证者槽位几乎全归根网。随着 alpha 增发，r 下降，发行 646 万 alpha 的子网约为 5.7%（根网 TAO 约 577 万，区块 9,791,366）。
 
-只有全部合格子网的平滑价格之和大于 1 时，根网那份才会发放，否则回收。2026 年 12 月 24 日这个和是 1.11，离门槛不远。[^split]
+### 改小验证者槽位会怎样
+
+基线用**默认**验证者比例乘根比例。假设基线为总额的 10%，把验证者槽位从 41% 改到 20%，本地验证者和 alpha 质押者的初始预算就从 31% 变成 10%。若提交时想直接改到 10%，会因没有严格高于基线而被拒绝。若以后基线升到 20% 或更高，最多划走原来这个槽位，不会扣矿工和子网主的份额。[^baseline]
+
+根网那一份还要过另一道条件。合格子网**打折前**的慢线价格之和严格大于 1 才累计根网分红，等于 1 也要回收，本地验证者不会补拿。该条件与[第 48 名的价格门槛](subnet-share.md#第二步价格门槛)不同。2026-12-24 的旧读数约为 1.11。[^split]
+
+结算时，若累计矿工预算为 40、本地验证者预算为 10，而各机制只算出 36 的矿工激励，则留给本地分红的是 `40 + 10 − 36 = 14`。但已经算给子网主关联 UID、在后续步骤才被扣下的矿工奖励，不能再算一遍给验证者。[^residual]
 
 ## 发给子网主 UID 的矿工奖励
 
@@ -74,3 +106,9 @@ btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --
 
 [^weights]: 源码：[`emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)。官方：[Etao 发布页](https://www.bittensor.com/releases/etao)。
 [^split]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 第 375 至 497 行。
+[^slots]: 源码：[v602 五个固定槽位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L47-L54)、[总和校验](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L517-L551)、[局部更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L689-L715)、[整组替换与 Gamma 约束](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L715-L781)。链上：主网区块 9,805,628，`SubnetGammaEmission`。
+[^round]: 源码：[v602 `apportion_largest_remainder`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L32-L72)、[六类入账顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L407-L428)。
+[^pending]: 源码：[v602 每块处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L428-L490)、[`drain_pending_weighing`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L584-L645)、[实际结算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L656-L677)。
+[^gamma]: 源码：[v602 整数除法](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/claim_root.rs#L165-L171)、[v602 `allot_gamma_emission` 和逐目标兑换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L305-L342)、[`set_subnet_emission_split`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L784-L800)。
+[^baseline]: 源码：[v602 默认向量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L243-L269)、[基线](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L383-L390)、[提交时严格大于](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L664-L673)、[逐块封顶](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L448-L463)。
+[^residual]: 源码：[v602 原始价格和](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L452-L458)、[严格大于 1](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L684-L688)、[回收](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L482-L490)、[本地剩余预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L1061-L1098)、[未分配额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L997-L1023)、[矿工扣款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L785-L806)。

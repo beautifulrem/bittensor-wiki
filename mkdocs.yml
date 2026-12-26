@@ -38,6 +38,7 @@ nav:
       - 发行与减半: mechanisms/issuance.md
       - alpha 与兑换池: mechanisms/alpha-pool.md
       - 子网份额: mechanisms/subnet-share.md
+      - 信用流量与成熟度: mechanisms/credited-flow.md
       - 子网内部拆分: mechanisms/emission-split.md
       - Yuma 共识: mechanisms/yuma.md
       - Yuma 1 与早期设计: history/yuma-1.md
