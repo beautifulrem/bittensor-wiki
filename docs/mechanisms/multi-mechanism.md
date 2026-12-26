@@ -1,7 +1,7 @@
 # 多机制
 
 > **状态**：现行（v3.2.8 起，2025-09-25）  
-> **核对**：v602，2026-12-24  
+> **核对**：v602，主网区块 9,805,628（2026-12-26）
 > **相关**：[Null 共识](null.md)、[Yuma 共识](yuma.md)
 
 一个子网可以同时跑几条互相独立的评分线，叫**机制**（mechanism）。每条机制有自己的权重表和发放占比，矿工和验证者共用同一个 UID。早期文档称之为 sub-subnet。
@@ -11,12 +11,12 @@
 | 规则 | 数值 |
 |---|---|
 | 全网上限 `MaxMechanismCount` | 主网 8，测试网 2，代码硬上限 16 |
-| Yuma 子网容量 | UID 数 × 机制数 ≤ 256 |
+| Yuma 子网容量 | 配置的 UID 上限 × 机制数 ≤ 256 |
 | Null 子网容量 | UID ≤ 2,500，单行权重 ≤ 2,500 ÷ 机制数 |
 | 改机制数、改占比 | 各自每 7,200 块一次 |
 | 占比格式 | 每条一个 16 位整数，总和必须恰好 65,535 |
 
-2026 年 12 月有十个主网子网在跑两条机制。
+区块 9,805,628，144 个非根子网中有 10 个配置了两套机制。SN12 的占比为 `[65535, 0]`，SN44 为 `[0, 65535]`，SN120 为 `[58982, 6553]`。前两例都配置了两套，只有一套拿到正比例。
 
 <figure class="diagram bars">
   <strong>Yuma 的 UID 容量上限</strong>
@@ -26,13 +26,64 @@
   <figcaption>同一子网的 UID 数乘以机制数不能超过 256。此图不适用于 Null。</figcaption>
 </figure>
 
+## 哪些共用，哪些分开
+
+假设两场比赛共用一张报名表。矿工甲在两场都是 UID 7。比赛 A 看准确率，比赛 B 看延迟，可以分别打分。换一名参赛者，两张成绩单就都要考虑席位换人的时间。
+
+| 层级 | 存储或规则 |
+|---|---|
+| 全子网共用 | 注册、质押、许可、共识类型。不能一条机制用 Yuma、另一条用 Null |
+| 各机制分别计算 | 权重、更新时间、矿工份额、按机制保存的共识，Yuma 还有各自的 bonds |
+| 子网汇总 | 各机制的矿工发放额相加，活跃标志取“至少有一条活跃” |
+
+v602 的机制存储索引为 `netuid + 4,096 × 机制编号`。例如子网 7 的两条机制分别用 7、4,103。只查 `Incentive[7]` 看到的是机制 0。想核对 UID 7 实得的矿工奖励，可以找同轮、两个索引下的 `IncentiveAlphaEmittedToMiners` 事件，各取 UID 7 的金额后相加。[^index]
+
+同样，某验证者只更新了机制 0，子网汇总的 `Active` 可能为真。Yuma 在机制 1 上仍会检查它在该机制的更新时间。
+
+## 一笔预算怎样拆两次
+
+第一层按机制拆，第二层才在各场比赛里按分数拆。用最小单位计算，假设矿工预算为 11，向量 `[43690, 21845]` 刚好是 2/3 和 1/3。分别向下取整得 7 和 3，相加还差 1，余数给机制 0。于是两场分别有 8 和 3。[^budget]
+
+| 比赛 | 预算 | 甲、乙的矿工份额 | 甲得到 | 乙得到 |
+|---|---:|---|---:|---:|
+| 机制 0 | 8 | 3/4、1/4 | 6 | 2 |
+| 机制 1 | 3 | 0、1 | 0 | 3 |
+| 合计 | 11 | | 6 | 5 |
+
+合计已经包含两场比赛的占比。若再乘一次 2/3 和 1/3，11 个单位就对不上了。子网主清除自定义占比后会改为均分，11 个单位变成 6 和 5。
+
+<details markdown="1">
+<summary>为什么综合排放指标和实际预算不一定相等</summary>
+
+仍取 2/3、1/3，另有本地分红 5、根网预算 2。三笔钱各自取整，结果如下。
+
+| 拆分对象 | 机制 0 | 机制 1 |
+|---|---:|---:|
+| 矿工 11 | 8 | 3 |
+| 本地分红 5 | 4 | 1 |
+| 根网 2 | 2 | 0 |
+| 上面三项相加 | 14 | 4 |
+| 若先相加得 18 再拆 | 12 | 6 |
+
+Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 来计算综合排放等指标。总数相同，取整的先后次序会影响每个机制显示的数值。核对矿工发放要看矿工那一笔。[^total]
+
+</details>
+
 ## 容易踩的地方
 
-- 改机制数会把占比重置成平均分，改完要重新设一次。
-- 减少机制会删除被删机制的权重、bonds 和未揭示的提交，不能恢复。
-- Yuma 子网从一条机制变两条，UID 上限立刻从 256 变 128。先裁人再改。
-- 每个 epoch 前最后 10 块（`AdminFreezeWindow`）不接受子网主改参数。
-- v499 之前，多机制 Yuma 子网的 `Emission` 读数偏低，因为占比被乘了两次。实际付款没有错，历史面板可能还留着错误数字。
+- **改上限和清退是两件事。** Yuma 只注册了 100 人，但上限配成 256 时，直接加第二套机制仍会失败。链检查的是 `256 × 2`。先把上限改到 128 就够了，不需要清退现有的 100 人。[^capacity]
+- **改机制数会清除自定义占比。** 只有数目真的改变才清除。改数量、改占比各有 7,200 块的冷却时间。刚改过比例就增加机制，可能暂时只能均分。还要避开自动结算前的冻结窗口和已排定的手动结算。[^window]
+- **减少机制会清历史。** 三套减到两套，清掉的是编号 2 的权重、bonds、共识、更新时间和未揭示的提交。Null 在还有时间锁或手动权重提交排队时不能改数量。两种模式都要等频道承诺和权重代理的相关清理完成。[^purge]
+
+## 旧版本的两处变化
+
+v437 的自定义向量可以短于机制数。v438 起，向量长度必须与机制数相等。某场比赛暂时不给预算，也要显式写一个 0。
+
+v498 的多机制 Yuma 在合并 `Emission` 时又乘了一次机制占比。若两套均分，某 UID 在两套机制的综合排放分别为 60 和 20，旧读数只有 40。v499 改为相加得 80。这项修复改变展示的综合排放，不能据此声称实际付款翻倍。[^versions]
+
+## 管理命令
+
+下列示例会更改子网设置。先检查席位上限、待揭示队列与冷却期，确认希望调整的子网和机制编号。
 
 ```bash
 btcli hparams mechanisms count --netuid 1 --value 2 -w <owner>
@@ -43,4 +94,12 @@ btcli call AdminUtils.sudo_set_mechanism_emission_split \
 ## 来源
 
 - 官方：[Run multiple mechanisms](https://www.bittensor.com/docs/guides/mechanisms)，[V438](https://www.bittensor.com/releases/v438-upgrade)、[V499](https://www.bittensor.com/releases/v499-upgrade) 发布页
-- 链上：`MaxMechanismCount`，2026-12-24
+- 链上：`MaxMechanismCount`、`MechanismCountCurrent`、`MechanismEmissionSplit`，区块 9,805,628。测试网参数见[速查表](parameters.md)。
+
+[^index]: 源码：[v602 共识分流](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L833-L854)、[汇总时取逻辑或](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L923-L956)、[v602 索引常量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L18-L32)、[索引计算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L458-L463)、[Yuma 逐机制写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L119-L155)、[Null 逐机制写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L445-L486)。
+[^budget]: 源码：[v602 拆分及余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L747-L806)、[按 UID 的矿工分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1195-L1212)、[子网汇总](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L923-L938)。
+[^total]: 源码：[v602 Null](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L231-L263)、[Yuma](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L865-L915)、[综合排放](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1135-L1184)。
+[^capacity]: 源码：[v602 两种容量检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L521-L546)、[读取配置上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L660-L676)。
+[^window]: 源码：[v602 两个管理入口](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/admin-utils/src/lib.rs#L2832-L2876)、[生产配置各 7,200 块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L4400-L4410)、[冻结条件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L94-L116)。
+[^purge]: 源码：[v602 清理队列和 Null 的额外检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L622-L658)、[删除范围与重置条件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L700-L745)。
+[^versions]: 源码：[v437 允许较短向量](https://github.com/RaoFoundation/subtensor/blob/v437/pallets/subtensor/src/subnets/mechanism.rs#L200-L217)、[v438 改为等长](https://github.com/RaoFoundation/subtensor/blob/v438/pallets/subtensor/src/subnets/mechanism.rs#L207-L221)、[v498 二次加权](https://github.com/RaoFoundation/subtensor/blob/v498/pallets/subtensor/src/subnets/mechanism.rs#L936-L981)、[v499 直接相加](https://github.com/RaoFoundation/subtensor/blob/v499/pallets/subtensor/src/subnets/mechanism.rs#L923-L969)。

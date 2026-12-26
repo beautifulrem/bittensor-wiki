@@ -1,42 +1,81 @@
 # Null 共识
 
 > **状态**：现行，子网主可选（v475 起，2026-10-07）  
-> **核对**：v602 源码与官方文档，2026-12-24  
+> **核对**：v602 源码与主网区块 9,805,628，2026-12-26
 > **相关**：[Yuma 共识](yuma.md)、[多机制](multi-mechanism.md)、[谁控制这条链](../analysis/decentralisation.md)
 
-Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个验证者有许可，矿工奖励完全照它的权重发。没有中位数，没有 bonds。换来的是最多 2,500 个 UID 和精确的整数权重。
+Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个验证者有许可，链只读取当选者的评分，过滤后再分矿工奖励。Null 不求中位数，也不用 bonds 算分红。换来的是最多 2,500 个 UID 和精确的整数权重。
 
 | | Yuma | Null |
 |---|---|---|
-| 决定矿工收入的人 | 全体有许可的验证者 | 质押最高的一个 |
+| 决定矿工收入的人 | 有许可且活跃、有有效质押的验证者 | 质押最高的一个 |
 | UID 上限 | 256 ÷ 机制数 | 2,500，与机制数无关 |
 | 单行权重条数 | 不超过 UID 数 | 2,500 ÷ 机制数 |
-| 权重处理 | 按最大值缩放 | 原样使用 16 位整数 |
+| 权重处理 | 按最大值缩放 | 按过滤后剩余的 16 位整数比例分配 |
 | 验证者分红 | 看 bonds | 所有有质押的 UID 按质押比例分 |
 | 单条加密提交上限 | 5,000 字节 | 32 KiB ÷ 机制数 |
 
 ## 规则细节
 
-- 每轮预算按子网的拆分向量走：矿工份额发给矿工，验证者与根网份额按质押比例发给所有有质押的 UID。只有默认向量下两边才各半。
-- 质押相同时 UID 小的当选。子网主没有豁免权。
-- 当选者没交有效权重时，矿工预算平均分给**所有**已注册 UID。空交权重等于撒钱，运维上要盯紧。
-- 从 Yuma 切过去不会自动扩容，要另设 `max_allowed_uids`。切回来要先把人数裁到 ⌊256 ÷ 机制数⌋ 以内，每笔交易最多裁 64 个。
-- 切换前要等未揭示的提交清空。
+### 谁能交，谁的票生效
+
+提交时检查当前许可。结算时按当时的质押重选，全子网各套机制共用一个当选者。先把父子委托的转入转出算清，再合并子网质押与折算后的根网质押。即使两人在面板上显示的整数相同，底层权重仍可能不同。内部数值也相等时，UID 较小者当选。子网主也要参加比较。[^elect]
+
+假设甲刚交过一份评分，结算前乙的质押反超。链会查乙在这条机制上的权重行。若乙没有可用权重，链不会退回去找甲。反过来，乙这轮没有更新，但以前的行仍满足条件，链就能继续用那一行。只看 `Active` 标志无法判断旧评分有没有被使用。[^row]
 
 <figure class="diagram tracks">
   <strong>Null 的矿工预算怎么分</strong>
-  <div><i data-art="check" aria-hidden="true"></i><b>提交有效</b><span>用当选者权重</span><span>按权重分配</span></div>
-  <div><i data-art="files" aria-hidden="true"></i><b>没有有效权重</b><span>覆盖所有 UID</span><span>平均分配</span></div>
+  <div><i data-art="check" aria-hidden="true"></i><b>有可用权重</b><span>用当选者权重</span><span>按权重分配</span></div>
+  <div><i data-art="files" aria-hidden="true"></i><b>无有效权重</b><span>覆盖所有 UID</span><span>平均分配</span></div>
   <figcaption>两种结果都只涉及矿工预算。验证者分红另按质押比例计算。</figcaption>
 </figure>
 
+### 手算一笔 11 个单位的预算
+
+假设 UID 0、1、2、3 的质押权重之比为 6、3、1、0。UID 0 当选，且不是子网主。它在区块 100 写入 `[5, 2, 1, 3]`。这里只看分配的中间结果，矿工预算 11 个最小单位，本地分红预算 10 个，根网预算为零，未开提交揭示。
+
+| UID | 过滤结果 | 保留权重 | 矿工奖励 | 分红计算量 |
+|---|---|---:|---:|---:|
+| 0 | 去掉自己的票 | 0 | 0 | 6 |
+| 1 | 目标也在区块 100 注册，更新时间没有更晚 | 0 | 0 | 3 |
+| 2 | 注册早于区块 100 | 1 | 2 | 1 |
+| 3 | 注册早于区块 100 | 3 | 9 | 0 |
+
+为什么剩余权重是 1 比 3，却分到 2 和 9？链按 UID 顺序计算**到这个位置为止，一共应该发多少**，向下取整后减去已发金额。到 UID 2 该发 `⌊11 × 1/4⌋ = 2`，到 UID 3 该发 `⌊11 × 4/4⌋ = 11`，所以最后一人拿 9。只把每个人单独向下取整会少发一个单位。[^round]
+
+若 UID 2、3 也已换人，整行失效。此时给所有已注册 UID 相同的权重，累计数为 2、5、8、11，实际分配 `[2, 3, 3, 3]`。这类均分包括没有质押的 UID，也包括当选者。两种情况下，算分红用的仍是原来那组质押比例。
+
+### 三个例外
+
+- 当选者恰好是子网主 UID 时，可以保留自评。后续还有[子网主矿工奖励的处理](emission-split.md#发给子网主-uid-的矿工奖励)，分配数不保证进入自由余额。
+- 有未过期的权重提交时，最早的提交块若早于目标注册块，该项也去掉。这里允许同块，上面的更新时间却必须严格晚于注册块。
+- 全部质押为零时，本地分红预算并入矿工预算，根网部分不并入。本例若改成全零质押，矿工预算就变成 21。是否均分仍要单独看权重行。[^fund]
+
+### 分红不是第二次评分
+
+Null 的正质押 UID 即便没有许可或已不活跃，也可参与按质押分红。决定当选者和算分红时使用过滤前的精细质押值，不能把面板上经过门槛过滤的 `StakeWeight` 直接当成分母。
+
+v602 会把矿工、本地分红、根网三笔预算分别按机制切开。矿工用第一笔，分红计算用后两笔之和，之后还要按质押来源、父子委托等处理。官方指南里的“一半给矿工、一半给验证者”只能描述特定拆分，不能替代子网自己的向量。[^fund]
+
 ## 适合谁
 
-任务有唯一正确答案、评测一次成本很高、参与者很多的子网，用 Null 比较合适。区块 9,791,781 时有 11 个子网在用，例如 SN3 Teutonic 和 SN120 Affine，分别有 1,300 和 1,000 个 UID，两者都只有一个验证者在工作。
+区块 9,805,628 有 11 个非根子网选择 Null，其中 SN3 的许可向量有 1,339 个位置，SN120 有 1,000 个，各只有 1 个真值。SN120 同时配置两套机制，仍共用一个评分者。这里读的是许可，不能据此确认机器是否在线。[^live]
 
-代价很直接：谁的质押最多谁说了算。验证者停机、被盗或作恶，没有第二个人能拦。要让外人放心，子网得另外提供办法，例如公开评测代码、数据和种子，让任何人能重算一遍结果。链不会要求这样做。
+当一轮评测很贵、参赛人数多时，单一评分者可以省掉多次评测。相应地，评分错误也没有其他票来抵消。能否拿到输入、版本和评测程序，在本地重放一次，比“有一个公开分数”更重要。见[验证为什么难](../analysis/verification.md)。
+
+## 容量沿革与回切
+
+v475 要求“最大 UID 数 × 机制数”不超过 2,500。v495 起，多套机制共用成员与质押数据，约束移到单行能写多少个目标。四套机制仍能有 2,500 个席位，但每条新权重行最多写 625 个目标。原有长行不会被自动截短。[^cap]
+
+切换前，链检查各机制的时间锁权重队列。进入 Null 会保存原 Yuma 许可上限，把许可数设为 1，但不会自动把席位扩到 2,500。Null 不写 Yuma 的 bonds，原记录可以留下。切回时会过滤掉换过矿工的旧列。[^switch]
+
+回切 Yuma 时，实际人数和最低席位数都要符合 `⌊256 ÷ 机制数⌋`。举例说，两套机制、已注册 150 人，必须先把人数降到 128 以内。若人数只有 100，原来配置的上限是 1,000，链可以把上限压到 128，无需清退 100 人中的任何一个。恢复的许可上限也不能超过剩余容量。
+
+按 v602 的[分批清退流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L107-L129)，每笔最多删 64 个 UID。队列很长时，某一批可能只处理未揭示的提交，一个人也没删。清退还可能改变留下来的人的 UID。
 
 ## 命令
+
+以下为子网管理操作，会改变链上状态。最后一行包含分批清退和切换，清退会改变参与者名单，不能当作查询使用。
 
 ```bash
 btcli hparams set --netuid 1 --name epoch_consensus --value Null
@@ -48,3 +87,11 @@ btcli hparams trim-null --netuid 1 --switch-to-yuma    # 逐批裁员后切回
 
 - 官方：[Null consensus 指南](https://www.bittensor.com/docs/guides/null-consensus)，[Null 发布页](https://www.bittensor.com/releases/null-consensus)，[V495 发布页](https://www.bittensor.com/releases/v495-upgrade)
 - 代码：[PR #3206](https://github.com/RaoFoundation/subtensor/pull/3206)
+
+[^elect]: 源码：[v602 质押构成](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L408-L500)、[筛选前后两种读数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L288-L346)、[严格大于才换人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1334-L1343)、[各机制共用当选者](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L164-L178)。
+[^row]: 源码：[v602 写入许可](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L153-L162)、[活跃标记和空行处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L392-L426)、[有效权重及两种承诺队列](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L491-L569)。
+[^round]: 源码：[v602 非空行与分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L425-L475)、[累计取整](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L66-L89)、[均分余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L106-L129)。
+[^fund]: 源码：[v602 三笔预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L237-L256)、[零质押回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L405-L420)、[后续分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L941-L995)。
+[^live]: 链上：同块读 `SubnetEpochConsensus`、`ValidatorPermit`、`MechanismCountCurrent`。见[复算方法](parameters.md#子网实际采用的共识)。
+[^cap]: 源码：[v475 容量乘积](https://github.com/RaoFoundation/subtensor/blob/v475/pallets/subtensor/src/subnets/mechanism.rs#L100-L121)、[v495 区分共识](https://github.com/RaoFoundation/subtensor/blob/v495/pallets/subtensor/src/subnets/mechanism.rs#L518-L539)、[v602 单行上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L164-L187)。官方：[保留旧行](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L49-L59)。
+[^switch]: 源码：[模式切换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L549-L618)、[上一次 Yuma 结算块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L644-L654)。
