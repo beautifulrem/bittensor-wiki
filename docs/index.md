@@ -10,6 +10,20 @@ import { sections } from "./.vitepress/sections"
 
 <WikiHome />
 
+## 按学习目标选路线
+
+每条路线最后都有一个可以独立回答的问题。初读时先跟着案例算，再回到机制页查依据。
+
+| 学习目标 | 建议顺序 | 读完试着解释 |
+|---|---|---|
+| 零基础 | [概览](start/overview.md) → [角色](start/roles.md) → [一枚 TAO](start/one-tao.md) | 谁测量服务质量，谁结算奖励？ |
+| 经济系统 | [发行](mechanisms/issuance.md) → [子网份额](mechanisms/subnet-share.md) → [兑换池](mechanisms/alpha-pool.md) → [个人退出](start/one-tao.md#先预测再把池子缩小) | 为什么 alpha 变多，换回的 TAO 却可能变少？ |
+| 矿工 | [注册与淘汰](mechanisms/uid-registration.md) → [两场比赛](start/one-tempo.md#矿工甲的两份成绩单) → [押金](mechanisms/collateral.md) | 评分表里的奖励有多少能立即支配？ |
+| 验证者 | [评测难点](analysis/verification.md) → [Yuma 试算](mechanisms/yuma.md#试算一轮) → [提交揭示](mechanisms/commit-reveal.md) | 为什么按时测了也可能没计入这一轮？ |
+| 子网创建者 | [生命周期](mechanisms/subnet-lifecycle.md) → [预算](mechanisms/emission-split.md) → [经营成本](analysis/new-subnet-economics.md) | 收入推迟时要准备多久的运营资金？ |
+| 协议源码 | [证据等级](reference/sources.md) → [区块对账](reference/block-audit.md) → [文档差异](reference/docs-vs-code.md) | 哪些数来自代码默认值，哪些需要查特定区块？ |
+| 历史研究 | [排放沿革](history/emission-rules.md) → [事件表](events/index.md) → [版本表](history/runtime-releases.md) | 一项改动何时发布，何时影响主网？ |
+
 ## 全部目录 {#全部页面}
 
 <nav class="wiki-directory" aria-label="全部目录">

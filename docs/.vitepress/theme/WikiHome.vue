@@ -2,9 +2,9 @@
 const routes = [
   { title: "初识网络", link: "/start/roles/", detail: "矿工、验证者和子网主各自做什么？" },
   {
-    title: "跟完一次结算",
-    link: "/start/one-tempo/",
-    detail: "跟着一个 GPU 子网，从出块算到发奖。",
+    title: "追踪一枚 TAO",
+    link: "/start/one-tao/",
+    detail: "从显卡出租到个人分红，算一遍能换回多少。",
   },
   { title: "研究子网", link: "/subnets/overview/", detail: "对照各子网的任务、发放份额和市值。" },
 ];

@@ -6,6 +6,12 @@ const percent = ref(20);
 const carry = ref(false);
 const rounds = ref(1);
 const penalty = ref(1);
+function reset() {
+  percent.value = 20;
+  carry.value = false;
+  rounds.value = 1;
+  penalty.value = 1;
+}
 const result = computed(() => settle(percent.value, carry.value, rounds.value, penalty.value));
 const rows = [
   { key: "incentive", title: "矿工奖励", names: "AB" },
@@ -50,6 +56,7 @@ const rows = [
         </button>
       </div>
     </fieldset>
+    <button type="button" @click="reset">恢复三人示例</button>
     <div aria-live="polite" aria-atomic="true">
       <p>
         质押比 {{ 70 - percent }} / 30 / {{ percent }}　共识上限 A {{ result.capA }}、B

@@ -6,6 +6,8 @@
 
 Bittensor 用链上奖励组织链下的工作。以提供算力的子网为例，矿工交付服务，验证者在链下评测，链根据评分分配奖励。普通子网的矿工得到的是本子网的 alpha，若想换成 TAO，要经过[兑换池](../mechanisms/alpha-pool.md)。全网新发的 TAO 另走[子网分配](../mechanisms/subnet-share.md)流程。[^network]
 
+第一次接触这些词，可以先拿纸笔跟着[小林的 1 TAO](one-tao.md)算一轮。下表用来查参数，不必先记住。
+
 | 项目 | 数值 |
 |---|---|
 | 链 | subtensor，基于 Substrate |

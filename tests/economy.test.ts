@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { allocate, swap, withdraw } from "../docs/.vitepress/theme/economy.ts";
+
+function close(actual: number, expected: number) {
+  assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} ≠ ${expected}`);
+}
+
+test("三网分别占 32、9、1 份，丙成熟后与乙同分", () => {
+  const rows = allocate(0.04, 0.5);
+  [32, 9, 1].forEach((n, i) => close(rows[i].tao, n / 84));
+  close(allocate(0.04, 0)[2].tao, 0.09);
+  close(allocate(0.04, 1)[2].tao, 0);
+  const changed = allocate(0.06, 0);
+  close(changed[2].passed, 0.5);
+  close(
+    changed.reduce((total, row) => total + row.tao, 0),
+    0.5,
+  );
+});
+
+test("对调兑换方向时权重也要对调", () => {
+  const received = swap(10, 90, 1000, 2 / 3);
+  close(received, 190);
+  close(swap(received, 810, 100, 1 / 3), 10);
+});
+
+test("个人份额分摊抽成后的奖励，池深影响成交而不改变现价", () => {
+  const start = withdraw(100, 0.1, false);
+  const shallow = withdraw(20, 0.1, false);
+  close(start.initial, 10);
+  close(start.reward, 0.45);
+  close(start.tao, 1045 / 1010.45);
+  close(start.spot, shallow.spot);
+  assert.ok(start.tao > 1 && shallow.tao < 1);
+  const paid = withdraw(100, 0.1, true);
+  close(paid.fee, (10.45 * 33) / 65535);
+  close(paid.tao, (100 * (10.45 - paid.fee)) / (1010.45 - paid.fee));
+  close(withdraw(100, 0.18, false).reward, 0.41);
+});

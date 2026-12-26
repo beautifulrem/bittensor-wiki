@@ -4,6 +4,7 @@ export const sections = [
     items: [
       { text: "概览", link: "/start/overview/" },
       { text: "角色", link: "/start/roles/" },
+      { text: "一枚 TAO 如何流动", link: "/start/one-tao/" },
       { text: "一个 tempo 里发生了什么", link: "/start/one-tempo/" },
     ],
   },

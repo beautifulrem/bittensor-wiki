@@ -174,7 +174,24 @@
   margin-right: .25rem;
 }
 
-#yuma-lab input {
+.economy-lab label {
+  display: block;
+  margin: .75rem 0;
+}
+
+.economy-lab input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  cursor: pointer;
+}
+
+.economy-lab button, #yuma-lab > button {
+  padding: .45rem .9rem;
+  margin-bottom: 1rem;
+}
+
+#yuma-lab input, .economy-lab input {
   accent-color: var(--blue);
   appearance: auto;
   vertical-align: middle;
@@ -196,7 +213,7 @@
   margin-bottom: .8rem;
 }
 
-#yuma-lab button {
+#yuma-lab button, .economy-lab button {
   flex: 1;
   min-height: 2.2rem;
   border: 1px solid var(--rule);
@@ -204,6 +221,7 @@
   cursor: pointer;
 }
 
+.economy-lab button:is(:hover, :focus-visible),
 #yuma-lab button:is(:hover, :focus-visible, [aria-pressed="true"]) {
   background: #edf3ff;
   border-color: var(--blue);
