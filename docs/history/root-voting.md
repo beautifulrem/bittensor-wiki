@@ -12,6 +12,16 @@ dTAO 之前没有子网代币。质押最多的 64 个根网验证者对子网�
 
 2023 年 10 月开放时名额 12 个，10 月 10 日前提到 32。首笔注册锁定 1,000 TAO，之后每注册一次翻倍、再随时间回落；10 月 10 日前最低价设为 100 TAO。[^oct]
 
+<figure class="diagram objects sequence">
+  <strong>dTAO 之前，投票决定各子网拿多少</strong>
+  <div>
+    <span><i data-art="check" aria-hidden="true"></i><b>根网验证者</b>提交子网权重</span>
+    <span><i data-art="layers" aria-hidden="true"></i><b>Yuma 汇总</b>按质押加权</span>
+    <span><i data-art="tau" aria-hidden="true"></i><b>分配 TAO</b>直接付给参与者</span>
+  </div>
+  <figcaption>2023-10 至 2025-02 的旧机制。当时没有子网 alpha。</figcaption>
+</figure>
+
 ## 问题
 
 大验证者自己也开子网，或与子网主有关系，票投给谁没有约束。小子网要花时间游说少数几个验证者。质押者不满意只能换验证者，影响不到具体子网。

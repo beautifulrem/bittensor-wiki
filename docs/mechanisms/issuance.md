@@ -14,6 +14,21 @@ TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少
 | 第三次减半 | 18,375,000 | 0.125 | 900 | 约再过四年 |
 | 第四次减半 | 19,687,500 | 0.0625 | 450 | 约再过四年 |
 
+<figure class="diagram trend steps">
+  <strong>发行量到达门槛后的每块产量 · TAO</strong>
+  <div class="plot">
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H150V50H300V75H450V87.5H600V100H0Z" fill="currentColor" opacity=".09"/>
+      <path d="M0 0H150V50H300V75H450V87.5H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span style="left: 12.5%; --level: 0%"><b>1</b>起始</span>
+    <span style="left: 37.5%; --level: 50%"><b>0.5</b>1,050</span>
+    <span style="left: 62.5%; --level: 75%"><b>0.25</b>1,575</span>
+    <span style="left: 87.5%; --level: 87.5%"><b>0.125</b>1,837.5</span>
+  </div>
+  <figcaption>横轴按顺序列出累计发行量门槛，单位为万 TAO。每发完剩余额度的一半，单块产量就减半。</figcaption>
+</figure>
+
 ## 计算方法
 
 链取 `log2(1 / (1 − 发行量 / 21,000,000))` 的整数部分 n，单块发行为 `1 / 2^n` TAO。[^code] 发行量 11,864,428 时 n = 1，所以是 0.5。

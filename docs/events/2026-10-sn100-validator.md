@@ -9,6 +9,13 @@ SN100 Cortex 的子网主验证者从区块 9,246,399 前后起，超过 100 小
 
 链看到多个验证者意见一致，一切正常。实际上只有一个人在评测，其他人在抄。提交揭示挡不住这种抄法，它只隐藏当轮的新权重，抄上一轮的旧权重不受影响。
 
+<figure class="diagram tracks">
+  <strong>评测停摆时，旧权重仍在分配奖励</strong>
+  <div><i data-art="server" aria-hidden="true"></i><b>老矿工</b><span>旧权重有记录</span><span>继续获奖</span></div>
+  <div><i data-art="chip" aria-hidden="true"></i><b>新矿工</b><span>旧权重无记录</span><span>没有奖励</span></div>
+  <figcaption>据 2026-10-15 社群日报，其他验证者仍在提交相同的旧权重。</figcaption>
+</figure>
+
 ## 教训
 
 - **子网主**：给“超过 N 个 tempo 没有新权重”设报警。验证者进程要有自动重启和备用机。

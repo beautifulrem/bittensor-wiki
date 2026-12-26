@@ -34,6 +34,21 @@ alpha 做空于 2026 年 12 月 15 日 18:49 UTC 在主网开放，杠杆做多�
 
 担保系数在 25% 停留了约 16 小时，这段时间开多仓所需的抵押不到足额的四分之一。
 
+<figure class="diagram trend steps">
+  <strong>单个子网的可做空比例上限 · 主网</strong>
+  <div class="plot">
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 95H150V75H300V50H450V0H600V100H0Z" fill="currentColor" opacity=".09"/>
+      <path d="M0 95H150V75H300V50H450V0H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span style="left: 12.5%; --level: 95%"><b>1%</b>12-15</span>
+    <span style="left: 37.5%; --level: 75%"><b>5%</b>12-16</span>
+    <span style="left: 62.5%; --level: 50%"><b>10%</b>12-18</span>
+    <span style="left: 87.5%; --level: 0%"><b>20%</b>12-21</span>
+  </div>
+  <figcaption>2026 年 12 月主网。横向按调参次序排列，间隔不代表持续时间。</figcaption>
+</figure>
+
 ## 支持与反对
 
 支持者认为，没有做空时坏子网的价格只能靠持有人自己卖下来，做空让看空的人也能表达意见，尾部子网更快出清。

@@ -42,6 +42,13 @@ GPU 出租，发放第一。官网给机主提供收益计算器，加入前就�
 
 交易竞赛，用户买挑战资格，通过后拿奖金。公开账本列出每笔付款：2 月以来售出 82.5 万美元，付给 210 名交易者 148 万美元，通过率 16.1%。付出多于收入，差额来自排放。
 
+<figure class="diagram bars">
+  <strong>SN8 Vanta 的收款与奖金 · 万美元</strong>
+  <div><span>挑战资格销售</span><i style="--size: 55.743%" aria-hidden="true"></i><b>82.5</b></div>
+  <div><span>付给交易者</span><i style="--size: 100%" aria-hidden="true"></i><b>148</b></div>
+  <figcaption>据团队账本，2026 年 2 月至 12 月核对时，奖金比销售额多 65.5 万美元。</figcaption>
+</figure>
+
 最新提交的 CI 失败。
 
 **学到的**：账本能让外人自己得出结论，哪怕结论不好看。

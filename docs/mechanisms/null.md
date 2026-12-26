@@ -23,6 +23,13 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 - 从 Yuma 切过去不会自动扩容，要另设 `max_allowed_uids`。切回来要先把人数裁到 ⌊256 ÷ 机制数⌋ 以内，每笔交易最多裁 64 个。
 - 切换前要等未揭示的提交清空。
 
+<figure class="diagram tracks">
+  <strong>Null 的矿工预算怎么分</strong>
+  <div><i data-art="check" aria-hidden="true"></i><b>提交有效</b><span>用当选者权重</span><span>按权重分配</span></div>
+  <div><i data-art="files" aria-hidden="true"></i><b>没有有效权重</b><span>覆盖所有 UID</span><span>平均分配</span></div>
+  <figcaption>两种结果都只涉及矿工预算。验证者分红另按质押比例计算。</figcaption>
+</figure>
+
 ## 适合谁
 
 任务有唯一正确答案、评测一次成本很高、参与者很多的子网，用 Null 比较合适。区块 9,791,781 时有 11 个子网在用，例如 SN3 Teutonic 和 SN120 Affine，分别有 1,300 和 1,000 个 UID，两者都只有一个验证者在工作。

@@ -18,6 +18,17 @@
 | 2026-12-15 | v505（随运行时 506） | 去掉烧毁惩罚 | Etao 后子网主可自定拆分 |
 | 2026-12-18 | v509 参数启用 | 平滑价格先按资金成熟度打折 | 防止突击买入 |
 
+<figure class="diagram timeline">
+  <strong>子网之间分配 TAO 的主要依据</strong>
+  <div class="moments">
+    <span><b>2023-10</b>根网投票</span>
+    <span><b>2025-02</b>平滑价格</span>
+    <span><b>2025-11</b>净流入均值</span>
+    <span><b>2026-06</b>回到价格</span>
+  </div>
+  <figcaption>这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>
+</figure>
+
 ## v440 门槛前后
 
 官方发布页给的测算：[^v440]

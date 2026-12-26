@@ -6,6 +6,16 @@
 
 排放公式的更替见 [排放规则变迁](emission-rules.md)。这一页收其余被移除或停用的机制，每条写清停用时间和替代品。
 
+<figure class="diagram timeline">
+  <strong>2026 年子网内部拆分的变化</strong>
+  <div class="moments">
+    <span><b>10-19</b>允许自定比例</span>
+    <span><b>11-23</b>缩短调整间隔</span>
+    <span><b>12-15</b>取消矿工下限</span>
+  </div>
+  <figcaption>旧资料中的固定比例、每周调整和最低 33% 分别在不同日期失效。</figcaption>
+</figure>
+
 | 规则 | 有效期 | 替代品 |
 |---|---|---|
 | 单一网络，全体矿工答同一类题 | 2021 至 2023-04 | 子网 |

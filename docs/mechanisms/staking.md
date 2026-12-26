@@ -33,6 +33,13 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 钱包显示的仓位价值是数量乘以现价，不含滑点和费用。估算退出金额要用 `quote-unstake`。
 
+<figure class="diagram tracks">
+  <strong>同一笔质押的两种估值</strong>
+  <div><i data-art="files" aria-hidden="true"></i><b>账面估值</b><span>数量 × 现价</span><span>未计滑点</span></div>
+  <div><i data-art="pool" aria-hidden="true"></i><b>撤出报价</b><span>模拟兑换</span><span>含滑点和费用</span></div>
+  <figcaption>卖出金额相同，池子越浅，成交均价通常越偏离交易前的现价。</figcaption>
+</figure>
+
 ## MEV 防护
 
 交易在公开的交易池里等待时，别人能看到并抢在前面买。MEV 防护（v3.3.0 起，2025-12-09）让出块节点先收密文，排好顺序再解密，密钥用后量子算法 ML-KEM-768。`btcli` 的质押命令默认启用。

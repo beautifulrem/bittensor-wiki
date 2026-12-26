@@ -36,6 +36,13 @@
 
 这一估算假设 alpha 的卖出价与池子价格一致，实际会更低。第 60 名子网的池子只有约 500 TAO，持续卖出会明显压价。
 
+<figure class="diagram tracks">
+  <strong>按发放排第 48 名的子网，每天有两笔账</strong>
+  <div><i data-art="pool" aria-hidden="true"></i><b>进兑换池</b><span>约 11.8 TAO</span><span>增加池中储备</span></div>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>发给子网主</b><span>约 1,296 alpha</span><span>账面约 7 TAO</span></div>
+  <figcaption>2026-12-24 估算，按默认 18% 拆分。进池的 TAO 不计入子网主收入，卖出 alpha 还会有滑点。</figcaption>
+</figure>
+
 ## 作者的判断
 
 第 48 名的子网主账面收入够养一支小团队，但这个数字不能直接当预算。子网一天产出约 7,200 alpha，按现价在第 48 名约值 40 TAO，进池只有 11.8 TAO；在第 60 名约值 28 TAO，进池 3.7 TAO。差额要靠外部买盘接住，接不住价格就下跌，排名跟着下滑。预算应按能持续卖出的金额做，并留出排放归零时的余量。

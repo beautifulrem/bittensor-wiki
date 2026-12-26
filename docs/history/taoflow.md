@@ -30,6 +30,16 @@ dTAO 用平滑价格分配，早期高价的子网即使资金持续流出，也
 
 以上统计来自第三方报道和链上读数。[^src]
 
+<figure class="diagram proportion">
+  <strong>TaoFlow 时期的一次全网快照 · 子网数</strong>
+  <div class="segments" aria-hidden="true"><i style="flex: 77"></i><i style="flex: 51"></i></div>
+  <div class="legend">
+    <span>排放为零 <b>77</b></span>
+    <span>有排放 <b>51</b></span>
+  </div>
+  <figcaption>2026-05-31，区块 8,305,598。128 个子网中，约六成当时分不到 TAO。</figcaption>
+</figure>
+
 ## 替代者
 
 2026 年 6 月 23 日的 v421 回到平滑价格，同时加入烧毁惩罚，直接针对第二条。半年后，流量的想法以另一种形式回来：12 月启用的 [资金成熟度折扣](../mechanisms/subnet-share.md#第一步资金成熟度折扣) 用流入时间来打折，另有一个资金流门槛写好了但没开。

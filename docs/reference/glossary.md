@@ -5,6 +5,13 @@
 
 本 wiki 每个概念只用一个中文名。英文是代码和官方文档里的写法。
 
+<figure class="diagram tracks">
+  <strong>相同编号，所在范围不同</strong>
+  <div><i data-art="chip" aria-hidden="true"></i><b>子网甲</b><span>netuid 1</span><span>UID 7</span></div>
+  <div><i data-art="server" aria-hidden="true"></i><b>子网乙</b><span>netuid 2</span><span>UID 7</span></div>
+  <figcaption>编号示例。netuid 标识子网，UID 只在各自的子网内标识席位。</figcaption>
+</figure>
+
 | 用词 | 英文 | 意思 |
 |---|---|---|
 | 子网 | subnet | 一个独立的激励市场，有自己的任务和代币 |

@@ -25,6 +25,16 @@ T = 1 TAO、p = 75%、k = 1 时，销毁 0.25，锁定价值 0.75 的 alpha。�
 
 一个打算刷完就跑的人，要在被抓之前至少赚到 `max(T / (1 + k), (1 − p) × T)` 才不亏。k 越小，门槛越高。
 
+<figure class="diagram proportion">
+  <strong>注册费 1 TAO 的拆分示例</strong>
+  <div class="segments" aria-hidden="true"><i style="flex: 75"></i><i style="flex: 25"></i></div>
+  <div class="legend">
+    <span>锁为押金 <b>75%</b></span>
+    <span>直接销毁 <b>25%</b></span>
+  </div>
+  <figcaption>假设没有已有押金，p = 75%。锁住的是价值 0.75 TAO 的 alpha，释放速度另由 k 决定。</figcaption>
+</figure>
+
 ## 规则细节
 
 - k 在注册时记到个人名下，子网主以后改 k 影响不到已有押金。

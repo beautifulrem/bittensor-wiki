@@ -36,6 +36,13 @@
 
 子网刚开时根比例接近 1，几乎全是注资。alpha 越发越多，根比例下降，更多 TAO 变成买盘。一家研究机构统计，2026 年 6 月 1 日到 11 月 9 日链上买入合计 383,802 TAO，约占新发 TAO 的三分之二。[^oym] 现在多数子网 alpha 的买方里有协议自己。
 
+<figure class="diagram tracks">
+  <strong>子网分到的 TAO 去哪里</strong>
+  <div><i data-art="pool" aria-hidden="true"></i><b>配得上 alpha</b><span>按现价配对</span><span>一起注入池子</span></div>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>超出配额</b><span>市价买 alpha</span><span>协议持有</span></div>
+  <figcaption>两条路径可以在同一块内同时发生。根比例越低，可用于配对的 alpha 上限越低。</figcaption>
+</figure>
+
 ## 池税
 
 从 v508 起，每块从所有池子里按相同比例销毁 TAO 和 alpha。价格不变，池子变薄。代码上限是每年 50%，主网设为每年 18%，测试网为 0。[^tax]

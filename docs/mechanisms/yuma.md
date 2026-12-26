@@ -51,6 +51,14 @@ v446 起，开了 liquid alpha 的子网可以选择用上一轮、当前轮的�
 
 三个验证者质押 50、30、20，给矿工 A 的权重是 0.2、0.2、0.9。加权中位数是 0.2，第三个验证者的 0.9 被削成 0.2。A 的削平加权和是 0.2（还要在全体矿工之间归一化才是份额），第三个验证者对 A 的 bond 按惩罚折扣，下一轮分红变少。
 
+<figure class="diagram bars clipped">
+  <strong>矿工 A 的三份评分</strong>
+  <div><span>质押 50</span><i style="--size: 20%" aria-hidden="true"></i><b>0.2</b></div>
+  <div><span>质押 30</span><i style="--size: 20%" aria-hidden="true"></i><b>0.2</b></div>
+  <div><span>质押 20</span><i style="--size: 90%" aria-hidden="true"></i><b>0.9 → 0.2</b></div>
+  <figcaption>蓝色保留，斜纹部分被削去。前两位合计占 80% 质押，共识权重为 0.2。</figcaption>
+</figure>
+
 把质押换成 20、30、50，持 0.9 的人占一半，κ = 0.5 恰好满足，A 会拿到 0.9。质押分布比打分更能决定结果。
 
 [^doc]: 官方：[Yuma Consensus](https://www.bittensor.com/docs/internals/consensus)。

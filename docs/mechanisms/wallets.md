@@ -40,6 +40,16 @@
 
 可以给代理加公告延迟：交易先公布哈希，过了延迟才能执行，期间本人可以否决。`btcli proxy protect` 把这一套自动配好，默认延迟 36 小时，资金存进没有私钥的纯代理账户。
 
+<figure class="diagram objects sequence">
+  <strong>带公告延迟的代理操作</strong>
+  <div>
+    <span><i data-art="key" aria-hidden="true"></i><b>代理公告</b>登记操作摘要</span>
+    <span><i data-art="clock" aria-hidden="true"></i><b>等待期</b>本人可否决</span>
+    <span><i data-art="check" aria-hidden="true"></i><b>等待期结束</b>未否决才可执行</span>
+  </div>
+  <figcaption>延迟给账户主人留下核对和否决的时间。直接换 coldkey 的规则不同。</figcaption>
+</figure>
+
 2026 年 6 月披露的一个漏洞说明了过滤规则怎么写更安全：受限代理本来不能换 coldkey，新增的“公告换 coldkey”调用却忘了加进禁止名单。现在所有代理类型都用允许名单。[^m759]
 
 ## 换钥匙

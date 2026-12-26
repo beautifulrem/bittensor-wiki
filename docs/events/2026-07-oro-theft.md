@@ -26,6 +26,13 @@ ORO 团队称有“高度把握”认定攻击者是朝鲜背景的 Sapphire Sle
 - 验证者的钥匙在硬件钱包里，没有失窃，评分没有中断。
 - 子网所有权没有丢，团队随后换了 coldkey。
 
+<figure class="diagram tracks">
+  <strong>同一子网的两套密钥</strong>
+  <div><i data-art="key" aria-hidden="true"></i><b>子网主钱包</b><span>密钥失窃</span><span>持仓被卖出</span></div>
+  <div><i data-art="shield" aria-hidden="true"></i><b>验证者钱包</b><span>密钥未失窃</span><span>评分继续</span></div>
+  <figcaption>据 ORO 团队报告。损失集中在子网主钱包，子网所有权仍在。</figcaption>
+</figure>
+
 ## 为什么发现了还是没拦住
 
 卖出从开始到结束有 10 小时，团队在几分钟内就察觉，但没有能暂停该钱包的办法。alpha 的卖出立即成交，没有解锁期。如果子网主账户是多签，单个助记词不够用；日常机器只放带延迟的代理密钥，被盗时才有否决窗口。

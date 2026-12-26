@@ -57,6 +57,25 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 
 ## 全部版本
 
+<figure class="diagram months">
+  <strong>2026 年每月正式发布数</strong>
+  <div>
+    <span style="--n: 5"><b>5</b>1月</span>
+    <span style="--n: 4"><b>4</b>2月</span>
+    <span style="--n: 3"><b>3</b>3月</span>
+    <span style="--n: 1"><b>1</b>4月</span>
+    <span style="--n: 2"><b>2</b>5月</span>
+    <span style="--n: 9"><b>9</b>6月</span>
+    <span style="--n: 7"><b>7</b>7月</span>
+    <span style="--n: 9"><b>9</b>8月</span>
+    <span style="--n: 10"><b>10</b>9月</span>
+    <span style="--n: 11"><b>11</b>10月</span>
+    <span style="--n: 10"><b>10</b>11月</span>
+    <span style="--n: 12"><b>12</b>12月</span>
+  </div>
+  <figcaption>截至 12 月 22 日共 83 个。上半年 24 个，下半年截至该日 59 个。只计 GitHub 发布条目。</figcaption>
+</figure>
+
 | 月份 | 数量 | 版本（日） |
 |---|---:|---|
 | 2024-05 | 3 | v1.0.0（22）、v1.0.1（23）、v1.1.0-pre-release（29） |

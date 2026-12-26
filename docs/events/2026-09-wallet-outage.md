@@ -15,6 +15,13 @@
 
 根因在链端。运行时 456、457 构建时没有写入 metadata hash，`CheckMetadataHash` 返回 `CannotLookup`，带这项校验的签名全部被拒。[issue #3159](https://github.com/RaoFoundation/subtensor/issues/3159) 记录了对两个版本 wasm 的离线验证，维护者回复在 458 修复。
 
+<figure class="diagram tracks">
+  <strong>2026-09-14 升级期间的两种状态</strong>
+  <div><i data-art="layers" aria-hidden="true"></i><b>链上出块</b><span>v456、v457</span><span>持续出块</span></div>
+  <div><i data-art="key" aria-hidden="true"></i><b>受影响钱包</b><span>交易被拒</span><span>v458 恢复</span></div>
+  <figcaption>约 14:35 至 16:27 UTC。能看到新区块，不代表钱包能成功提交交易。</figcaption>
+</figure>
+
 ## 影响
 
 约两小时内无法买卖和撤出。价格如果在这段时间剧烈波动，持有人没有办法操作。

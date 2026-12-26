@@ -49,6 +49,16 @@
 
 ## 矿工
 
+<figure class="diagram objects sequence">
+  <strong>矿工注册前的一次核查</strong>
+  <div>
+    <span><i data-art="lens" aria-hidden="true"></i><b>看分配</b>谁拿到奖励</span>
+    <span><i data-art="clock" aria-hidden="true"></i><b>看频率</b>多久评一次</span>
+    <span><i data-art="chip" aria-hidden="true"></i><b>跑评测</b>本地验证成果</span>
+  </div>
+  <figcaption>结合 SN100 和 UID 淘汰规则。即使本地评测通过，也要留意首次评分能否赶上免疫期。</figcaption>
+</figure>
+
 - 注册前查三件事：外部地址有几个拿到钱，验证者最近何时更新，规则最近改过几次。（[角色](../start/roles.md#矿工)）
 - 免疫期短于评分周期的子网不要进。（[UID 注册](../mechanisms/uid-registration.md)）
 - 先在本地跑通评测，再付注册费。

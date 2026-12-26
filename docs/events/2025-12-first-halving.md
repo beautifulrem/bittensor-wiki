@@ -5,6 +5,13 @@
 
 2025 年 12 月 15 日 13:31:24 UTC，发行量越过 1,050 万，区块 7,103,975 是最后一个发 1 TAO 的块，下一块起每块 0.5。每天新增从 7,200 降到 3,600。
 
+<figure class="diagram bars">
+  <strong>首次减半前后 · TAO／天</strong>
+  <div><span>减半前</span><i style="--size: 100%" aria-hidden="true"></i><b>7,200</b></div>
+  <div><span>减半后</span><i style="--size: 50%" aria-hidden="true"></i><b>3,600</b></div>
+  <figcaption>2025-12-15，区块 7,103,976 起每块发 0.5 TAO。参与者的 alpha 发放量不随这次减半。</figcaption>
+</figure>
+
 ## 影响
 
 - 每个子网分到的 TAO 同时减半。发给矿工、验证者、子网主的 alpha 不变；注入池子的 alpha 上限在当时随 TAO 块发行一起减半（v3.3.1）。

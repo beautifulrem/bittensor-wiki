@@ -18,6 +18,14 @@
 
 2026 年 12 月有十个主网子网在跑两条机制。
 
+<figure class="diagram bars">
+  <strong>Yuma 的 UID 容量上限</strong>
+  <div><span>1 条机制</span><i style="--size: 100%" aria-hidden="true"></i><b>256</b></div>
+  <div><span>2 条机制</span><i style="--size: 50%" aria-hidden="true"></i><b>128</b></div>
+  <div><span>4 条机制</span><i style="--size: 25%" aria-hidden="true"></i><b>64</b></div>
+  <figcaption>同一子网的 UID 数乘以机制数不能超过 256。此图不适用于 Null。</figcaption>
+</figure>
+
 ## 容易踩的地方
 
 - 改机制数会把占比重置成平均分，改完要重新设一次。

@@ -37,6 +37,13 @@
 
 免疫期就是新矿工的跑道。如果子网评一次分要一天，而免疫期不到 17 小时，新人会在拿到第一个分数前被挤走。子网主改评分周期时应当同时改免疫期。
 
+<figure class="diagram bars">
+  <strong>新人能否等到第一次评分 · 小时</strong>
+  <div><span>默认免疫期</span><i style="--size: 69.583%" aria-hidden="true"></i><b>16.7</b></div>
+  <div><span>例中首次评分</span><i style="--size: 100%" aria-hidden="true"></i><b>24</b></div>
+  <figcaption>按注册后等满一天才评分举例。中间约 7.3 小时内，新人可能尚无分数却已失去保护。</figcaption>
+</figure>
+
 ## 一人多号
 
 链不限制同一个 coldkey 占多少席位。注册费低的子网容易被一个人用几十个 UID 占满。常见对策是调高 `min_burn`、开押金、在验证者代码里按成果去重。按 IP 或 coldkey 去重挡不住认真的人。实例见 [刷排放的手法史](../analysis/gaming.md)。

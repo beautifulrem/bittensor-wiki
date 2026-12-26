@@ -35,6 +35,13 @@
 
 若子网注销，篮子里那一份换成 TAO，仍归原来的份额持有人。
 
+<figure class="diagram tracks">
+  <strong>v602 的两条收益领取路径</strong>
+  <div><i data-art="pool" aria-hidden="true"></i><b>常规领取</b><span>按份额卖出</span><span>再存入根网</span></div>
+  <div><i data-art="tau" aria-hidden="true"></i><b>直接赎回</b><span>按份额卖出</span><span>进入自由余额</span></div>
+  <figcaption>两条路径都换回 TAO。撤回原有本金不会自动触发其中任何一条。</figcaption>
+</figure>
+
 ## 验证者怎么管篮子
 
 v461 起，改变成分的唯一办法是交易：`swap_basket` 卖出一种、买入另一种。每笔都受价格带、换手、流动性和集中度约束。主网 2026-09-21（v468）开放交易。

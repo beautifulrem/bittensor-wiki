@@ -1,6 +1,7 @@
 site_name: Bittensor 中文 Wiki
 extra_css:
   - assets/wiki.css
+  - assets/diagrams.css
 docs_dir: docs
 site_dir: site
 theme:

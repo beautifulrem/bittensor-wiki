@@ -12,6 +12,14 @@
 
 `MinerBurned` 是上一轮矿工奖励中被销毁或回收的比例。子网主把矿工奖励导向自己的 hotkey 就会触发。全烧的子网权重为零。如果所有子网的权重都变成零，公式退回到不打折的份额。
 
+<figure class="diagram bars">
+  <strong>旧规则下的剩余权重 · 归一化前</strong>
+  <div><span>不烧毁</span><i style="--size: 100%" aria-hidden="true"></i><b>100</b></div>
+  <div><span>烧毁一半</span><i style="--size: 50%" aria-hidden="true"></i><b>50</b></div>
+  <div><span>全部烧毁</span><i style="--size: 0%" aria-hidden="true"></i><b>0</b></div>
+  <figcaption>假设原权重为 100，其他子网仍有正权重。2026-12-15 起取消这一步。</figcaption>
+</figure>
+
 ## 来由
 
 TaoFlow 时期，烧掉矿工奖励成了普遍做法，2026 年 4 月过半子网烧 99% 以上。官方希望排放流向真正付钱给矿工的子网。

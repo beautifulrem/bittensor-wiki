@@ -16,6 +16,13 @@
 | 朝鲜背景组织攻击 ORO | 归因来自 ORO 团队。事件库转述了同一份报告 | 查独立取证或执法机构结论 | [ORO](../events/2026-07-oro-theft.md) |
 | 外部机构审计过核心协议 | v419 发布说明提到安全审计，未列审计方 | 查注明机构、范围和代码版本的审计报告 | [治理](../mechanisms/governance.md#安全披露) |
 
+<figure class="diagram tracks">
+  <strong>同一条线索中，证据能说明什么</strong>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>SN49 转移</b><span>链上可查金额</span><span>动机仍未知</span></div>
+  <div><i data-art="layers" aria-hidden="true"></i><b>出块名单</b><span>链上可查公钥</span><span>运营方待核实</span></div>
+  <figcaption>区块记录能确认操作或数量。推断谁在控制账户、为何操作，还需要独立证据。</figcaption>
+</figure>
+
 ## 待公布的日期
 
 [抵押 alpha 借 TAO](../mechanisms/lending.md#做多)的开放日期未查到。2026-12-26 复查时主网和测试网的 `IsLongingEnabled` 都关着。主网已开放的是杠杆做多。

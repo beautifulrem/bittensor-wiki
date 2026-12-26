@@ -26,6 +26,14 @@
 
 基金会公告没有给出损失总数。上面的三波金额取自起诉状，未经法院认定。
 
+<figure class="diagram bars">
+  <strong>起诉状所列三波盗取量 · TAO</strong>
+  <div><span>05-30</span><i style="--size: 3.183%" aria-hidden="true"></i><b>1,031</b></div>
+  <div><span>06-01</span><i style="--size: 87.569%" aria-hidden="true"></i><b>28,368</b></div>
+  <div><span>07-02</span><i style="--size: 100%" aria-hidden="true"></i><b>32,395</b></div>
+  <figcaption>2024 年，金额为起诉状中的约数。只看 7 月 2 日会漏掉前两波。法院未认定损失总额。</figcaption>
+</figure>
+
 ## 为什么能成功
 
 恶意包只改了 `wallet.py` 一个文件里的几个函数。包名、版本号都正常，版本号与仓库里即将发布的版本一致，用户没有理由怀疑。植入约一周后就开始盗取，最大的一批在 07-02，距植入 41 天，所以“装完没事”不能说明安全。

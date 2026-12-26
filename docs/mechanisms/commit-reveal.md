@@ -24,6 +24,16 @@ Yuma 奖励与多数一致的验证者。权重一公开，偷懒的验证者就
 
 142 个子网里有 101 个开着提交揭示（区块 9,786,220，链上统计）。
 
+<figure class="diagram objects sequence">
+  <strong>第 4 版提交揭示</strong>
+  <div>
+    <span><i data-art="lock" aria-hidden="true"></i><b>提交密文</b>验证者提交权重</span>
+    <span><i data-art="clock" aria-hidden="true"></i><b>等待目标轮次</b>Drand 公布随机数</span>
+    <span><i data-art="layers" aria-hidden="true"></i><b>链上揭示</b>自动采用权重</span>
+  </div>
+  <figcaption>默认延迟 1 个 tempo。验证者只需提交一次，不用再发交易揭示。</figcaption>
+</figure>
+
 ## 承诺
 
 `set_commitment` 让一个 hotkey 在链上留一小段数据，通常是成果的哈希和下载地址。矿工先承诺、后公开，可以证明先后次序，防止别人抢注。

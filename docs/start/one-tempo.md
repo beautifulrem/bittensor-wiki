@@ -6,6 +6,17 @@
 
 tempo 是子网结算一次的周期，默认 360 块，约 72 分钟。本页用一个虚构子网走完一轮，标出每一步由谁触发、在哪一页有细节。
 
+<figure class="diagram cycle">
+  <strong>一个默认结算周期</strong>
+  <div class="ticks" aria-hidden="true"></div>
+  <div class="moments">
+    <span><b>0 分钟</b>起点</span>
+    <span><b>36 分钟</b>180 块</span>
+    <span><b>72 分钟</b>360 块</span>
+  </div>
+  <figcaption>每格代表 10 块，按每块 12 秒计算。先累计待发奖励，周期结束时结算，排队可能让结算稍晚。</figcaption>
+</figure>
+
 ## 每个块都做的事
 
 1. 链按发行量算出本块新发多少 TAO，现在是 0.5。见 [发行与减半](../mechanisms/issuance.md)。

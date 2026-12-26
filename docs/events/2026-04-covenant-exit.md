@@ -41,6 +41,16 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 | 05-28 | 信念锁随运行时 411 上线，让持有人能看到并约束子网主的承诺 |
 | 06-22 | Steeves 公布 18 个月去中心化路线图 |
 
+<figure class="diagram timeline">
+  <strong>SN3 的三次变化</strong>
+  <div class="moments">
+    <span><b>04-09</b>原团队宣布退出</span>
+    <span><b>04-13</b>新机制开始运行</span>
+    <span><b>08-14</b>链上易主并改名</span>
+  </div>
+  <figcaption>2026 年。重启运营和变更链上所有权相隔约四个月。</figcaption>
+</figure>
+
 ## 教训
 
 - **持有人**：子网的价值大半在团队身上。团队走，代码、客户、模型权重都可能带走，代币留在原地。买之前看子网主锁了多少、锁多久。

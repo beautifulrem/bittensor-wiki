@@ -26,6 +26,13 @@ btcli evm balance -w <wallet>
 
 原生 TAO 有 9 位小数，EVM 侧用 18 位。合约把 `msg.value` 交给预编译前要除以 10⁹。预编译的金额参数以 rao 计。单位弄错会差十亿倍。
 
+<figure class="diagram tracks">
+  <strong>同一个 1 TAO 的两种整数表示</strong>
+  <div><i data-art="cube" aria-hidden="true"></i><b>EVM</b><span>18 位小数</span><span>10¹⁸ 个最小单位</span></div>
+  <div><i data-art="layers" aria-hidden="true"></i><b>原生链</b><span>9 位小数</span><span>10⁹ rao</span></div>
+  <figcaption>从 EVM 的最小单位换算到 rao，整数值要除以 10⁹。</figcaption>
+</figure>
+
 ## 预编译
 
 链上功能以固定地址的合约形式开放给 Solidity：

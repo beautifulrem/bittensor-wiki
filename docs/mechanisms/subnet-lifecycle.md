@@ -30,6 +30,20 @@
 
 整笔锁定金会进入新子网的兑换池，成为初始 TAO。它不退给子网主。唯一的例外是 2025-10-02（区块 6,573,966）之前注册的子网，注销时退还锁定金减去已得子网主收入后的余额。网上“锁定金可退”的说法来自更早的规则。
 
+<figure class="diagram trend">
+  <strong>注册后锁定金的回落 · TAO</strong>
+  <div class="plot">
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0L300 50L597 99.5L600 99.5V100H0Z" fill="currentColor" opacity=".09"/>
+      <path d="M0 0L300 50L597 99.5L600 99.5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span style="left: 0%; --level: 0%"><b>200</b>刚注册</span>
+    <span style="left: 50%; --level: 50%"><b>100</b>第 2 天</span>
+    <span style="left: 100%; --level: 99.5%"><b>1</b>第 4 天</span>
+  </div>
+  <figcaption>假设上次支付 100 TAO，之后无人注册。报价翻倍后线性回落，最低 1 TAO。主网还要间隔 1.5 天才能再注册。</figcaption>
+</figure>
+
 ## 注册时链上会建立什么
 
 - 一个 netuid，和归注册者所有的子网主 hotkey；

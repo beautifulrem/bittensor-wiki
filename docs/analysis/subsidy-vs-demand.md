@@ -16,6 +16,13 @@
 
 三行不能直接比较，时间、TAO 价格、统计对象都不同。[^src]
 
+<figure class="diagram bars">
+  <strong>2026 年 11 月的增发与收入 · 万美元</strong>
+  <div><span>增发</span><i style="--size: 100%" aria-hidden="true"></i><b>2,180</b></div>
+  <div><span>收入</span><i style="--size: 26.606%" aria-hidden="true"></i><b>580</b></div>
+  <figcaption>只取 Khala 同月口径。每统计到 1 美元收入，对应约 3.76 美元增发。</figcaption>
+</figure>
+
 收入数字几乎都来自团队自报或自有页面。以下几种情况都曾被计入：
 
 - 子网团队用自己的资金回购代币；

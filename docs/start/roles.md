@@ -14,6 +14,17 @@
 | 主要风险 | 被淘汰、规则改动、alpha 下跌 | 掉出许可名单会清空 bonds | 子网价格垫底被注销、被接管 | alpha 价格、滑点、子网注销 |
 | 怎么离场 | 停机即可，alpha 随时可换 | 同左；提名人随时可撤 | 可转让，注销时不退锁定金（约 2025 年 10 月以前注册的旧子网例外，可退一部分） | 无解锁期，立即到账 |
 
+<figure class="diagram objects">
+  <strong>四种角色的分工</strong>
+  <div>
+    <span><i data-art="pen" aria-hidden="true"></i><b>子网主</b>制定规则</span>
+    <span><i data-art="chip" aria-hidden="true"></i><b>矿工</b>交付成果</span>
+    <span><i data-art="check" aria-hidden="true"></i><b>验证者</b>评测并打分</span>
+    <span><i data-art="tau" aria-hidden="true"></i><b>质押者</b>选择质押对象</span>
+  </div>
+  <figcaption>同一人可以承担多种角色，例如一边提供算力，一边把 TAO 质押给验证者。</figcaption>
+</figure>
+
 ## 矿工
 
 矿工先在目标子网注册一个 hotkey，拿到一个 UID。默认每个子网有 256 个席位，满员后新注册者会挤掉排名最低且过了免疫期的人。新子网默认给新人 5,000 块（约 17 小时）保护，各子网可改。

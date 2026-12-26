@@ -37,6 +37,16 @@
 | `NetworkRateLimit` | 10,800 块 | 720 块 |
 | `StartCallDelay` | 0 | 0 |
 
+<figure class="diagram proportion">
+  <strong>主网子网名额 · 不含根网</strong>
+  <div class="segments" aria-hidden="true"><i style="flex: 143"></i><i style="flex: 17"></i></div>
+  <div class="legend">
+    <span>已用 <b>143</b></span>
+    <span>剩余 <b>17</b></span>
+  </div>
+  <figcaption>区块 9,790,995。总网络数 144 含根网，计算 160 个子网名额的使用量时要先减 1。</figcaption>
+</figure>
+
 ### 质押、验证与信念
 
 | 存储项 | 主网 | 测试网 |

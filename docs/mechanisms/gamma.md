@@ -16,6 +16,16 @@ Gamma 是子网可以接受的付款积分，以美元计价。买家烧掉价�
 
 服务商如果自己不持有 alpha，就没有直接的理由接受 Gamma。官方文档直说：花掉的 Gamma 在链上不付给服务方任何东西，价值归 alpha 持有人。子网要靠自己的规则把服务商的付出和收入接起来。
 
+<figure class="diagram objects sequence">
+  <strong>一次 Gamma 消费</strong>
+  <div>
+    <span><i data-art="alpha" aria-hidden="true"></i><b>销毁 alpha</b>计价 1 美元</span>
+    <span><i data-art="card" aria-hidden="true"></i><b>铸造积分</b>1 Gamma</span>
+    <span><i data-art="server" aria-hidden="true"></i><b>使用服务</b>积分随消费扣除</span>
+  </div>
+  <figcaption>按铸造时的协议计价举例。服务商提供服务，链不会把扣掉的积分转给服务商。</figcaption>
+</figure>
+
 ## 铸造
 
 ```text

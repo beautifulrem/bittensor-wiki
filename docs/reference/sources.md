@@ -16,6 +16,16 @@
 | 推断 | 作者根据以上得出 | 需要读者自行判断 |
 | 未核实 | 只有单一来源或互相矛盾 | 线索 |
 
+<figure class="diagram objects sequence">
+  <strong>从发布说明追到实际生效的规则</strong>
+  <div>
+    <span><i data-art="files" aria-hidden="true"></i><b>官方发布页</b>找版本和日期</span>
+    <span><i data-art="lens" aria-hidden="true"></i><b>对应源码</b>看计算规则</span>
+    <span><i data-art="layers" aria-hidden="true"></i><b>主网区块</b>核对启用状态</span>
+  </div>
+  <figcaption>发布日和生效日可能不同。要判断某一时点的状态，需要匹配当时部署的版本与区块。</figcaption>
+</figure>
+
 ## 官方来源
 
 - 源码：[RaoFoundation/subtensor](https://github.com/RaoFoundation/subtensor)。链、SDK、`btcli`、文档在同一个仓库。旧地址 `opentensor/subtensor` 会跳转。

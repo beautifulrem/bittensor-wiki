@@ -18,6 +18,16 @@
 
 质押数据来自 Grey Area Labs 和 Own Your Mind，矿工收入为链上统计。
 
+<figure class="diagram proportion">
+  <strong>全网质押集中度</strong>
+  <div class="segments" aria-hidden="true"><i style="flex: 54.9"></i><i style="flex: 45.1"></i></div>
+  <div class="legend">
+    <span>前五个 hotkey <b>54.9%</b></span>
+    <span>其余 hotkey <b>45.1%</b></span>
+  </div>
+  <figcaption>2026-11-08 的质押快照。这里按 hotkey 统计，无法直接推算背后有多少人。</figcaption>
+</figure>
+
 ## 官方怎么说
 
 Steeves 在 2026 年 6 月 22 日公开承认 Bittensor 还不是去中心化协议，并给出约 18 个月的路线图。官方文档计划转向 NPoS，注明日期只是估计。12 月他说 2027 年会给子网和验证者投票权。

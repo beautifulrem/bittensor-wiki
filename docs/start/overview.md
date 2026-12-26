@@ -33,6 +33,13 @@ Bittensor 把“谁做的工作有用”这件事交给一群带质押的评分�
 
 买家付的租金不经过这套流程，直接进子网团队的账。团队愿意的话，可以拿租金回购 alpha。租金和发币之间没有协议层面的联系，这一点是争论最多的地方，见 [补贴与真实需求](../analysis/subsidy-vs-demand.md)。
 
+<figure class="diagram tracks">
+  <strong>出租 GPU 时，租金和奖励分开走</strong>
+  <div><i data-art="card" aria-hidden="true"></i><b>买家</b><span>支付租金</span><span>子网团队收款</span></div>
+  <div><i data-art="check" aria-hidden="true"></i><b>验证者</b><span>提交评分</span><span>链向矿工发奖</span></div>
+  <figcaption>买家付给团队的租金不会自动流入链上奖励。</figcaption>
+</figure>
+
 ## 名字容易混的几组词
 
 - **验证者**有两种。给矿工打分的是子网验证者，任何人质押够了都能做；出块的是链上授权节点，名单由管理密钥决定。

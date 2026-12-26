@@ -29,6 +29,17 @@
 | 子网要继承 `bt.Synapse` 写通信 | SDK v11 没有这些类 | SDK v11 |
 | `StakeAdded` 数量可以直接用来转出 | 可能多 1 rao，用 “all” | |
 
+<figure class="diagram timeline">
+  <strong>用旧说法判断文章对应的时期</strong>
+  <div class="moments">
+    <span><b>2025-12</b>首次减半</span>
+    <span><b>2026-08</b>根网改用篮子</span>
+    <span><b>2026-10</b>拆分可调整</span>
+    <span><b>2026-11</b>名额扩到 160</span>
+  </div>
+  <figcaption>例子中每一处变化只影响相应的规则。读历史文章时要对照当时的版本。</figcaption>
+</figure>
+
 ## 不可靠的数字
 
 - 2025 年各家减半倒计时互相矛盾，见 [首次减半](../events/2025-12-first-halving.md)。

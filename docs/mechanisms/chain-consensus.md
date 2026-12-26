@@ -15,6 +15,16 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 
 2026-12-26，主网区块 9,805,343 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构。Own Your Mind 则称节点由 Opentensor Foundation 运行。[^nodes]
 
+<figure class="diagram objects sequence">
+  <strong>一个区块从产生到确定</strong>
+  <div>
+    <span><i data-art="clock" aria-hidden="true"></i><b>Aura 排班</b>分配出块时隙</span>
+    <span><i data-art="layers" aria-hidden="true"></i><b>授权节点</b>提出区块</span>
+    <span><i data-art="shield" aria-hidden="true"></i><b>GRANDPA</b>投票确定终局</span>
+  </div>
+  <figcaption>终局需要超过三分之二的投票权同意。矿工评分由另一套共识处理。</figcaption>
+</figure>
+
 ## 与子网共识的区别
 
 Yuma 决定矿工和验证者怎么分钱，不参与出块。一个子网里 51% 的质押可以操纵该子网的收入，但不能改写区块。反过来，掌握出块节点的人可以拒绝打包交易。

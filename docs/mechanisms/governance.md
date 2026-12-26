@@ -31,6 +31,17 @@
 
 从合并到主网生效可以很快。2026 年 12 月 9 日到 22 日的两周里打了 11 个版本标签。升级前没有固定的公示期。
 
+<figure class="diagram objects sequence">
+  <strong>同一份运行时代码如何上线</strong>
+  <div>
+    <span><i data-art="files" aria-hidden="true"></i><b>构建</b>生成 wasm</span>
+    <span><i data-art="server" aria-hidden="true"></i><b>开发网</b>自动部署</span>
+    <span><i data-art="check" aria-hidden="true"></i><b>测试网</b>人工批准</span>
+    <span><i data-art="layers" aria-hidden="true"></i><b>主网</b>提案获批生效</span>
+  </div>
+  <figcaption>发布页可能比主网升级更晚出现。记录生效时间要看链上升级事件。</figcaption>
+</figure>
+
 ## 管理密钥
 
 长期以来 sudo 是一个 2-of-3 多签。2026 年 12 月 21 日 21:02 UTC（区块 9,773,541）移交给一个新的 2-of-3 多签。三位签名人的公钥写在仓库里（[PR #3537](https://github.com/RaoFoundation/subtensor/pull/3537)），背后是哪些人没有公开。经过见 [事件页](../events/2026-12-sudo-handover.md)。

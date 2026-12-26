@@ -24,6 +24,16 @@
 | 46 | SN62 Ridges | 智能体代码竞赛 | 14 | 0.0060 | 38K |
 | 52 | SN1 Apex | 算法竞赛 | 8 | 0.0049 | 33K |
 
+<figure class="diagram bars">
+  <strong>发放排名前五的子网 · TAO／天</strong>
+  <div><span>Lium</span><i style="--size: 100%" aria-hidden="true"></i><b>458</b></div>
+  <div><span>Chutes</span><i style="--size: 56.55%" aria-hidden="true"></i><b>259</b></div>
+  <div><span>Targon</span><i style="--size: 48.253%" aria-hidden="true"></i><b>221</b></div>
+  <div><span>Affine</span><i style="--size: 42.795%" aria-hidden="true"></i><b>196</b></div>
+  <div><span>Vanta</span><i style="--size: 38.646%" aria-hidden="true"></i><b>177</b></div>
+  <figcaption>区块 9,786,638 的发放快照。柱长表示子网获得的发放量，不代表客户收入。</figcaption>
+</figure>
+
 ## 矿工奖励到了谁手里
 
 | 子网 | 有收入的 UID / coldkey | 头名占比 | 说明 |

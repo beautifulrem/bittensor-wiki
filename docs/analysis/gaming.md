@@ -34,6 +34,13 @@ SN105、SN107、SN55、SN61 的事例各只见于一家社群汇总站（1t1b �
 
 **操纵裁判**。伪造事件让裁判误判，见 [SN7 事件](../events/2026-10-sn7-collateral.md)。SN61 据报道有人冒充验证者查询矿工接口（一名矿工称自己的名次和分数因此被拿走）。
 
+<figure class="diagram tracks">
+  <strong>同样追逐奖励，计分的层级不同</strong>
+  <div><i data-art="tau" aria-hidden="true"></i><b>子网之间</b><span>争取更高份额</span><span>分到 TAO</span></div>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>子网内部</b><span>争取更高评分</span><span>分到 alpha</span></div>
+  <figcaption>核查异常时，先分清是子网总份额变了，还是内部排名变了。</figcaption>
+</figure>
+
 ## 哪些对策有效
 
 | 对策 | 有效范围 | 弱点 |

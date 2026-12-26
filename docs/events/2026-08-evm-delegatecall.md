@@ -32,6 +32,18 @@
 
 其中两份是同一种错误：新增了调用，忘了更新禁止名单。另一份是例外清单漏掉了一个同义调用。
 
+<figure class="diagram proportion">
+  <strong>2026 年公开的十份安全公告</strong>
+  <div class="segments" aria-hidden="true"><i style="flex: 1"></i><i style="flex: 2"></i><i style="flex: 3"></i><i style="flex: 4"></i></div>
+  <div class="legend">
+    <span>严重 <b>1</b></span>
+    <span>高 <b>2</b></span>
+    <span>中 <b>3</b></span>
+    <span>低 <b>4</b></span>
+  </div>
+  <figcaption>按本页公告等级统计。每个数字代表公告份数，无法据此推算实际受损人数。</figcaption>
+</figure>
+
 ## 教训
 
 - 权限控制用允许名单。禁止名单在每次加功能时都要记得更新，迟早会漏。

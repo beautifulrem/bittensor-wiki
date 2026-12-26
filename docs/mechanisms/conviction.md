@@ -23,6 +23,20 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 
 311,622 块约 43 天。锁 43 天得到约 63%，三个月约 88%。默认的衰减锁另有公式，因为锁定量本身在减少：新锁的信念值 43 天时约为初始锁量的 52%，约三个月时 56%，之后回落。锁在子网主 hotkey 上的，信念值立刻等于锁定量。
 
+<figure class="diagram trend">
+  <strong>永久锁的信念值 · 占初始锁定量</strong>
+  <div class="plot">
+    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100L30 90.125L60 81.225L90 73.204L120 65.975L150 59.46L180 53.589L210 48.297L240 43.528L270 39.229L286.667 37.027L300 35.355L330 31.864L360 28.717L390 25.882L420 23.326L450 21.022L480 18.946L510 17.075L540 15.389L570 13.87L600 12.5V100H0Z" fill="currentColor" opacity=".09"/>
+      <path d="M0 100L30 90.125L60 81.225L90 73.204L120 65.975L150 59.46L180 53.589L210 48.297L240 43.528L270 39.229L286.667 37.027L300 35.355L330 31.864L360 28.717L390 25.882L420 23.326L450 21.022L480 18.946L510 17.075L540 15.389L570 13.87L600 12.5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span style="left: 0%; --level: 100%"><b>0%</b>起点</span>
+    <span style="left: 47.778%; --level: 37.027%"><b>约 63%</b>43 天</span>
+    <span style="left: 100%; --level: 12.5%"><b>约 88%</b>90 天</span>
+  </div>
+  <figcaption>按文中公式，初始信念值为零，期间不追加。子网主 hotkey 的即时计入规则除外。</figcaption>
+</figure>
+
 ## 易主条件
 
 每个 epoch 后链检查一次，三条同时满足就换主：

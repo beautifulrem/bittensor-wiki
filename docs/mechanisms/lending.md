@@ -73,6 +73,13 @@
 
 v601 起，被 [信念锁](conviction.md) 锁住的 alpha 也能当杠杆做多的抵押品。
 
+<figure class="diagram tracks">
+  <strong>两种杠杆仓位的兑换方向</strong>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>做空开仓</b><span>卖出 alpha</span><span>锁定 TAO</span></div>
+  <div><i data-art="tau" aria-hidden="true"></i><b>杠杆做多</b><span>买入 alpha</span><span>锁定 alpha</span></div>
+  <figcaption>平仓时方向相反。杠杆做多借出的 TAO 当场买入 alpha，不能直接提走。</figcaption>
+</figure>
+
 ## 仓位数量
 
 每个 coldkey 在一个子网上，每种产品最多一个仓位。全部子网合计的上限在上线时是 32 个，v601 改为可调参数，默认并且最多 256 个。

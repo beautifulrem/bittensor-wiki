@@ -19,6 +19,16 @@
 
 越靠上的越适合 Yuma，也越容易让 Null 的单一验证者被外部监督。
 
+<figure class="diagram objects sequence">
+  <strong>怎样复核一次评分</strong>
+  <div>
+    <span><i data-art="files" aria-hidden="true"></i><b>取得原始输入</b>固定题目与版本</span>
+    <span><i data-art="chip" aria-hidden="true"></i><b>独立重算</b>运行评测程序</span>
+    <span><i data-art="check" aria-hidden="true"></i><b>对照分数</b>检查允许误差</span>
+  </div>
+  <figcaption>适用于能重算的任务。两人转发同一份结果，仍只有一次评测。</figcaption>
+</figure>
+
 ## 真有人独立验证吗
 
 抽查 2026 年 12 月的头部子网：
