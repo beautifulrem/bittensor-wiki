@@ -1,0 +1,108 @@
+# Teutonic 的两种训练比赛
+
+> **状态**：2026 年 6 至 8 月的整模比赛，12 月的 35B 协作训练<br>
+> **核对**：模型卡、固定版代码、公开轮次和主网区块 9,786,876，2026-12-26<br>
+> **相关**：[Templar](templar.md)、[Affine](affine.md)、[Null 共识](../mechanisms/null.md)
+
+两个矿工各自改进了同一个模型，能不能同时留下两人的成果？在 Teutonic-I 的比赛中，擂主位置只有一个。到 12 月的 35B 训练，验证端会尝试把两人的改动一起写进模型，再分别计算拿掉其中一份会损失多少。
+
+<figure class="diagram tracks">
+  <strong>同为 SN3，下一轮从哪里开始</strong>
+  <div><i data-art="layers" aria-hidden="true"></i><b>整模对决</b><span>两份模型同场测试</span><span>保留一份</span></div>
+  <div><i data-art="files" aria-hidden="true"></i><b>协作训练</b><span>多份改动试合并</span><span>复测后决定去留</span></div>
+  <figcaption>前者选下一任擂主，后者选一组更新与合并系数。两种比赛的奖励另算。</figcaption>
+</figure>
+
+## 整模对决
+
+Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决，换了 203 次擂主，占约 9.39%。项目使用“10B”这个名称，模型卡和权重元数据记录的是 8,602,037,248 个参数。[^model]
+
+### 平均成绩更好也可能落败
+
+矿工自行选择数据和训练办法，提交架构相同的模型检查点，也就是一套可以继续训练的完整参数。评测端给擂主和挑战者相同的序列，每条 2,048 个 token，逐条比较预测下一个 token 的交叉熵损失。[^duel]
+
+1. 每条算 `擂主损失 − 挑战者损失`。正数表示挑战者在这条上更好。
+2. 从这些差值中有放回地抽取同样多项，算一个均值，重复 10,000 次。这叫自助抽样，可以看平均优势对样本有多敏感。
+3. 取这些均值的 0.1% 分位数作为置信下界。按报告的默认规则，下界要**严格大于** 0.0015 才能换主。
+
+| 假设的一场比赛 | 平均优势 | 下界 | 结果 |
+|---|---:|---:|---|
+| 每条都领先 0.002 | 0.002 | 0.002 | 换主 |
+| 少数题领先很多，其余差异很小 | 0.003 | 0.001 | 保留擂主 |
+| 恰好卡线 | 0.004 | 0.0015 | 保留擂主 |
+
+表中的门槛用于解释判定。旧报告图 2 另记载 7 月 21 日从 0.0025 下调至 0.0015。这条日期只在报告的缓存版本中查到，原站旧报告已无法直接打开。[^archive]
+
+### 模型只有一个，领取奖励的可以有五个
+
+当时的奖励窗口覆盖现任和前四任擂主，只计仍在册的获胜者。若五席都符合条件，每席占 20%。失去擂主位置以后，仍可能领取一段时间的奖励。[^reward]
+
+项目另列出 11 项基准的等权平均，Teutonic-I 为 62.28%，Covenant-72B 为 57.55%。单看 HellaSwag，前者 79.42%，后者 80.61%。这些是项目方汇总的测试结果，各模型的评测条件未必相同。上面的换主判定不使用这张榜单。[^eval]
+
+## 35B 协作训练
+
+12 月的项目称为 Mechanism 1，训练一个约 350 亿参数、部分层会重复使用的模型。指南里的链上承诺参数是 `mecid=0, channel=1`。项目的赛道名称和链上机制编号要分开读。[^guide]
+
+矿工拿到共同的基础模型，在本地训练，再上传一份改动。二维参数用 LoRA 表示，即把一个大矩阵的改动写成两个小矩阵的乘积。一维参数和循环层参数另交增量。举例说，一个 4,096 × 4,096 的改动有 16,777,216 个位置。若用秩 16 的两块矩阵表示，只需 `4,096 × 16 + 16 × 4,096 = 131,072` 个数。这个 128 倍是单个矩阵的元素数之比，整个文件还有其他内容。
+
+### 先单独测，再放在一起测
+
+初筛时，若有 N 份合格文件，每次只给基础模型加上一份改动的 `1/N`，在同一批序列上测平均损失。损失没有下降就不能参加组合。入选以后还要区分两种数。[^solo]
+
+- **合并系数**决定这份更新有多大比例写入模型。
+- **边际增益**衡量合并模型拿掉这份更新后，损失会增加多少。计算时保持其他系数不动。
+
+### 第 58 轮和第 59 轮的分界
+
+项目 12 月 23 日切换了计分路径。下表取每轮 `normalized_weight` 最大的一项，未假定两轮是同一人。两轮各有 256 个评测单元、1,048,576 个 token，题目不同，不能直接比较两列损失的绝对值。[^epochs]
+
+| 项目 | 第 58 轮 | 第 59 轮 |
+|---|---:|---:|
+| 文件数 → 单测通过 → 合并 | 18 → 15 → 11 | 11 → 11 → 11 |
+| 全部组合的损失 | 2.328750 | 2.089966 |
+| 拿掉这份更新后的损失 | 2.333205 | 2.094183 |
+| 两者之差 | 0.004456 | 0.004217 |
+| 配对差值的标准误 | 0.000145 | 0.000410 |
+| 写入模型的系数 | 0.066667 | 0.075189 |
+| 单轮奖励权重 | 0.083317 | 0.084334 |
+
+**第 58 轮**用固定系数做比较。15 份通过单测，去掉一份后其余仍各乘 `1/15`。计分先减去两倍标准误，负值按零计。用文件中未四舍五入的数字算，`(0.00445578 − 2 × 0.00014496) / 0.05 ≈ 0.083317`。[^old]
+
+**第 59 轮**改为在限定时间内试不同的非负合并系数，逐项调整，目标是降低组合损失。这轮跑了 74 次评测，记录为 `converged=false`。算分直接用正的边际增益除以 0.05，结果为 `0.00421672 / 0.05 ≈ 0.084334`。文件仍有置信下界字段，若拿它计分就会算出 0.067952，和实际记录不符。[^new]
+
+这一轮 11 份更新的边际增益合计约 0.014529，整个组合相对原模型改善约 0.027667。每次拿掉一份的对照模型都不同，各份贡献不能简单相加来还原总改善。
+
+### 复测能否保住模型
+
+第 59 轮又换一批样本复测，原模型损失 2.189526，候选组合 2.165300，获准写入。若新样本上打平、变差或出现非有限值，保留原模型。公开实现分别记录矿工得分和是否合并，所以仅凭合并被跳过，判断不了本轮每个人的分数。[^gate]
+
+## 从第 60 轮追到链上
+
+单轮先把正增益除以尺度，合计达到 1 就按比例归一化，小于 1 则保留原值并另记余量。第 59 轮单轮权重之和约 0.290573。实际提交前还要跨 10 轮平均，缺席记零，再把正的平均值归一化。[^rolling]
+
+| 项目文件 | 覆盖轮次 | 滚动表条数 | 项目记录的提交情况 |
+|---|---|---:|---|
+| [第 59 轮](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0059/weights.json) | 50 至 59 | 18 | 未提交 |
+| [第 60 轮](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0060/weights.json) | 51 至 60 | 18 | 第 9,786,876 块提交 |
+
+2026-12-23 17:29:24 UTC，第 9,786,876 块可查到 SN3 的 `WeightsSet`。在前后两块比较，SN3 最大的 `LastUpdate` 从 9,786,180 变为 9,786,876。取当块更新的那一行，每项按 UID 对齐项目第 60 轮的 `rolling_weights.normalized_weights`。[^chain]
+
+例如最大的一项为 `0.2418926663 × 65,535 ≈ 15,852.44`，四舍五入得 15,852，链上也是 15,852。**18 项逐项相符，链上整数合计 65,535**。这次核对从公开表追到了链上投票。后面还要按[矿工预算](../mechanisms/emission-split.md)和 [Null 结算规则](../mechanisms/null.md)分配，所以单轮的 0.084334 不能解释为拿到了整个子网排放的 8.43%。
+
+## 来源
+
+旧比赛的成绩和 35B 评测记录由项目方提供。本文核对算术和权重写入，未重训模型或独立复跑评测。
+
+[^model]: 项目方：[比赛统计](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L13-L21)、[参数数目](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L21-L37)、[模型元数据](https://huggingface.co/api/models/dendriteholdings/Teutonic-I)。
+[^duel]: 项目方：[Teutonic-I 模型卡，训练方法](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L41-L55)、[模型卡的配对重抽样规则](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L45-L53)。
+[^archive]: 项目方：《Teutonic-I 10B》技术报告图 2 的检索缓存，单一来源。可直接核对的[项目博客](https://blog.teutonic.ai/)与模型卡列出默认门槛。
+[^reward]: 项目方：[五席窗口演示](https://blog.teutonic.ai/#rewards-title)。
+[^eval]: 项目方：[基准明细](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L57-L91)、[项目博客](https://blog.teutonic.ai/)。
+[^guide]: 项目方：[12 月 24 日版提交物与窗口](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/docs/llms.txt#L9-L56)、[默认设置](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/config.py#L78-L94)。
+[^solo]: 源码：[单项测试](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L1370-L1413)、[固定系数和置信下界](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/docs/llms.txt#L305-L361)。
+[^epochs]: 项目方：[第 58 轮](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0058/eval_results.json)、[第 59 轮](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0059/eval_results.json)。源码：[12 月 23 日切换提交](https://github.com/unarbos/teutonic/commit/a4410d23fbf26f438fe3a2f56560f59e072919d9)、[实际调用](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L3056-L3072)。
+[^old]: 项目方：[固定系数和置信下界](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/docs/llms.txt#L305-L361)，该说明与第 58 轮相符。
+[^new]: 源码：[非负系数搜索](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/protocol/direct_optimal_merge.py#L250-L274)、[时间预算](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/protocol/direct_optimal_merge.py#L408-L436)、[保留其余系数](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/protocol/direct_optimal_merge.py#L680-L706)、[边际增益与得分](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/protocol/direct_optimal_merge.py#L502-L530)。项目方：[第 59 轮的搜索状态](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0059/eval_results.json)。
+[^gate]: 源码：[新样本](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L3190-L3200)、[严格下降判断](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L188-L207)、[记录得分与跳过合并](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L3341-L3368)。项目方：[第 59 轮复测](https://pub-fbd87559ca60418a9c49e9fc1c66d7fc.r2.dev/published/epoch_0059/eval_results.json)。
+[^rolling]: 源码：[滚动计算](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/protocol/loo_lcb.py#L156-L207)、[提交分支](https://github.com/unarbos/teutonic/blob/9d27efdef09f06e95484d52bbec7d642436ef8dd/src/teutonic_m1/cli.py#L3543-L3601)。
+[^chain]: 链上：主网区块 9,786,875 和 9,786,876 的 `System.Events`、`SubtensorModule.LastUpdate[3]` 和 `SubtensorModule.Weights[3, 204]`，2026-12-26 复查。

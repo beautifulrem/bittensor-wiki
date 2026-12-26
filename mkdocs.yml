@@ -96,6 +96,9 @@ nav:
   - 子网:
       - 头部子网一览: subnets/overview.md
       - 个案笔记: subnets/cases.md
+      - Templar 与 Covenant-72B: subnets/templar.md
+      - Teutonic 的两种训练比赛: subnets/teutonic.md
+      - Affine 的训练与复评: subnets/affine.md
   - 教训: lessons/index.md
   - 参考:
       - 术语表: reference/glossary.md

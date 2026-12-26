@@ -47,7 +47,7 @@ v602　/　2026.12.26
 
 **分代读** [Yuma 1 与早期设计](history/yuma-1.md) [Yuma 2](mechanisms/yuma-2.md) [Yuma 3](mechanisms/yuma-3.md) [Liquid Alpha](mechanisms/liquid-alpha.md)
 
-**资金** [质押与兑换池](mechanisms/staking.md) [根网与篮子](mechanisms/root.md) [Gamma 服务积分](mechanisms/gamma.md) [做空与借贷](mechanisms/lending.md)
+**资金** [质押与兑换池](mechanisms/staking.md) [根网与篮子](mechanisms/root.md) [Gamma 服务积分](mechanisms/gamma.md) [做空与借贷](mechanisms/lending.md) [平仓与到期](mechanisms/lending-settlement.md)
 
 **席位与所有权** [子网生命周期](mechanisms/subnet-lifecycle.md) [UID 注册与淘汰](mechanisms/uid-registration.md) [注册押金](mechanisms/collateral.md) [信念锁与易主](mechanisms/conviction.md)
 
@@ -60,6 +60,8 @@ v602　/　2026.12.26
 **分析** [补贴与真实需求](analysis/subsidy-vs-demand.md) [谁控制这条链](analysis/decentralisation.md) [刷排放的手法史](analysis/gaming.md) [验证为什么难](analysis/verification.md) [护城河与退出](analysis/moat-and-exit.md) [新子网的账](analysis/new-subnet-economics.md)
 
 **子网** [头部子网一览](subnets/overview.md) [个案笔记](subnets/cases.md)
+
+**训练案例** [Templar](subnets/templar.md) [Teutonic](subnets/teutonic.md) [Affine](subnets/affine.md)
 
 **教训** [按角色汇总](lessons/index.md)
 

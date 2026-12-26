@@ -5,7 +5,7 @@
 
 2026 年 4 月 9 日，运营 SN3 Templar、Grail、Basilica 三个子网的 Covenant AI 宣布离开，创始人 Sam Dare 称 Bittensor 的治理是“decentralization theatre”。TAO 当天跌 15% 到 24%，相关子网代币最多跌约四成。
 
-一个月前，Covenant 刚宣布用 SN3 上至少 70 个节点训练出 72B 参数的 Covenant-72B，是当时网络最常被引用的技术成果。
+退出前一个月，团队发表 [Covenant-72B 训练报告](https://arxiv.org/html/2603.08163v2#S4.F5)。全程至少 70 个不同节点的更新被采用。平均每步有 24.4 个活跃节点，实际采用 16.9 个。训练分工和计算见 [Templar](../subnets/templar.md)。
 
 ## 双方说法
 
@@ -37,7 +37,7 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 | 日期 | 事件 |
 |---|---|
 | 04-10 | Steeves 发文否认 |
-| 04-13 | Const 用 Teutonic 机制重启 SN3；08-14 经 [信念锁](../mechanisms/conviction.md) 规则易主并改名 |
+| 04-13 | Const 用 [Teutonic](../subnets/teutonic.md) 机制重启 SN3；08-14 经 [信念锁](../mechanisms/conviction.md) 规则易主并改名 |
 | 05-28 | 信念锁随运行时 411 上线，让持有人能看到并约束子网主的承诺 |
 | 06-22 | Steeves 公布 18 个月去中心化路线图 |
 
