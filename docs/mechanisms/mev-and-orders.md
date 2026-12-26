@@ -118,6 +118,22 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 - **部分成交**：当且仅当订单开启 `partial_fills_enabled`、指定了 `relayer` 白名单且不涉及联动订单时，中继可传入 `partial_fill = Some(k)` 分批成交，链记录累计已成交量 `OrderStatus::PartiallyFilled(n)`。已进入 `PartiallyFilled(n)` 的订单在补齐尾量时，必须显式传入 `Some(amount − n)`，不能再传 `None`，以防重复扣款。[^lo-partial]
 - **到期**：若当前链上时间戳 `now_ms > order.expiry`，验证返回 `OrderExpired`，未成交部分自动失效。
 
+### 分三次成交，最后一次填多少
+
+设一张普通限价买单输入总额为 100 TAO，已指定中继、允许部分成交，没有关联订单。假设每次价格和资金检查都通过。表里用 TAO 表示输入额，实际字段按最小单位记录。[^fills]
+
+| 本次请求 | 成交前累计输入 | 还能用的输入 | 成功后的状态 |
+|---|---:|---:|---|
+| 成交 30 | 0 | 100 | 已成交 30，剩 70 |
+| 再成交 50 | 30 | 70 | 已成交 80，剩 20 |
+| 明确成交 20 | 80 | 20 | `Fulfilled`，订单完成 |
+
+第三笔若填 21，超过余量。若填 0，也不满足正数条件。若省去部分数量，含义是一次执行原始订单的全部金额，已有部分成交的订单不能这样收尾。这三种请求都会触发 `IncorrectPartialFillAmount`。第二笔即使成交价更好，买到了更多 alpha，也不会增加剩余的 20 TAO。
+
+最后还要查时间。订单到期字段按毫秒时间戳比较。执行时刻恰好等于截止值，仍通过这一项检查。晚 1 毫秒就会报 `OrderExpired`。先前已成交的 80 TAO 不会因为余下部分到期而撤销。这里的时钟与[按块计算的结算周期](../start/one-tempo.md)不同。
+
+[^fills]: 源码：[v602 截止时间、部分成交条件与余量校验](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1166-L1234)、[累计状态写法](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1333-L1352)、[买卖两侧的输入单位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1390-L1430)。
+
 ### v448 联动订单与止盈/止损互斥状态转换
 
 `v448`（2026-08-21）引入的 `OrderV2` 将联动订单设计为**基于单次消费产出记录（`LinkedOutputs`）的多腿组合**，而非在订单结构里单独存放“被取消的对手单 ID”。[^lo-linked]

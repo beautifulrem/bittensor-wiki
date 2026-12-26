@@ -97,6 +97,23 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 这一设计保证验证者在等待揭示期间不会被误判为长期不活跃，但也意味着单看链上的 `LastUpdate` 无法区分“仅入队但揭示时被丢弃”和“已成功写入新权重”。核实一次权重提交是否真正生效，必须同时核对入队事件 `TimelockedWeightsCommitted`、揭示成功事件 `TimelockedWeightsRevealed` 以及目标机制的 `Weights` 存储行。
 
+### 第 42 轮到了，为什么还没看到新票
+
+沿用第 40 轮提交、延迟 2 轮的例子。假设块 999 结束时，已记入的轮次为 41。块 1,000 原定结算，但本块能处理的子网名额已用完。假定下一块有名额，且需要的脉冲在块 1,000 之前就已到齐。[^schedule]
+
+| 块 | 调度看到的条件 | 自动揭示入口做什么 |
+|---|---|---|
+| 999 | 尚未到期，按第 41 轮看 | 目标为 39，第 40 批继续等 |
+| 1,000 | 已到期，排入延期集合 | 整个子网跳过，连第 40 批都没有取出 |
+| 1,001 | 到期且获分配名额 | 预读为 42，逐机制取第 40 批，随后进入结算 |
+| 1,002 | 假设上一块结算成功，本块仍处于第 42 轮 | 目标仍为 40，已成功揭示的条目不再重复写入 |
+
+这里有两个容易混淆的加一。读轮次的函数在发现本块应结算时，会在当前计数上预加 1。真正的结算在自动揭示之后，预读本身没有把计数写回。延期块直接跳过揭示，因此等到块 1,001 时也不会多前进一轮。
+
+如果两套机制共用这个 tempo，目标批次号都为 40，队列却各自存放。同一块中，第一套可以写入新票，第二套仍可能等待自己的脉冲。查不到某一行时，先查[是否轮到这个子网](../start/one-tempo.md#结算不会同时发生)，再查机制编号、目标批次和这一笔的揭示结果。
+
+[^schedule]: 源码：[v602 块内执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L20-L38)、[延期集合](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L520-L545)、[跳过延期子网](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L183-L195)、[轮次预读](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L1664-L1679)、[逐机制选批](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/reveal_commits.rs#L39-L89)。
+
 ## 成果承诺与频道费用（`pallets/commitments`）
 
 `pallets/commitments` 供矿工和子网参与者登记非权重元数据（模型哈希、Hugging Face 仓库、评测端点等），与权重提交揭示完全独立。
