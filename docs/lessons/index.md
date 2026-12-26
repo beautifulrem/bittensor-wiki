@@ -33,7 +33,7 @@
 
 ### 经济
 
-- 不要把计划押在某条排放公式上，两年里换了七次。（[排放规则变迁](../history/emission-rules.md)）
+- 排放先从价格改成流量，再改回价格。做预算时给规则变化留出余地。（[排放规则变迁](../history/emission-rules.md)）
 - 按开头几周可能零收入做预算。（[新子网的账](../analysis/new-subnet-economics.md)）
 - 子网满一年后，定期计算自己的接管成本。（[接管成本](../events/2026-08-takeover-cost.md)）
 - 代码、数据、客户合同留一份在平台之外。（[Covenant](../events/2026-04-covenant-exit.md)）
