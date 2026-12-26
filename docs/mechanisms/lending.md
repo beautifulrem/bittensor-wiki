@@ -51,6 +51,29 @@ v506 以根网比例估算质押收益，设 18% 下限。v508 起用实测年�
 
 对开仓时记有资金流的空头，持有人提前平仓还要按基础利率补足最短计息期。v509 已有这条规则。区块 9,805,628 的 `FlowShortMinHold` 为 50,400 块，持有 7,200 块时还差 43,200 块。若基础年利率为 8%，补息约 `500 × 8% × 43,200 / 2,628,000 = 0.658` TAO。[^early]
 
+### 扣息事件写着 84%，为什么实扣接近 56%
+
+先看一个时点。沿用开仓例子的 5,000 枚 alpha、保证金 1,505 TAO、卖出所得 495 TAO。持仓用于担保的总额是 `C + P = 2,000`，配套取出的 500 TAO 属于池子，不能再加一次。设子网按额度使用率调整后的年利率为 56%，上限 200%。以下慢价为假设值。[^stretch]
+
+| 做空慢价 | 债务估值 | 债务 ÷ 担保 | 该时点个人年利率 |
+|---|---:|---:|---:|
+| 0.20 | 1,000 | 0.5 | 56%，不因担保富余打折 |
+| 0.40 | 2,000 | 1 | 56% |
+| 0.60 | 3,000 | 1.5 | 56% × 1.5 = 84% |
+| 1.60 | 8,000 | 4 | 224% 超过上限，取 200% |
+
+再看一次扣息覆盖的整个区间。设期间没有其他结息，前后各 900 块，计息索引分别按 0.20 和 0.60 的慢价累计，担保量不变，忽略进位余数。链累计三组数，在结息时才对整段取上下限。把共同的本金和年化分母先提出来，剩下的量如下。[^windowmath]
+
+1. 子网利率累计为 `56% × 1,800 = 1,008`。
+2. 按债务比例放大的累计值为 `56% × (0.5 × 900 + 1.5 × 900) = 1,008`。
+3. 上限累计为 `200% × 1,800 = 3,600`。前两项取大，再与上限取小，仍是 1,008。
+4. 乘冻结的计息本金并除以全年块数，得到 `500 × 1,008 ÷ 2,628,000 ≈ 0.19178 TAO`。
+
+末块显示 84%，把它乘整个区间会算成 0.28767 TAO。把两段分别保底后再平均也会算成 70%，相当于改变了结息边界。核账要看上次结息以来的索引差、旧余数和实际可扣担保。提前平仓的未满期补息另按基础利率向上取整；若无法付清，调用报 `CloseInsolvent`。[^windowmath]
+
+[^stretch]: 源码：[v602 计息本金](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/types.rs#L191-L210)、[持仓分母和个人利率](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/types.rs#L239-L257)、[慢价缺失时回退现价](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L120-L124)。
+[^windowmath]: 源码：[三项累计与区间取界](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/math.rs#L457-L499)、[已付金额与事件利率分别计算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L382-L405)、[未满期补息](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1034-L1066)。
+
 ### 用根网质押担保
 
 v508 起可以用同一验证者名下的根网质押担保。担保中的 TAO 仍赚取根网分红，期间不能撤回。利息从这部分质押扣除并销毁，正常结清只动用缺口所需金额，其余解除担保。[^root]
