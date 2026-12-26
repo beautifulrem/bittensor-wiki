@@ -1,10 +1,10 @@
 # 信念锁与易主
 
 > **状态**：现行。锁定功能 2026-05-28 随运行时 411 上线，易主规则 2026-07-16 随 v432 上线，现行门槛 v447 起（2026-08-14）  
-> **核对**：v602 源码；主网参数读于区块 9,790,995  
+> **核对**：v602 源码；主网参数读于区块 9,805,628（2026-12-26）
 > **相关**：[接管成本之争](../events/2026-08-takeover-cost.md)、[Covenant 退出](../events/2026-04-covenant-exit.md)
 
-alpha 持有人可以把仓位锁住，换取**信念值**（conviction）。某个 hotkey 的信念值超过合格 alpha 的 18%，而且子网已满一年，它的主人就自动成为新的子网主。
+alpha 持有人可以把仓位锁住，换取**信念值**（conviction）。某个 hotkey 的信念值超过合格 alpha 的 18%，而且子网已满一年，链就会在结算时检查能否把所有权交给它的主人。
 
 这个功能在 Covenant 事件之后推出，针对的是子网主卖掉代币走人、持有人毫无办法的局面。
 
@@ -37,15 +37,54 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
   <figcaption>按文中公式，初始信念值为零，期间不追加。子网主 hotkey 的即时计入规则除外。</figcaption>
 </figure>
 
+### 衰减锁同时改变两个数
+
+假设锁 100 alpha，初始信念为 0，指向普通 hotkey。期间不追加，使用本页快照的解锁时间常数 934,866 块、成熟时间常数 311,622 块。前者是后者的三倍。把经过的块数记为 t，忽略取整。[^decay]
+
+```text
+剩余锁定量 = 100 × exp(−t / 934866)
+信念值 = 150 × [exp(−t / 934866) − exp(−t / 311622)]
+```
+
+| 经过时间 | 衰减锁还锁着 | 衰减锁信念值 | 永久锁还锁着 | 永久锁信念值 |
+|---|---:|---:|---:|---:|
+| 起点 | 100 | 0 | 100 | 0 |
+| 311,622 块 | 71.65 | 52.30 | 100 | 63.21 |
+| 623,244 块 | 51.34 | 56.71 | 100 | 86.47 |
+
+第二段时间里，锁住的数量还在下降，信念值却继续上升。长期看两项指数都趋近于零，所以衰减锁的信念值最终也会回落。这是**分数**和**剩余锁量**不能互相替代的原因。
+
+同一份质押还要扣除已占用的部分。假设持有 100 alpha，注册押金占 20，信念锁剩 50，没有其他占用，则最多还能追加 30。普通 hotkey 原有的信念保留，新加的 30 从零积累。指向现任子网主 hotkey 时，新增锁量直接计入信念。[^mass]
+
 ## 易主条件
 
-每个 epoch 后链检查一次，三条同时满足就换主：
+在一次成功结算中，链提取待分金额后、执行本轮评分与发放前检查。延期或跳过的轮次要等到实际处理时。先看三个条件：
 
 1. 子网注册满 2,629,800 块，一年。
 2. 信念值最高的那个 hotkey，单独超过合格 alpha 的 18%。合格 alpha = 池外总量 − 协议持有 − 已销毁。
-3. 该 hotkey 有真实的 coldkey 主人。
+3. 该 hotkey 有有效的 coldkey 主人，且与现任子网主不同。
 
 只算一个 hotkey 自己收到的信念。多人联合要把锁都指向同一个 hotkey。原子网主没有额外的否决权，防守办法是在自己的 hotkey 上锁够量。
+
+若胜者还没有 UID，链先尝试为它注册。成功后才改写子网主 hotkey 和 coldkey，发出 `SubnetOwnerChanged`。中途失败会撤销这次注册和换主。[^change]
+
+### 同一批锁，为什么一天内会有两种结果
+
+v411 已有锁定机制，但主流程里检查易主的调用当时还在注释中。v430 提案代码启用了调用，主网随 v432 执行。2026-08-14 的 v446 和 v447 又连续改了两个不同的条件。[^versions]
+
+假设子网已满一年，池外 1,000 alpha，协议持有 300、已销毁 200，合格量为 500。挑战者有 40 信念，现任有 30，无其他人。双方主人不同，挑战者已有 UID。
+
+| 规则 | 实际拿什么比较 | 是否易主 |
+|---|---|---|
+| v432、v445 | 总信念 70 与池外 1,000 的 10% 比 | 否，70 小于 100 |
+| v446 | 总信念 70 与合格 500 的 10% 比 | 是，70 达标，挑战者以 40 排第一 |
+| v447 至 v602 | 最高单个 hotkey 的 40 与合格 500 的 18% 比 | 否，须严格大于 90 |
+
+第二行中，现任的 30 也帮忙凑过了门槛。第三行只看第一名自己的信念。即使第一名恰好有 90，也不会换主。[^quorum]
+
+### 换主当轮的分成
+
+普通、无租约子网假设已经累积了 12 alpha 的子网主分成。链先把这个数记下来，再检查易主，真正分配时才读当前主人。如果这次换主成功，发放步骤读到的是新主人，12 枚都按新主人处理，不按任期天数切开。[^timing]
 
 ## 接管要花多少钱
 
@@ -57,7 +96,7 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 | v446 | 1,765 | 23 | 1 |
 | v447 | 3,915 | 5 | 21 |
 
-也就是说，2026 年 8 月仍有几个子网一千 TAO 以内就能拿下。价格和持仓变化后要重算。
+按该区块和官方测算假设，v447 一栏有 5 个子网低于 1,000 TAO。这是成本估算。买到 alpha 后还要积累信念，并承受价格、持仓和竞争者变化。
 
 ## 其他细节
 
@@ -73,9 +112,15 @@ btcli conviction list
 
 ## 有没有用
 
-第一例确认的易主发生在 SN3：2026-08-14（区块 8,843,504）链上发出 `SubnetOwnerChanged`，该子网随后以 Teutonic 的名字重新运行。[^sn3] 本 wiki 没有扫描其他子网的历史。对持有人来说，这条规则更常见的作用是让“子网主锁了多少”变成公开信息，持有人可以据此判断对方是否打算留下。
+一个能核对的例子是 SN3。2026-08-14（区块 8,843,504）链上发出 `SubnetOwnerChanged`，这次链上换主晚于 4 月的[团队接手和机制重启](../events/2026-04-covenant-exit.md#后续)。[^sn3] 本 wiki 没有扫描其他子网的历史。对持有人来说，这条规则更常见的作用是让“子网主锁了多少”变成公开信息，持有人可以据此判断对方是否打算留下。
 
 它拦不住子网主停更代码、关掉网站，也拦不住子网主出售未锁定的部分。
 
 [^sn3]: 链上事件；三方佐证：[Crucible Labs，2026-08-21](https://cruciblelabs.substack.com/p/a-model-a-vote-and-a-new-owner)。
 [^study]: 官方：[Conviction normalization](https://www.bittensor.com/releases/conviction-normalization)，2026-08-14。其余规则见 [Conviction locks 指南](https://www.bittensor.com/docs/guides/conviction) 与源码 [`lock.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs)。
+[^decay]: [源码，v602，`calculate_decayed_mass_and_conviction`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L293-L345)、[子网主例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L450-L474)。
+[^mass]: [源码，v602，`lock_stake_inner`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L905-L949)。
+[^change]: [源码，v602，执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L591-L645)、[易主提交与撤销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1491)。
+[^versions]: [源码，v411](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/run_coinbase.rs#L365-L373)、[v430](https://github.com/RaoFoundation/subtensor/blob/v430/pallets/subtensor/src/coinbase/run_coinbase.rs#L442-L451)、[v432 也保留了这一调用](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L443-L449)。
+[^quorum]: 源码：[v432](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/staking/lock.rs#L1160-L1185)、[v445](https://github.com/RaoFoundation/subtensor/blob/v445/pallets/subtensor/src/staking/lock.rs#L1165-L1190)、[v446](https://github.com/RaoFoundation/subtensor/blob/v446/pallets/subtensor/src/staking/lock.rs#L1167-L1196)、[v447](https://github.com/RaoFoundation/subtensor/blob/v447/pallets/subtensor/src/staking/lock.rs#L1180-L1221)、[v602](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1410-L1453)。
+[^timing]: [源码，v602，总调用顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L130-L136)、[暂存分成后检查易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L620-L638)、[发放时读取主人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L733-L768)。

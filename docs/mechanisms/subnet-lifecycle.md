@@ -4,7 +4,7 @@
 > **核对**：v602 源码；[参数速查](parameters.md)取自主网区块 9,805,628，测试网区块 8,743,980（2026-12-26）
 > **相关**：[新子网的账](../analysis/new-subnet-economics.md)、[信念锁与易主](conviction.md)、[官方文档与代码不一致处](../reference/docs-vs-code.md)
 
-任何人付一笔锁定金就能开子网。子网从注册那一刻起有 60 天免疫期，之后若名额已满，平滑价格最低的那个会被注销。
+开子网要区分三个时间点。申请入队时锁定报价，建网成功时开始算免疫期，启动后才开始积累发放。主网免疫期为 60 天。过期只意味着可能被替换，到期当天不会自动注销。
 
 | 参数 | 主网 | 测试网 |
 |---|---:|---:|
@@ -23,12 +23,13 @@
 每次注册后价格翻倍，再线性回落：
 
 ```text
-价格 = 2 × 上次价格 − 上次价格 × 经过块数 / 14,400      （不低于 1 TAO）
+每块降幅 = ⌊上次价格（rao）/ 14,400⌋
+报价 = max(最低价, 2 × 上次价格 − 每块降幅 × 经过块数)
 ```
 
-过 14,400 块（2 天）回到上次的价格，约 4 天落到下限。2026 年下半年最近 26 次注册付了 86 到 262 TAO。
+图中按连续值估算。实际先取每块降幅的整数部分。例如上次付了 100 TAO，每块降 `⌊100,000,000,000 ÷ 14,400⌋ = 6,944,444` rao。无人再注册时，过 14,400 块，报价是 100.0000064 TAO。若还没有上次注册块，起价不翻倍。2026 年 12 月 24 日前取样的 26 次注册，实际支付过 86 至 262 TAO。[^price]
 
-整笔锁定金会进入新子网的兑换池，成为初始 TAO。它不退给子网主。唯一的例外是 2025-10-02（区块 6,573,966）之前注册的子网，注销时退还锁定金减去已得子网主收入后的余额。网上“锁定金可退”的说法来自更早的规则。
+新注册的锁定金进入本子网的兑换池，成为初始 TAO。旧资料说的“注销时退款”只涉及特定时期注册的子网，见下文的两个区块分界。
 
 <figure class="diagram trend">
   <strong>注册后锁定金的回落 · TAO</strong>
@@ -49,9 +50,22 @@
 - 一个 netuid，和归注册者所有的子网主 hotkey；
 - 一个兑换池，TAO 侧等于锁定金，alpha 侧按全网子网价格的中位数配出，流通量为 0；
 - 一套默认参数，见 [参数速查](parameters.md)；
-- 根网验证者自动成为子网主 hotkey 的父节点。
+- 链尝试为子网主 hotkey 安排根网验证者作父节点。这一步失败也可能建网成功，不能把它当成已获委托的保证。[^added]
 
-名额已满时注册会触发一次注销。需要排队的，锁定金先由链托管。如果满员且所有子网都在免疫期，注册失败，报 `SubnetLimitReached`。
+### 编号还在清理时
+
+v3.2.8-320 的旧流程能在注册时直接复用被注销子网的编号。v602 把清理中的编号也算作占位。假设上限为 4，已经有 3 个子网和 1 个正在清理的编号。若无人排队，新申请等这个编号即可；若已有 1 人排队，这个编号已有人等，再来一人就需要另选可注销的子网。没有合格候选时返回 `SubnetLimitReached`。[^queue]
+
+以下用缩短的免疫期举例，主网参数见页首表格。
+
+| 区块 | 发生的事 | 哪个计时开始 |
+|---:|---|---|
+| 100 | 发出 `NetworkRegistrationQueued`，锁定金被托管，记下价格中位数 | 下一位申请人的报价已经更新 |
+| 110 | 建网成功，发出 `NetworkAdded` | 开始算假设的 20 块免疫期，报价不再翻倍 |
+| 118 | 主动启动，交易开启 | 首个发放块记为 119 |
+| 130 | 免疫结束 | 满员注册时可以成为候选，即使一直未启动也一样 |
+
+队首若仍缺名额，会继续等。若因其他错误建网失败，链尝试退款，退款成功才从队列撤销申请。[^process]
 
 ## 启动
 
@@ -59,18 +73,34 @@
 
 启动后头几周 TAO 收入可能接近零，取决于能否过价格门槛。原因在 [子网份额](subnet-share.md#第一步资金成熟度折扣)：锁定金也算未成熟资金，折扣要几周才消退。
 
+一个实际样本是 SN134。区块 9,805,628 读到它在 9,660,010 注册，首个发放块为 9,763,166。两者相隔 103,156 块，按每块 12 秒折算约 14.3 天。这段时间已用掉免疫期的约四分之一。仅凭这两个高度无法推断团队为什么等待。[^start]
+
 ## 注销
 
 触发条件有二：有人注册而名额已满；根权限主动移除。调低上限本身不会立即注销子网。候选是过了免疫期、平滑价格最低的子网，这里用的是没有打过资金折扣的价格。价格相同时，先注册的先走。
 
-清算过程：
+`NetworkRemoved` 表示已经从活跃名单移除。状态先到 `PendingDissolution`，轮到清理后进入 `Dissolving`。当块处理额度不够时，工作会延续到后面几个块。看到移除事件不代表持有人已收到清算款。[^dissolve]
 
 1. 池中的 TAO 按持有量分给持有人和链买下的 alpha；2026-06-04（区块 8,334,450）之后注册的子网，池内 alpha 也参与分母。属于链的那份回到链上。
 2. 持有人应得的 TAO 直接进 coldkey 余额。
 3. 注册押金、信念锁记录、Gamma、参数全部删除。
 4. netuid 可以被后来者使用，新主人与旧子网没有关系。
 
-持有人拿回的可能比注销前按市价算的多，也可能少，取决于池内外 alpha 的比例。清算分的是注销那一刻池里剩下的 TAO：在那之前别人卖出会取走一部分，剩下的人分到的数额随之改变（2026-06-04 之后注册的子网只会减少）。先卖还是等清算，要比较市价和“池中 TAO ÷ 参与分配的 alpha”，两条路都不保本。
+### 先看注册块，再算清算款
+
+| 判断的事 | 比较哪条线 | 恰好在分界块注册 |
+|---|---|---|
+| 旧子网主能否计退款 | 注册块严格早于 6,573,966 | 不计 |
+| 分配给持有人时，池内 alpha 是否计入分母 | 注册块严格晚于 8,334,450 | 不计入 |
+
+旧子网主的退款基数从锁定金扣去累计分成按清算价格折算的价值，最低为零。缺少累计分成记录时有旧算法回退。最终还要看尾差和可转余额。[^refund]
+
+假设没有待处理的借贷和篮子仓位，可分配池额为 120 TAO。普通持有人合计 80 alpha，甲有 10，协议另有 20，池内还有 50。比较两次假设的注册日期，清算时的储备完全相同。
+
+- 在区块 8,334,450 注册，甲分到 `120 × 10 ÷ (80 + 20) = 12` TAO。
+- 晚一块注册，甲分到 `120 × 10 ÷ (80 + 20 + 50) = 8` TAO。
+
+分界取决于注册日。实际要用结算时可分配的金额，不能直接把注销前行情页显示的市值按比例分掉。先卖出和等待清算也有不同的滑点与分母。[^pot]
 
 ## 子网主能做什么、不能做什么
 
@@ -107,4 +137,12 @@
 
 - 源码：[`subnets/subnet.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs)，[`coinbase/root.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs)，[`staking/remove_stake.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs)
 - 官方：[Subnets](https://www.bittensor.com/docs/guides/subnets)
-- 链上：`SubnetLimit`、`NetworkImmunityPeriod`、`NetworkLastLockCost`，2026-12-24
+- 链上：区块 9,805,628 的 `SubnetLimit`、`NetworkImmunityPeriod`、`NetworkLastLockCost`、`NetworkRegistrationStartBlock` 和 `TaoInRefundDeploymentBlock`。
+[^price]: 源码：[源码，v602，`get_network_lock_cost`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L303-L327)。
+[^added]: 源码：[父节点与建网事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L514-L539)。
+[^queue]: 源码：[源码，旧版直接复用](https://github.com/RaoFoundation/subtensor/blob/v3.2.8-320/pallets/subtensor/src/subnets/subnet.rs#L177-L186)、[v602，`do_register_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L260-L303)。
+[^process]: 源码：[源码，v602，入队](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L305-L337)、[队首处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L1183-L1235)、[建网计时与初始储备](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L419-L484)、[建网事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L534-L539)。
+[^start]: 源码：[源码，v602，`do_start_call`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L632-L660)、[`get_network_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L394-L425)。链上：`NetworkRegisteredAt`、`FirstEmissionBlockNumber`，netuid 134。
+[^dissolve]: 源码：[源码，v602，`do_dissolve_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L185-L212)、[`remove_data_for_dissolved_networks`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L726-L775)。
+[^refund]: 源码：[源码，v602，退款计算与实际可付上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L617-L692)、[分母分界](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L710-L753)。
+[^pot]: 源码：[源码，v602，累计实际仓位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L796-L815)、[按比例分配与尾差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L940-L1013)。

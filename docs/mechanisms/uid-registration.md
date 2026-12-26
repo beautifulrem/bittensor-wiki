@@ -1,10 +1,10 @@
 # UID 注册与淘汰
 
 > **状态**：现行  
-> **核对**：v602 与官方文档，2026-12-24  
+> **核对**：v602 与主网区块 9,805,628（2026-12-26）
 > **相关**：[注册押金](collateral.md)、[角色](../start/roles.md)、[刷排放的手法史](../analysis/gaming.md)
 
-矿工和验证者都要先付注册费，把一个 hotkey 登记到子网，换来一个 UID。子网满员后，每来一个新人就挤掉一个收入最低的旧人。
+一个 UID 是某个子网里的一个席位。矿工和验证者通常付费登记 hotkey，也有少数子网开放工作量证明注册。满员后先确定哪些人可以被替换，再比较他们的排放。
 
 | 参数 | 默认值 | 谁能改 |
 |---|---:|---|
@@ -24,16 +24,29 @@
 
 热门子网抢席位时价格跳得快，v500 起 `btcli` 的注册命令默认带 5% 的价格上限。
 
-个别子网开放工作量证明注册，不花 TAO 但要算力。多数子网关着。
+### 同一块里谁先成功
+
+假设本块报价已回落到 1 TAO，涨价倍数是 1.26，甲和乙都把注册限价设为 1.05。甲先成功后，乙执行时的完整报价已经涨到约 1.26，触发 `RegistrationPriceLimitExceeded`。即使乙有押金可以抵扣，也先检查完整报价，再算补款。[^price]
+
+工作量证明注册消耗算力，和付费注册争用同一批席位。两条路径分别调难度和价格。主网区块 9,805,628 读到 144 个非根子网都开放普通注册，另有 SN58、SN81 打开工作量证明注册。开关为真不表示当时有空位或本块仍有注册额度。[^pow]
 
 ## 淘汰规则
 
-1. 只看排放，不区分矿工和验证者，收入最低的先走。
-2. 免疫期内的人不参与，除非过了免疫期的 UID 不超过 10 个（`min_non_immune_uids`，子网主豁免的不算），这时淘汰免疫者中分数最低的。
-3. 收入相同，先注册的先走。
-4. 子网主的 hotkey 永久豁免。
+v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 `Emission`。判断顺序如下。[^sort]
 
-被淘汰只失去 UID。质押不动，押金留在 hotkey 名下，下次注册可以抵用。
+1. 排除子网主受保护的席位。多个候选按注册块和 UID 升序选，另保证已注册的子网主指定 hotkey 在豁免名单里。
+2. 按当前块减注册块分组。小于免疫期的是新席位，恰好等于时已经算老席位。
+3. 如果老席位数严格超过 `MinNonImmuneUids`，就在老席位里选；否则只能选新席位。指定组无人可选时可能报 `NoNeuronIdAvailable`。
+4. 在候选组中，排放最低者先走。相同则注册早的先走，再相同则 UID 小的先走。
+
+举例说，扣除子网主豁免后，老席位的最低排放是 0，新席位最低为 3。主网取样时所有非根子网的 `MinNonImmuneUids` 都是 10。
+
+| 老席位数 | 被替换的人 | 原因 |
+|---:|---|---|
+| 11 | 排放为 0 的老席位 | 替换后还能留 10 个老席位 |
+| 10 | 排放为 3 的新席位 | 先保留 10 个老席位 |
+
+新人的 UID 可以和旧人相同。链会清掉这个 UID 原来提交的权重和别人投给它的旧权重，旧人的质押不跟着编号走。核对一场比赛时，要同时看子网、UID、当时的 hotkey 和注册块。旧押金的处理见[重新注册](collateral.md#重新注册还要交多少)。[^replace]
 
 免疫期就是新矿工的跑道。如果子网评一次分要一天，而免疫期不到 17 小时，新人会在拿到第一个分数前被挤走。子网主改评分周期时应当同时改免疫期。
 
@@ -43,6 +56,18 @@
   <div><span>例中首次评分</span><i style="--size: 100%" aria-hidden="true"></i><b>24</b></div>
   <figcaption>按注册后等满一天才评分举例。中间约 7.3 小时内，新人可能尚无分数却已失去保护。</figcaption>
 </figure>
+
+### 根网席位
+
+根网没有矿工，不能按普通子网的矿工排放挑替换对象。假设它已满，最低的可替换质押为 5 TAO，其他条件都满足。
+
+| 版本 | 新人质押也是 5 TAO | 新人没有根网质押 |
+|---|---|---|
+| v440 | 要严格更多，同额不够 | 不够 |
+| v441 | 付注册费，不再比较这笔质押 | 付注册费也能进 |
+| v602 | 同额达标，还须付注册费 | 低于候选金额，无法替换 |
+
+v602 在根网未满时仍允许零质押进入。满员时只从免疫期已过的席位中挑最低质押，全部还在免疫期就不接受替换。上表的 5 TAO 是假设值，不能当成固定门槛。[^root]
 
 ## 一人多号
 
@@ -57,9 +82,15 @@ btcli query metagraph --netuid 1 --json                 # 谁在拿钱
 btcli tx burned-register --netuid 1 --dry-run -w <wallet>
 ```
 
-把 hotkey 注册到子网主名下没有意义，发给子网主关联 hotkey 的矿工奖励会被销毁或回收。
+假设子网主名下有三个已注册 hotkey，豁免名额为一。只有指定 hotkey 得到保护，但三者的矿工奖励都会被销毁或回收。另两个既可能被替换，也拿不到这笔矿工奖励。豁免名单和奖励扣除名单不相同。[^owner]
 
 ## 来源
 
 - 官方：[Mining](https://www.bittensor.com/docs/guides/mining)，[Registration burn](https://www.bittensor.com/docs/guides/mining/burn)
 - 源码：[`registration.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs)
+[^price]: [源码，v602，报价与抵扣](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L382-L397)、[限价预检](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L469-L499)、[`execute_registration`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L422-L452)。
+[^pow]: 链上：`NetworkPowRegistrationAllowed`、`NetworkRegistrationAllowed`。官方：[两种注册路径](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L129-L153)。
+[^sort]: [源码，旧版淘汰分](https://github.com/RaoFoundation/subtensor/blob/v3.2.8-320/pallets/subtensor/src/subnets/registration.rs#L476-L513)、[v602，豁免名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L575-L623)、[`get_neuron_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L627-L706)、[满员预检](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L340-L354)。
+[^replace]: [复用编号](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L232-L261)、[源码，v602，成员替换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs#L121-L166)、[`clear_neuron`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs#L27-L68)、[旧押金抵扣](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs#L227-L253)。
+[^root]: [v440 的严格比较](https://github.com/RaoFoundation/subtensor/blob/v440/pallets/subtensor/src/coinbase/root.rs#L127-L149)、[v441 的付费注册](https://github.com/RaoFoundation/subtensor/blob/v441/pallets/subtensor/src/coinbase/root.rs#L118-L149)、[v602 的满员判断](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L190-L224)、[源码，v602，`get_root_neuron_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L709-L741)。
+[^owner]: [源码，v602，豁免名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L597-L623)、[奖励名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L700-L731)、[奖励处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L771-L807)。
