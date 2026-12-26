@@ -18,7 +18,7 @@
 | 07-13 | 团队数分钟内发现，24 小时内切断远程连接、隔离扩展，并开始重装机器、轮换凭证 |
 | 07-21 | 公开完整报告 |
 
-团队以“高度把握”归因于朝鲜背景的 Sapphire Sleet。这是团队自己的判断，没有查到执法机构确认。
+ORO 团队称有“高度把握”认定攻击者是朝鲜背景的 Sapphire Sleet。[Lazarus.day 的摘要](https://lazarus.day/reports/oro-hack-post-mortem-the-sapphire-sleet-intrusion-O5OtH)沿用团队报告的判断。截至 2026-12-26，未查到独立调查确认这一归因。
 
 ## 影响
 

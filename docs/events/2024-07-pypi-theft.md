@@ -3,7 +3,7 @@
 > **证据**：基金会公告、第三方代码分析、媒体报道  
 > **相关**：[钱包、代理与后量子](../mechanisms/wallets.md)、[ORO 失窃](2026-07-oro-theft.md)
 
-攻击者拿到 PyPI 上传凭证，在官方发布前抢先上传了带窃取代码的 `bittensor` 6.12.2。用户只要用它做过一次需要 coldkey 的操作，解密后的私钥就会发到攻击者的服务器。最大的一批发生在 2024 年 7 月 2 日，约 32,000 TAO。按一起民事诉讼起诉状的指控（尚无判决），盗窃分三波：05-30 约 1,031、06-01 约 28,368、07-02 约 32,395 TAO，合计约 61,800 TAO、约 3,030 万美元。[^court]
+攻击者拿到 PyPI 上传凭证，在官方发布前抢先上传了带窃取代码的 `bittensor` 6.12.2。用户只要用它做过一次需要 coldkey 的操作，解密后的私钥就会发到攻击者的服务器。最大的一批发生在 2024 年 7 月 2 日，约 32,000 TAO。按一起民事诉讼起诉状的指控，盗窃分三波：05-30 约 1,031、06-01 约 28,368、07-02 约 32,395 TAO，合计约 61,800 TAO、约 3,030 万美元。[^court]
 
 ## 经过
 
@@ -24,7 +24,7 @@
 - 全网十天不能转账、质押、注册，没装过恶意包的人也一样。
 - 没有公开的追回记录。Manifold 称停掉 wTAO 桥拦下了约 1 万 TAO 的转出。
 
-损失金额来自媒体，基金会公告没有给出总数。
+基金会公告没有给出损失总数。上面的三波金额取自起诉状，未经法院认定。
 
 ## 为什么能成功
 
@@ -32,7 +32,9 @@
 
 ## 争议
 
-链能在 35 分钟内停下，减少了损失，也让人看到全部出块节点掌握在一家手里。支持者称其为应急能力，批评者称其为中心化的证据。两种说法描述的是同一个事实。
+从开始转走资金到限制交易约 35 分钟。支持者称其为应急能力，批评者称其为中心化的证据。响应速度本身不能证明[全部出块节点由谁运营](../mechanisms/chain-consensus.md)。
+
+2026 年 10 月 1 日，法院根据双方共同提交的撤诉协议结案，保留重新起诉的可能，取消原定庭期。法院没有认定前开发者是否参与盗窃。[^dismissal]
 
 ## 教训
 
@@ -47,3 +49,4 @@
 - 三方：[Manifold 时间线](https://www.manifold.inc/releases/bittensor-pypi-hack)、[代码分析](https://0xda.de/blog/2024/07/bittensor-security-incident-an-independent-analysis)、[The Block](https://www.theblock.co/post/303547/bittensor-exploit)、[CoinDesk](https://www.coindesk.com/tech/2024/07/03/bittensors-tao-slides-15-after-8m-wallet-drain-attack)
 
 [^court]: 法院文件：[JustM2J 诉 Brewer 等案 2025-11 裁定](https://www.govinfo.gov/content/pkg/USCOURTS-caed-2_25-cv-00380/pdf/USCOURTS-caed-2_25-cv-00380-3.pdf)，其中复述起诉状的金额与日期。
+[^dismissal]: 法院文件：[案卷 2:25-cv-00380，2026-10-01 结案令](https://www.courtlistener.com/docket/69582190/justm2j-llc-v-brewer/)，原文为 `dismissed without prejudice`。

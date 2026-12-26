@@ -13,10 +13,20 @@
 |---|---|---|
 | 排放 | 被暂停过 | “I do not have the ability to suspend emissions” |
 | 社群 | 管理权限被限制 | 承认暂时移除过删帖权限，后已恢复 |
-| 代币 | 对方大额卖出施压 | 否认施压 |
+| 代币 | 对方大额卖出施压 | [承认卖出三个子网的部分 alpha](https://x.com/const_reborn/status/2042508660723581079)，否认施压 |
 | 治理 | 三人多签受一人实际控制 | 6 月承认 Bittensor 还不是去中心化协议 |
 
-当时还没有专门的发放开关（05-28 的 v411 才加入）。链上抽查 04-05 至 04-11，三个子网的网络注册开关一直开着；SN3、SN39、SN81 的 TAO 排放在 04-10 前先后降到 0（SN39 在 04-08 已是 0），净资金流为负，这在 TaoFlow 规则下本来就会归零。多家媒体引用 taostats 数据称 Covenant 卖出了持有的 alpha。是谁在何时出于什么目的操作，外部没有共识。
+## 三次排放归零
+
+三次归零都符合当时的 [TaoFlow 规则](../history/taoflow.md)。按 v393 源码，用前一区块的流量均值和净流量重算，结果逐位吻合。三个子网的流量均值都在排放归零的同一块从正数降到零以下。[^flow]
+
+| 子网 | 时间（2026 年，UTC） | 归零区块 | 前一块 → 本块的 TAO 排放（rao） |
+|---|---|---:|---:|
+| SN39 | 04-08 15:03:00 | 7,924,104 | 9,102 → 0 |
+| SN3 | 04-09 23:04:00 | 7,933,708 | 274,201 → 0 |
+| SN81 | 04-09 23:06:12 | 7,933,719 | 966,552 → 0 |
+
+归零块和各自前一块的注册开关都开着，六个区块都未见 `Sudo` 或 `AdminUtils` 事件。专门的发放开关到 05-28 的 v411 才加入。多家媒体引用 taostats 数据称 Covenant 也卖出了持有的 alpha。上述读数无法排除其他时段的干预，也无法判断卖出者的动机。
 
 ## 跌幅为什么不一致
 
@@ -45,3 +55,5 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 - The Block：[退出报道](https://www.theblock.co/news/ecosystems/2026-04-09-covenant-ai-exits-bittensor-tao-396959)、[Steeves 否认](https://www.theblock.co/news/ecosystems/2026-04-10-bittensor-co-founder-denies-suspending-subnet-emissions-after-covenant-ai-exit-397028)
 - [Cointelegraph](https://cointelegraph.com/news/covenant-ai-leaves-bittensor-decentralization-tao-drops-18)、[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)、[CryptoBriefing](https://cryptobriefing.com/bittensor-decentralization-roadmap-18-months)
 - [arXiv 2603.08163](https://arxiv.org/abs/2603.08163)
+
+[^flow]: 链上：表中各块及前一块的 `SubnetTaoInEmission`、`SubnetTaoFlow`、`SubnetEmaTaoFlow`、`NetworkRegistrationAllowed` 和 `System.Events`。源码：v393 [流量更新和份额计算](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/coinbase/subnet_emissions.rs#L58-L219)，[截断值和更新系数](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/lib.rs#L1459-L1492)均用默认值，截断值为 0。

@@ -49,6 +49,8 @@
 | 抵押 alpha 借出 TAO | `open_long` | `lending borrow` | 关 | 关 |
 | 借 TAO 加杠杆买 alpha | `open_buy_long` | `lending long` | 开 | 关 |
 
+截至 [2026-12-26 复查](parameters.md)，主网仍只开放第二种。官方列出了[抵押借款的管理开关](https://www.bittensor.com/docs/tx/set-longing-enabled)，未查到开放日期。
+
 杠杆做多的过程：
 
 1. 开仓者锁住自己的 `A` 个 alpha。

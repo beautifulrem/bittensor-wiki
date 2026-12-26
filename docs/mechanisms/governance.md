@@ -48,7 +48,7 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 
 ## 安全披露
 
-漏洞通过 GitHub 安全公告披露。2026 年公开了十份，最严重的一份见 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。没有查到公开的第三方整体审计报告。2026-06-17 的发布说明（[v3.4.5-419](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.5-419)）提到修复了一次“近期安全审计”的发现，审计方和报告都没有公开。
+漏洞通过 GitHub 安全公告披露。2026 年公开了十份，最严重的一份见 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。2026-06-17 的 [v419 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.5-419)称修复了近期安全审计发现的代理权限、hotkey 更换和质押问题。说明没有列出审计方。截至 2026-12-26，未查到能确认外部机构审计过核心协议的公开报告。
 
 ## 怎么跟踪
 

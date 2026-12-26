@@ -13,7 +13,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 出块签名 | ML-DSA-44（2026-12-17 起） | 抗量子签名 |
 | 智能合约 | Frontier EVM，另有 WASM 合约 | 见 [EVM](evm.md) |
 
-授权节点 20 个（链上 `Aura.Authorities`，区块 9,791,397）。Blockworks 的披露文件称由 Rao Foundation 运行，Own Your Mind 写的是 Opentensor Foundation。[^nodes]
+2026-12-26，主网区块 9,805,343 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构。Own Your Mind 则称节点由 Opentensor Foundation 运行。[^nodes]
 
 ## 与子网共识的区别
 
@@ -60,6 +60,6 @@ docker compose up -d mainnet-lite
 
 - 官方：[Chain consensus](https://www.bittensor.com/docs/concepts/chain-consensus)，[Running a node](https://www.bittensor.com/docs/guides/running-a-node)，[Post-quantum security](https://www.bittensor.com/docs/guides/post-quantum)
 
-[^nodes]: 三方：[Blockworks 披露文件](https://blockworks.com/token-transparency/filing/bittensor)，[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12。官方文档只说“permissioned set”，没有写数量和运营方。
+[^nodes]: 三方：[Blockworks 2026-08-24 披露文件](https://blockworks.com/token-transparency/filing/bittensor/36fb9bbe-f1ed-481c-895d-51d4e00464fb)，[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12 查阅。官方共识文档没有写数量和运营方。
 [^votes]: 三方，单一来源：[Bittensor Daily 2026-12-19](http://www.1t1b.ai/2026-12-19)，社群消息整理。
 [^para]: 三方：[parachains.info](https://parachains.info/details/bittensor)，[Messari](https://messari.io/report/state-of-polkadot-q1-2023)。
