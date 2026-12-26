@@ -4,7 +4,9 @@
 > **核对**：v602，参数取自主网区块 9,805,628（2026-12-26），历史调查另注
 > **相关**：[UID 注册与淘汰](../mechanisms/uid-registration.md)、[质押与兑换池](../mechanisms/staking.md)、[按角色汇总的教训](../lessons/index.md)
 
-链上有四种常见身份：矿工、子网验证者、子网主、质押者。一个人可以同时担任几种。coldkey 管资金与所有权，hotkey 负责日常操作。持币人委托给已有验证者时，不需要再给自己注册一个矿工席位。
+链上有四种常见身份：矿工、子网验证者、子网主、质押者。一个人可以同时担任几种。读本页前建议先看 [概览](overview.md)，读完可结合 [小林的 1 TAO](one-tao.md) 核对一轮结算中的各方账本。
+
+每个参与者都会接触两把钥匙。`coldkey` 管资金与所有权，像锁在离线保险柜里的主钥匙，转账、增减质押、转让子网都要它签名；`hotkey` 负责日常操作，像挂在联网服务器上的工作证，用来报名占席位、提交评测权重或签发服务请求。联网服务器一旦失守，攻击者拿 `hotkey` 不能直接转走 `coldkey` 名下的 TAO，但可以提交废票耗尽验证者的历史评分记录（`bonds`），见 [账户、密钥与权限](../mechanisms/wallets.md)。持币人委托给已有验证者时，不需要再给自己注册一个矿工席位。
 
 | | 矿工 | 子网验证者 | 子网主 | 质押者 |
 |---|---|---|---|---|
@@ -54,6 +56,14 @@
 
 小验证者可以向大验证者要一个 childkey 委托，借用对方的质押权重。官方建议新子网主也走这条路：找一位有声誉的验证者为自己的子网运行验证。
 
+### 父子委托（childkey）怎样借权重、怎样分账
+
+假设某 Yuma 子网的普通许可门槛 `StakeThreshold` 为 1,000，新验证者小周名下只有 300 枚本子网 alpha（根网为 0），单独参选拿不到许可。大验证者老陈在同一子网有 1,600 枚 alpha（根网也为 0），将 50% 的比例委托给小周作为 childkey，小周设定 childkey 抽成为 10%（区块 9,805,628 主网跨冷钥协议销毁率 `CKBurn` 为 0）：
+
+1. **合并投票权重**：老陈留给自己的质押权重变为 `1,600 × (1 − 50%) = 800`；小周的质押权重变为 `300 + 1,600 × 50% = 1,100`，跨过 1,000 门槛，可以独立跑评测并提交权重。
+2. **反推分红归属**：假设本轮结算小周靠这套评测拿到了 110 枚 alpha 的验证者毛分红。链按两份权重的来源比例拆账：小周自有权重占 `300 / 1,100`，对应 30 枚归小周这边；借来的权重占 `800 / 1,100`，对应 80 枚原本归老陈那边。
+3. **两层抽成**：小周先从老陈那 80 枚里按 10% 扣走 8 枚 childkey 抽成（前提是双方不属于同一个 `coldkey`，同一 `coldkey` 下不扣这笔抽成），剩下 72 枚回到老陈名下，再按老陈自己的验证者抽成（`take`）在老陈与老陈的质押者之间分配；小周这边的 `30 + 8 = 38` 枚，则按小周自己的验证者抽成分给小周与小周的质押者。[^childkey]
+
 ## 子网主
 
 子网主拿到的是一个 netuid、一个初始兑换池和一组可调参数。规则、验证者代码、矿工文档、网站都要自己写。完整流程见 [子网生命周期](../mechanisms/subnet-lifecycle.md)，成本估算见 [新子网的账](../analysis/new-subnet-economics.md)。
@@ -74,7 +84,24 @@
 - **Gamma 服务商和买家**：用美元计价的积分买卖子网服务，见 [Gamma](../mechanisms/gamma.md)。
 - **授权出块节点**：名单由管理密钥决定，外人无法申请。
 
+## 自测练习
+
+<details>
+<summary>练习 1：质押者把 50 枚 alpha 质押给验证者乙。乙服务器宕机三天，掉出了子网验证者许可名单。质押者的 50 枚 alpha 本金会被链罚没吗？</summary>
+
+不会被罚没。Bittensor 没有针对质押本金的链上罚没（slashing）。乙停机并掉出许可名单后，本轮无法获得分红，结算写回时乙在该子网积累的历史 `bonds` 会被清零；质押者名下的 50 枚 alpha 份额仍在，只是期间没有新分红入账，且仍受该子网 alpha 市场价格波动的影响。
+
+</details>
+
+<details>
+<summary>练习 2：上文 childkey 算例中，若老陈把委托比例从 50% 降到 40%，其他数字不变，小周还能继续提交有效权重吗？</summary>
+
+不能。老陈委托 40% 时，小周借到的权重为 `1,600 × 40% = 640`，加上自有的 300 合计 940，低于普通 Yuma 验证者的质押权重门槛 1,000（除非小周恰好是该子网免检的子网主 UID）。小周失去许可后，下轮结算写回时其 `bonds` 也会被清空。
+
+</details>
+
 [^survey]: 链上：主网区块 9,786,638，详见[矿工激励的统计口径](../subnets/overview.md#全网情况)。
+[^childkey]: 源码：[v602 `split_parent_child_dividends`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L1125-L1250)、[`get_ck_burn`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L273-L277)。链上：主网区块 9,805,628，`SubtensorModule.CKBurn = 0`。
 [^validating]: 官方：[Validating](https://www.bittensor.com/docs/guides/validating)。
 [^balance]: 源码：[每机制的激励和事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L125-L142)、[合并金额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L923-L938)、[押金与入账](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L809-L841)。
 [^permit]: 源码：[v602 `get_stake_weights_for_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L408-L499)、[门槛和许可](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L745-L807)、[提交权重的许可检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L1551-L1558)。

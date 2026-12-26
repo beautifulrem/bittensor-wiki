@@ -19,6 +19,54 @@ export function swap(input: number, reserveIn: number, reserveOut: number, weigh
   return reserveOut * (1 - (reserveIn / (reserveIn + input)) ** (weightIn / (1 - weightIn)));
 }
 
+// 供应量驱动的减半档位，以及 Burn 与 Recycle 对两本账和下次减半间隔的影响。
+export function issuanceSchedule(
+  issuance: number,
+  dailyRemoved: number,
+  mode: "burn" | "recycle" = "burn",
+) {
+  const cap = 21_000_000;
+  if (issuance >= cap) {
+    return {
+      cap,
+      remainingShare: 0,
+      residual: Number.POSITIVE_INFINITY,
+      stage: null,
+      blockEmission: 0,
+      dailyGross: 0,
+      nextThreshold: cap,
+      gapToNext: 0,
+      dailyIssuanceAdvance: mode === "recycle" ? -dailyRemoved : 0,
+      dailyCirculatingNet: -dailyRemoved,
+      daysToNext: null,
+    };
+  }
+  const remaining = cap - issuance;
+  const remainingShare = remaining / cap;
+  const residual = Math.log2(cap / remaining);
+  const stage = Math.floor(residual);
+  const blockEmission = 1 / 2 ** stage;
+  const dailyGross = 7200 * blockEmission;
+  const nextThreshold = cap * (1 - 1 / 2 ** (stage + 1));
+  const gapToNext = nextThreshold - issuance;
+  const dailyIssuanceAdvance = mode === "burn" ? dailyGross : dailyGross - dailyRemoved;
+  const dailyCirculatingNet = dailyGross - dailyRemoved;
+  const daysToNext = dailyIssuanceAdvance > 0 ? gapToNext / dailyIssuanceAdvance : null;
+  return {
+    cap,
+    remainingShare,
+    residual,
+    stage,
+    blockEmission,
+    dailyGross,
+    nextThreshold,
+    gapToNext,
+    dailyIssuanceAdvance,
+    dailyCirculatingNet,
+    daysToNext,
+  };
+}
+
 // 一个结算周期。小林买入时付了 1 TAO，退出时假设池子等权，现价 0.1 TAO/alpha。
 export function withdraw(depth: number, take: number, chargeFee: boolean) {
   const initial = swap(1, 99, 1000, 0.5);

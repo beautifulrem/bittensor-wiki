@@ -1,10 +1,14 @@
+<script setup lang="ts">
+import IssuanceLab from "../.vitepress/theme/IssuanceLab.vue";
+</script>
+
 # 发行与减半
 
 > **状态**：现行  
 > **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
 > **相关**：[子网份额](subnet-share.md)、[首次减半](../events/2025-12-first-halving.md)、[补贴与真实需求](../analysis/subsidy-vs-demand.md)
 
-TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少由**已发行量**决定，与区块高度无关：发行量每越过剩余额度的一半，单块发行减半。
+TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少由**已发行量**决定，与区块高度无关：发行量每越过剩余额度的一半，单块发行减半。读本页前只需了解 [概览](../start/overview.md) 中的 TAO 与 alpha 区分；读完后可以回答：为什么减半日期会随链上移除规则漂移、销毁（Burn）与回收（Recycle）如何分别改动两本账、各子网的 alpha 为什么有自己独立的减半进度。
 
 | 阶段 | 发行量达到 | 每块 | 每天约 | 时间 |
 |---|---:|---:|---:|---|
@@ -29,9 +33,38 @@ TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少
   <figcaption>横轴按顺序列出累计发行量门槛，单位为万 TAO。每发完剩余额度的一半，单块产量就减半。</figcaption>
 </figure>
 
+## 为什么按发行量触发减半，不按区块高度
+
+比特币固定每 210,000 个区块减半一次，只要知道平均出块间隔就能推算大致年份。Bittensor 早期把席位注册费直接退回未发行额度（`Recycle`）：有人注册席位，已发总量就倒退一截，相当于把这些代币留给未来的区块重新铸出。为了让“重新铸出的代币”不挤占后续阶段的额度，协议把减半触发条件绑在累计发行计数 `SubtensorModule.TotalIssuance` 上，只有净发出的总量真正跨过 1,050 万、1,575 万等门槛时才减半。
+
+这套设计带来了两个直接后果：
+
+- 只要链上存在回收（`Recycle`），减半发生的具体区块高度无法事先写死，只能按当时的净增长速度动态逼近。
+- 一旦协议把移除模式切到销毁（`Burn`，主网自 v508 起默认如此），代币从流通余额中消失，却不再从减半计数中扣回，销毁从此只减少流通盘，不再推迟减半。
+
 ## 计算方法
 
-链取 `log2(1 / (1 − 发行量 / 21,000,000))` 的整数部分 n，单块发行为 `1 / 2^n` TAO。[^code] 发行计数约为 11,871,744 TAO 时 n = 1，所以是 0.5。
+链在每块开始铸币时读取 `SubtensorModule.TotalIssuance`，按 32 位小数定点数（`I96F32`）执行以下公式：[^code]
+
+```text
+n = floor( log2( 1 / (1 − S / 21,000,000) ) )
+单块发行量 = E₀ / 2^n
+```
+
+| 符号 | 含义与来源 | 单位与范围 | 计算意义 |
+|---|---|---|---|
+| `S` | `SubtensorModule.TotalIssuance`，子网模块的减半判定计数 | 代码内为整数 `rao`，`0 ≤ S < 2.1 × 10¹⁶`（即 2,100 万 TAO） | 度量历史上已占用的发行额度 |
+| `21,000,000` | 代码内写作 `2.0 × 10,500,000,000,000,000` rao，对应 `TotalSupply` | 整数 `rao` | 总发行上限；`S` 达到上限时函数直接返回 `0` |
+| `1 − S / 21,000,000` | 尚未发出的剩余额度占比 | 无量纲，`(0, 1]` | 每减半一次，剩余占比缩小到原来的 `1/2` |
+| `n` | 对数结果的向下取整（`floored_residual`） | 非负整数 `0, 1, 2, …` | 当前处于第几次减半档位 |
+| `E₀` | `DefaultBlockEmission`，初始单块产量 | `1,000,000,000 rao`（1 TAO） | 第 0 档的基准产量 |
+
+用普通计算器代入主网区块 9,805,628 的 `S = 11,871,744.058664507` TAO 逐步复算：
+
+1. 算已发占比：`11,871,744.058664507 / 21,000,000 ≈ 0.56532115`。
+2. 算剩余未发占比：`1 − 0.56532115 = 0.43467885`。
+3. 取倒数并求以 2 为底的对数：`1 / 0.43467885 ≈ 2.300549`，`log2(2.300549) = ln(2.300549) / ln(2) ≈ 1.201978`。
+4. 向下取整得 `n = 1`，单块发行量 `1 / 2¹ = 0.5 TAO`（`500,000,000 rao`）。
 
 存储项 `BlockEmission` 在主网仍显示 1 TAO。它是旧值，没有参与现在的计算，直接读它会得出错误的发行速度。[^chain]
 
@@ -69,6 +102,17 @@ TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少
 
 同名的两个数相差约 9,934.21 TAO。这个区块的历史差额恰好是零；若读别的区块，要按带符号的差额核算。见[用同一块数据对账](../reference/block-audit.md)。[^ledger]
 
+<details>
+<summary>协议单元测试如何验证“到顶后销毁也不会重新打开铸币空间”</summary>
+
+v602 的 [`tests/tao_removal.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/tao_removal.rs#L47-L151) 用三组断言锁死了两本账的边界行为：
+
+1. **回收模式同步下调两本账**（`recycle_mode_lowers_both_tis_and_counts`）：切到 `TaoRemovalMode::Recycle` 后从账户移除 `500 rao`，`Balances.TotalIssuance` 与 `SubtensorModule.TotalIssuance` 同时减 `500`，`TotalTaoRecycled` 记 `500`，恒等式 `Subtensor TI == Balances TI + TotalTaoBurned + IssuanceAccountingGap` 保持成立。
+2. **中途切换模式不污染历史累计**（`switch_flip_changes_subsequent_accounting`）：先在 `Burn` 下移除 `100 rao`，再切到 `Recycle` 移除 `50 rao`，最终 `TotalTaoBurned = 100`、`TotalTaoRecycled = 50`，`SubtensorModule.TotalIssuance` 只减少后一次的 `50 rao`。
+3. **满上限 2,100 万后销毁不能腾出新铸额度**（`mint_tao_caps_against_subtensor_ti_so_burns_do_not_open_headroom`）：测试先把 `SubtensorModule.TotalIssuance` 钉在 `MAX_TAO_ISSUANCE`（`2.1 × 10¹⁶ rao`），再在 `Burn` 模式下销毁 `1,000 rao`。此时 `Balances.TotalIssuance` 已低于 2,100 万，但由于 `mint_tao` 取 `max(SubtensorModule.TotalIssuance, Balances.TotalIssuance)` 与上限相减，调用 `mint_tao(1)` 返回的铸币额度仍严格为 `0`。
+
+</details>
+
 ## 为什么算不准减半日期
 
 有些 TAO 会从发行计数里扣掉，等于把钟往回拨。这类 TAO 叫 recycled。dTAO 之前的注册费这样处理。2025-02-13 起子网 UID 的注册费换进子网池（换得的 alpha 才被回收或销毁），不再减少 TAO 发行量；根网注册费按 `RemovalMode` 处理，现为 Burn。被 burned 的 TAO 则留在计数里，只是再也没人能用。
@@ -78,6 +122,12 @@ v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn�
 假设还差 2 TAO 到下次减半，期间没有其他变动，每块足额发 0.5 TAO。原本再发 4 块就到门槛。若此刻回收 1 TAO，差额变成 3，要发 6 块；若改为销毁 1 TAO，仍只要 4 块。两种方式都让余额减少，只有回收把减半日期往后推。[^remove]
 
 按 2026 年 9 月到 10 月的净发行速度推算，第二次减半落在 2030 年 1 月初；按每块足额 0.5 推算则是 2029 年 12 月初。[^grey]
+
+### 试算：改变移除量与记账模式
+
+先在心里预测：保持主网快照发行量不变，把“每日移除量”从 400 TAO 拉到 1,800 TAO，在现行 `Burn` 模式下距离第二次减半的天数会变吗？再切换到 `Recycle` 观察天数如何跳变。
+
+<IssuanceLab />
 
 ## alpha 的发行
 
@@ -91,7 +141,16 @@ TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触�
 
 ### 回收会改变下次计算的基数
 
-算 alpha 的减半档位，链加总池内、池外和已铸出但暂未参与定价的 alpha。假如一个子网本块给参与者铸 1 枚，另铸 0.25 枚配池，拆分时销毁 0.10、回收 0.05，忽略其他变动，发行计数净增 `1 + 0.25 − 0.05 = 1.20`。销毁的 0.10 仍在计数里。协议另外买走旧 alpha，只改变归属，不能再加一遍。[^count]
+算 alpha 的减半档位，链调用 `get_alpha_issuance(netuid)`，把三项相加：池内定价储备 `SubnetAlphaIn`、池外流通总量 `SubnetAlphaOut`，以及因权重触底暂存在水库里的 `BalancerAlphaReservoir`。假如一个子网本块给参与者铸 1 枚，另铸 0.25 枚配池，拆分时销毁 0.10、回收 0.05，忽略其他变动，发行计数净增 `1 + 0.25 − 0.05 = 1.20`。销毁的 0.10 仍在 `SubnetAlphaOut` 计数里。
+
+协议用多余 TAO 执行链上买入（`chain buy`）时，只是把池里的 `SubnetAlphaIn` 换出来记入协议持仓 `SubnetProtocolAlpha`（归在 `SubnetAlphaOut` 名下）。`SubnetAlphaIn` 减少多少，`SubnetAlphaOut` 就增加多少，两者之和不变，因此协议买入不会加快该子网的 alpha 减半。[^count]
+
+<details>
+<summary>练习：两个同日启动的子网，一个池深很小（大部分每块 TAO 走了协议买入），另一个全走了双边配池注资。哪个子网会先迎来首次 alpha 减半？</summary>
+
+全走双边配池注资的子网会先迎来首次 alpha 减半（假设两者的内部回收比例相同）。每个出块周期里，两个子网在减半前都为参与者铸造 1 枚 `alpha_out`；区别在于配池端：双边配池会额外新铸至多 1 枚 `alpha_in`（按根比例封顶），直接推高 `SubnetAlphaIn + SubnetAlphaOut`；而协议买入只是从池内买出已有 alpha 记入 `SubnetProtocolAlpha`，不新铸任何 alpha。因此配池注资越多的子网，累计 alpha 发行量越快触达 1,050 万枚门槛。
+
+</details>
 
 ## 最小单位
 

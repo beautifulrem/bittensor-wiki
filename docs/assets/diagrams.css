@@ -186,7 +186,7 @@
   cursor: pointer;
 }
 
-.economy-lab button, #yuma-lab > button {
+.economy-lab > button, #yuma-lab > button {
   padding: .45rem .9rem;
   margin-bottom: 1rem;
 }
@@ -207,8 +207,9 @@
   font-weight: bold;
 }
 
-#yuma-lab .presets {
+:is(#yuma-lab, .economy-lab) .presets {
   display: flex;
+  flex-wrap: wrap;
   gap: .5rem;
   margin-bottom: .8rem;
 }
@@ -221,8 +222,7 @@
   cursor: pointer;
 }
 
-.economy-lab button:is(:hover, :focus-visible),
-#yuma-lab button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+:is(#yuma-lab, .economy-lab) button:is(:hover, :focus-visible, [aria-pressed="true"]) {
   background: #edf3ff;
   border-color: var(--blue);
   color: var(--blue);

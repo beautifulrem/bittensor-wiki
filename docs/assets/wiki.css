@@ -50,13 +50,13 @@
   background: #edf3ff;
 }
 
-#yuma-lab :is(fieldset, .lab-round) {
+:is(#yuma-lab, .economy-lab) :is(fieldset, .lab-round) {
   display: grid;
   margin-top: 1rem;
   gap: .6rem;
 }
 
-#yuma-lab legend {
+:is(#yuma-lab, .economy-lab) legend {
   margin-bottom: .5rem;
 }
 

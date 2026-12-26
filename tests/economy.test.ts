@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allocate, swap, withdraw } from "../docs/.vitepress/theme/economy.ts";
+import { allocate, issuanceSchedule, swap, withdraw } from "../docs/.vitepress/theme/economy.ts";
 
 function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} ≠ ${expected}`);
@@ -37,4 +37,24 @@ test("个人份额分摊抽成后的奖励，池深影响成交而不改变现�
   close(paid.fee, (10.45 * 33) / 65535);
   close(paid.tao, (100 * (10.45 - paid.fee)) / (1010.45 - paid.fee));
   close(withdraw(100, 0.18, false).reward, 0.41);
+});
+
+test("供应门槛精确触发减半，Burn 不推迟减半而 Recycle 按净增量推迟", () => {
+  assert.equal(issuanceSchedule(0, 0).blockEmission, 1);
+  assert.equal(issuanceSchedule(10_499_999.5, 0).blockEmission, 1);
+  assert.equal(issuanceSchedule(10_500_000, 0).blockEmission, 0.5);
+  assert.equal(issuanceSchedule(15_749_999.5, 0).blockEmission, 0.5);
+  assert.equal(issuanceSchedule(15_750_000, 0).blockEmission, 0.25);
+  assert.equal(issuanceSchedule(18_375_000, 0).blockEmission, 0.125);
+  assert.equal(issuanceSchedule(21_000_000, 100).blockEmission, 0);
+
+  const burnZero = issuanceSchedule(11_871_744, 0, "burn");
+  const burnTaxed = issuanceSchedule(11_871_744, 400, "burn");
+  const recycleTaxed = issuanceSchedule(11_871_744, 400, "recycle");
+  close(burnZero.daysToNext!, 3_878_256 / 3_600);
+  close(burnTaxed.daysToNext!, burnZero.daysToNext!);
+  assert.equal(burnTaxed.dailyCirculatingNet, 3_200);
+  assert.equal(burnTaxed.dailyIssuanceAdvance, 3_600);
+  close(recycleTaxed.daysToNext!, 3_878_256 / 3_200);
+  assert.equal(issuanceSchedule(11_871_744, 3_600, "recycle").daysToNext, null);
 });
