@@ -1,0 +1,26 @@
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="主导航">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/lucide/menu.svg" %}
+      <span class="md-visually-hidden">打开导航</span>
+    </label>
+    <a class="wiki-brand" href="{{ nav.homepage.url | url }}#top" data-md-component="logo">
+      <img src="{{ config.theme.logo | url }}" width="30" height="30" alt="">
+      {{ config.site_name }}
+    </a>
+    <div class="wiki-links">
+      {% for item in nav.items if item.title in ["首页", "入门", "现行机制", "事件", "分析"] %}
+        {% set target = item.children | first if item.children else item %}
+        <a href="{{ target.url | url }}{% if item.title == '首页' %}#top{% endif %}"{% if item.active %} aria-current="location"{% endif %}>
+          {{ "机制" if item.title == "现行机制" else item.title }}
+        </a>
+      {% endfor %}
+      <a href="{{ nav.homepage.url | url }}#全部页面">全部目录</a>
+    </div>
+    <label class="md-header__button md-icon" for="__search">
+      {% include ".icons/lucide/search.svg" %}
+      <span class="md-visually-hidden">搜索文档</span>
+    </label>
+    {% include "partials/search.html" %}
+  </nav>
+</header>

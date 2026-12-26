@@ -1,11 +1,16 @@
-site_name: Bittensor 中文 wiki
+site_name: Bittensor 中文 Wiki
+extra_css:
+  - assets/wiki.css
 docs_dir: docs
 site_dir: site
 theme:
   name: material
   language: zh
+  custom_dir: overrides
+  font: false
+  logo: assets/tau.svg
+  favicon: assets/tau.svg
   features:
-    - navigation.sections
     - navigation.top
     - search.highlight
     - content.code.copy
@@ -15,6 +20,7 @@ markdown_extensions:
   - footnotes
   - tables
   - attr_list
+  - md_in_html
   - pymdownx.superfences
   - toc:
       permalink: true

@@ -6,6 +6,13 @@
 
 每个子网有一种自己的代币，统称 **alpha**，和一个 TAO/alpha 兑换池。质押到子网就是用 TAO 向池子买 alpha，撤出就是卖回去。池子只有链在注资，个人不能提供流动性。这套结构由 2025 年 2 月 13 日的 dTAO 升级引入，起始区块 4,920,351。
 
+<figure markdown="1">
+<div class="wiki-pool" markdown="span">
+![质押时用 TAO 换取子网 alpha，撤出时用 alpha 换回 TAO](../assets/pool.webp){width="1942" height="809"}<span>质押</span><strong>兑换池</strong><span>撤出</span>
+</div>
+<figcaption>质押时用 TAO 换 alpha，撤出时换回 TAO。两次兑换的价格可能不同。</figcaption>
+</figure>
+
 ## 池子里有什么
 
 | 存储项 | 含义 |
