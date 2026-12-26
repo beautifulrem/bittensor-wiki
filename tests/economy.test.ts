@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allocate, issuanceSchedule, swap, withdraw } from "../docs/.vitepress/theme/economy.ts";
+import {
+  allocate,
+  issuanceSchedule,
+  simulatePool,
+  swap,
+  updateBalancerWeights,
+  withdraw,
+} from "../docs/.vitepress/theme/economy.ts";
 
 function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} ≠ ${expected}`);
@@ -70,4 +77,48 @@ test("供应门槛精确触发减半，Burn 不推迟减半而 Recycle 按净增
   assert.equal(burnTaxed.dailyIssuanceAdvance, 3_600);
   close(recycleTaxed.daysToNext!, 3_878_256 / 3_200);
   assert.equal(issuanceSchedule(11_871_744, 3_600, "recycle").daysToNext, null);
+});
+
+test("协议双边注资更新权重后边际现价不变，池税不改现价但扩大滑点", () => {
+  for (const [dt, da] of [
+    [0, 100],
+    [50, 0],
+    [12.34, 243.27],
+  ]) {
+    const beforePrice = (1000 / 4000) * (0.6 / 0.4);
+    const { nextTaoWeight, nextAlphaWeight, inBounds } = updateBalancerWeights(
+      1000,
+      4000,
+      0.4,
+      dt,
+      da,
+    );
+    assert.ok(inBounds);
+    const afterPrice = ((1000 + dt) / (4000 + da)) * (nextAlphaWeight / nextTaoWeight);
+    close(afterPrice, beforePrice);
+  }
+
+  const fresh = simulatePool({
+    taoReserve: 100,
+    alphaReserve: 1000,
+    taoWeight: 0.5,
+    direction: "sell",
+    amountIn: 100,
+    chargeFee: false,
+    afterYearTax: false,
+  });
+  const taxed = simulatePool({
+    taoReserve: 100,
+    alphaReserve: 1000,
+    taoWeight: 0.5,
+    direction: "sell",
+    amountIn: 100,
+    chargeFee: false,
+    afterYearTax: true,
+  });
+  close(fresh.spotBefore, taxed.spotBefore);
+  assert.ok(taxed.amountOut < fresh.amountOut);
+  assert.ok(taxed.slippage > fresh.slippage);
+  close(fresh.paperMarketCap, 200);
+  close(fresh.extractableTao, (100 * 2000) / 3000);
 });

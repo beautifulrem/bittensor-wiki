@@ -1,10 +1,14 @@
+<script setup lang="ts">
+import PoolLab from "../.vitepress/theme/PoolLab.vue";
+</script>
+
 # alpha 与兑换池
 
 > **状态**：现行  
 > **核对**：v602 源码与主网区块 9,805,628（2026-12-26）
 > **相关**：[质押与兑换池](staking.md)、[子网份额](subnet-share.md)、[dTAO 之前](../history/root-voting.md)
 
-每个子网有一种自己的代币，统称 **alpha**，和一个 TAO/alpha 兑换池。质押到子网就是用 TAO 向池子买 alpha，撤出就是卖回去。池子只有链在注资，个人不能提供流动性。这套结构由 2025 年 2 月 13 日的 dTAO 升级引入，起始区块 4,920,351。
+每个子网有一种自己的代币，统称 **alpha**，和一个 TAO/alpha 兑换池。质押到子网就是用 TAO 向池子买 alpha，撤出就是卖回去。池子只有链在注资，个人不能提供流动性。这套结构由 2025 年 2 月 13 日的 dTAO 升级引入，起始区块 4,920,351。读本页不需要金融数学基础；读完后能手工算出单笔买卖的成交量与滑点、解释协议注资为何会改变池权重、看穿“账面市值”与“实际可提现 TAO”的差距。
 
 <figure>
 <div class="wiki-pool">
@@ -13,6 +17,16 @@
 </div>
 <figcaption>质押时用 TAO 换 alpha，撤出时换回 TAO。两次兑换的价格可能不同。</figcaption>
 </figure>
+
+## 直观理解：双罐自动柜台、流动性与市值幻觉
+
+传统股票或外汇市场采用订单簿，必须同时有人挂买单、有人挂卖单才能撮合成交。子网的参与者随时可能质押或撤出，很难保证每一秒都有对手方在线，因此 Bittensor 为每个子网设立了一座不需要对手方的自动做市商（AMM）兑换池。
+
+可以把一座兑换池想成摆在链上的两只透明储蓄罐：左罐装 TAO（`SubnetTAO`），右罐装该子网的 alpha（`SubnetAlphaIn`）。任何人拿 TAO 质押，就是往左罐投进 TAO、按数学公式从右罐取走一定数量的 alpha；撤出质押则相反。理解后面所有公式只需先抓牢三条直觉：
+
+1. **为什么买会涨价、卖会跌价**：你往左罐投 TAO、从右罐拿走 alpha 后，池里的 TAO 变多、剩下的 alpha 变少。下一个人再来买时，更少的 alpha 对应更多的 TAO，单价自然变贵；反之连续卖出 alpha 会抽干左罐里的 TAO，单价一路下跌。
+2. **什么是流动性（池深）**：两座池子储备分别是 `10 TAO ∶ 100 alpha` 与 `1,000 TAO ∶ 10,000 alpha`，在等权下它们的当前单价都是 `0.10 TAO / alpha`。但向浅池卖 `100 alpha` 会一口气抽走左罐一半的钱（只换出 `5 TAO`，成交均价跌到 `0.05`）；向深池卖同样 `100 alpha` 能换出约 `9.90 TAO`，价格只抖动不到 `2%`。承接同样交易而价格偏离越小，流动性就越好。
+3. **为什么市值绝不等于能提走的现金**：网页上常见的“子网市值”只是拿“池外流通的 alpha 总数 × 下一笔极小交易的边际现价”。哪怕池外流通 `2,000` 枚 alpha、现价 `0.10 TAO`（账面市值 `200 TAO`），只要左罐里实际只装着 `100 TAO`，全世界所有持有人加在一起最多也不可能从左罐提走达到 `100 TAO` 的钱。
 
 ## 池子里有什么
 
@@ -63,7 +77,12 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 把权重改成 2/3 与 1/3 来练习平方，纯数学例子，不代表主网实际权重。设输入侧有 90 TAO，输出侧有 1,000 枚 alpha，净投入 10 TAO。池子留下的比例是 `(90 ÷ 100)² = 0.81`，所以取走 190 枚。若只改为等权，指数变成 1，只能取走 100 枚。反向卖出时，X、Y 要交换，输入侧权重也随之变为原输出侧权重。
 
-这条式子描述一次固定权重的完整成交。源码对等权走整数计算，其他权重使用定点幂函数；实际报价还有最小单位、费用、限价、可用储备等约束。协议注资可以重新调整权重。不能拿两次注资之间的储备直接套一次兑换公式。
+这条式子描述一次固定权重的完整成交。v602 源码在执行单笔兑换时还有四项协议细节：
+
+- **输入侧先扣兑换费**：默认费率 `DefaultFeeRateStore = 33`，按 `33 / 65,535`（约 `0.05035%`）在输入代币上先扣费（自 `v601` 起作为 `fee_to_block_author` 结给出块节点），剩下的 `d` 才进入储备公式；若交易撞上限价保护而只部分成交，费用按实际成交输入重算。
+- **两套精度路径**：两边恰好 `50% ∶ 50%` 等权时直接走 `128` 位整数乘除向下取整；非等权时用 `Q96`（96 位小数）算幂函数，并把留存比例向上加 `POW_ERR_Q96` 误差上界，使池子至多截留 `1 rao` 尾差，确保池不变量永不因舍入受损。
+- **永不抽空输出罐**：即使输入极大（单笔上限为输入侧储备的 `1,000` 倍），输出量若触及输出侧储备也会被截断到至少留下 `1 rao`。
+- **跨块不能套单笔公式**：协议每块注资会动态改写权重，不能把相隔几个区块的两组储备直接代入同一对固定权重重算。[^weighted]
 
 <details>
 <summary>练习。为什么市值不能当作可取走的 TAO？</summary>
@@ -72,7 +91,16 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 </details>
 
-[^weighted]: 源码：[v602 swap_out 的等权与带权分支](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L349-L391)、[边际价格](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L416-L438)。官方：[加权池的乘积及兑换公式](https://www.bittensor.com/docs/concepts/staking-pools)。
+### 交互实验：调整权重、滑点、池税与市值兑现
+
+跟着下面两步动手试算，先预测再拖动滑块：
+
+1. 点“平方手算例（`2/3 ∶ 1/3`）”，确认不扣费投入 `10 TAO` 恰好换出 `190 alpha`；再把 `w_TAO` 拖回 `50%`，观察为什么储备不变、仅改权重会让现价与换出量同时跳变。
+2. 点“恢复等权示例”，切到“卖 alpha 换 TAO”卖出 `100 alpha`，记下换出的 TAO；勾选“先经历一年 18% 池税”，观察为什么**交易前边际现价一分没变**，实际换出的 TAO 却变少了。
+
+<PoolLab />
+
+[^weighted]: 源码：[v602 swap_out 的等权与带权分支](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L345-L388)、[边际价格](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L416-L438)、[费用与 `1 rao` 保底](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/swap_step.rs#L87-L120)、[默认费率测试](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/tests.rs#L51-L80)。官方：[加权池的乘积及兑换公式](https://www.bittensor.com/docs/concepts/staking-pools)。
 
 ## 每块的注资
 
@@ -104,11 +132,41 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 第一行到第二行，TAO 预算减半，两个池内配对的数字却没动。第三行预算才低于配额，买入归零。表中假定成交成功、没有暂存、忽略取整。真实读数见[一个区块的两条路径](../reference/block-audit.md#再把两条路径分开)。
 
-### 计算顺序和执行顺序
+### 计算顺序、改权重公式与水库暂存
 
-链先计算能配多少，得到买入预算。执行时先买入，按实际成交增加 `SubnetProtocolAlpha`，再加流动性。注资会调整两边的权重，尽量维持**买入后**的边际价格，所以“注资不改变价格”和“本块买入推高价格”可以同时成立。[^execute]
+链在块初按**买入前现价** `P₀` 算出配池额 `(ΔT, ΔA)` 与多余买入预算。真正落地时却**先执行协议买入**（实际买出的 alpha 记入 `SubnetProtocolAlpha`），把池子现价推高到 `P₁ > P₀`；接着再把按旧价 `P₀` 配好的 `(ΔT, ΔA)` 注入池子。
 
-两边权重都不能低于 1%。遇到越界时，链合并上次暂存和本次新增量，先试两边一起加入，再试只加 alpha，最后试只加 TAO。仍放不进去的继续暂存。已铸出的暂存 alpha 算在发行量里，尚不参与池价计算。[^reservoir]
+由于 `ΔT / ΔA = P₀ < P₁`，若保持旧权重不变，注资会把刚涨上去的现价拉低。`update_weights_for_added_liquidity` 通过微调 18 位十进制精度的 `Perquintill` 权重，让注资前后的边际价格严格等于买入后的 `P₁`：[^execute]
+
+```text
+q₁ = w_alpha × T × (A + ΔA)
+q₂ = w_TAO   × A × (T + ΔT)
+新 TAO 权重   w'_TAO   = q₂ / (q₁ + q₂)
+新 alpha 权重 w'_alpha = q₁ / (q₁ + q₂)
+```
+
+把新权重代回现价公式，`(T + ΔT)` 与 `(A + ΔA)` 在分子分母中恰好约掉：
+
+```text
+注资后现价 P' = (w'_alpha / w'_TAO) × ((T + ΔT) / (A + ΔA))
+             = [w_alpha × T × (A + ΔA)] / [w_TAO × A × (T + ΔT)] × ((T + ΔT) / (A + ΔA))
+             = (w_alpha / w_TAO) × (T / A) = P₁
+```
+
+这样“协议买入推高价格”和“随后的双边注资不改变价格”就能在同一区块内同时成立。
+
+两边权重都受 `MIN_WEIGHT = 1%`（即 `[1%, 99%]`）约束。长期在买入后注资会让权重朝单侧漂移；一旦新权重越界，`adjust_protocol_liquidity` 会把上次暂存量与本次新增量合并，依次尝试“双边一起入池 → 只进 alpha → 只进 TAO”，仍会越界的部分留在 `BalancerTaoReservoir` 或 `BalancerAlphaReservoir` 水库里等后续区块消化。已铸出的水库 alpha 计入减半总发行量，暂不参与池价计算。[^reservoir]
+
+<details>
+<summary>协议单元测试如何验证“单边注资也能保持现价不变”</summary>
+
+v602 的 [`pallets/swap/src/pallet/tests.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/tests.rs#L114-L181)（`test_adjust_protocol_liquidity_happy`）在一个 `1,000 TAO`、`4,000 alpha` 的初始等权池（现价 `0.25 TAO`）上连续测试了 38 组不成比例的 `(ΔT, ΔA)`，包括极端单边注资 `(1,000 TAO, 0)` 与 `(0, 1,000 alpha)`。例如只注入 `1,000 TAO`、`0 alpha` 时：
+
+1. `q₁ = 0.5 × 1,000 × 4,000 = 2,000,000`，`q₂ = 0.5 × 4,000 × 2,000 = 4,000,000`。
+2. 新权重变为 `w'_TAO = 2/3`、`w'_alpha = 1/3`（仍在 `[1%, 99%]` 界内）。
+3. 注资后现价 `((1/3) / (2/3)) × (2,000 / 4,000) = 0.5 × 0.5 = 0.25 TAO`，测试断言前后相对误差不超过 `10⁻¹²`。
+
+</details>
 
 ### 三个历史口径
 
@@ -124,7 +182,7 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 v508 起，链按比例减少两边储备。TAO 按 `RemovalMode` 处理，本次主网读数为 Burn。alpha 则走回收路径，会减少发行计数。两边等比例减少，理论价格不变，能承接的交易量变小。[^tax]
 
-主网年率 18%，测试网为 0，代码上限 50%。年率用复利折到每一块。若没有其他变动，忽略取整与储备下限，100 TAO 和 1,000 alpha 一年后各剩约 82 和 820。每块扣除比例约为 `1 − 0.82^(1 / 每年块数)`。某边扣不到一个最小单位或已到储备下限时，该池本块不扣。[^taxcode]
+主网年率 18%，测试网为 0，代码上限 50%。年率用复利折到每一块：`f = 1 − (1 − r)^(1 / 每年块数)`，在 `Q64` 下向上加 `1 ULP`。单块扣减时，代码先对两边向下取整，再把比例偏大的一侧向下缩减以满足 `burn_tao × alpha == burn_alpha × tao`，确保扣税本身不拨动边际现价。若没有其他变动，忽略取整与储备下限，100 TAO 和 1,000 alpha 一年后各剩约 82 和 820。某边扣不到 `1 rao` 或储备已触及 `POOL_LIQUIDITY_TAX_FLOOR = 1,000,000 rao`（0.001 枚）时，该池本块不扣。[^taxcode]
 
 池税对持有人的影响体现在滑点和注销清算上：其他条件不变，同样卖 100 个 alpha，一年后的滑点更大。
 
@@ -148,6 +206,15 @@ v508 起，链按比例减少两边储备。TAO 按 `RemovalMode` 处理，本�
 - 合格 alpha：池外减去协议持有和已销毁，用于 [易主门槛](conviction.md)。
 
 任何一种都按现价估算，没有计入卖出的冲击。要知道真能换回多少，用 `btcli query quote-unstake`。
+
+## 自测练习
+
+<details>
+<summary>练习：某池当前储备为 200 TAO、1,000 alpha，当前权重为 w_TAO = 50%、w_alpha = 50%（现价 0.20 TAO）。若协议本块向该池注入 ΔT = 0 TAO、ΔA = 1,000 alpha，为保持现价 0.20 TAO 不变，新的 TAO 权重 w'_TAO 会变成多少？</summary>
+
+会变成 `1/3`（约 `33.33%`），新的 alpha 权重变为 `2/3`（约 `66.67%`）。逐步复算：`q₁ = 0.5 × 200 × (1,000 + 1,000) = 200,000`；`q₂ = 0.5 × 1,000 × (200 + 0) = 100,000`。因此 `w'_TAO = 100,000 / (200,000 + 100,000) = 1/3`，`w'_alpha = 2/3`。代回验算现价：`(200 / 2,000) × ((2/3) / (1/3)) = 0.10 × 2 = 0.20 TAO`，价格严格不变。
+
+</details>
 
 [^pools]: 官方：[Staking and pools](https://www.bittensor.com/docs/concepts/staking-pools)。源码：[`balancer.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs)。
 [^inject]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 的 `get_subnet_terms`。

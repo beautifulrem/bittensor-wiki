@@ -46,6 +46,104 @@ export function swap(input: number, reserveIn: number, reserveOut: number, weigh
   return reserveOut * (1 - (reserveIn / (reserveIn + input)) ** (weightIn / (1 - weightIn)));
 }
 
+// 协议双边注资后更新 Balancer 权重（对应 update_weights_for_added_liquidity），保持边际现价不变。
+export function updateBalancerWeights(
+  taoReserve: number,
+  alphaReserve: number,
+  taoWeight: number,
+  taoDelta: number,
+  alphaDelta: number,
+) {
+  const alphaWeight = 1 - taoWeight;
+  const newTao = taoReserve + taoDelta;
+  const newAlpha = alphaReserve + alphaDelta;
+  const q1 = alphaWeight * taoReserve * newAlpha;
+  const q2 = taoWeight * alphaReserve * newTao;
+  const nextTaoWeight = q1 + q2 > 0 ? q2 / (q1 + q2) : 0.5;
+  const inBounds = nextTaoWeight >= 0.01 && nextTaoWeight <= 0.99;
+  return {
+    nextTaoWeight,
+    nextAlphaWeight: 1 - nextTaoWeight,
+    inBounds,
+  };
+}
+
+export interface PoolSimInput {
+  taoReserve: number;
+  alphaReserve: number;
+  taoWeight: number;
+  direction: "buy" | "sell";
+  amountIn: number;
+  chargeFee: boolean;
+  afterYearTax: boolean;
+  outsideAlpha?: number;
+}
+
+// 带权 AMM 单笔兑换、滑点、池税前后对照及池外账面市值与可兑现 TAO 对照。
+export function simulatePool(params: PoolSimInput) {
+  const taxFactor = params.afterYearTax ? 0.82 : 1;
+  const tao0 = params.taoReserve * taxFactor;
+  const alpha0 = params.alphaReserve * taxFactor;
+  const wTao = params.taoWeight;
+  const wAlpha = 1 - wTao;
+  const spotBefore = (tao0 / alpha0) * (wAlpha / wTao);
+  const fee = params.chargeFee ? (params.amountIn * 33) / 65535 : 0;
+  const netIn = params.amountIn - fee;
+
+  let exponent: number;
+  let retainedRatio: number;
+  let amountOut: number;
+  let tao1: number;
+  let alpha1: number;
+  let effectivePrice: number;
+  let slippage: number;
+
+  if (params.direction === "buy") {
+    exponent = wTao / wAlpha;
+    retainedRatio = (tao0 / (tao0 + netIn)) ** exponent;
+    amountOut = swap(netIn, tao0, alpha0, wTao);
+    tao1 = tao0 + netIn;
+    alpha1 = alpha0 - amountOut;
+    effectivePrice = amountOut > 0 ? params.amountIn / amountOut : 0;
+    slippage = spotBefore > 0 ? (effectivePrice - spotBefore) / spotBefore : 0;
+  } else {
+    exponent = wAlpha / wTao;
+    retainedRatio = (alpha0 / (alpha0 + netIn)) ** exponent;
+    amountOut = swap(netIn, alpha0, tao0, wAlpha);
+    alpha1 = alpha0 + netIn;
+    tao1 = tao0 - amountOut;
+    effectivePrice = params.amountIn > 0 ? amountOut / params.amountIn : 0;
+    slippage = spotBefore > 0 ? (spotBefore - effectivePrice) / spotBefore : 0;
+  }
+
+  const spotAfter = (tao1 / alpha1) * (wAlpha / wTao);
+  const outside = params.outsideAlpha ?? 2000;
+  const paperMarketCap = outside * spotBefore;
+  const outsideNet = params.chargeFee ? outside * (1 - 33 / 65535) : outside;
+  const extractableTao = swap(outsideNet, alpha0, tao0, wAlpha);
+
+  return {
+    tao0,
+    alpha0,
+    wTao,
+    wAlpha,
+    spotBefore,
+    fee,
+    netIn,
+    exponent,
+    retainedRatio,
+    amountOut,
+    tao1,
+    alpha1,
+    spotAfter,
+    effectivePrice,
+    slippage,
+    outside,
+    paperMarketCap,
+    extractableTao,
+  };
+}
+
 // 供应量驱动的减半档位，以及 Burn 与 Recycle 对两本账和下次减半间隔的影响。
 export function issuanceSchedule(
   issuance: number,
