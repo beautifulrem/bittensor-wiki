@@ -53,6 +53,21 @@ a = 1 − bonds_moving_avg / 1,000,000
 
 默认 `bonds_moving_avg = 900,000`，即旧值占 90%，新值占 10%。若上轮某列甲乙各一半，本轮支持份额变为 75% 和 25%，甲的新值是 `0.9 × 0.5 + 0.1 × 0.75 = 52.5%`。下一轮输入不变，甲升到 54.75%。这就是指数移动平均（EMA）。
 
+### 从两轮推到二十二轮
+
+让这两位验证者一直给同一个矿工打满分。甲离新目标还差 25 个百分点。每次更新只填平剩余差距的十分之一，所以第 `t` 轮后，甲的份额为 `75% − 25% × 0.9ᵗ`。这里要求新旧两列都已归一、持续有票、许可与矿工身份不变。[^tempo]
+
+| 已更新轮数 | 还剩多少原始差距 | 甲的份额 | 若每轮正好相隔 72 分钟 |
+|---:|---:|---:|---:|
+| 0 | 100% | 50.00% | 起点 |
+| 1 | 90% | 52.50% | 1 小时 12 分 |
+| 7 | 47.83% | 63.04% | 8 小时 24 分 |
+| 22 | 9.85% | 72.54% | 26 小时 24 分 |
+
+第 7 轮已经走完一半以上的距离，第 22 轮才走完九成。这里数的是执行了这次更新的结算轮数。出一个块、提交一次新票都不会单独让这列再乘一次 0.9。若结算推迟，表中的钟表时间随之推迟。
+
+### 空列与停票
+
 有两个容易算错的边界。在下面两种情形里，把每格乘一个相同系数后再除以整列总和，这个系数就抵消了。
 
 | 旧列 | 本轮 Δ | 以 a = 0.1 混合 | 按列归一后的结果 |
@@ -81,10 +96,27 @@ Yuma 2 算完分红后，把每一列除以该列最大值，再存成 16 位整
 
 第 3 版保存的是各格自己的平滑值。原来计算中“先乘质押”和“按列放大存储”这两处都变了。接着看[同一笔质押移动，两版如何分账](yuma-3.md#同一笔质押移动)。
 
+### 用上游测试还原一列
+
+v602 的 `test_bonds` 用 4 名验证者给同样的 4 名矿工打同一组分数。质押比是 1∶2∶3∶4。只抽出 UID 4 这名矿工，四个非零输入相同，第一次计算 Δ 时分数互相约掉，剩下 10%、20%、30%、40%。[^fixture]
+
+| 验证者 UID | 首次存储整数 | 改票后存储整数 | 改票后整数除以列和 |
+|---|---:|---:|---:|
+| 0 | 16,383 | 14,582 | 约 9% |
+| 1 | 32,767 | 32,767 | 约 20.22% |
+| 2 | 49,151 | 49,151 | 约 30.33% |
+| 3 | 65,535 | 65,535 | 约 40.44% |
+
+第二轮只有 UID 0 改为只投自己，过滤后它对该矿工的新支持是零。其余三人分掉当轮支持，比例为 2/9、3/9、4/9。旧记录占九成，UID 0 的新份额约为 `0.9 × 10% = 9%`，UID 3 则约为 `0.9 × 40% + 0.1 × 4/9 = 40.44%`。
+
+UID 3 两次都存 65,535，实际占比却上升了。因为它两次都是列最大值，存储时都放大到满刻度。核对一名验证者的变化，必须一起读同一机制、同一目标 UID 的整列。
+
 ## 版本范围
 
 本页说的经典分支以 v602 为准。早期标签里的 Yuma 2 曾经能用按矿工调节的平滑系数。v3.1.0 引入第 3 版时，经典分支改走固定速率。不能拿今天的 `LiquidAlphaOn` 反推历史分红。见[两代 Liquid Alpha](liquid-alpha.md)。
 
+[^tempo]: 官方：[bonds_moving_avg](https://www.bittensor.com/docs/hyperparameters/bonds-moving-avg)。源码：[v602 经典分支的调用位置](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1098-L1126)。时间按[默认结算周期](../start/one-tempo.md)换算，未计定点取整。
+[^fixture]: 源码：[v602 test_bonds 的初始票和第一组断言](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L1004-L1087)、[改投自己后的第二组断言](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L1089-L1135)。整数取自断言，百分比为本页换算。
 [^penalty]: 源码：[权重插值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1247-L1301)、[计算顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1002-L1031)。官方：[bonds_penalty](https://www.bittensor.com/docs/hyperparameters/bonds-penalty)。
 [^classic]: 源码：[经典分支](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1080-L1126)、[更新率](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1469-L1488)、[稀疏 EMA](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1407-L1467)。官方：[版本对照](https://www.bittensor.com/docs/hyperparameters/yuma3-enabled)。
 [^scale]: 源码：[逐列放大](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L419-L444)、[转成整数并写回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1289-L1302)。

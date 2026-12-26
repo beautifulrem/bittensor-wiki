@@ -61,6 +61,33 @@
 
 甲乙的贡献相同，但甲有更多质押，因此得分之比是 5 比 3。最后一列的详细过程见 [Yuma 2](yuma-2.md#第三步算到每个人)。本例两版分红很接近，前面质押突变的例子差距却很大。差异要结合历史看。
 
+## 一轮改票，六轮分红
+
+v602 的 `test_yuma_3_liquid_alpha_disabled` 设了三名验证者，质押占比为 33%、33%、34%。前两轮都把整票给 A。第三轮只有丙把整票改给 B，第四轮起又投回 A。这个测试关闭动态速率，`bonds_moving_avg = 975,000`，新票只占 2.5%。另一个关键设置是 β = 0，允许把超过共识的分数写入记录。[^six]
+
+甲乙始终有 66% 的质押给 A 满分，B 最多只有 34% 支持。每轮矿工奖励全给 A。丙投给 B 的那一票可以留下记录，但 B 没分到矿工预算，这一列也就没有分红贡献。
+
+| 轮次 | 丙投给 | 甲或乙对 A 的记录 | 丙对 A 的记录 | 丙对 B 的记录 | 丙的分红占比 |
+|---:|---|---:|---:|---:|---:|
+| 1 | A | 0.0250 | 0.0250 | 0 | 34.00% |
+| 2 | A | 0.0494 | 0.0494 | 0 | 34.00% |
+| 3 | B | 0.0731 | 0.0481 | 0.0250 | 25.32% |
+| 4 | A | 0.0963 | 0.0719 | 0.0244 | 27.79% |
+| 5 | A | 0.1189 | 0.0951 | 0.0238 | 29.19% |
+| 6 | A | 0.1409 | 0.1178 | 0.0232 | 30.09% |
+
+第三轮开始时，三人对 A 的记录都是 0.049375。甲乙更新后各有 `0.975 × 0.049375 + 0.025 = 0.073140625`。丙没有新支持，剩 `0.975 × 0.049375 = 0.048140625`。因为只有 A 贡献分红，A 的列和在最后归一化时可以约掉。于是
+
+```text
+丙的得分占比 = 0.34 × 0.048140625
+             ÷ (0.66 × 0.073140625 + 0.34 × 0.048140625)
+             ≈ 25.32%
+```
+
+新票只占 2.5%，分红却一下少了约 8.68 个百分点。此时旧记录只积累了两轮，0.025 相对旧值很大。若三人此前已经长期满分支持 A，旧值接近 1，同样改投一次，丙的占比约为 `0.34 × 0.975 ÷ (0.66 + 0.34 × 0.975) ≈ 33.43%`。比较两个子网时，只看更新率解释不了改票代价。
+
+**怎样核对这张表。** 上表记录按实数递推，分红与上游测试的目标值对照。测试辅助函数会核对分红，容差为 0.001。它读取 bonds 时对每行目标值执行 `skip(3)`，而这组样例每行恰好只有三项，跳过后没有剩余项可以比较。因此不能声称测试已经逐格验证了这三列记录。[^assert]
+
 ## 少数人先发现好矿工
 
 把 A 换成一名刚入网的矿工。丙占 20% 质押，率先给它 0.9，另外两人给 0。A 的共识上限为 0，当轮拿不到矿工奖励。丙能否先累积记录，取决于 β。
@@ -90,8 +117,25 @@
 
 ## 版本与开关
 
+### 切换后的第一笔旧账
+
+从[第 2 版的存储示例](yuma-2.md#同一个链上读数的两种解释)取出 A 列的整数 `[65535, 39321, 26214]`。假设中间没有重置、换人或失去许可，本轮三人写入的 P 都是 0.2，有效质押为 50%、30%、20%，固定更新率 10%。[^code]
+
+| 步骤 | 继续用第 2 版 | 这一轮切到第 3 版 |
+|---|---|---|
+| 读回旧列 | 除以列和，得 0.5、0.3、0.2 | 除以 65,535，得 1、0.6、0.4 |
+| 本轮输入 | 乘质押后按列归一，得 0.5、0.3、0.2 | 直接用 0.2、0.2、0.2 |
+| 混合后 | 0.5、0.3、0.2 | 0.92、0.56、0.38 |
+| 求贡献时的临时份额 | 50%、30%、20% | 除以 1.86，约 49.46%、30.11%、20.43% |
+
+最后一行只说明 A 这一列由谁分享。还要乘 A 在矿工表的份额，合并其余列。第 3 版还要再乘有效质押并归一化。拿临时份额去比最终的 `Dividends` 会漏掉这些步骤。
+
+### 版本如何确认
+
 2025-05-28 的 v3.1.0 发布说明给子网提供了切换选项。当前注册流程会把 `Yuma3On` 写成真，空存储项的回退值却为假。两个值说的是不同情况。查询一个已经存在的子网时，看它在目标区块的[实际配置](parameters.md#子网实际采用的共识)。
 
+[^six]: 源码：[v602 测试场景的 β 与更新率](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L2752-L2810)、[六轮输入和预期分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L3259-L3345)。测试取值与主网快照不同。
+[^assert]: 源码：[比较函数的两段循环](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L2825-L2851)、[目标矩阵每行的长度](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L3274-L3305)。容差按比例计，0.001 相当于 0.1 个百分点。
 [^release]: 官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)、[最初的 PR #1593](https://github.com/RaoFoundation/subtensor/pull/1593)、[迁移指南](https://docs.learnbittensor.org/learn/yuma3-migration-guide)。源码：[首次发布的两个分支](https://github.com/RaoFoundation/subtensor/blob/v3.1.0/pallets/subtensor/src/epoch/run_epoch.rs#L635-L717)。
 [^code]: 源码：[读取固定比例的 bonds](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1448-L1458)、[分红前才乘有效质押](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1025-L1078)、[固定系数 EMA](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1407-L1467)。例子按实数计算，存储时会量化。
 [^reset]: 源码：[元数据承诺钩子](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1410-L1433)、[普通承诺标志与频道拒绝](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/commitments/src/lib.rs#L581-L592)及[`#L1059-L1086`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/commitments/src/lib.rs#L1059-L1086)、[按目标列清理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1948-L1989)。
