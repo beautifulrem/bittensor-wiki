@@ -1,7 +1,7 @@
 # 发行与减半
 
 > **状态**：现行  
-> **核对**：v602 源码；主网区块 9,790,995（2026-12-24）  
+> **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
 > **相关**：[子网份额](subnet-share.md)、[首次减半](../events/2025-12-first-halving.md)、[补贴与真实需求](../analysis/subsidy-vs-demand.md)
 
 TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少由**已发行量**决定，与区块高度无关：发行量每越过剩余额度的一半，单块发行减半。
@@ -31,9 +31,24 @@ TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少
 
 ## 计算方法
 
-链取 `log2(1 / (1 − 发行量 / 21,000,000))` 的整数部分 n，单块发行为 `1 / 2^n` TAO。[^code] 发行量 11,864,428 时 n = 1，所以是 0.5。
+链取 `log2(1 / (1 − 发行量 / 21,000,000))` 的整数部分 n，单块发行为 `1 / 2^n` TAO。[^code] 发行计数约为 11,871,744 TAO 时 n = 1，所以是 0.5。
 
 存储项 `BlockEmission` 在主网仍显示 1 TAO。它是旧值，没有参与现在的计算，直接读它会得出错误的发行速度。[^chain]
+
+### 同名的两本账
+
+子网模块和余额模块都有一个叫 `TotalIssuance` 的数。前者决定处在哪个减半阶段，后者记录余额系统的总量。算出本块应发的数量后，铸造函数还会对两本账取较大值，用 2,100 万减去它，限制本次最多能铸多少。[^supply]
+
+以主网区块 9,805,628 为例，按最小单位 rao 核对：
+
+| 账目 | 读数（rao） |
+|---|---:|
+| 余额模块 `Balances.TotalIssuance` | 11,861,809,849,217,526 |
+| 加上 `TotalTaoBurned` | 9,934,209,446,981 |
+| 加上历史差额 `IssuanceAccountingGap` | 0 |
+| 等于 `SubtensorModule.TotalIssuance` | 11,871,744,058,664,507 |
+
+同名的两个数相差约 9,934.21 TAO。这个区块的历史差额恰好是零；若读别的区块，要按带符号的差额核算。见[用同一块数据对账](../reference/block-audit.md)。[^ledger]
 
 ## 为什么算不准减半日期
 
@@ -41,13 +56,23 @@ TAO 上限 2,100 万，没有预挖，也没有代币销售。每块新发多少
 
 v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn。余额模块记录的总量会下降，子网模块用来算减半的 `TotalIssuance` 不变，所以池税和利息的销毁不会推迟减半。[^v508]
 
+假设还差 2 TAO 到下次减半，期间没有其他变动，每块足额发 0.5 TAO。原本再发 4 块就到门槛。若此刻回收 1 TAO，差额变成 3，要发 6 块；若改为销毁 1 TAO，仍只要 4 块。两种方式都让余额减少，只有回收把减半日期往后推。[^remove]
+
 按 2026 年 9 月到 10 月的净发行速度推算，第二次减半落在 2030 年 1 月初；按每块足额 0.5 推算则是 2029 年 12 月初。[^grey]
 
 ## alpha 的发行
 
 每个子网的 alpha 用同一条曲线，各算各的。每种 alpha 上限 2,100 万。发行量到 1,050 万之前，每块给参与者铸 1 个 alpha，另外最多再铸 1 个配进兑换池。FalconX 在 2026 年 5 月引用的估计是，最老的一批子网最早在 2027 年迎来首次 alpha 减半。[^falconx]
 
-TAO 减半只影响进池子的 TAO 和配套 alpha。矿工、验证者和子网主拿到的 alpha 数量不受影响。
+### 为什么同样分到 TAO，铸出的 alpha 却不同
+
+假设两个子网平分本块的 0.5 TAO。甲的 alpha 尚未减半，乙的 alpha 已经减半一次。甲乙各有 0.25 TAO 预算，但给参与者拆分的毛额分别为 1 和 0.5 枚各自的 alpha。配池另算，上限是本子网当块的 alpha 曲线值乘根比例。[^alpha]
+
+TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触及配池上限，连配池 alpha 也可能不变，减少的是链上买入。见[同一笔 TAO 预算的两种用途](alpha-pool.md#每块的注资)。
+
+### 回收会改变下次计算的基数
+
+算 alpha 的减半档位，链加总池内、池外和已铸出但暂未参与定价的 alpha。假如一个子网本块给参与者铸 1 枚，另铸 0.25 枚配池，拆分时销毁 0.10、回收 0.05，忽略其他变动，发行计数净增 `1 + 0.25 − 0.05 = 1.20`。销毁的 0.10 仍在计数里。协议另外买走旧 alpha，只改变归属，不能再加一遍。[^count]
 
 ## 最小单位
 
@@ -58,7 +83,12 @@ TAO 减半只影响进池子的 TAO 和配套 alpha。矿工、验证者和子�
 - [已失效的说法：每块 1 TAO、每天 7,200](../reference/outdated-claims.md)
 
 [^code]: 源码：[`block_emission.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_emission.rs)。
-[^chain]: 链上：`SubtensorModule.TotalIssuance`、`BlockEmission`，区块 9,790,995。
+[^chain]: 链上：`SubtensorModule.TotalIssuance`、`BlockEmission`，区块 9,805,628。
 [^v508]: 官方：[V508 发布页](https://www.bittensor.com/releases/v508-upgrade)。
 [^grey]: 三方：Grey Area Labs，[The Bittensor Halving](https://greyarealabs.co/2026/03/23/bittensor-halving-tokenomics)。
 [^falconx]: 三方：[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)，2026-05-13。作者持有子网数据公司，文中已披露。
+[^supply]: 源码：[v602 `calculate_block_emission` 和减半函数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_emission.rs#L21-L80)、[旧存储已弃用](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L2129-L2133)、[`mint_tao` 的上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/tao.rs#L343-L360)。
+[^ledger]: 链上：区块 9,805,628，表中四项。源码：[v602 `issuance_accounting_holds`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/tao.rs#L304-L310)、[历史差额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L2200-L2205)。
+[^remove]: 源码：[v602 `note_tao_removal`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/tao.rs#L249-L285)。本例把回收作为反事实比较，取样时主网选择 Burn。
+[^alpha]: 源码：[v602 TAO 预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L111-L127)、[`get_subnet_terms` 的两笔 alpha](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L327-L372)。
+[^count]: 源码：[v602 `get_alpha_issuance`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)、[配池铸造](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L272-L289)、[毛额及扣除](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L407-L432)、[销毁和回收](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/alpha.rs#L38-L58)、[资产模块计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/alpha-assets/src/lib.rs#L357-L387)。

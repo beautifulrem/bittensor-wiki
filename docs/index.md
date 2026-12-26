@@ -63,7 +63,7 @@ v602　/　2026.12.26
 
 **教训** [按角色汇总](lessons/index.md)
 
-**参考** [术语表](reference/glossary.md) [已失效的说法](reference/outdated-claims.md) [官方文档与代码不一致处](reference/docs-vs-code.md) [来源与证据等级](reference/sources.md) [未核实清单](reference/unverified.md) [写作规范](reference/style-guide.md)
+**参考** [术语表](reference/glossary.md) [用一个区块对账](reference/block-audit.md) [已失效的说法](reference/outdated-claims.md) [官方文档与代码不一致处](reference/docs-vs-code.md) [来源与证据等级](reference/sources.md) [未核实清单](reference/unverified.md) [写作规范](reference/style-guide.md)
 
 </div>
 

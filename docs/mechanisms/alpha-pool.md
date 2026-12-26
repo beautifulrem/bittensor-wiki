@@ -1,7 +1,7 @@
 # alpha 与兑换池
 
 > **状态**：现行  
-> **核对**：v602 源码，2026-12-24  
+> **核对**：v602 源码与主网区块 9,805,628（2026-12-26）
 > **相关**：[质押与兑换池](staking.md)、[子网份额](subnet-share.md)、[dTAO 之前](../history/root-voting.md)
 
 每个子网有一种自己的代币，统称 **alpha**，和一个 TAO/alpha 兑换池。质押到子网就是用 TAO 向池子买 alpha，撤出就是卖回去。池子只有链在注资，个人不能提供流动性。这套结构由 2025 年 2 月 13 日的 dTAO 升级引入，起始区块 4,920,351。
@@ -23,7 +23,15 @@
 | `SubnetProtocolAlpha` | 链自己买下并持有的 alpha |
 | `AlphaBurned` | 已销毁的 alpha |
 
-池子是带权重的恒定乘积池。两边权重默认各 0.5，这时价格等于 `SubnetTAO / SubnetAlphaIn`。链注资时两边比例常与价格不符，差额由权重吸收，价格保持不动。权重有上下界，平时都贴近 0.5。[^pools]
+### 同一对储备，价格也能不同
+
+动态池的边际价格是下一笔极小兑换的参考价。v602 用带权重的恒定乘积池，给 TAO 和 alpha 两边各设一个权重。[^pools]
+
+```text
+每枚 alpha 的价格 = (池中 TAO / 池中 alpha) × (alpha 权重 / TAO 权重)
+```
+
+假设储备是 100 TAO 和 1,000 alpha。两边各占 50%，现价就是 0.10 TAO。若 TAO 权重是 40%、alpha 权重是 60%，同样的储备给出 `0.10 × 0.60 / 0.40 = 0.15` TAO。只在两边等权时才能略去后面的比值。成交量一大还要考虑[滑点](staking.md#滑点怎么估)。[^price]
 
 ## 每块的注资
 
@@ -43,9 +51,39 @@
   <figcaption>两条路径可以在同一块内同时发生。根比例越低，可用于配对的 alpha 上限越低。</figcaption>
 </figure>
 
+### 预算减半，哪一笔先变
+
+按 v602 举例。现价每枚 0.10 TAO，根比例 25%，该子网这一块给参与者铸 1 枚 alpha。配池上限是 0.25 枚 alpha，最多能配 0.025 TAO。保持这些条件不动，只改分到的 TAO。
+
+| 子网 TAO 预算 | 按现价需要的 alpha | 实际配对的 alpha | 配池 TAO | 用于买入的 TAO |
+|---:|---:|---:|---:|---:|
+| 0.060 | 0.60 | 0.25 | 0.025 | 0.035 |
+| 0.030 | 0.30 | 0.25 | 0.025 | 0.005 |
+| 0.020 | 0.20 | 0.20 | 0.020 | 0 |
+
+第一行到第二行，TAO 预算减半，两个池内配对的数字却没动。第三行预算才低于配额，买入归零。表中假定成交成功、没有暂存、忽略取整。真实读数见[一个区块的两条路径](../reference/block-audit.md#再把两条路径分开)。
+
+### 计算顺序和执行顺序
+
+链先计算能配多少，得到买入预算。执行时先买入，按实际成交增加 `SubnetProtocolAlpha`，再加流动性。注资会调整两边的权重，尽量维持**买入后**的边际价格，所以“注资不改变价格”和“本块买入推高价格”可以同时成立。[^execute]
+
+两边权重都不能低于 1%。遇到越界时，链合并上次暂存和本次新增量，先试两边一起加入，再试只加 alpha，最后试只加 TAO。仍放不进去的继续暂存。已铸出的暂存 alpha 算在发行量里，尚不参与池价计算。[^reservoir]
+
+### 三个历史口径
+
+| 版本证据 | 配池 alpha 的上限 |
+|---|---|
+| v2.0.0 | 该子网的单块 alpha 曲线值 |
+| v419 | 曲线值与全网单块 TAO 发行数取较小者 |
+| v421 起 | 曲线值乘根比例。v432 删去份额公式中的根比例，配池上限仍用它 |
+
+这三行列的是能在标签中直接复查的实现。要重算某次[减半](../events/2025-12-first-halving.md)对池子的影响，先确定当时使用哪种上限。[^caps]
+
 ## 池税
 
-从 v508 起，每块从所有池子里按相同比例销毁 TAO 和 alpha。价格不变，池子变薄。代码上限是每年 50%，主网设为每年 18%，测试网为 0。[^tax]
+v508 起，链按比例减少两边储备。TAO 按 `RemovalMode` 处理，本次主网读数为 Burn。alpha 则走回收路径，会减少发行计数。两边等比例减少，理论价格不变，能承接的交易量变小。[^tax]
+
+主网年率 18%，测试网为 0，代码上限 50%。年率用复利折到每一块。若没有其他变动，忽略取整与储备下限，100 TAO 和 1,000 alpha 一年后各剩约 82 和 820。每块扣除比例约为 `1 − 0.82^(1 / 每年块数)`。某边扣不到一个最小单位或已到储备下限时，该池本块不扣。[^taxcode]
 
 池税对持有人的影响体现在滑点和注销清算上：同样卖 100 个 alpha，一年后吃到的滑点更大。
 
@@ -57,6 +95,8 @@
 - **快线** `SubnetFastMovingPrice`。半衰期两小时，用在根网篮子的交易保护上。
 
 慢线走得慢，是为了让一次大额买入很难立刻换来排放。代价是新子网的真实需求要几周才反映出来。
+
+快线在子网启动前就可以更新，第一次取现价，也不套用慢线的 1 TAO 上限。慢线等到启动才动。每块先用已有慢线计算发放，处理买入、注资和池税，再更新价格。用块末的慢线反推本块初始份额，会差一个更新步骤。[^order]
 
 ## 流通量的几种口径
 
@@ -72,3 +112,9 @@
 [^inject]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 的 `get_subnet_terms`。
 [^oym]: 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor) 更新记录，2026-12-11。
 [^tax]: 官方：[V508 发布页](https://www.bittensor.com/releases/v508-upgrade)。链上：`PoolLiquidityTaxBps` = 1800。
+[^price]: 源码：[v602 `current_price` 传入的储备顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/impls.rs#L37-L48)、[`calculate_price`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L416-L437)。
+[^execute]: 源码：[v602 `get_subnet_terms`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L327-L372)、[v602 买入并记实际成交](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L180-L213)、[再调整流动性](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L240-L270)、[`update_weights_for_added_liquidity`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L451-L496)。
+[^reservoir]: 源码：[v602 默认权重和下限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L96-L133)、[v602 `adjust_protocol_liquidity`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/impls.rs#L111-L184)、[储备和实际买入的入账口径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L272-L306)。
+[^caps]: 源码：[v2.0.0 配池量](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L68-L97)、[v419 上限](https://github.com/RaoFoundation/subtensor/blob/v3.4.5-419/pallets/subtensor/src/coinbase/run_coinbase.rs#L190-L220)、[v421 新上限](https://github.com/RaoFoundation/subtensor/blob/v3.4.6-421/pallets/subtensor/src/coinbase/run_coinbase.rs#L205-L222)、[v432 配池量](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L239-L255)、[v432 份额](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/subnet_emissions.rs#L354-L382)。
+[^taxcode]: 源码：[v602 税率和复利](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/pool_liquidity_tax.rs#L33-L76)、[`tax_subnet_pool`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/pool_liquidity_tax.rs#L138-L179)。链上：主网区块 9,805,628，测试网区块 8,743,980，`PoolLiquidityTaxBps` 与 `RemovalMode`。
+[^order]: 源码：[v602 `block_step_for` 的顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L23-L52)、[快慢线更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L107-L152)。
