@@ -1,51 +1,71 @@
 # 新子网的账
 
 > **类型**：分析，含估算和作者判断  
-> **数据截至**：2026-12-24，TAO 约 164 至 170 美元  
+> **数据截至**：2026-12-24，TAO 约 164 至 170 美元。12-26 按历史区块复核。<br>
 > **相关**：[子网生命周期](../mechanisms/subnet-lifecycle.md)、[子网份额](../mechanisms/subnet-share.md)
 
-开一个主网子网，直接付给链的钱通常在 1 万到 4 万美元之间，头几周的 TAO 收入可能接近零，取决于能否过价格门槛。真正的开销在验证、开发和维持运转上。
+在 2026 年 12 月 24 日前抽取的 26 次注册中，锁定金为 86 至 262 TAO。用当周报价估算，约 1.4 万至 4.5 万美元。开网以后还要负担评测、开发和运维，能拿到多少发放则取决于子网表现和分配规则。
 
 ## 一次性成本
 
 | 项目 | 金额 | 说明 |
 |---|---:|---|
-| 锁定金 | 1 至 260 TAO | 最近 26 次为 86 至 262。刚有人注册过会翻倍，约 4 天落到下限，但通常有人先买 |
+| 锁定金 | 主网下限 1 TAO | 上次成交后报价翻倍再回落。样本最高价 262 TAO 不是协议上限，见[注册报价](../mechanisms/subnet-lifecycle.md#锁定金) |
 | 注册矿工和验证者 UID | 每个默认 0.0005 TAO 起 | 各子网可改 |
-| 验证者质押 | 权重 1,000 起 | 可以向大验证者借 childkey，不用自己买 |
+| 验证者质押 | 普通 Yuma 验证者权重至少 1,000 | 还要排进许可范围，可接受[父子委托](../mechanisms/staking.md#父子-hotkey) |
 
-锁定金全数进入自己子网的池子，不退。它同时每年被池税削掉 18%。
+新注册的锁定金进入本子网的兑换池。池税按当时两边的储备扣减，团队账上没有一笔单独按年扣税的可退押金。[^cost]
 
 ## 开头几周为什么可能没有收入
 
 三重障碍叠在一起：
 
 1. **慢线从零起步**。启动后的平滑价格要几周才接近现价。
-2. **资金打折**。锁定金和早期买入都算未成熟资金，约 14 天才算进一半。
-3. **价格门槛**。份额低于第 48 名的会被明显压低（第 60 名约 3.7、第 80 名约 1.2 TAO/天，区块 9,786,638）。
+2. **资金打折**。锁定金和普通买入都可能压低计入排名的价格。两者分开记账，见[信用流量](../mechanisms/credited-flow.md)。
+3. **价格门槛**。通常每 360 块按折扣后价格占比取第 48 个正值作为门槛，最终发放排名未必相同。在区块 9,786,638，按日额排第 60 名约 3.72 TAO，第 80 名约 1.25 TAO。
 
-链上的例子：注册约 6 天的 SN140，不打折应得每天 13.7 TAO，实得 0；约 15 天的 SN136 实得 14.1。
+区块 9,791,011，注册约 6 天的 SN140 获得每块 43 rao，折合每天 0.0003096 TAO。表格若只保留一位小数会显示 0.0。注册约 15 天的 SN136 则有 14.14 TAO/天。折扣前的估算见[子网份额](../mechanisms/subnet-share.md#第一步资金成熟度折扣)。
 
-免疫期 60 天从注册那天开始算。留给爬坡的时间大约只有免疫期后半段。
+免疫期 60 天从建网成功开始算。若建网后等 20 天才启动，按此参数只剩约 40 天保护期。
 
 ## 到第 48 名值多少
 
-按实得 TAO 排第 48 名的子网每天约 11.8 TAO 进池。注意这是池子收到的，不是团队的收入。团队按 18% 拿 alpha，卖出还有滑点。
+区块 9,786,638，按[TAO 分配日额](../subnets/overview.md)排第 48 的是 SN17。把该块数值按 7,200 块折算，`745,786 × 7,200 / 10⁹ ≈ 5.37` TAO 用于注资，`897,632 × 7,200 / 10⁹ ≈ 6.46` TAO 用于协议买入。合计约 11.83 TAO。子网主的收入另算。
 
-子网主拿的是每块产出的 alpha 里的 18%（默认值，约 1,296 alpha/天），数量与进池 TAO 无关，价值随价格走。按第 48 名的价格约 0.0056 τ、TAO 165 美元粗算，约 7 TAO/天，即每天约 1,200 美元、每月约 3.6 万美元；第 60 名（价格约 0.0039 τ）每月约 2.5 万美元。
+同块 SN17 参与者侧发放为每块 1 枚 alpha。按该网约 18% 的子网主份额，每天约 1,296 枚。池价约 0.005618 TAO，账面每天约 7.28 TAO。假设 TAO 为 165 美元，连续 30 天价格和份额都不变，约合 3.60 万美元。用第 60 名 SN86 的 0.003912 TAO 和相同拆分估算，约合 2.51 万美元。
 
 这一估算假设 alpha 的卖出价与池子价格一致，实际会更低。第 60 名子网的池子只有约 500 TAO，持续卖出会明显压价。
 
 <figure class="diagram tracks">
-  <strong>按发放排第 48 名的子网，每天有两笔账</strong>
-  <div><i data-art="pool" aria-hidden="true"></i><b>进兑换池</b><span>约 11.8 TAO</span><span>增加池中储备</span></div>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>发给子网主</b><span>约 1,296 alpha</span><span>账面约 7 TAO</span></div>
-  <figcaption>2026-12-24 估算，按默认 18% 拆分。进池的 TAO 不计入子网主收入，卖出 alpha 还会有滑点。</figcaption>
+  <strong>SN17 同一块的两笔发放，折成日额</strong>
+  <div><i data-art="pool" aria-hidden="true"></i><b>11.83 TAO</b><span>5.37 注资</span><span>另有 6.46 买入</span></div>
+  <div><i data-art="alpha" aria-hidden="true"></i><b>子网主</b><span>约 1,296 alpha</span><span>账面约 7.28 TAO</span></div>
+  <figcaption>区块 9,786,638 的日额估算。上行的两项相加得到协议分配总量。下行按子网主自己的 alpha 分成估值。</figcaption>
 </figure>
+
+## 同一批 alpha 的三种估值
+
+换一个假设的新子网。注册付 100 TAO，另花折合 30 TAO 的机器和人力费用。还没有外部客户，团队手中剩 1,000 枚来自子网主分成的 alpha。
+
+假设此时等权池内有 100 TAO 和 10,000 枚 alpha。持有人拥有 8,000 枚，已含团队的 1,000 枚，协议另有 2,000 枚。没有未结借贷或暂存储备，忽略费用和取整。比较三种互斥情景。[^worth]
+
+| 要回答的问题 | 计算 | 折合 TAO |
+|---|---|---:|
+| 按这一刻的边际价格值多少 | 1,000 × 100 / 10,000 | 10.00 |
+| 若现在允许兑换，整笔卖出能收回多少 | 100 × 1,000 / (10,000 + 1,000) | 9.09 |
+| 若按此状态注销，新规则下能分多少 | 100 × 1,000 / (10,000 + 8,000 + 2,000) | 5.00 |
+
+注销时团队净成本为 `100 + 30 − 5 = 125` TAO。把注册金当成会退的押金，就会少算 100。若另有 12 TAO 等值的外部服务净收款，且没算进持仓或成本，净成本才降至 113 TAO。
+
+看真实兑换报价要核对参与成交的 `alpha_amount`、费用 `alpha_fee` 和输出 `tao_amount`。滑点字段表示按现价估值与输出的差额，从输出再扣一次就会少算。注销则要用[清算分母](../mechanisms/subnet-lifecycle.md#先看注册块再算清算款)，借贷仓位和并入的暂存储备都能改变结果。[^quote]
+
+### 只改变池税
+
+沿用上例，只看池税，假设年率始终为 18%，无其他流动，忽略尾差和储备下限。一年后池中两边约剩 82 TAO 和 8,200 枚 alpha。价格仍是 0.01，团队持仓的账面估值仍为 10 TAO。但注销时只能分到 `82 × 1,000 / 18,200 ≈ 4.51` TAO。若再把 18 TAO 算进团队运营费用，就重复记了池税。[^tax]
 
 ## 作者的判断
 
-第 48 名的子网主账面收入够养一支小团队，但这个数字不能直接当预算。子网一天产出约 7,200 alpha，按现价在第 48 名约值 40 TAO，进池只有 11.8 TAO；在第 60 名约值 28 TAO，进池 3.7 TAO。差额要靠外部买盘接住，接不住价格就下跌，排名跟着下滑。预算应按能持续卖出的金额做，并留出排放归零时的余量。
+做预算时，先扣掉锁定或需分给其他人的份额，再估算能持续卖出多少。把全部新发 alpha 乘现价，再减去分给子网的 TAO，算不出真实资金缺口。实际卖出的数量、池深和协议买入都会影响成交。
 
 ## 持续成本
 
@@ -54,9 +74,9 @@
 - 跟随升级：2026 年 9 月到 12 月平均每周两到三个运行时版本，子网代码要跟着测。
 - 安全：硬件钱包、多签、事故演练。
 
-## 没人注销你，不代表你活着
+## 免疫期与持续运营
 
-2026-12-24 取样时还有 17 个空位，当时没有淘汰压力。名额用满后，过了免疫期、平滑价格最低的先走。第 80 名之后的子网每天发放不到 2 TAO，池子浅，alpha 一卖就跌，靠它很难维持，也未必很快被注销，结果就是大量无人维护的席位。
+2026-12-24 取样时还有 17 个空位。名额用满以后，过了免疫期的子网按未折扣的平滑价格排注销顺序。某个子网可能暂时没有被替换，却已没有足够的收入覆盖评测成本。
 
 ## 开之前算清楚
 
@@ -68,6 +88,10 @@
 
 ## 来源
 
-- 链上：区块 9,786,220 至 9,791,011 的份额重算与实发值
+- 链上：区块 9,786,638、9,791,011 的 `SubnetTaoInEmission`、`SubnetExcessTao`、`SubnetAlphaOutEmission`、`SubnetTAO`、`SubnetAlphaIn` 以及区块 9,786,638 的 `SubnetEmissionWeights`。
 - 价格：taostats，2026-12-24 当周
 - Apex 数据：社群成员统计，单一来源
+[^cost]: 源码：[v602 注册入池，池外初值为零](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L461-L485)、[锁定金退款只看旧注册条件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L614-L636)。
+[^worth]: 官方：[加权池与现价](https://github.com/RaoFoundation/subtensor/blob/v602/docs/concepts/staking-pools.mdx#L14-L35)。源码：[v602 等权池的输出](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs#L349-L369)、[新旧分母](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L710-L752)、[持有人实际数量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L797-L815)。
+[^quote]: 源码：[模拟返回值与失败时的全零结果](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L3865-L3893)、[v602 注销时合并暂存储备](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L167-L175)、[借贷调整](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L846-L875)、[按比例清算与处理尾差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L939-L994)。
+[^tax]: 源码：[v602 年化与逐块扣减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/pool_liquidity_tax.rs#L1-L17)、[按两边储备扣减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/pool_liquidity_tax.rs#L138-L179)。本例借用[参数快照](../mechanisms/parameters.md)的年率。
