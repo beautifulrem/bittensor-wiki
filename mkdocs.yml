@@ -48,7 +48,9 @@ nav:
       - Null 共识: mechanisms/null.md
       - 多机制: mechanisms/multi-mechanism.md
       - 提交揭示与承诺: mechanisms/commit-reveal.md
+      - 早期手动提交揭示: history/commit-reveal-early.md
       - 质押与兑换池: mechanisms/staking.md
+      - MEV 防护与限价单: mechanisms/mev-and-orders.md
       - 根网与篮子: mechanisms/root.md
       - Gamma 服务积分: mechanisms/gamma.md
       - 做空与借贷: mechanisms/lending.md
