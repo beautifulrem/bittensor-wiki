@@ -52,6 +52,7 @@ nav:
       - 根网与篮子: mechanisms/root.md
       - Gamma 服务积分: mechanisms/gamma.md
       - 做空与借贷: mechanisms/lending.md
+      - 平仓、到期与子网注销: mechanisms/lending-settlement.md
       - 子网生命周期: mechanisms/subnet-lifecycle.md
       - UID 注册与淘汰: mechanisms/uid-registration.md
       - 注册押金: mechanisms/collateral.md

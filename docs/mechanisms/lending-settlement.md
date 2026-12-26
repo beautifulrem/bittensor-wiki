@@ -1,0 +1,84 @@
+# 平仓、到期与子网注销
+
+> **状态**：现行。抵押借款仅说明代码，主网开关关闭。<br>
+> **核对**：v507、v508、v601、v602，主网区块 9,805,628（2026-12-26）<br>
+> **相关**：[做空与借贷](lending.md)、[信念锁](conviction.md)、[子网注销](subnet-lifecycle.md#注销)
+
+借了 100 TAO，加上利息后要归还多少？这取决于谁结束仓位。自己平仓可以明确补款上限。到期由链结算时，协议可以直接留下抵押的 alpha。若整个子网注销，连计价办法也会改变。
+
+| 结束方式 | 付息截止 | 谁补本金缺口 |
+|---|---|---|
+| 主动平仓 | 平仓块，部分空头还需补息 | 杠杆多头可在授权范围内补，不够则回滚 |
+| 到期 | 实际处理块 | 先用仓位内的资产，不自动扣自由 TAO |
+| 子网注销 | 上次实际扣款 | 从整个子网的可分金额重新核算 |
+
+## 主动平仓
+
+### 做空
+
+沿用[开仓例子](lending.md#做空时的三笔钱)。先结息，再检查买回 5,000 枚 alpha 所需的 TAO，报价要为向上取整留出余量。超过自定上限会报 `SlippageExceeded`，超过可用金额则报 `CloseInsolvent`。主动平仓失败会回滚。[^close]
+
+平仓还有一笔池子的账。开仓时取出 500 TAO，又卖出 alpha 拿走 495 TAO，池子共少了 995 TAO。假设平仓归还配套的 500 TAO，加上回购后实际进池的 540 TAO，净多出 45 TAO。协议从池中销毁这 45 TAO，持有人不用再付第二遍。[^burn]
+
+### 杠杆做多
+
+借 100 TAO，年利率 18% 保持七天，利息约为 `100 × 18% × 7 / 365 = 0.3452` TAO。定期付息要卖出抵押的 alpha 并销毁换来的 TAO。相同利息在两个不同深度的池里可能消耗不同数量的 alpha。一次扣款耗尽抵押品会触发违约处理。[^long]
+
+主动平仓时先保留信念锁仍要求锁住的部分，余下的先付息再还本。假设利息已结清，可卖部分全部卖完只能得到 97 TAO，欠款还差 3 TAO。
+
+<figure class="diagram tracks">
+  <strong>同一笔 3 TAO 的缺口</strong>
+  <div><i data-art="pool" aria-hidden="true"></i><b>最多补 2</b><span>缺口超限</span><span>回滚，仓位保留</span></div>
+  <div><i data-art="tau" aria-hidden="true"></i><b>最多补 5</b><span>实际只补 3</span><span>余额充足则结清</span></div>
+  <figcaption>v601 增加可指定补款上限的入口。旧入口的上限是 0，无法用余额填这笔缺口。</figcaption>
+</figure>
+
+`close_buy_long_v2` 的补款上限包含这次平仓要补的利息和本金。可支配余额不足，哪怕上限足够也不能结清。抵押借款则是另一条路径，持有人在开仓时已经拿到 TAO，主动平仓要从余额还本金。[^topup]
+
+## 到期窗口
+
+期限给出最早处理块。同一批每 600 个开仓块共享一个截止块。举例只用假设期限 10,000 块，实际两类期限见[参数速查](parameters.md#篮子与做空)。
+
+| 项目 | 算法 | 结果 |
+|---|---|---:|
+| 开仓 | 假设 | 1,250 |
+| 所在批次起点 | 向下取到 600 的整数倍 | 1,200 |
+| 最早处理 | 1,250 + 10,000 | 11,250 |
+| 最迟处理 | 1,200 + 10,000 + 7,200 − 1 | 18,399 |
+
+链在窗口内随机选块。持仓期间若管理者改变期限，已开的仓位也会跟着移动窗口。[^time]
+
+- **空头**先尝试全额买回。v507 买不够时转入逾期。v508 起在同一块尽量买回，持有人没有退款。取自池子的仓位归还买回的 alpha 和配套 TAO。铸造型仓位销毁买回量，缺口记入 `ResidualAlpha`。[^short]
+- **杠杆多头**先付息，再估算要卖多少 alpha 才能还本。协议直接留下这部分和配套的 alpha，余量通常退回质押。价值不足时可留下全部抵押品。[^keep]
+- **抵押借款**也按所需数量留存。若剩余抵押品退回失败，这次到期处理回滚，仓位继续计息，后续扣息时重试。[^retry]
+
+## 子网注销
+
+一旦标记注销，暂停正常开平仓、扣息和到期。链先按平滑价格与储备量算空头的债务，缺失时才用实时值。归还的 TAO 并入可分金额。再清算两类多头，最后由子网清理流程按[注销规则](subnet-lifecycle.md#注销)分给普通质押者等。上次扣款以来的利息免收。[^order]
+
+假设结清空头后剩 900 TAO，其他计入分配的 alpha 共 8,400 枚。还有两笔多头。
+
+| 仓位 | 抵押 alpha | 借出 TAO | 按第一次分摊能分到 | 扣本金后 |
+|---|---:|---:|---:|---:|
+| 甲 | 1,500 | 80 | 150 | 暂计 70 TAO |
+| 乙 | 100 | 20 | 10 | 不能抵债，退款为零 |
+
+1. 先把借走的 TAO 加回来估价，`(900 + 80 + 20) / (8,400 + 1,500 + 100) = 0.1` TAO。
+2. 按借款与抵押量之比从高到低检查。乙的 100 枚只分到 10 TAO，抵不完 20 TAO。把乙的借款与抵押量同时移出算式。
+3. 重新算甲的净额，`(900 + 80) × 1,500 / (8,400 + 1,500) − 80 ≈ 68.48` TAO。最初的 70 TAO 高估了约 1.52 TAO。
+4. 若所有多头的应收合计仍超过实际可支付金额，再等比例折减。[^adjust]
+
+## 来源
+
+- 官方：[v508 到期规则](https://www.bittensor.com/releases/v508-upgrade)、[v601 信念锁抵押](https://www.bittensor.com/releases/v601-upgrade)。
+
+[^close]: 源码：[v602 主动平仓回滚](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1010-L1017)、[回购余量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/math.rs#L38-L53)、[平仓检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1071-L1080)。
+[^burn]: 源码：[净增量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1131-L1153)、[销毁和事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L663-L703)。
+[^long]: 源码：[v602 多头计息](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/math.rs#L531-L559)、[卖出抵押品](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L381-L423)、[杠杆多头定期扣款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L394-L431)。
+[^topup]: 源码：[v601 补款入口](https://github.com/RaoFoundation/subtensor/blob/v601/pallets/lending/src/lib.rs#L1165-L1186)、[v602 默认与补款上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L221-L242)、[利息](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L445-L484)、[本金](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L268-L302)、[锁定部分](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L316-L349)、[归还本金](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L930-L954)。
+[^time]: 源码：[v602 窗口参数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/schedule.rs#L63-L72)、[起止块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/schedule.rs#L326-L368)、[期限更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L3-L10)。
+[^short]: 源码：[v507 逾期](https://github.com/RaoFoundation/subtensor/blob/v507/pallets/lending/src/expiry.rs#L16-L27)、[v508 当块结算](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/expiry.rs#L16-L26)、[v602 处理顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L181-L227)。
+[^keep]: 源码：[v602 到期处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L438-L480)、[池子留存](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/buy_longs.rs#L524-L530)、[不足时全留](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L332-L349)。
+[^retry]: 源码：[v602 留存与退款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L666-L682)、[到期失败重试](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/longs.rs#L772-L805)。
+[^order]: 源码：[v602 注销次序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs#L3-L36)、[空头结清](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs#L261-L307)。
+[^adjust]: 源码：[多头排序与重新分摊](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs#L338-L425)、[实际可支付额与等比例折减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs#L426-L466)。
