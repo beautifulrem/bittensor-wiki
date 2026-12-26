@@ -1,3 +1,7 @@
+---
+template: yuma.html
+---
+
 # Yuma 共识
 
 > **状态**：现行，v602 的 Yuma 分支有第 2、3 两版。第 1 版是历史名称。
@@ -66,6 +70,34 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 | 19 / 30 / 51 | 0.9、0.1 | 0.557、0.10 | 84.78% |
 
 中间一行，丙一人足以支持 A 的 0.9，甲乙合计也足以支持 B 的 0.8。最后一行，支持 B 的高分只剩 49%，B 的上限从 0.8 降到 0.1。A 自己的加权和只升了 0.007，份额却多了接近 30 个百分点。
+
+### 试算一轮
+
+先把丙调到 50%，再加 1 个百分点。观察 B 的共识上限和 A 的奖励份额。然后勾选“带入历史”，比较两版中丙的分红变化。验证者的评分始终用上表，乙的质押占比固定为 30%，甲和丙合计 70%。
+
+<figure id="yuma-lab" class="diagram" hidden>
+  <label for="stake-c">丙的有效质押占比　<output id="stake-value" for="stake-c"></output></label>
+  <input id="stake-c" type="range" min="1" max="69" value="20" step="1">
+  <div class="presets">
+    <button type="button" value="20">20%</button>
+    <button type="button" value="49">49%</button>
+    <button type="button" value="50">50%</button>
+    <button type="button" value="51">51%</button>
+  </div>
+  <label><input type="checkbox" id="carry-bonds"> 带入历史（原质押 50 / 30 / 20）</label>
+  <div aria-live="polite" aria-atomic="true">
+    <p id="caps"></p>
+    <b>矿工奖励</b>
+    <div id="miners"></div>
+    <b>Yuma 2 · 验证者分红</b>
+    <div id="classic"></div>
+    <b>Yuma 3 · 验证者分红</b>
+    <div id="modern"></div>
+  </div>
+  <figcaption>按实数近似计算，β = 1，固定更新率 10%。各行分别合计 100%，显示值可能有舍入差。</figcaption>
+</figure>
+
+不带历史时，两张分红表都从零开始。带入历史时，假设过去一直按 50 / 30 / 20 投同样的票，记录已经稳定，只有本轮质押发生变化。丙升到 50% 时，A 仍分到 55%，但丙在第 2 版的分红约为 16.13%，在第 3 版约为 39.76%。两笔分红的差异见 [Yuma 2 的旧份额](yuma-2.md#第二步历史怎样进入本轮) 和 [Yuma 3 的旧评分](yuma-3.md#第-3-版保存什么)。
 
 ## 哪些票会被排除
 

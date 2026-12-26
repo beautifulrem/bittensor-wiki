@@ -174,6 +174,53 @@
   margin-right: .25rem;
 }
 
+#yuma-lab input {
+  accent-color: var(--blue);
+  appearance: auto;
+  vertical-align: middle;
+}
+
+#stake-c {
+  display: block;
+  width: 100%;
+  height: 2.2rem;
+  cursor: pointer;
+}
+
+#stake-value {
+  color: var(--blue);
+  font-weight: bold;
+}
+
+#yuma-lab .presets {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: .8rem;
+}
+
+#yuma-lab button {
+  flex: 1;
+  min-height: 2.2rem;
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  cursor: pointer;
+}
+
+#yuma-lab button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #edf3ff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+#yuma-lab .segments {
+  height: .85rem;
+  margin-top: .35rem;
+}
+
+#yuma-lab .legend {
+  margin: .35rem 0 1rem;
+}
+
 .segments i:first-child, .legend span:first-child::before { background: var(--blue); }
 .segments i:nth-child(2), .legend span:nth-child(2)::before { background: #272e3b; }
 .segments i:nth-child(3), .legend span:nth-child(3)::before { background: #7ba3ff; }
