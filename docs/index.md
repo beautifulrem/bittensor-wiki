@@ -45,6 +45,8 @@ v602　/　2026.12.26
 
 **打分** [Yuma 共识](mechanisms/yuma.md) [Null 共识](mechanisms/null.md) [多机制](mechanisms/multi-mechanism.md) [提交揭示与承诺](mechanisms/commit-reveal.md)
 
+**分代读** [Yuma 1 与早期设计](history/yuma-1.md) [Yuma 2](mechanisms/yuma-2.md) [Yuma 3](mechanisms/yuma-3.md) [Liquid Alpha](mechanisms/liquid-alpha.md)
+
 **资金** [质押与兑换池](mechanisms/staking.md) [根网与篮子](mechanisms/root.md) [Gamma 服务积分](mechanisms/gamma.md) [做空与借贷](mechanisms/lending.md)
 
 **席位与所有权** [子网生命周期](mechanisms/subnet-lifecycle.md) [UID 注册与淘汰](mechanisms/uid-registration.md) [注册押金](mechanisms/collateral.md) [信念锁与易主](mechanisms/conviction.md)

@@ -159,7 +159,7 @@ asyncio.run(count_modes())
 | `epoch_consensus` | Yuma | 可改为 Null |
 | `yuma3_enabled` / `liquid_alpha_enabled` | 开 / 关 | 见 [Yuma](yuma.md) |
 | `bonds_moving_avg` | 900,000 | 固定速率下保留旧值的比例，除以 1,000,000 |
-| `liquid_alpha_consensus_mode` | Auto | 动态速率选择哪一轮共识 |
+| `liquid_alpha_consensus_mode` | Auto | [动态速率](liquid-alpha.md)选择哪一轮共识 |
 | `bonds_penalty` | 65,535 | 除以 65,535 后为 1，按削平后的权重更新 bonds |
 | `alpha_low`、`alpha_high` | 45,875、58,982 | 除以 65,535 后约 0.7、0.9，只用于动态速率 |
 | `alpha_sigmoid_steepness` | 1,000 | 计算曲线时除以 100 |

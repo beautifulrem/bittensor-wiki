@@ -1,0 +1,98 @@
+# Yuma 3：先记评分，分红时再乘质押
+
+> **状态**：现行，v3.1.0 于 2025-05-28 发布。v602 新建子网默认开启
+> **核对**：v3.1.0、v602 的稀疏结算分支及主网区块 9,805,628
+> **相关**：[Yuma 总览](yuma.md)、[Yuma 2](yuma-2.md)、[Liquid Alpha](liquid-alpha.md)
+
+假设两个人一直给同一个矿工打满分。昨天两人的质押一样多，今天大部分质押转到了甲名下。甲要等几轮才能按新的质押比例分红？
+
+第 2 版把当时的质押写进历史份额，新质押要逐轮反映进去。第 3 版先记录两人各自给了多少分，算分红时才乘现在的有效质押。在这个特例里，甲这一轮就会按新比例拿到分红。[^release]
+
+## 同一笔质押移动
+
+只考虑一名有得分的矿工。两位验证者均有许可且活跃，过去和现在都投满分。质押从对半变成甲占 75%、乙占 25%，固定更新率取 10%。
+
+<figure class="diagram bars">
+  <strong>移动后第一轮，甲占验证者分红的比例</strong>
+  <div><span>移动前</span><i style="--size: 50%" aria-hidden="true"></i><b>50%</b></div>
+  <div><span>Yuma 2</span><i style="--size: 52.5%" aria-hidden="true"></i><b>52.5%</b></div>
+  <div><span>Yuma 3</span><i style="--size: 75%" aria-hidden="true"></i><b>75%</b></div>
+  <figcaption>教学算例。两位验证者给分相同，只有质押变了。若历史评分也不同，不能直接按质押比例分红。</figcaption>
+</figure>
+
+第 2 版的计算是 `90% × 50% + 10% × 75% = 52.5%`。第 3 版里，甲乙保存的分数原本相等，新票又一样，平滑后仍然相等。两人各得半列，再分别乘 0.75、0.25，得到 0.375、0.125。两数之和为 0.5，归一化后正好是 75% 和 25%。
+
+## 第 3 版保存什么
+
+对于每一对验证者和矿工，链保留一格 0 至 1 之间的值 `B`。它记录经过惩罚系数调整的评分随时间怎样变化。下式先假设固定更新率、没有换人。[^code]
+
+```text
+本轮输入 P = (1 − β) × 原始权重 + β × 削平后权重
+写回的 B = (1 − a) × 旧 B + a × P
+临时份额 N = B / 这一列所有 B 的合计
+个人得分 = 本轮有效质押占比 × Σ(该行 N × 对应矿工的奖励份额)
+个人分红比例 = 个人得分 / 全部个人得分之和
+```
+
+两版都会在求分红时按列归一化。第 3 版特地复制一份 B 来算 N，存回去的是 B 本身。这样一来，两个矿工即使眼下各只有一个支持者，其历史记录也能分别是 0.01 和 0.8。下一位验证者给它们同样的票，在前一列里会占更大的比例。
+
+## 三个人的分红逐格复算
+
+继续用[总览的三位验证者和两名矿工](yuma.md#数字例子)。旧 B 为零，β = 1，a = 0.1，Liquid Alpha 关闭。A、B 占矿工预算的比例仍是 10/43 和 33/43。
+
+| 验证者 | P（A，B） | 第一次写入的 B | 按列归一后的 N |
+|---|---|---|---|
+| 甲 | 0.2，0.8 | 0.02，0.08 | 1/3，8/17 |
+| 乙 | 0.2，0.8 | 0.02，0.08 | 1/3，8/17 |
+| 丙 | 0.2，0.1 | 0.02，0.01 | 1/3，1/17 |
+
+例如 A 列合计 0.06，三个人各占三分之一。B 列合计 0.17，甲的 0.08 占其中的 8/17。现在把两列加起来算甲对两名矿工的贡献，再乘甲的质押占比。
+
+```text
+甲的贡献 = (1/3) × (10/43) + (8/17) × (33/43) ≈ 0.438668
+甲的得分 = 0.438668 × 0.50 ≈ 0.219334
+```
+
+| 验证者 | 贡献 | 有效质押占比 | 得分 | Yuma 3 分红 | 同一输入下 Yuma 2 分红 |
+|---|---:|---:|---:|---:|---:|
+| 甲 | 0.438668 | 50% | 0.219334 | 58.42% | 58.14% |
+| 乙 | 0.438668 | 30% | 0.131601 | 35.05% | 34.88% |
+| 丙 | 0.122663 | 20% | 0.024533 | 6.53% | 6.98% |
+
+甲乙的贡献相同，但甲有更多质押，因此得分之比是 5 比 3。最后一列的详细过程见 [Yuma 2](yuma-2.md#第三步算到每个人)。本例两版分红很接近，前面质押突变的例子差距却很大。差异要结合历史看。
+
+## 少数人先发现好矿工
+
+把 A 换成一名刚入网的矿工。丙占 20% 质押，率先给它 0.9，另外两人给 0。A 的共识上限为 0，当轮拿不到矿工奖励。丙能否先累积记录，取决于 β。
+
+| 设定 | 丙对 A 的 P | 固定 a = 0.1、旧 B = 0 时写回 |
+|---|---:|---:|
+| β = 1 | 0 | 0 |
+| β = 0.5 | 0.45 | 0.045 |
+| β = 0 | 0.9 | 0.09 |
+
+第二、三行是对照实验。区块 9,805,628 上，144 个非根子网的 `BondsPenalty` 都是 65,535，即 β = 1。即使开启了 Liquid Alpha，把更新率调得再高也不能把零输入变成正值。若 A 已有非零共识上限，较早给分的人仍可能比后来才投票的人先积累记录。
+
+## 没有新票时
+
+假设某个矿工的两格旧记录分别为 0.8 和 0.2，固定更新率 0.1。两人都不再支持它，一轮后原值变为 0.72 和 0.18，比例仍为 80% 和 20%。连续十轮后，合计缩到原来的 `0.9¹⁰ ≈ 34.87%`。新支持者此时加入，会面对较小的历史总量。这和[第 2 版归一后保持旧份额](yuma-2.md#第二步历史怎样进入本轮)不同。
+
+这个推导要求旧列有效且走固定速率。动态速率的稀疏分支只处理本轮仍存在的项，见 [Liquid Alpha](liquid-alpha.md#缺项和零值)。新矿工换入、失去许可和触发重置也会使历史中断。
+
+## 矿工换模型与验证者失去许可
+
+两种清理动作方向相反。把表想成验证者排成行、矿工排成列。
+
+- **换模型时清一列。** 若子网开启 `BondsResetOn`，触发重置的元数据承诺会清除各验证者对该 UID 的记录，遍及该子网的各套机制。这让旧模型赢得的支持不能自动跟到新模型上。这个开关对两版 Yuma 都适用。[^reset]
+- **失去许可时清一行。** 算完新许可，不再具有许可的验证者不保留自己的历史行。它作为矿工被别人评分的那一列另算。[^write]
+
+还有一种自然的清理。某个 UID 换了矿工，链按上一次成功结算和新注册块的先后关系，排除针对旧人的记录。仅比较两张表上的 UID 数字，可能把两个人当成同一个人。
+
+## 版本与开关
+
+2025-05-28 的 v3.1.0 发布说明给子网提供了切换选项。当前注册流程会把 `Yuma3On` 写成真，空存储项的回退值却为假。两个值说的是不同情况。查询一个已经存在的子网时，看它在目标区块的[实际配置](parameters.md#子网实际采用的共识)。
+
+[^release]: 官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)、[最初的 PR #1593](https://github.com/RaoFoundation/subtensor/pull/1593)、[迁移指南](https://docs.learnbittensor.org/learn/yuma3-migration-guide)。源码：[首次发布的两个分支](https://github.com/RaoFoundation/subtensor/blob/v3.1.0/pallets/subtensor/src/epoch/run_epoch.rs#L635-L717)。
+[^code]: 源码：[读取固定比例的 bonds](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1448-L1458)、[分红前才乘有效质押](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1025-L1078)、[固定系数 EMA](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1407-L1467)。例子按实数计算，存储时会量化。
+[^reset]: 源码：[元数据承诺钩子](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1410-L1433)、[按目标列清理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1948-L1989)。
+[^write]: 源码：[清除失去许可的行](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1284-L1302)、[写回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L144-L154)、[旧记录截止块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L644-L654)、[默认值](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1520-L1524)与[注册赋值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L569-L582)。

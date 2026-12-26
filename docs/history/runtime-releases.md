@@ -9,6 +9,8 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 
 ## 重要版本
 
+表里的 v2.0.0、v3.0.0 是软件发布标签。[Yuma 2](../mechanisms/yuma-2.md) 和 [Yuma 3](../mechanisms/yuma-3.md) 是评分规则的版本，两套编号各自递增。旧论文、历史实现与回顾性命名的对应关系见 [Yuma 1 与早期共识](yuma-1.md)。
+
 | 日期 | 版本 | 主要变化 |
 |---|---|---|
 | 2024-05-22 | [v1.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v1.0.0) | 当前仓库的第一个正式版本 |
@@ -16,6 +18,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2024-12-16 | [v1.2.2](https://github.com/RaoFoundation/subtensor/releases/tag/v1.2.2) | 提交揭示改为 Drand 时间锁 |
 | 2025-02-13 | [v2.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v2.0.0) | dTAO：子网代币与兑换池 |
 | 2025-05-21 | [v3.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v3.0.0) | 发布说明写明修复严重漏洞 |
+| 2025-05-28 | [v3.1.0](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0) | Yuma 3 可按子网选择，加入逐对调速的 Liquid Alpha 2.0 |
 | 2025-09-25 | [v3.2.8-320](https://github.com/RaoFoundation/subtensor/releases/tag/v3.2.8-320) | 多机制；恢复子网注销，名额 128 |
 | 2025-11-04 | [v3.2.10-334](https://github.com/RaoFoundation/subtensor/releases/tag/v3.2.10-334) | TaoFlow |
 | 2025-11-05 | [v3.2.11-338](https://github.com/RaoFoundation/subtensor/releases/tag/v3.2.11-338) | TaoFlow 当日回退后重新启用 |

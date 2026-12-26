@@ -23,8 +23,11 @@
 | 份额 | share | 某子网占全网新 TAO 的比例 |
 | 拆分向量 | emission weights | 子网内部各方所占比例 |
 | 权重 | weights | 验证者给矿工的打分 |
-| 共识权重 | consensus | 按质押加权取中位数后的权重 |
-| bonds | bonds | 验证者对矿工的长期押注记录，决定分红 |
+| 共识权重 | consensus | [Yuma](../mechanisms/yuma.md) 中一列评分的削平上限，不能直接当作矿工的分成 |
+| 验证者信任度 | validator trust | 一行权重削平后剩余的总和 |
+| bonds | bonds | 用来算分红的评分记录。[第 2 版](../mechanisms/yuma-2.md)先计入质押，[第 3 版](../mechanisms/yuma-3.md)在分红时计入 |
+| 指数移动平均 | EMA | 每轮只用新值替换旧值的一部分，更早的输入影响逐轮减小 |
+| 动态更新率 | Liquid Alpha | [按评分关系调节记录更新速度](../mechanisms/liquid-alpha.md)，与子网代币 alpha 同名 |
 | incentive | incentive | 矿工所得比例 |
 | dividends | dividends | 验证者所得比例 |
 | 抽成 | take | 验证者从质押者分红中扣的比例 |
