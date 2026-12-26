@@ -63,7 +63,7 @@ Gamma 还要在目标之间分一次。例如待分 11 个单位，两个目标�
 根网部分先从验证者槽位里划出。以下用近似比例，根网 TAO 折算系数取自本页主网快照。
 
 ```text
-r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网 alpha 总量
+r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池外和协议暂存的 alpha 之和
 根网所得 = min(验证者槽位, r)
 验证者与 alpha 质押者所得 = 验证者槽位 − 根网所得
 ```
@@ -105,7 +105,7 @@ btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --
 | 2026-12-15 | v505（随 v506 上主网） | 取消矿工 33% 下限和 burn/recycle 上限 |
 
 [^weights]: 源码：[`emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)。官方：[Etao 发布页](https://www.bittensor.com/releases/etao)。
-[^split]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 第 375 至 497 行。
+[^split]: 源码：[v602 根网基线](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L383-L390)、[发行量组成](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)、[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 第 375 至 497 行。
 [^slots]: 源码：[v602 五个固定槽位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L47-L54)、[总和校验](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L517-L551)、[局部更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L689-L715)、[整组替换与 Gamma 约束](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L715-L781)。链上：主网区块 9,805,628，`SubnetGammaEmission`。
 [^round]: 源码：[v602 `apportion_largest_remainder`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L32-L72)、[六类入账顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L407-L428)。
 [^pending]: 源码：[v602 每块处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L428-L490)、[`drain_pending_weighing`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L584-L645)、[实际结算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L656-L677)。
