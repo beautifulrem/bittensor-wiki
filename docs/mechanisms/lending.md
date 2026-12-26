@@ -69,7 +69,7 @@ v506 以根网比例估算质押收益，设 18% 下限。v508 起用实测年�
 3. 上限累计为 `200% × 1,800 = 3,600`。前两项取大，再与上限取小，仍是 1,008。
 4. 乘冻结的计息本金并除以全年块数，得到 `500 × 1,008 ÷ 2,628,000 ≈ 0.19178 TAO`。
 
-末块显示 84%，把它乘整个区间会算成 0.28767 TAO。把两段分别保底后再平均也会算成 70%，相当于改变了结息边界。核账要看上次结息以来的索引差、旧余数和实际可扣担保。提前平仓的未满期补息另按基础利率向上取整；若无法付清，调用报 `CloseInsolvent`。[^windowmath]
+末块显示 84%，把它乘整个区间会算成 0.28767 TAO。把两段分别保底后再平均也会算成 70%，相当于改变了结息边界。核账要看上次结息以来的索引差、旧余数和实际可扣担保。提前平仓的未满期补息另按基础利率向上取整。若无法付清，调用报 `CloseInsolvent`。[^windowmath]
 
 [^stretch]: 源码：[v602 计息本金](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/types.rs#L191-L210)、[持仓分母和个人利率](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/types.rs#L239-L257)、[慢价缺失时回退现价](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L120-L124)。
 [^windowmath]: 源码：[三项累计与区间取界](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/math.rs#L457-L499)、[已付金额与事件利率分别计算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L382-L405)、[未满期补息](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1034-L1066)。

@@ -96,7 +96,7 @@ Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 
 
 如果两项先加起来再取整，会得到 65,535。实际每次累加都转回 16 位整数，第一步的半个单位不会带到第二步。汇总项比满刻度少 1，不能由此断言有一张票被削平，更不能解释成少付了一个 alpha 最小单位。
 
-核对同一人时要按字段选算法。矿工实付取各场金额相加。活跃标志只要有一场为真。每场的 `Incentive` 和 `ConsensusByMechanism` 分别存入机制自己的索引。汇总的 `Consensus`、`Dividends`、`ValidatorTrust` 等才用上述加权累加。综合预算为零时，为了避免除零，汇总权重改给机制 0 全部、其他机制零；这一步没有创造预算。[^fold]
+核对同一人时要按字段选算法。矿工实付取各场金额相加。活跃标志只要有一场为真。每场的 `Incentive` 和 `ConsensusByMechanism` 分别存入机制自己的索引。汇总的 `Consensus`、`Dividends`、`ValidatorTrust` 等才用上述加权累加。综合预算为零时，为了避免除零，汇总权重改给机制 0 全部、其他机制零。这一步没有创造预算。[^fold]
 
 [^fold]: 源码：[v602 加权后转回整数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L808-L812)、[每场金额、零预算回退与合并](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L907-L983)、[两层写入字段](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L119-L184)。
 

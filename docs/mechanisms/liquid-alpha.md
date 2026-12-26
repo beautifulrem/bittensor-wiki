@@ -35,7 +35,7 @@
 | 七个 0，加 0.4、0.6 | 0、0 | 向量有正数，但上四分位数仍为零，回到固定 0.1 |
 | 两个 0，六个 0.1，加 0.4 | 0.1、0.1 | 进入动态分支，拟合参数都归零，曲线值 0.5 被下界抬到 0.7 |
 
-可见同一矿工的更新率还会受其他列影响。v602 的动态分支改用下面的逐格差值；拿历史配置复算时，先确认读的是哪一代代码。
+可见同一矿工的更新率还会受其他列影响。v602 的动态分支改用下面的逐格差值。拿历史配置复算时，先确认读的是哪一代代码。
 
 [^quartiles]: 源码：[v3.0.0 分位位置与插值](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/math.rs#L1461-L1507)、[入口的分支条件](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/run_epoch.rs#L1137-L1189)、[拟合与上下界](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/run_epoch.rs#L887-L993)、[按列下标取系数](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/math.rs#L1349-L1382)。数值按实数演算。
 

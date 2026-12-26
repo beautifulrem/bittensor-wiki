@@ -43,7 +43,7 @@
 
 另有一只独立的时钟。以块 1,000 为例，工作所依据的块必须早于 1,000，最多早 5 块。994 已过期，995 至 999 才在年龄窗口内。这个检查只说明材料够新，申请者仍要通过其他资格检查。
 
-[^perblock]: 源码：[v602 工作量证明注册检查与成功计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L88-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与两条衰减路径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
+[^perblock]: 源码：[v602 工作量证明注册检查与成功计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L87-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与两条衰减路径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
 
 ## 淘汰规则
 

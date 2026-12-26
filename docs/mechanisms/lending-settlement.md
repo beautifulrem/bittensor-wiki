@@ -64,7 +64,7 @@
 
 第三行可以用 `100 = 80 + 12 + 8` 对账。若只看交易池里买回多少，后两行看起来完全相同。保留最低储备是为了让池子还能报价。以下注销情形中，整个池子即将退役，又是另一条路径。
 
-[^shortfall]: 官方：[v508 到期处理变更](https://www.bittensor.com/releases/v508-upgrade)。源码：[v602 到期转入违约处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L195-L232)、[按来源计算差额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L375-L414)、[储备下限与余额写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L441-L481)。
+[^shortfall]: 官方：[v508 到期处理变更](https://www.bittensor.com/releases/v508-upgrade)。源码：[v602 到期转入违约处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L195-L230)、[按来源计算差额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L375-L414)、[储备下限与余额写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L441-L481)。
 
 ## 子网注销
 
