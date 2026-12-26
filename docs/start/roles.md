@@ -29,7 +29,7 @@
 
 矿工在目标子网注册 hotkey，获得一个 UID。新子网默认有 256 个席位，默认免疫期为 5,000 块，约 17 小时。先看有多少老席位已过免疫期；人数没有超过保留下限时，仍可能从新人里选一个替换。见[相差一个席位的例子](../mechanisms/uid-registration.md#淘汰规则)。
 
-不要假设注册了就有收入。2026 年 12 月 24 日前后的一次全网统计显示，142 个子网里有 29 个把矿工奖励全部发给子网主自己的 UID，另有 24 个最多只付给一个外部地址；付给十个以上外部地址的只有 43 个。[^survey] 注册前应当看这几项：过去几天有多少外部 coldkey 拿到奖励、头名占比多少、规则最近改过几次。
+注册成功也可能拿不到奖励。2026-12-23 的 142 个子网里，只看机制 0，有 28 个的非零激励全部指向子网主名下。合并有正预算的各机制后，至少有 10 个外部 coldkey 分到激励的子网有 44 个。[^survey] 评估一项任务时要核对参与人数、头名占比和最近的规则变化。
 
 ### 有席位却没收到奖励，先查哪一项
 
@@ -74,7 +74,7 @@
 - **Gamma 服务商和买家**：用美元计价的积分买卖子网服务，见 [Gamma](../mechanisms/gamma.md)。
 - **授权出块节点**：名单由管理密钥决定，外人无法申请。
 
-[^survey]: 链上：基于区块 9,786,638 前后主网 metagraph 的统计，只看机制 0，所以会漏掉经机制 1 付款的子网。
+[^survey]: 链上：主网区块 9,786,638，详见[矿工激励的统计口径](../subnets/overview.md#全网情况)。
 [^validating]: 官方：[Validating](https://www.bittensor.com/docs/guides/validating)。
 [^balance]: 源码：[每机制的激励和事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L125-L142)、[合并金额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L923-L938)、[押金与入账](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L809-L841)。
 [^permit]: 源码：[v602 `get_stake_weights_for_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L408-L499)、[门槛和许可](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L745-L807)、[提交权重的许可检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L1551-L1558)。
