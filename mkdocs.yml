@@ -72,7 +72,7 @@ nav:
   - 事件:
       - 总表: events/index.md
       - 2021-05 Kusanagi 停摆: events/2021-05-kusanagi-halt.md
-      - 2023-06 矿工串通: events/2023-06-miner-collusion.md
+      - 2023-06 评分争议与排放骤降: events/2023-06-miner-collusion.md
       - 2024-07 PyPI 盗币: events/2024-07-pypi-theft.md
       - 2025-02 SN28 meme 子网: events/2025-02-sn28-meme.md
       - 2025-12 首次减半: events/2025-12-first-halving.md
