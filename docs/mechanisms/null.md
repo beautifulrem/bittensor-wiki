@@ -72,6 +72,20 @@ v602 会把矿工、本地分红、根网三笔预算分别按机制切开。矿
 
 [^winner]: 源码：[v602 并列与空行](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/null_consensus.rs#L190-L218)、[归一化前只差 1](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/null_consensus.rs#L235-L251)、[不活跃但票有效](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/null_consensus.rs#L153-L188)。金额来自测试断言的近似值，生产结算使用子网各自的预算。
 
+### 同一个子网有两场比赛，赢家只交了一张票
+
+设 UID 0、1、2、3 的质押比例为 6∶3∶1∶0，UID 0 当选。甲机制有 12 个矿工预算单位，乙机制有 8 个。两场比赛的目标都是同一批 UID。甲的当选者行过滤后只给 UID 2、3 留下 1∶3；乙的当选者行为空，UID 1 却在乙留过一张有效票。[^two]
+
+| 逐项核对 | UID 0 | UID 1 | UID 2 | UID 3 |
+|---|---:|---:|---:|---:|
+| 甲按 1∶3 分 12 | 0 | 0 | 3 | 9 |
+| 乙均分 8 | 2 | 2 | 2 | 2 |
+| 两笔矿工预算合计 | 2 | 2 | 5 | 11 |
+
+只拿甲的比例乘 20 会算出 0、0、5、15，恰巧把 UID 2 算对，另外三人都错。乙不会借甲的行，也不会换成第二名来评。若两场合计另有 10 个分红单位，分别按质押分配；要精确到最小单位，仍须在每场先做累计取整，再合计。上表截至机制内部分配，未扣子网主 UID 后续处理。
+
+[^two]: 源码：[v602 多机制共用状态的 Null 路径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs)、[单场当选者权重与空行处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L930-L982)。参见[多机制预算](multi-mechanism.md)。
+
 ## 适合谁
 
 区块 9,805,628 有 11 个非根子网选择 Null，其中 SN3 的许可向量有 1,339 个位置，SN120 有 1,000 个，各只有 1 个真值。SN120 同时配置两套机制，仍共用一个评分者。这里读的是许可，不能据此确认机器是否在线。[^live]
