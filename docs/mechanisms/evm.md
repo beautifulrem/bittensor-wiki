@@ -1,7 +1,7 @@
 # EVM
 
 > **状态**：现行（v1.1.9 起，2024-11-25）  
-> **核对**：v602 与官方文档，2026-12-24  
+> **核对**：v602，主网 9,805,628、测试网 8,743,980（2026-12-26）<br>
 > **相关**：[EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)、[钱包、代理与后量子](wallets.md)
 
 subtensor 自带以太坊虚拟机。Solidity 合约、MetaMask、Hardhat 都能用，合约在 Bittensor 链上执行，燃料费用 TAO 付。
@@ -24,7 +24,7 @@ btcli evm balance -w <wallet>
 
 ## 小数位
 
-原生 TAO 有 9 位小数，EVM 侧用 18 位。合约把 `msg.value` 交给预编译前要除以 10⁹。预编译的金额参数以 rao 计。单位弄错会差十亿倍。
+原生 TAO 有 9 位小数，EVM 侧用 18 位。从 EVM 最小单位折算到原生单位时，整数除以 10⁹ 一次。收到的数若已经按 rao 记账，无须再除。读哪个字段由接口决定。
 
 <figure class="diagram tracks">
   <strong>同一个 1 TAO 的两种整数表示</strong>
@@ -32,6 +32,22 @@ btcli evm balance -w <wallet>
   <div><i data-art="layers" aria-hidden="true"></i><b>原生链</b><span>9 位小数</span><span>10⁹ rao</span></div>
   <figcaption>从 EVM 的最小单位换算到 rao，整数值要除以 10⁹。</figcaption>
 </figure>
+
+### 同一笔 0.25 TAO 的两种写法
+
+v3.3.0-361 已有两套质押接口。v602 仍保留 V1 供已有合约使用，新调用使用 V2。两者都把**直接调用方的镜像**当作 coldkey。用户直接调用，质押归用户镜像。合约发起调用，扣合约镜像的余额，仓位也归它，传入的 hotkey 指定验证者。[^caller]
+
+| 操作 | 读哪个数 | 数值 |
+|---|---|---|
+| V1 加仓 0.25 TAO | 调用附带的价值 | 250,000,000,000,000,000 个 EVM 最小单位 |
+| V2 加仓 0.25 TAO | `amount_rao` | 250,000,000 rao |
+| V2 撤出 2.5 枚子网 alpha | `amount_alpha` | 2,500,000,000 个 alpha 最小单位 |
+
+最后一行指定的是卖出数量。能换回多少 TAO 要看池子。V2 的 `addStake` 也不直接返回成交数量，查询持仓时按 hotkey、coldkey、子网编号的顺序读 `getStake`。[^units]
+
+### 限价的分母
+
+买入时若每枚 alpha 最多付 0.12 TAO，限价是 120,000,000 rao。跨网移动时若每枚来源 alpha 至少换 1.2 枚目标 alpha，限价填 1,200,000,000，表示两种 alpha 的数量比。v602 的 `moveStakeLimit` 移动已有质押，不能随调用附带资金。见[跨池算例](staking.md#跨两个兑换池时看哪个价格)。[^limit]
 
 ## 预编译
 
@@ -43,15 +59,13 @@ btcli evm balance -w <wallet>
 | metagraph | `0x802` | 读子网和矿工状态 |
 | subnet | `0x803` | 注册子网、改参数 |
 | neuron | `0x804` | 权重、注册、发布端点 |
-| staking-v2 | `0x805` | 质押相关；旧的 `0x801` 已弃用 |
+| staking-v2 | `0x805` | 质押相关，旧的 `0x801` 保留兼容 |
 | alpha | `0x808` | alpha 价格和池子 |
 | crowdloan、leasing | `0x809`、`0x80a` | 众筹和租约 |
 | proxy | `0x80b` | 代理 |
 | gamma | `0x814` | Gamma 积分，v498 起 |
 
-合约调用预编译时，合约自己的镜像就是 coldkey，资金要在合约名下。
-
-编译用 Solidity 0.8.24 或更低，目标 Cancun。
+v602 的官方部署指南建议 Solidity 0.8.24 或更低，目标 Cancun。新建本地网初始 Chain ID 为 42，部署另受白名单限制。[^net]
 
 ## 安全教训
 
@@ -61,3 +75,9 @@ btcli evm balance -w <wallet>
 
 - 官方：[EVM](https://www.bittensor.com/docs/guides/evm)
 - 源码：[`precompiles/`](https://github.com/RaoFoundation/subtensor/tree/v602/precompiles)
+- 链上：主网和测试网 `EVMChainId.ChainId` 分别为 964、945。
+
+[^caller]: 源码：[v3.3.0-361 V1](https://github.com/RaoFoundation/subtensor/blob/v3.3.0-361/precompiles/src/staking.rs#L453-L464)、[同版 V2](https://github.com/RaoFoundation/subtensor/blob/v3.3.0-361/precompiles/src/staking.rs#L84-L98)。官方：[v602 兼容说明](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/precompiles/staking-v1.mdx#L11-L14)、[持仓归属](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/stake-from-evm.mdx#L12-L17)。
+[^units]: 源码：[v602 V1 附带金额](https://github.com/RaoFoundation/subtensor/blob/v602/precompiles/src/staking.rs#L2075-L2095)、[V2 输入与返回值](https://github.com/RaoFoundation/subtensor/blob/v602/precompiles/src/staking.rs#L246-L285)、[持仓读数](https://github.com/RaoFoundation/subtensor/blob/v602/precompiles/src/staking.rs#L426-L446)。官方：[合约换算](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/stake-from-evm.mdx#L116-L117)、[原生单位与查询](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/precompiles/staking-v2.mdx#L35-L48)。
+[^limit]: 官方：[v602 限价单位与可付性](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/precompiles/staking-v2.mdx#L18-L41)。
+[^net]: 官方：[v602 网络与本地初始条件](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/index.mdx#L295-L306)、[编译设置](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/evm/deploy-a-contract.mdx#L19-L24)。

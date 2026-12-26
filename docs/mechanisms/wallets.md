@@ -1,10 +1,10 @@
 # 钱包、代理与后量子
 
 > **状态**：现行  
-> **核对**：v602 与官方文档，2026-12-24  
+> **核对**：v602，主网 9,805,628、测试网 8,743,980（2026-12-26）<br>
 > **相关**：[PyPI 盗币](../events/2024-07-pypi-theft.md)、[ORO 失窃](../events/2026-07-oro-theft.md)、[EVM](evm.md)
 
-一个 Bittensor 钱包是一对密钥。**coldkey** 管资金和所有权，磁盘上加密保存。**hotkey** 管注册后的日常签名，磁盘上是**明文**，私钥和助记词都能被同机程序读到。
+一个 Bittensor 钱包可以有一个 coldkey 和多个 hotkey。**coldkey** 管资金和所有权，磁盘上加密保存。**hotkey** 管注册后的日常签名，磁盘上是**明文**，私钥和助记词都能被同机程序读到。
 
 | | coldkey | hotkey |
 |---|---|---|
@@ -17,7 +17,9 @@
 
 ## 密钥类型
 
-默认 Sr25519，可选 Ed25519、ML-DSA-65、Falcon-512、Falcon-1024。每种都可以是固定密钥，或每次交易后换一把的轮换密钥（`--type hashed`）。轮换账户需要先登记，链永久扣留 0.2 TAO，不退还。地址都以 5 开头。
+默认 Sr25519，可选 Ed25519、ML-DSA-65、Falcon-512、Falcon-1024。固定密钥和轮换密钥是另一项选择。普通账户用 SS58 地址，轮换账户（`--type hashed`）还有以 `tao_` 开头的收款描述符，两者对应同一个账户。[^types]
+
+轮换账户首次登记时要预留押金。主网和测试网取样时，`HashedAccounts.HashedAccountRegistrationDeposit` 都是 200,000,000 rao，即 0.2 TAO。若由转账方代为登记，这笔钱从转账方永久预留，另计转账金额和交易费。调低参数也不退旧押金。固定密钥的 ML-DSA 和 Falcon 账户无须这项登记。[^deposit]
 
 备份时要把算法和账户类型连同助记词一起记下，缺一项就恢复不出同一个地址。
 
@@ -34,9 +36,20 @@
 | Validate / Weights | 运行验证者；只提交权重 |
 | Registration、ChildKeys、RootClaim、Lock | 各管一类 |
 | BasketTrading、Lending | 篮子调仓；做空和做多 |
-| Transfer / SmallTransfer | 只能转账；后者每笔低于 0.5 TAO |
+| Transfer | 转 TAO 余额、质押或 Gamma |
+| SmallTransfer | 转余额时每笔严格小于 0.5 TAO，转质押时每笔严格小于 0.5 枚 alpha。两种都不含等于，不能转 Gamma。[^small] |
 
-每个账户最多 20 个代理。押金是 0.06 TAO 基数加每个代理 0.033 TAO（首个共 0.093），撤销时退回。
+### 同样提到篮子，权限差在哪里
+
+| 要办的事 | 对应权限 | v602 调用 |
+|---|---|---|
+| 领取分红再存回根网 | RootClaim 或 Staking | `claim_root`、`claim_root_with_hotkey` |
+| 用自由 TAO 买个人份额，或将部分 β 赎回自由余额 | Staking | `stake_into_basket`、`redeem_basket` |
+| 验证者调整整个篮子的持仓 | BasketTrading | `swap_basket`、`swap_basket_many` |
+
+例如服务只代领分红，RootClaim 已覆盖两种领取。若改授 Staking，就额外允许质押、撤出和处置个人份额。两者都不包含验证者调仓。见[根网与篮子](root.md)。[^scope]
+
+### 公告和执行
 
 可以给代理加公告延迟：交易先公布哈希，过了延迟才能执行，期间本人可以否决。`btcli proxy protect` 把这一套自动配好，默认延迟 36 小时，资金存进没有私钥的纯代理账户。
 
@@ -50,7 +63,18 @@
   <figcaption>延迟给账户主人留下核对和否决的时间。直接换 coldkey 的规则不同。</figcaption>
 </figure>
 
-2026 年 6 月披露的一个漏洞说明了过滤规则怎么写更安全：受限代理本来不能换 coldkey，新增的“公告换 coldkey”调用却忘了加进禁止名单。现在所有代理类型都用允许名单。[^m759]
+假设第 500 块公告，延迟 100 块，第 600 块才可以提交与公告相符的调用。到期不会自动执行。外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
+
+有两笔押金，按 v602 常量计算如下。
+
+| 谁预留 | 按什么计数 | 数量为 2 时 | 只剩 1 时 |
+|---|---|---:|---:|
+| 授权人 | 代理关系，上限 20 个 | `0.06 + 2 × 0.033 = 0.126` TAO | 0.093 TAO |
+| 代理 | 名下待处理公告 | `0.036 + 2 × 0.068 = 0.172` TAO | 0.104 TAO |
+
+两类记录清空后，对应预留额归零。交易费另算，通常由代理支付。以上两笔都和轮换账户登记的永久预留不同。[^reserve]
+
+2026 年 6 月披露的代理权限问题促使开发者改用允许名单。新增功能是否属于某种权限，应按部署版本逐项核对。[^m759]
 
 ## 换钥匙
 
@@ -60,7 +84,9 @@
 | 换 hotkey，单个子网 | 0.001 TAO | 每子网每 7,200 块一次 |
 | 换 coldkey | 0.1 TAO | v500 起立即生效，没有等待期 |
 
-换 coldkey 会搬走余额、质押、锁、注册、子网所有权和 Gamma，不搬代理授权。只有持有注册或子网的人才需要它，普通持币人直接转走更简单。旧资料里的“五天公告期”已停用。
+v499 允许先公告再换 coldkey，v500 起新申请由原 coldkey 直接发起。旧公告仍可执行、提出异议或清除。换钥匙的公告期与上面的代理延迟分开计算。[^switch]
+
+v602 迁移可转移的 TAO、质押、锁、子网所有权、关联 hotkey 和 Gamma 等。**代理授权及预留的代理押金留在原账户**。目标不能是 hotkey，也不能在来源有锁的子网上已有冲突的锁或锁定模式。[^assets]
 
 ## 钓鱼和投毒
 
@@ -73,7 +99,9 @@
 
 2026 年 12 月 17 日起，出块节点用 ML-DSA-44 签名。用户钱包没有强制迁移，也没有截止日期。
 
-链上还准备了一个紧急开关：一旦量子攻击成为现实，管理权限可以冻结传统密钥的资金操作，持有人再用助记词生成零知识证明，原地换成新密钥，地址不变。开关目前关着。官方说大多数人现在什么都不用做，保存好助记词即可；浏览器插件导出的 JSON 不含助记词，不够用。
+主网和测试网快照的 `PqKeys.EcFrozen` 均为关。治理密钥满足条件后，管理者可以暂时限制传统签名的资金操作。开启时，转账、撤出质押等暂停，账户仍能收款，提交权重和发布服务等操作可继续。单凭一笔交易失败不能判断开关状态。[^brake]
+
+官方的原地迁移方案在紧急开关打开后适用。地址、余额、质押和注册保持原样，签名方式永久改变。原地迁移与上面的换 coldkey 有区别。浏览器插件导出的 JSON 不能替代恢复短语。[^migrate]
 
 硬件钱包和浏览器插件暂时不能为迁移后的账户签名。
 
@@ -90,3 +118,13 @@
 - 官方：[Wallets](https://www.bittensor.com/docs/concepts/wallets)，[Proxies](https://www.bittensor.com/docs/guides/proxies)，[Protected accounts](https://www.bittensor.com/docs/guides/protected-accounts)，[Post-quantum security](https://www.bittensor.com/docs/guides/post-quantum)，[V500 发布页](https://www.bittensor.com/releases/v500-upgrade)
 
 [^m759]: 官方：[GHSA-m759-m8mv-q3m5](https://github.com/RaoFoundation/subtensor/security/advisories/GHSA-m759-m8mv-q3m5)。
+[^types]: 官方：[v602 钱包角色、类型和密钥保存](https://github.com/RaoFoundation/subtensor/blob/v602/docs/concepts/wallets.mdx#L6-L42)。
+[^deposit]: 官方：[登记押金和付款方](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/wallet-crypto-types.mdx#L151-L166)。链上：两网同页首快照。
+[^small]: 源码：[v602 转账范围](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L30-L34)、[两类单笔上限](https://github.com/RaoFoundation/subtensor/blob/v602/common/src/lib.rs#L57-L58)、[严格小于](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L987-L997)。
+[^scope]: 源码：[v602 权限组合](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L33-L34)、[质押操作](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L452-L472)、[领取与调仓](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L597-L614)、[按代理类型选择](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L236-L250)。
+[^result]: 源码：[v602 公告检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L619-L644)、[内部执行结果](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L1428-L1438)。
+[^reserve]: 官方：[v602 押金与费用承担者](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/proxies.mdx#L538-L547)。源码：[计价单位](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L302-L309)、[两组参数](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1107-L1115)、[公告预留](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L489-L522)、[数量变化与退回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L1300-L1328)。
+[^switch]: 源码：[v499 公告](https://github.com/RaoFoundation/subtensor/blob/v499/pallets/subtensor/src/macros/dispatches.rs#L2447-L2467)、[v500 直接更换](https://github.com/RaoFoundation/subtensor/blob/v500/pallets/subtensor/src/macros/dispatches.rs#L936-L954)、[旧公告过渡](https://github.com/RaoFoundation/subtensor/blob/v500/pallets/subtensor/src/macros/dispatches.rs#L2455-L2494)。
+[^assets]: 官方：[v602 转移范围](https://github.com/RaoFoundation/subtensor/blob/v602/docs/tx/swap-coldkey.mdx#L8-L15)、[Gamma 存款限制](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/gamma.mdx#L335-L345)。
+[^brake]: 官方：[v602 紧急开关](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/post-quantum.mdx#L55-L74)。链上：`PqKeys.EcFrozen`。
+[^migrate]: 官方：[迁移后保留的记录与设备限制](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/post-quantum.mdx#L93-L121)。
