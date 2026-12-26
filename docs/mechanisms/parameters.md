@@ -1,7 +1,7 @@
 # 参数速查
 
 > **状态**：快照，随时会变  
-> **核对**：主网区块 9,790,995，测试网区块 8,729,347（2026-12-24）  
+> **核对**：主网 9,805,628，测试网 8,743,980，均为 v602（2026-12-26 07:59:48 UTC）
 > **相关**：[官方文档与代码不一致处](../reference/docs-vs-code.md)、[治理与升级](governance.md)
 
 全网参数由管理密钥修改，子网参数大部分由子网主修改。1 天 = 7,200 块。重新读取用 `tools/params.py`，单个子网用 `btcli query subnet-hyperparameters --netuid <n>`。
@@ -12,15 +12,16 @@
 
 | 存储项 | 主网 | 测试网 | 说明 |
 |---|---:|---:|---|
-| `TotalIssuance` | 11,864,427.56 TAO | 约 1,880 万 | 决定减半 |
+| `TotalIssuance` | 11,871,744.06 TAO | 18,818,122.68 TAO | 决定减半 |
 | 实际每块发行 | 0.5 | 按发行量算 | `BlockEmission` 存储仍是旧值 1，不要用 |
 | `TaoWeight` | 0.18 | 0.018 | 根网 TAO 折算 |
 | `SubnetMovingAlpha` | 0.0003 | 0.000003 | 慢线速度 |
 | `EmissionBarRank` | 48 | 32 | 价格门槛名次 |
 | `EmissionGateExponent` | 3 | 3 | 门槛陡峭度 |
-| `EmissionGateBar` | 0.565% | 2.10% | 当前门槛占比 |
+| `EmissionGateBar` | 0.6121% | 2.0265% | 当前门槛占比 |
 | `FlowPriceMaturityLambda` | 1 | 0 | 资金成熟度折扣 |
 | `FlowMaturityRate` / `FlowDecayRate` | 216,000 / 432,000 块 | 同 | 成熟与衰减时钟 |
+| `PriceGateEnabled` | 开 | 开 | 价格门槛 |
 | `FlowGateEnabled` | 关 | 关 | 资金流门槛 |
 | `PoolLiquidityTaxBps` | 1,800（18%/年） | 0 | 池税 |
 
@@ -29,22 +30,22 @@
 | 存储项 | 主网 | 测试网 |
 |---|---:|---:|
 | `SubnetLimit` | 160 | 1,024 |
-| `TotalNetworks`（含根网） | 144 | 771 |
+| `TotalNetworks`（含根网） | 145 | 791 |
 | `NetworkImmunityPeriod` | 432,000 块 | 864,000 块 |
 | `NetworkMinLockCost` | 1 TAO | 1 TAO |
-| `NetworkLastLockCost` | 115.94 TAO | 1 TAO |
+| `NetworkLastLockCost` | 144.91 TAO | 1 TAO |
 | `NetworkLockReductionInterval` | 28,800（实际按一半，14,400） | 100 |
 | `NetworkRateLimit` | 10,800 块 | 720 块 |
 | `StartCallDelay` | 0 | 0 |
 
 <figure class="diagram proportion">
   <strong>主网子网名额 · 不含根网</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 143"></i><i style="flex: 17"></i></div>
+  <div class="segments" aria-hidden="true"><i style="flex: 144"></i><i style="flex: 16"></i></div>
   <div class="legend">
-    <span>已用 <b>143</b></span>
-    <span>剩余 <b>17</b></span>
+    <span>已用 <b>144</b></span>
+    <span>剩余 <b>16</b></span>
   </div>
-  <figcaption>区块 9,790,995。总网络数 144 含根网，计算 160 个子网名额的使用量时要先减 1。</figcaption>
+  <figcaption>区块 9,805,628。总网络数 145 含根网，计算 160 个子网名额的使用量时要先减 1。</figcaption>
 </figure>
 
 ### 质押、验证与信念
@@ -56,6 +57,7 @@
 | `TxDelegateTakeRateLimit` | 216,000 块 | 216,000 块 |
 | `MaxMechanismCount` | 8 | 2 |
 | `MaxEpochsPerBlock` | 2 | 8 |
+| `CommitRevealWeightsVersion` | 4 | 4 |
 | `MaturityRate`（信念） | 311,622 块 | 934,866 块 |
 | `UnlockRate`（解锁） | 934,866 块 | 934,866 块 |
 | `SubnetEmissionWeightsRateLimit` | 360 块 | 360 块 |
@@ -80,7 +82,60 @@
 | 杠杆做多开关（`IsBuyLongingEnabled`） | 开 | 关 |
 | 每个 coldkey 的仓位上限 | 256 | 256 |
 
-2026-12-26 单独复查两项做多开关（主网区块 9,805,343，测试网区块 8,743,695），读数与上表一致。两项开关分别控制[抵押借款和杠杆做多](lending.md#做多)。
+两项做多开关分别控制[抵押借款和杠杆做多](lending.md#做多)。看见杠杆做多开着，不能据此判断能否借出自由支配的 TAO。
+
+## 子网实际采用的共识
+
+先读 `SubnetEpochConsensus`。值为 Null 时，直接按 [Null](null.md) 结算。值为 Yuma 时才看 `Yuma3On`，关对应 Yuma 2，开对应 Yuma 3。最后才看 `LiquidAlphaOn`。三个字段能同时读到，执行时有先后顺序。[^branch]
+
+| 区块 9,805,628 的配置 | 非根子网数 | 其中已启动 | 其中打开 Liquid Alpha 标志 |
+|---|---:|---:|---:|
+| Yuma 2 | 84 | 84 | 2 |
+| Yuma 3 | 49 | 44 | 6 |
+| Null | 11 | 11 | 0 |
+
+这里的“启动”只看是否有首个发放区块。按子网计数，同一个子网有两套评分机制仍算一个。144 个子网中有 54 个把 `Yuma3On` 设为真，但其中 5 个选择了 Null。例如 SN46，单看版本号就会分错类。SN74、SN111 虽然打开了 Liquid Alpha 标志，Yuma 2 分支不会使用它。
+
+<details markdown="1">
+<summary>用归档节点复算版本分布</summary>
+
+把下面的代码保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。先看输出的 `spec_version`，再看每一组的“共识、Yuma 3 开关、Liquid Alpha 开关”。这里统计配置，单次结算是否真的使用动态系数还要查共识向量。
+
+```python
+import asyncio
+from collections import Counter
+
+import bittensor as bt
+
+
+async def count_modes():
+    block = 9_805_628
+    s = bt.storage.SubtensorModule
+    async with bt.Client(network="archive") as client:
+        print(await client.query(bt.storage.System.LastRuntimeUpgrade, block=block))
+        networks = await client.query_map(s.NetworksAdded, block=block)
+        ids = sorted(n for n, exists in networks if n != 0 and exists)
+
+        async def read(field):
+            values = []
+            for start in range(0, len(ids), 48):
+                keys = [[n] for n in ids[start:start + 48]]
+                values.extend(await client.query_batch(field, keys, block=block))
+                await asyncio.sleep(1)
+            return values
+
+        modes = await read(s.SubnetEpochConsensus)
+        yc3 = await read(s.Yuma3On)
+        liquid = await read(s.LiquidAlphaOn)
+        print(len(ids), Counter(zip(modes, yc3, liquid, strict=True)))
+
+
+asyncio.run(count_modes())
+```
+
+本次读数中，Yuma 的四组 `(关, 关)`、`(关, 开)`、`(开, 关)`、`(开, 开)` 分别为 82、2、43、6。Null 的两组 `(关, 关)`、`(开, 关)` 分别为 6、5。复查启动状态时，按同一批编号读 `FirstEmissionBlockNumber`，只保留值非空的子网。
+
+</details>
 
 ## 子网参数
 
@@ -103,7 +158,11 @@
 | `commit_reveal_weights_enabled` / `period` | 开 / 1 | 见 [提交揭示](commit-reveal.md) |
 | `epoch_consensus` | Yuma | 可改为 Null |
 | `yuma3_enabled` / `liquid_alpha_enabled` | 开 / 关 | 见 [Yuma](yuma.md) |
-| `bonds_moving_avg` | 900,000 | bonds 平滑 |
+| `bonds_moving_avg` | 900,000 | 固定速率下保留旧值的比例，除以 1,000,000 |
+| `liquid_alpha_consensus_mode` | Auto | 动态速率选择哪一轮共识 |
+| `bonds_penalty` | 65,535 | 除以 65,535 后为 1，按削平后的权重更新 bonds |
+| `alpha_low`、`alpha_high` | 45,875、58,982 | 除以 65,535 后约 0.7、0.9，只用于动态速率 |
+| `alpha_sigmoid_steepness` | 1,000 | 计算曲线时除以 100 |
 | `transfers_enabled` | 开 | alpha 转让 |
 | `recycle_or_burn` | burn | 退回奖励怎么处理 |
 | `owner_cut_auto_lock_enabled` | 关 | 子网主分成自动锁定 |
@@ -122,3 +181,5 @@
 
 - 链上：公开 RPC 直接读取存储
 - 官方：[Hyperparameters](https://www.bittensor.com/docs/hyperparameters)，[`sudo/mainnet.toml`](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/mainnet.toml)
+
+[^branch]: 源码：[共识与版本字段](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/subnet_info.rs#L567-L581)、[结算分支](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L930-L1128)、[初值](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1465-L1525)、[注册时显式设值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L565-L582)。链上：表头快照，按 `NetworksAdded` 过滤非根子网。

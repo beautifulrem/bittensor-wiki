@@ -1,10 +1,10 @@
 # 子网份额
 
 > **状态**：现行。资金流门槛已写入代码，主网未启用  
-> **核对**：v602 源码；主网区块 9,790,995（2026-12-24）  
+> **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
 > **相关**：[排放规则变迁](../history/emission-rules.md)、[刷排放的手法史](../analysis/gaming.md)、[新子网的账](../analysis/new-subnet-economics.md)
 
-每块新发的 TAO 怎么在 143 个子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。算完以后把所有子网的结果归一化，总和为 1。
+每块新发的 TAO 怎么在符合条件的子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。算完以后把所有子网的结果归一化，总和为 1。
 
 ```text
 权重 = 折扣后的平滑价格 × 价格门槛 × 资金流门槛（主网关闭）
@@ -13,7 +13,9 @@
 
 ## 谁有资格
 
-子网要同时满足四条：不是根网；已经启动（有首个发放区块）；alpha 交易已开放；允许某种注册方式。另外根权限可以单独关掉某个子网的 TAO 发放（`subnet_emission_enabled`），子网主改不了。[^emit]
+v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEnabled` 为真、`NetworkRegistrationAllowed` 为真。单开工作量证明注册不能替代最后一项。之后再看管理密钥控制的 `SubnetEmissionEnabled`，关闭它会让该子网分不到 TAO，仍可走参与者的 alpha 发放流程。[^emit]
+
+区块 9,805,628 有 144 个非根子网，其中 5 个没有首个发放区块。其余 139 个通过初筛，一起算初步份额。SN35、SN95、SN104 的 TAO 发放开关处于关闭状态，链把它们的份额置零，再把其余份额按比例放大。这个区块有 136 个子网的 `SubnetTaoInEmission` 大于零。三个关闭发放的子网该项都为零，`SubnetAlphaOutEmission` 却各为 1 枚 alpha。[^eligible]
 
 ## 第一步：资金成熟度折扣
 
@@ -44,7 +46,7 @@
 g(s) = 1 / (1 + (θ / s)^3)
 ```
 
-正好在第 48 名时拿一半；占比是门槛两倍的拿 89%；只有门槛一半的拿 11%；再往下接近零。θ 每 360 块更新一次，当前约 0.565%。
+正好在第 48 名时拿一半；占比是门槛两倍的拿 89%；只有门槛一半的拿 11%；再往下接近零。θ 每 360 块更新一次，在上述区块约为 0.6121%。
 
 <figure class="diagram trend">
   <strong>价格门槛的通过比例 · v602</strong>
@@ -99,6 +101,7 @@ btcli query subnet-emission-enabled --netuid 1  # 根权限开关
 门槛名次、λ 等链级参数用仓库里的 `tools/params.py` 读。
 
 [^emit]: 源码：[`subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)，`get_subnets_to_emit_to` 与 `evaluate_emission_gate`。
+[^eligible]: 链上：主网区块 9,805,628，读取上述六个存储项。源码：[初筛与二次分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L64-L127)、[注册开关的读取](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L705-L707)。
 [^flow]: 源码：[`credited_flow.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs)。
 [^chain]: 链上：区块约 9,790,900，按 v602 公式重算后与 `SubnetTaoInEmission` 加 `SubnetExcessTao` 对照。
 [^design]: 官方：[Credited flow 设计文档](https://github.com/RaoFoundation/subtensor/blob/v602/docs/design/credited-flow.md)，[V600 发布页](https://www.bittensor.com/releases/v600-upgrade)。
