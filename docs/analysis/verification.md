@@ -43,6 +43,27 @@ Affine 的重放指南记录了一次项目方自测。去掉单独检查退步�
 
 如果只有三条损失差，复算到这里就用完了证据。要验证原始损失，须取得同一基础模型、提交文件、评测文本和运行设置。要核对发放，还要看跨轮汇总与链上提交。第 59 轮开始，项目的计分路径又变了。
 
+### 从一道题追到一行票
+
+旧版官方子网模板让矿工返回输入的两倍。它很适合把“答对”“本地得分”“准备提交的权重”分开。该仓库在 2026 年 7 月已标明归档，下面只重放固定提交里的计分过程。[^template]
+
+假设某验证者记录甲、乙、丙上轮成绩为 `[0.8, 0.6, 0.4]`，本地更新率取 0.2。本次只抽到甲乙，题目是 7。甲答 14，乙答 13。暂不考虑其他 UID。
+
+| 阶段 | 甲 | 乙 | 丙 |
+|---|---:|---:|---:|
+| 原始记录 | 答对 | 答错 | 未抽中 |
+| 把本次成绩放回全长数组 | 1 | 0 | 0 |
+| 旧分乘 0.8，加本次成绩乘 0.2 | 0.84 | 0.48 | 0.32 |
+| 除以三人合计 1.64 | 21/41 | 12/41 | 8/41 |
+
+丙没有答错，分数也降了。原因是这份实现先铺一行零，再填入抽中的成绩，最后更新整行。若这次根本没抽到人，输入为空，函数会提前返回，三人的旧分都不动。“有别人答题”和“本轮没人答题”对丙不同。
+
+若另一套规则只更新抽中的人，丙会保留 0.4，甲的相对权重随之变成 `0.84 ÷ 1.72 ≈ 48.84%`，低于原先的 51.22%。改变抽样记账方法，即使甲的答案一字没变，也会改变他在票上的位置。
+
+要复核到这一步，至少留存题目、抽中名单、回答、上一轮分数和更新率。之后还有[提交前量化](../start/roles.md#分数怎样变成能提交的整数)、揭示与[链上过滤](../mechanisms/yuma.md#哪些票会被排除)。这里的 0.2 是验证者自己选的本地更新率，与链上 bonds 的更新率分开。
+
+[^template]: 官方历史示例：[归档声明](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/README.md#L1-L6)、[抽样与回填](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/forward.py#L38-L62)、[判题](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/reward.py#L24-L55)、[更新整行](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L319-L364)、[归一化与后续处理](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L234-L280)。新旧接口差异见[官方迁移指南](https://www.bittensor.com/docs/migration)。
+
 ## 真有人独立验证吗
 
 抽查 2026 年 12 月的头部子网：

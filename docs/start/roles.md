@@ -56,6 +56,24 @@
 
 小验证者可以向大验证者要一个 childkey 委托，借用对方的质押权重。官方建议新子网主也走这条路：找一位有声誉的验证者为自己的子网运行验证。
 
+### 分数怎样变成能提交的整数
+
+一名验证者已经在本地评完分，准备给三个不同的矿工投票。假设没有自评，最大单项占比允许到 100%，至少要有三项非零。按 v602 所附 Python SDK 的普通路径，用最大值作分母，乘 65,535 后取最近整数，删去零项，再检查剩几项。[^quantize]
+
+| 输入分数 | 放大后的数 | 删除零项后 | 结果 |
+|---|---|---|---|
+| 3、1、0 | 65,535、21,845、0 | 两项 | 不够三项 |
+| 3、1、0.00001 | 65,535、21,845、约 0.218 | 两项 | 原来有三项正分，量化后仍不够 |
+| 3、1、0.0001 | 65,535、21,845、约 2.185 | 三项 | 通过这一项检查 |
+
+原始分数同时乘十，最大值也乘十，救不回被舍去的那一格。整数加起来可以大于 65,535。到了 [Yuma 结算](../mechanisms/yuma.md#步骤)，还会在过滤后按行和重新计算比例。
+
+若子网限制单项占比，普通路径先调整分数，再做上述换算。[Null](../mechanisms/null.md) 还允许直接给出精确整数。比如只要求两项，传 3 和 1，最大一项占 75%。若上限为 `32,767 / 65,535`，原始整数路径会拒绝，保留比例与满足上限无法同时做到。两项非负数中至少一项占到一半，这时只改两数大小也无解。[^quantize]
+
+排查一张消失的票，依次对照[本地成绩](../analysis/verification.md#从一道题追到一行票)、量化后实际提交的 UID、该机制最终揭示的行和结算时留下的格子。某一步丢掉了 UID，后面的归一化不会把它补回来。
+
+[^quantize]: 源码：[v602 随附 SDK 的取整](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/bittensor/intents/weights.py#L116-L142)、[两条提交路径及最小项数](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/bittensor/intents/weights.py#L304-L369)、[精确比例测试](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/tests/unit/test_null_weights.py#L13-L39)。官方：[权重提交说明](https://www.bittensor.com/docs/tx/set-weights)。
+
 ### 父子委托（childkey）怎样借权重、怎样分账
 
 假设某 Yuma 子网的普通许可门槛 `StakeThreshold` 为 1,000，新验证者小周名下只有 300 枚本子网 alpha（根网为 0），单独参选拿不到许可。大验证者老陈在同一子网有 1,600 枚 alpha（根网也为 0），将 50% 的比例委托给小周作为 childkey，小周设定 childkey 抽成为 10%（区块 9,805,628 主网跨冷钥协议销毁率 `CKBurn` 为 0）：
