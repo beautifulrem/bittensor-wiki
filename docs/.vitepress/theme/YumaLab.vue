@@ -13,6 +13,7 @@ function reset() {
   penalty.value = 1;
 }
 const result = computed(() => settle(percent.value, carry.value, rounds.value, penalty.value));
+const baseline = settle(20, false, 1, 1);
 const rows = [
   { key: "incentive", title: "矿工奖励", names: "AB" },
   { key: "classic", title: "Yuma 2 · 验证者分红", names: "甲乙丙" },
@@ -73,6 +74,15 @@ const rows = [
           >
         </div>
       </div>
+      <b>
+        对照三人基准（50 / 30 / 20，无历史，β = 100%）：矿工 A 份额从
+        {{ (100 * baseline.incentive[0]).toFixed(2) }}% 变为
+        {{ (100 * result.incentive[0]).toFixed(2) }}%；丙的分红在 Yuma 2 下从
+        {{ (100 * baseline.classic[2]).toFixed(2) }}% 变为
+        {{ (100 * result.classic[2]).toFixed(2) }}%，在 Yuma 3 下从
+        {{ (100 * baseline.modern[2]).toFixed(2) }}% 变为
+        {{ (100 * result.modern[2]).toFixed(2) }}%。
+      </b>
     </div>
     <figcaption>
       教学试算，固定更新率 10%，忽略定点取整。每行合计约 100%。β 同时用于旧记录与新票，只影响分红。

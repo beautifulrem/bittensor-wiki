@@ -57,6 +57,12 @@ test("个人份额分摊抽成后的奖励，池深影响成交而不改变现�
   close(paid.fee, (10.45 * 33) / 65535);
   close(paid.tao, (100 * (10.45 - paid.fee)) / (1010.45 - paid.fee));
   close(withdraw(100, 0.18, false).reward, 0.41);
+
+  const exact = withdraw(100, 0.1, false, { exactSharePool: true });
+  close(exact.shareDenominator, 1005);
+  close(exact.reward, 450 / 1005);
+  const bothFees = withdraw(100, 0.1, true, { entryFee: true });
+  assert.ok(bothFees.initial < 10 && bothFees.tao < paid.tao);
 });
 
 test("供应门槛精确触发减半，Burn 不推迟减半而 Recycle 按净增量推迟", () => {

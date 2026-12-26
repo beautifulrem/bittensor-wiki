@@ -192,12 +192,37 @@ export function issuanceSchedule(
   };
 }
 
+export interface WithdrawOptions {
+  entryFee?: boolean;
+  exactSharePool?: boolean;
+}
+
 // 一个结算周期。小林买入时付了 1 TAO，退出时假设池子等权，现价 0.1 TAO/alpha。
-export function withdraw(depth: number, take: number, chargeFee: boolean) {
-  const initial = swap(1, 99, 1000, 0.5);
-  const reward = 50 * (1 - take) * 0.01;
+export function withdraw(
+  depth: number,
+  take: number,
+  chargeFee: boolean,
+  options: WithdrawOptions = {},
+) {
+  const entryFeeTao = options.entryFee ? 33 / 65535 : 0;
+  const initial = swap(1 - entryFeeTao, 99, 1000, 0.5);
+  const validatorTakeAlpha = 50 * take;
+  const nominatorAlpha = 50 - validatorTakeAlpha;
+  const shareDenominator = options.exactSharePool ? 1000 + validatorTakeAlpha : 1000;
+  const reward = (nominatorAlpha * initial) / shareDenominator;
   const alpha = initial + reward;
   const fee = chargeFee ? (alpha * 33) / 65535 : 0;
   const tao = swap(alpha - fee, depth * 10, depth, 0.5);
-  return { initial, reward, alpha, fee, spot: alpha * 0.1, tao };
+  return {
+    entryFeeTao,
+    initial,
+    validatorTakeAlpha,
+    nominatorAlpha,
+    shareDenominator,
+    reward,
+    alpha,
+    fee,
+    spot: alpha * 0.1,
+    tao,
+  };
 }

@@ -128,6 +128,22 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 
 先记录 netuid、机制编号、区块和运行时版本。`Weights`、`Incentive`、`ConsensusByMechanism`、`Bonds` 按机制保存，`ValidatorTrust`、`Dividends` 为子网汇总，`Active` 合并时取逻辑或。核对削平时，先用结算前许可、更新时间、目标注册块和未过期提交复原有效行，再与对应机制的 `ConsensusByMechanism` 逐格比较，行和只能辅助核对。只拿结算后的 metagraph，无法复原上一轮的全部输入。
 
+## 自测练习
+
+<details>
+<summary>练习 1：沿用正文三人算例（甲 50%、乙 30%、丙 20%）。若乙本轮只把给 A、B 的权重从 (0.2, 0.8) 改成 (0.5, 0.5)，甲和丙不变，A 和 B 的共识上限各变成多少？A 的矿工奖励份额是多少？</summary>
+
+A 的共识上限升至 `0.5`，B 的共识上限仍为 `0.5`（实际由甲 50% 支持 `0.8`，注意 `κ ≈ 0.499992 < 0.50`，所以甲单独 `50%` 已够到 `κ` 门槛，B 的上限保持 `0.8`）。逐步复算：在 A 列，从高分往下累计，丙 `0.9` 占 `20%` 不够，加上乙 `0.5` 累计 `20% + 30% = 50% ≥ κ`，故 A 的上限从 `0.2` 升为 `0.5`；在 B 列，甲单独投 `0.8` 已占 `50% ≥ κ`，故 B 的上限仍为 `0.8`。削平后 A 的加权和为 `0.5 × 0.2 + 0.3 × 0.5 + 0.2 × 0.5 = 0.35`；B 的加权和为 `0.5 × 0.8 + 0.3 × 0.5 + 0.2 × 0.1 = 0.57`。归一化后 A 分得 `0.35 / (0.35 + 0.57) = 35 / 92 ≈ 38.04%`。
+
+</details>
+
+<details>
+<summary>练习 2：为什么把超额惩罚系数 β 从 100% 改成 0%，本轮两名矿工拿到的 alpha 数量一分都不会变？</summary>
+
+因为 `β`（`bonds_penalty`）只在第六步更新验证者历史评分记录（`bonds`）并计算验证者分红（`dividends`）时使用；第五步计算矿工激励（`incentive`）始终使用严格按共识上限 `C` 削平后的票 `min(W, C)`，完全不读取 `β`。
+
+</details>
+
 [^version]: 官方：[yuma_version](https://www.bittensor.com/docs/hyperparameters/yuma-version)。源码：[版本号与结算类型](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/subnet_info.rs#L567-L581)、[注册时写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L565-L582)。
 [^epoch]: 源码：[生产路径的共识、削平和分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L990-L1128)、[按矿工预算分配整数余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1196-L1212)。
 [^median]: 源码：[κ 的分母](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1311-L1318)、[加权中位数的相等分支](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1029-L1038)、[稀疏列的零值处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1121-L1174)。链上：区块 9,805,628，144 个非根子网的 `Kappa` 均为 32,767。

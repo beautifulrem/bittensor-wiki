@@ -4,7 +4,31 @@
 > **核对**：v602，区块 9,805,628（2026-12-26）
 > **相关**：[alpha 与兑换池](alpha-pool.md)、[根网与篮子](root.md)、[信念锁与易主](conviction.md)、[MEV 防护与限价单](mev-and-orders.md)
 
-质押到子网是一次兑换：TAO 换成 alpha，挂在所选验证者的 hotkey 下。质押到根网（netuid 0）不经过兑换，按面值进出。成功撤出后，换得的 TAO 进入可用余额。能撤多少，还要看占用、限价与根网的等待期参数。
+质押到子网是一次兑换：TAO 换成 alpha，挂在所选验证者的 hotkey 下。质押到根网（netuid 0）不经过兑换，按面值进出。成功撤出后，换得的 TAO 进入可用余额。能撤多少，还要看占用、限价与根网的等待期参数。读本页前建议先看 [alpha 与兑换池](alpha-pool.md) 和 [子网内部拆分](emission-split.md)；读完后能算清验证者分红怎样通过链上份额池落到个人仓位，以及在不同资金规模下手续费、抽成与滑点谁占大头。
+
+## 分红怎样落到个人账户：份额池（SharePool）
+
+一位大验证者名下可能挂着几千个质押者的 `coldkey`。如果每个结算周期（`tempo`）链都要遍历几千个账户逐笔加余额，出块耗时很快就会超限。因此 Subtensor 为每一对 `(hotkey, netuid)` 设立了一座类似开放式基金净值账本的**份额池**（`SharePool`）：[^sharepool]
+
+| 存储项 | 角色 | 结算分红时变不变 |
+|---|---|---|
+| `TotalHotkeyAlpha(hotkey, netuid)` | 该验证者在本子网托管的 alpha 总资产（单位 `rao`） | 每轮加进全体质押者净分红，一次写入生效 |
+| `TotalHotkeySharesV2(hotkey, netuid)` | 该池已发行的总抽象份额（`SafeFloat` 浮点） | 分摊质押者净分红时**不变**；只在有人增减仓或验证者领抽成时增减 |
+| `AlphaV2(hotkey, coldkey, netuid)` | 单个质押者持有的抽象份额 `s_u` | 持仓不动时**完全不改写** |
+
+查询任一质押者当前拥有多少 alpha 时，链按 `floor(TotalHotkeyAlpha × s_u / TotalHotkeySharesV2)` 实时折算。由于存入时 `s_u` 按不突破总分母的原则截断、读出时再向下取整，刚存入立刻读取余额偶尔会比 `StakeAdded` 事件少 `1 rao`；全额退出时应使用 `all` 入口（触发 `withdrawal_drains_member` 清空尾差），不要拿事件里的数字硬填。
+
+### 手算一轮：简化模型与 v602 真实入账顺序的微小差异
+
+接续 [小林的 1 TAO](../start/one-tao.md#小林的分红) 算例。结算前，所选验证者池内共有 `TotalHotkeyAlpha = 1,000` 枚 alpha、总份额 `1,000` 份，其中小林持有 `10` 份（占 `1%`）。本轮结算该验证者分得 `50` 枚本地毛分红，验证者抽成（`Delegates`）设为 `10%`（无注册押金缺口）：
+
+1. **先切抽成与余数**：`split_dividend_take` 先算验证者抽成 `take = floor(50 × 10%) = 5` 枚，质押者净分红用减法 `50 − 5 = 45` 枚求余，确保 `5 + 45` 与总额逐 `rao` 守恒。
+2. **一阶简化近似**：直接按结算前 `1%` 占比估算，小林分得 `45 × 1% = 0.45` 枚，仓位变为 `10.45` 枚。当验证者总池远大于单轮抽成时，这个口算值已经足够接近。
+3. **v602 真实两步执行顺序**：`run_coinbase.rs` 先把 `5` 枚抽成当作验证者本人（`owner coldkey`）的一笔单人增仓调用 `update_value_for_one`，按当前 `1 ∶ 1` 净值给验证者新铸 `5` 份抽象份额，此时池子变为 `TotalHotkeyAlpha = 1,005`、总份额 `1,005` 份；**紧接着**才调用 `update_value_for_all(45)` 把 `45` 枚净分红加进总资产，使 `TotalHotkeyAlpha` 升至 `1,050`、总份额保持 `1,005` 份。按公式折算，小林的精确持仓为 `1,050 × (10 / 1,005) ≈ 10.44776` 枚（净得约 `0.44776` 枚，余下 `0.00224` 枚摊到了验证者刚铸出的那 `5` 份抽成份额上）。
+
+### 链上实测质押收益率（`SubnetStakerYieldEma`）怎样防刷
+
+自 v508/v602 引入做空利率锚定后，链在每轮结算结束时还会记录该子网全体本地质押者拿到的扣抽成后净分红总和 `paid`，按年化基点写入 7 天半衰期的 `SubnetStakerYieldEma`（以 `10⁹` 纳基点保存，防止小步长向上取整丢失）。分母不取结算那一刻的瞬时总质押，而取**本轮 tempo 期间每块采样到的峰值** `SubnetStakerYieldStakePeak`，年化块数取距上次实际结算的真实块差 `now − LastMechansimStepBlock`。这样大户无法在结算前 1 块撤出质押做小分母、人为哄抬链上显示的年化收益率。例如主网区块 `9,805,628` 的 SN51，该指标读数为 `2,330 bps`（年化 `23.30%` alpha 本位收益率）。[^yield]
 
 ## 费用与限制
 
@@ -44,6 +68,18 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 ```
 
 钱包显示的仓位价值是数量乘以现价，不含滑点和费用。估算退出金额要用 `quote-unstake`。
+
+### 控制变量：不同资金规模下，费用、抽成和滑点谁占大头
+
+固定一座 `1,000 TAO`、`10,000 alpha` 的等权兑换池（现价 `0.10 TAO/alpha`），假设持有 30 天期间池子价格与储备不变，验证者毛分红率为 30 天 `2.00%`（alpha 本位）、验证者抽成 `18%`、进出均扣 `33 / 65,535`（约 `0.0504%`）兑换费，只改变投入本金：
+
+| 投入本金 | 双程兑换费损耗 | 30 天扣抽成后分红增益 | 双程池滑点损耗（无外部对手盘抵消时） | 30 天后全额退出的净收益 | 主导因素 |
+|---:|---:|---:|---:|---:|---|
+| `0.1 TAO` | 约 `0.00010 TAO`（`0.10%`） | 约 `+0.00164 TAO`（`+1.64%`） | 约 `0.00002 TAO`（`0.02%`） | 约 `+0.00152 TAO`（`+1.52%`） | 验证者抽成与链上交易网络费 |
+| `10 TAO` | 约 `0.0101 TAO`（`0.10%`） | 约 `+0.162 TAO`（`+1.62%`） | 约 `0.196 TAO`（`1.96%`） | 约 `−0.044 TAO`（`−0.44%`） | 滑点已超过一个月分红 |
+| `200 TAO` | 约 `0.201 TAO`（`0.10%`） | 约 `+2.73 TAO`（按入场实得 alpha 计） | 约 `55.6 TAO`（若进出间有反向交易把现价拉回 `0.10` 后再单笔砸出，仅退出一腿也要损耗约 `28 TAO`） | 显著为负 | 池深与大单冲击绝对主导 |
+
+注：若期间完全没有其他人的交易改变池储备，同一人先买再全卖只能把自己的入场冲击原路退回，损耗仅剩双程兑换费；但现实中一买一卖相隔数周，入场抬高的现价往往被套利或矿工卖盘填平，退出时还要再吃一次单向卖出冲击，上表第 4 列即按“退出时池子仍处于 `1,000 TAO ∶ 10,000 alpha`”计算两腿各自相对 `0.10` 基准价的冲击之和。大额资金进出浅池必须拆单或使用 [批量限价单](mev-and-orders.md)。
 
 <figure class="diagram tracks">
   <strong>同一笔质押的两种估值</strong>
@@ -91,10 +127,28 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 只有质押权限的代理不能转走余额，但拿到它的人可以反复做高滑点的买卖，让对手盘赚走差价。给质押代理加公告延迟，并监控不是自己发的公告。见 [钱包、代理与后量子](wallets.md)。
 
+## 自测练习
+
+<details>
+<summary>练习 1：某验证者在子网内的份额池当前有 TotalHotkeyAlpha = 2,000 枚、TotalHotkeySharesV2 = 1,000 份（即每份值 2 枚 alpha）。新质押者小李换入 100 枚 alpha 挂在该验证者名下，链会给小李记多少份抽象份额？</summary>
+
+记 `50` 份抽象份额。按 `shares_per_update = 存入量 × 当前总份额 / 当前总资产 = 100 × 1,000 / 2,000 = 50` 份计算。存入后池内 `TotalHotkeyAlpha` 变为 `2,100` 枚，总份额变为 `1,050` 份：老持有人原有的 `1,000` 份仍值 `2,100 × 1,000 / 1,050 = 2,000` 枚，小李的 `50` 份值 `100` 枚，谁也不会稀释谁。
+
+</details>
+
+<details>
+<summary>练习 2：为什么把质押在同一子网内部从验证者 A 换到验证者 B（同子网换验证者）不产生滑点和兑换费，而跨子网移动质押会产生滑点？</summary>
+
+同子网换验证者只是把同一种子网 alpha 从验证者 A 的 `SharePool` 份额迁到验证者 B 的 `SharePool` 份额，全程没有进出该子网的 TAO/alpha 兑换池；而跨子网移动必须先把甲子网的 alpha 卖进甲池换成 TAO，再用所得 TAO 去乙池买乙子网的 alpha（两池各承受一次价格冲击，仅在来源侧收一次 `33 / 65,535` 兑换费）。
+
+</details>
+
 ## 来源
 
 - 官方：[Staking](https://www.bittensor.com/docs/guides/staking)，[Staking and pools](https://www.bittensor.com/docs/concepts/staking-pools)，[V448 发布页](https://www.bittensor.com/releases/v448-upgrade)
 - 源码：[`staking/`](https://github.com/RaoFoundation/subtensor/tree/v602/pallets/subtensor/src/staking)
+[^sharepool]: 源码：[v602 `SharePool` 净值与单人/全员更新](https://github.com/RaoFoundation/subtensor/blob/v602/primitives/share-pool/src/lib.rs#L536-L675)、[按份额池存取](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L744-L868)、[结算时先记验证者抽成再更全池](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L855-L906)。
+[^yield]: 源码：[v602 `staker_yield.rs` 峰值分母与纳基点 EMA](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/staker_yield.rs#L1-L165)。链上：主网区块 9,805,628 读取 `SubnetStakerYieldEma[51]`。
 [^fee]: 源码：[v600 默认值](https://github.com/RaoFoundation/subtensor/blob/v600/pallets/swap/src/pallet/mod.rs#L90-L97)、[v601 后备费率](https://github.com/RaoFoundation/subtensor/blob/v601/pallets/swap/src/pallet/mod.rs#L190-L198)、[v602 初值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/mod.rs#L90-L100)、[实际取值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/mod.rs#L192-L198)。官方：[输入侧计费](https://github.com/RaoFoundation/subtensor/blob/v602/docs/concepts/staking-pools.mdx#L62-L79)。
 [^min]: 源码：[v602 运行时常量](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1497-L1498)、[配置绑定](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1581-L1582)、[最低额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L1661-L1665)、[v602 加仓预检](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L2117-L2145)、[净输入与输出](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L2176-L2185)。
 [^wait]: 源码：[v602 等待期检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L1181-L1202)、[撤出条件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L2284-L2296)。官方：[领取后重计](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/root-reborn.mdx#L329-L334)。
