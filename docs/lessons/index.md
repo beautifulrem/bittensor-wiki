@@ -85,3 +85,4 @@
 - 官方文档也会落后，参数以链上为准。（[不一致清单](../reference/docs-vs-code.md)）
 - 提交记录不等于上线记录。合并后又撤回的代码可能从未运行。（[烧毁惩罚](../history/burn-penalty.md#一处容易查错的地方)）
 - 同一事件的跌幅和损失会有多个数字，引用时带来源和时间窗口。（Covenant、PyPI）
+- 看到“排放归零”先查单位。[首次减半](../events/2025-12-first-halving.md)改变全网 TAO 预算，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零)涉及入池 TAO，[SN100](../events/2026-10-sn100-validator.md)涉及个别矿工的激励。三种读数不能互换。

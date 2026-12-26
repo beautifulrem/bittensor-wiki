@@ -20,13 +20,17 @@
 
 三次归零都符合当时的 [TaoFlow 规则](../history/taoflow.md)。按 v393 源码，用前一区块的流量均值和净流量重算，结果逐位吻合。三个子网的流量均值都在排放归零的同一块从正数降到零以下。[^flow]
 
-| 子网 | 时间（2026 年，UTC） | 归零区块 | 前一块 → 本块的 TAO 排放（rao） |
-|---|---|---:|---:|
-| SN39 | 04-08 15:03:00 | 7,924,104 | 9,102 → 0 |
-| SN3 | 04-09 23:04:00 | 7,933,708 | 274,201 → 0 |
-| SN81 | 04-09 23:06:12 | 7,933,719 | 966,552 → 0 |
+| 子网 | 时间（2026 年，UTC） | 归零区块 | 入池 TAO（rao） | 参与者侧 alpha（枚） |
+|---|---|---:|---:|---:|
+| SN39 | 04-08 15:03:00 | 7,924,104 | 9,102 → 0 | 1 → 1 |
+| SN3 | 04-09 23:04:00 | 7,933,708 | 274,201 → 0 | 1 → 1 |
+| SN81 | 04-09 23:06:12 | 7,933,719 | 966,552 → 0 | 1 → 1 |
 
-归零块和各自前一块的注册开关都开着，六个区块都未见 `Sudo` 或 `AdminUtils` 事件。专门的发放开关到 05-28 的 v411 才加入。多家媒体引用 taostats 数据称 Covenant 也卖出了持有的 alpha。上述读数无法排除其他时段的干预，也无法判断卖出者的动机。
+表中两列都按前一块到本块列出。v393 对每个符合条件的子网先算 TAO 份额，再按该子网自己的发行计数算参与者侧的 alpha。六个区块中，`SubnetAlphaOutEmission` 都是 1,000,000,000 个最小单位。即使入池 TAO 降到 0，矿工和验证者仍有待分的 alpha，个人到账另看结算。[^separate]
+
+当时只要两种注册开关中至少一种开启，就能通过这项筛选。六个区块的普通注册开关都开着，未见 `Sudo` 或 `AdminUtils` 事件。可以单独关闭 TAO 发放的 `SubnetEmissionEnabled` 到 5 月 28 日的 v411 才加入。不能把后来才有的开关倒推到 4 月。[^switch]
+
+多家媒体引用 Taostats 数据称 Covenant 也卖出过持有的 alpha。净流量无法揭示每一笔卖出的动机。上面的核对只解释这三个时点的变化，不能排除其他时段的干预。
 
 ## 跌幅为什么不一致
 
@@ -67,3 +71,5 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 - [arXiv 2603.08163](https://arxiv.org/abs/2603.08163)
 
 [^flow]: 链上：表中各块及前一块的 `SubnetTaoInEmission`、`SubnetTaoFlow`、`SubnetEmaTaoFlow`、`NetworkRegistrationAllowed` 和 `System.Events`。源码：v393 [流量更新和份额计算](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/coinbase/subnet_emissions.rs#L58-L219)，[截断值和更新系数](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/lib.rs#L1459-L1492)均用默认值，截断值为 0。
+[^separate]: 链上：表中各块及前一块的 `SubnetAlphaOutEmission` 与 `SubnetTaoInEmission`，2026-12-26 复查。源码：[v393 两种预算](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/coinbase/run_coinbase.rs#L132-L162)、[写入发放](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/coinbase/run_coinbase.rs#L183-L194)。
+[^switch]: 源码：[v393 发放名单](https://github.com/RaoFoundation/subtensor/blob/v3.3.13-393/pallets/subtensor/src/coinbase/subnet_emissions.rs#L9-L21)、[v411 控制开关与重分配](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/subnet_emissions.rs#L24-L62)。
