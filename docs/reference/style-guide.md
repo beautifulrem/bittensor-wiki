@@ -60,6 +60,6 @@
 2. 规则变了，在 [排放规则变迁](../history/emission-rules.md) 或 [其他已退役的规则](../history/retired.md) 加一行。
 3. 出了事，在 [事件总表](../events/index.md) 加一行。影响超出单个子网，或有普遍教训，才单独成页。
 4. 新教训写进 [按角色汇总](../lessons/index.md)，并链接到事件。
-5. 运行 `uvx zensical==0.1.7 build --strict`，退出码为 0 再提交。
+5. 新增页面登记在 `docs/.vitepress/sections.ts`。运行 `npm test`、`npm run typecheck` 和 `npm run build`，检查站内链接和页面渲染。
 
 不要写入钱包地址、密钥、私有项目内容和个人信息。

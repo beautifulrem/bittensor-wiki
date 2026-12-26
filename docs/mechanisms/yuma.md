@@ -1,6 +1,6 @@
----
-template: yuma.html
----
+<script setup lang="ts">
+import YumaLab from "../.vitepress/theme/YumaLab.vue"
+</script>
 
 # Yuma 共识
 
@@ -75,31 +75,19 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 
 ### 试算一轮
 
-先把丙调到 50%，再加 1 个百分点。观察 B 的共识上限和 A 的奖励份额。然后勾选“带入历史”，比较两版中丙的分红变化。验证者的评分始终用上表，乙的质押占比固定为 30%，甲和丙合计 70%。
+先把丙调到 50%，再加 1 个百分点。观察 B 的共识上限和 A 的奖励份额。验证者的评分始终用上表，乙的质押占比固定为 30%，甲和丙合计 70%。
 
-<figure id="yuma-lab" class="diagram" hidden>
-  <label for="stake-c">丙的有效质押占比　<output id="stake-value" for="stake-c"></output></label>
-  <input id="stake-c" type="range" min="1" max="69" value="20" step="1">
-  <div class="presets">
-    <button type="button" value="20">20%</button>
-    <button type="button" value="49">49%</button>
-    <button type="button" value="50">50%</button>
-    <button type="button" value="51">51%</button>
-  </div>
-  <label><input type="checkbox" id="carry-bonds"> 带入历史（原质押 50 / 30 / 20）</label>
-  <div aria-live="polite" aria-atomic="true">
-    <p id="caps"></p>
-    <b>矿工奖励</b>
-    <div id="miners"></div>
-    <b>Yuma 2 · 验证者分红</b>
-    <div id="classic"></div>
-    <b>Yuma 3 · 验证者分红</b>
-    <div id="modern"></div>
-  </div>
-  <figcaption>按实数近似计算，β = 1，固定更新率 10%。各行分别合计 100%，显示值可能有舍入差。</figcaption>
-</figure>
+不带历史时，两版都从零开始。带入历史时，假设过去一直按 50 / 30 / 20 投同样的票，记录已经稳定，只有本轮质押发生变化。第 2 版带入的是[旧份额](yuma-2.md#第二步历史怎样进入本轮)，第 3 版带入的是[旧评分](yuma-3.md#第-3-版保存什么)。
 
-不带历史时，两张分红表都从零开始。带入历史时，假设过去一直按 50 / 30 / 20 投同样的票，记录已经稳定，只有本轮质押发生变化。丙升到 50% 时，A 仍分到 55%，但丙在第 2 版的分红约为 16.13%，在第 3 版约为 39.76%。两笔分红的差异见 [Yuma 2 的旧份额](yuma-2.md#第二步历史怎样进入本轮) 和 [Yuma 3 的旧评分](yuma-3.md#第-3-版保存什么)。
+<YumaLab />
+
+### 三次只改一个条件的试验
+
+固定 β = 100%，勾选带入历史，把丙调到 50%。从第 1 轮拖到第 10 轮，A 始终拿 55%，丙的分红却在两版中分别从 16.13% 和 39.76% 升到 36.88% 和 53.81%。每轮用同一张新票刷新记录，旧值的系数逐轮乘 0.9。第 3 版先混合评分再除以每列新总量，不能直接对界面上的分红百分比做平均。
+
+取消带入历史，把丙调回 20%。只把 β 从 100% 降到 0，A 仍拿 23.26%，丙的两种分红却升到 14.64% 和 11.49%。多出来的是对丙给 A 的高分的记录。这个反事实试验关闭了 [Liquid Alpha](liquid-alpha.md)，所以没有动态调速的影响。
+
+保持丙占 20%，把 β 调回 100%，再勾选带入历史。两版都回到各自的起点，因为过去和现在的输入相同。无历史时，第一轮的共同系数 0.1 会被列归一化抵消。
 
 ## 哪些票会被排除
 

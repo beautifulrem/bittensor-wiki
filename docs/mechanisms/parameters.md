@@ -100,7 +100,7 @@
 
 这里的“启动”只看是否有首个发放区块。按子网计数，同一个子网有两套评分机制仍算一个。144 个子网中有 54 个把 `Yuma3On` 设为真，但其中 5 个选择了 Null。例如 SN46，单看版本号就会分错类。SN74、SN111 虽然打开了 Liquid Alpha 标志，Yuma 2 分支不会使用它。
 
-<details markdown="1">
+<details>
 <summary>用归档节点复算版本分布</summary>
 
 把下面的代码保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。先看输出的 `spec_version`，再看每一组的“共识、Yuma 3 开关、Liquid Alpha 开关”。这里统计配置，单次结算是否真的使用动态系数还要查共识向量。

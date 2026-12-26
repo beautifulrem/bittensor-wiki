@@ -6,11 +6,28 @@
 - 核对基准：运行时 v602 源码，主网参数与共识配置取自区块 9,805,628（2026-12-26）。案例和历史统计保留各自的取样时间。
 - 引用规则和证据标签见 [来源与证据等级](docs/reference/sources.md)，改稿前先读 [写作规范](docs/reference/style-guide.md)。
 
-## 在浏览器里看
+## 本地阅读与检查
+
+使用 Node.js 22.18 以上的 22.x 或 23.6 及以上版本，包管理器为 npm。在仓库根目录运行以下命令。
 
 ```bash
-uvx zensical==0.1.7 serve        # 本地预览，带侧栏和搜索
-uvx zensical==0.1.7 build --strict   # 检查断链，有问题时退出码为 1
+npm ci
+npm run dev
+```
+
+站点使用 VitePress、Vue 和 TypeScript。正文保留相对 `.md` 链接，构建时生成目录式网址。新增页要登记在 [目录](docs/.vitepress/sections.ts)，首页和侧栏共用这份数据。中文搜索索引随站点构建，试算组件只在对应文章中加载。
+
+```bash
+npm test
+npm run typecheck
+npm run build
+npm run preview
+```
+
+静态文件在 `docs/.vitepress/dist/`，默认从站点根路径提供。构建会检查 Markdown 页间链接。另可用 Lychee 0.24.2 离线检查生成页面的资源和锚点。
+
+```bash
+lychee --offline --include-fragments=anchor-only --root-dir "$PWD/docs/.vitepress/dist" --index-files index.html --extensions html docs/.vitepress/dist
 ```
 
 ## 重新读取链上参数
