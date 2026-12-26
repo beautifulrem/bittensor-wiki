@@ -9,11 +9,13 @@
   <strong>移交和随后两次升级 · 主网区块</strong>
   <div class="moments">
     <span><b>9,773,541</b>移交 sudo</span>
-    <span><b>9,773,892</b>升级至 v601</span>
-    <span><b>9,781,144</b>升级至 v602</span>
+    <span><b>9,773,892</b>写入 v601</span>
+    <span><b>9,781,144</b>写入 v602</span>
   </div>
   <figcaption>2026 年 12 月。前后都需要三把密钥中的两把批准，持有人身份未公开。</figcaption>
 </figure>
+
+在 9,773,541 的交易索引 10 能看到 `Sudo.KeyChanged`。9,773,892 的索引 16 和 9,781,144 的索引 25 都出现两次多签执行、一次管理调用成功和一次代码更新。两层签名怎样配合，见[部署多签与管理多签](../mechanisms/governance.md#两层多签分别需要谁同意)。
 
 ## 已知与未知
 

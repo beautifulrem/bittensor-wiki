@@ -1,10 +1,10 @@
 # 治理与升级
 
 > **状态**：现行  
-> **核对**：v602 官方发布流程文档；管理密钥情况截至 2026-12-23  
+> **核对**：v602 官方发布流程与主网升级事件，2026-12-26
 > **相关**：[谁控制这条链](../analysis/decentralisation.md)、[sudo 密钥移交](../events/2026-12-sudo-handover.md)、[运行时版本表](../history/runtime-releases.md)
 
-链上没有投票。运行时代码和关键参数由一把管理密钥（sudo）决定，能改余额、参数、出块名单和全部逻辑。早期的 Senate 和 Triumvirate 投票模块已从代码中移除，介绍它们的文章都过时了。
+常规运行时升级不经持币者公投。运行时代码和关键参数由一把管理密钥（sudo）决定，能改余额、参数、出块名单和全部逻辑。早期的 Senate 和 Triumvirate 投票模块已从代码中移除，介绍它们的文章都过时了。
 
 ## 谁能改什么
 
@@ -17,15 +17,28 @@
 | 关闭某个子网的 TAO 发放 | 管理密钥 |
 | 子网评分规则 | 子网主和验证者的链下代码 |
 
+### 两层多签，分别需要谁同意
+
+部署路径的第一席是持续集成系统（CI），第二席是管理账户 `Sudo.Key`。两席都批准，才能走这条部署路径。在 2026 年 12 月移交后的结构里，管理账户本身又由三把密钥中的两把共同控制。[^release]
+
+| 目前有的批准 | 能代表管理账户吗 | 常规部署签名齐了吗 |
+|---|---|---|
+| 只有 CI | 否 | 否 |
+| 两名管理签名人 | 能 | 否，缺 CI |
+| CI 和一名管理签名人 | 否 | 否，缺管理方授权 |
+| CI 和两名管理签名人 | 能 | 齐了，还要执行成功 |
+
+GitHub 环境的人工审批控制发布工作流能否往下走，不计入上面两层链上多签。部署多签用的代理只允许特定的运行时升级调用，不能拿同一代理直接改子网名额。这一限制管的是部署代理，管理账户本身仍有根权限。[^proxy]
+
 ## 一次升级怎么走
 
 1. 代码合入 `main`，CI 用 srtool 构建一次运行时，产物可复现。
 2. 自动部署到开发网。
 3. 一次人工批准后部署到测试网。
 4. 再一次人工批准后，CI 在主网提交升级提案。
-5. 签名人在 GitHub 之外批准，运行时立刻生效。
+5. 管理签名人在 GitHub 之外批准。链上执行写入代码后，再检查后续区块采用的运行时版本。
 
-同一份 wasm 走完全程。任何人都可以在本地用 srtool 重建并核对哈希。升级没有回滚，出问题只能再发一个更高的版本。
+同一份 wasm 走完全程。任何人都可以在本地用 srtool 重建并核对哈希。常规流程要求版本号递增，没有自动回滚。即使准备恢复旧逻辑，也要把修正版的版本号提高。[^version]
 
 发布流程里有两个检查只提示、不阻止：重要测试是否通过，独立重建的哈希是否一致。官方文档明确写了它们不阻塞发布。
 
@@ -42,6 +55,18 @@
   <figcaption>发布页可能比主网升级更晚出现。记录生效时间要看链上升级事件。</figcaption>
 </figure>
 
+### 一次升级，三个可核对的信号
+
+以 v602 为例。发布流程先固定标签，再提出主网多签。见到标签，不能据此推定已切换。若只看到外层交易成功，也要继续读内层结果。[^events]
+
+| 主网区块 | 链上记录 | 能确认的事 |
+|---|---|---|
+| 9,781,144，交易索引 25 | 两条 `MultisigExecuted`，`Sudo.Sudid` 内层结果为 Ok，`System.CodeUpdated` | 多签执行，内层调用成功并写入代码 |
+| 同一块 | `System.LastRuntimeUpgrade` 仍为 601 | 用这个字段查切换块本身会读到旧版本 |
+| 9,781,145 | `System.LastRuntimeUpgrade` 为 602 | 下一块已记录新的运行时版本 |
+
+发布程序还会核对终局区块的实际代码与该标签的构建产物。同一天里，“代码已写入”和“新版本已执行”可以对应两个相邻的块。
+
 ## 管理密钥
 
 长期以来 sudo 是一个 2-of-3 多签。2026 年 12 月 21 日 21:02 UTC（区块 9,773,541）移交给一个新的 2-of-3 多签。三位签名人的公钥写在仓库里（[PR #3537](https://github.com/RaoFoundation/subtensor/pull/3537)），背后是哪些人没有公开。经过见 [事件页](../events/2026-12-sudo-handover.md)。
@@ -56,6 +81,8 @@
 - 2026-11-23，名额改为 160、门槛名次改为 48，团队在社群争议后表示正在把 sudo 调用改到 GitHub 上进行。[^github]
 
 v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/mainnet.toml)，改动可以在 PR 里看到。
+
+以一个允许通过配置提议的参数为例。若文件基线为 128、提交改成 160、链上仍为 128，工具会产生变更提案。链上已是 160 时会跳过。若文件前后都为 128、链上却是 160，工具只报告差异，不会自动把链改回 128。主网工作流不代签也不提交交易。[^params]
 
 ## 安全披露
 
@@ -73,3 +100,8 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 - 官方：[Release process](https://www.bittensor.com/docs/internals/release-process)，[V496 发布页](https://www.bittensor.com/releases/v496-upgrade)
 
 [^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，社群消息整理。
+[^release]: [官方，v602，审批与主网流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L105-L133)、[源码，部署多签如何组成](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L118-L140)。
+[^proxy]: [源码，v602，部署调用](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L162-L186)、[代理分派](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L248-L254)、[允许的内层调用](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L999-L1004)、[根权限来源](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L237-L249)。
+[^version]: [源码，v602，先固定标签](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/release-train.yml#L979-L1030)、[官方，版本比较](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L93-L103)、[链上检查](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L737-L742)、[版本条件](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L2337-L2345)。
+[^events]: 链上：2026-12-22，`System.Events` 和 `System.LastRuntimeUpgrade`，区块 9,781,144 至 9,781,145。[源码，v602，`Sudid`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L242-L249)、[`CodeUpdated`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L1585-L1589)、[核对产物](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/watch-mainnet-release.yml#L219-L227)。
+[^params]: [官方，v496 的配置说明](https://github.com/RaoFoundation/subtensor/blob/v496/sudo/README.md#L1-L11)、[v602，基线比较与批量调用](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/README.md#L69-L79)、[源码，主网提案限制](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/sudo-params.yml#L122-L125)。

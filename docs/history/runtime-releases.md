@@ -58,6 +58,10 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-12-21 | [v601](https://github.com/RaoFoundation/subtensor/releases/tag/v601) | 交易费重新付给出块节点 |
 | 2026-12-22 | [v602](https://github.com/RaoFoundation/subtensor/releases/tag/v602) | 篮子可直接赎回为 TAO |
 
+## 标签、写入与执行
+
+以 v602 为例，标签先固定提交，链上 9,781,144 写入新代码，9,781,145 才能从 `System.LastRuntimeUpgrade` 读到新版。发布日和主网生效日有时还会跨天。复盘某笔交易时，应优先确定执行该块的版本，见[升级事件实读](../mechanisms/governance.md#一次升级三个可核对的信号)。
+
 ## 全部版本
 
 <figure class="diagram months">
