@@ -93,6 +93,26 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 </details>
 
+### 从开空跟到回补后一个月
+
+单独追踪一次空头交易。金额用 TAO，假设流量账已启用，两个时钟保持上面的速度，回补上限为衰减后开仓所得的 100%，无其他交易。起点 `N = 500，U = 100，H = 0`。下面计算的是信用流量，仓位本身的盈亏另见[平仓](lending-settlement.md)。[^coverclock]
+
+| 时点 | N | U | H | R = N − U − H |
+|---|---:|---:|---:|---:|
+| 开仓前 | 500 | 100 | 0 | 400 |
+| 开空卖得 200 | 300 | 100 | 0 | 200 |
+| 60 天后，回补前 | 110.36 | 4.98 | 0 | 105.39 |
+| 同块花 150 回补 | 183.94 | 4.98 | 73.58 | 105.39 |
+| 又过 30 天 | 111.57 | 1.11 | 16.42 | 94.04 |
+
+第一步只从 N 扣 200。若换成普通卖出，同样拿走 200，U 还会被冲到零，那时 R 会是 300。区分这两类流出，才能解释池中 TAO 变化相同而 R 不同。
+
+第 60 天，原开仓所得只剩 `200 × exp(−1) ≈ 73.58` 的记账额度。实付 150，只取两者较小值，同时加到 N 和 H。两项在当块抵消。若只付 40，就各加 40。回补额不进入价格折扣用的普通 U。
+
+最后一行从回补后重新起算，N 乘 `exp(−0.5)`，U 和 H 都乘 `exp(−1.5)`。单看回补贡献，它已从零升到约 `73.58 × (0.60653 − 0.22313) = 28.21`。整网 R 却下降了，因为其他旧流入也在衰减。表格各列先用未舍入的数计算。
+
+[^coverclock]: 源码：[v602 普通卖出与借贷流出](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L248-L274)、[回补上限与两处写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L323-L341)、[两种待成熟量的更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L93-L102)。
+
 ## 读历史区块时
 
 v509 迁移从零建立流量净额。已有子网的开网资金，按从注册到迁移的时间先衰减一次再存入。用这条存储记录向前推时，要从记录附带的时钟起算。再从注册日算一次会重复打折。[^migration]

@@ -101,6 +101,28 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 申请移动 1,200 枚时，不允许部分成交会整笔失败；允许时把输入截到上限。实际结果还受费用和池子权重影响，多步兑换也可能产生偏差。[^limit]
 
+### 为什么撤出成功，目标子网却没多出质押
+
+把跨网移动分成卖出和重新买入两段。v602 先校验移动条件，再按允许的数量在来源侧撤出。所得 TAO 直接记入目标 coldkey。只有实际所得达到复投下限，才从这个余额买入目标子网的 alpha。来源是根网时，兑换费放在目标侧；来源是普通子网时，目标侧免去第二次兑换费。[^restake]
+
+设本次调用适用的下限为 2,000,000 rao，之前的检查都已通过，下面金额已经扣去来源侧费用。只改成交结果中的最后一个单位。
+
+| 实际换出 | 与下限比较 | 复投动作 |
+|---|---|---|
+| 1,999,999 rao | 少 1 | 跳过买入，这笔 TAO 留在目标 coldkey 的自由余额 |
+| 2,000,000 rao | 正好相等 | 进入目标侧买入，仍须买入成功 |
+
+不要直接用申请时的现价估值来比较。转移类调用与普通移动还可能分别使用 `DefaultMinTransfer` 和 `DefaultMinStake`。核对事件时先找来源扣减，再看目标自由余额和目标质押各变了多少。[^restake]
+
+### 全撤绕过了哪一道检查
+
+单独撤出时，若还会留下质押，预计换回的 TAO 要达到最低值。一次撤完会跳过这道金额检查，仍要检查流动性、限价、锁定和抵押。假设同一 coldkey 在甲 hotkey 上的 100 枚都要为借贷提供担保，乙 hotkey 上还有 500 枚自由质押。即使总量足够，撤空甲也不能拿乙的 500 来替它满足逐 hotkey 的抵押要求。[^remove]
+
+批量全撤还有单次工作量上限。v602 循环在已经校验 16 项时停止。计数看已校验的项数，不能按成功成交笔数推断已经遍历全部子网。[^remove]
+
+[^restake]: 源码：[v602 移动前校验、费用归属、余额去向与复投条件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/move_stake.rs#L487-L550)。
+[^remove]: 源码：[单笔撤出检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L2240-L2296)、[批量遍历](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L164-L202)、[单次上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L219)。
+
 ## MEV 防护与限价单 {#mev-防护}
 
 质押交易在公开交易池等待时可能遭三明治抢跑。`btcli` 默认启用 MEV 防护（`pallet-shield`，v3.3.0 起，使用每块轮换的 ML-KEM-768 后量子公钥加密载体），出块节点在构块时解密并同块执行内层调用。它只隐藏交易池明文、不锁定池价，仍须配合 `*_limit` 价格保护使用；测试网未运行解密端，调用时需加 `--no-mev-shield`。
