@@ -55,7 +55,7 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 
 Null 的正质押 UID 即便没有许可或已不活跃，也可参与按质押分红。决定当选者和算分红时使用过滤前的精细质押值，不能把面板上经过门槛过滤的 `StakeWeight` 直接当成分母。
 
-v602 会把矿工、本地分红、根网三笔预算分别按机制切开。矿工用第一笔，分红计算用后两笔之和，之后还要按质押来源、父子委托等处理。官方指南里的“一半给矿工、一半给验证者”只能描述特定拆分，不能替代子网自己的向量。[^fund]
+v602 会把矿工、本地分红、根网三笔预算分别按机制切开。矿工用第一笔，分红计算用后两笔之和，之后还要按质押来源、父子委托等处理。官方指南里的“一半给矿工、一半给验证者”只能描述特定拆分，不能替代子网自己的向量。源码里的等价性测试 `null_epoch_equivalence.rs` 验证的是“读取一次共享成员与质押状态的新 Null 路径”与“早期逐机制执行完整结算的旧 Null 路径”在整链状态根上逐字节一致；若拿同一组输入与单验证者 Yuma 相比，两者仍会在 `u16` 累计差分取整、无许可不活跃正质押参与分红、无有效权重时全员均分、全零质押时本地分红并入矿工预算这四处分叉。[^fund]
 
 ## 适合谁
 
@@ -71,7 +71,7 @@ v475 要求“最大 UID 数 × 机制数”不超过 2,500。v495 起，多套�
 
 回切 Yuma 时，实际人数和最低席位数都要符合 `⌊256 ÷ 机制数⌋`。举例说，两套机制、已注册 150 人，必须先把人数降到 128 以内。若人数只有 100，原来配置的上限是 1,000，链可以把上限压到 128，无需清退 100 人中的任何一个。恢复的许可上限也不能超过剩余容量。
 
-按 v602 的[分批清退流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L107-L129)，每笔最多删 64 个 UID。队列很长时，某一批可能只处理未揭示的提交，一个人也没删。清退还可能改变留下来的人的 UID。
+按 v602 的 `trim_null_uids_batch` [分批清退实现](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs#L255-L325)与[官方流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L107-L129)，单笔最多删除 64 个 UID，并设两道前置守卫：一是删除前先按 2,500 个共享键预算清理各机制下的 `WeightCommits`，若一笔没清完则当批删除 0 人、记录 `NullPruningTarget` 待下批继续，防止 UID 紧缩重排后旧提交错指他人（也允许在 `target == current` 时单独清孤儿队列）；二是校验裁员后免疫席位（含子网主关联 UID）占目标人数的比例严格低于 `MaxImmuneUidsPercentage`。清退可能改变留下者的 UID 编号。
 
 ## 命令
 
@@ -91,7 +91,7 @@ btcli hparams trim-null --netuid 1 --switch-to-yuma    # 逐批裁员后切回
 [^elect]: 源码：[v602 质押构成](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L408-L500)、[筛选前后两种读数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L288-L346)、[严格大于才换人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1334-L1343)、[各机制共用当选者](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L164-L178)。
 [^row]: 源码：[v602 写入许可](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L153-L162)、[活跃标记和空行处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L392-L426)、[有效权重及两种承诺队列](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L491-L569)。
 [^round]: 源码：[v602 非空行与分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L425-L475)、[累计取整](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L66-L89)、[均分余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L106-L129)。
-[^fund]: 源码：[v602 三笔预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L237-L256)、[零质押回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L405-L420)、[后续分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L941-L995)。
+[^fund]: 源码：[v602 三笔预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L237-L256)、[零质押回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L405-L420)、[后续分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L941-L995)、[Null 新旧路径状态根等价测试](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/null_epoch_equivalence.rs#L8-L13)及[`#L209-L245`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/null_epoch_equivalence.rs#L209-L245)。
 [^live]: 链上：同块读 `SubnetEpochConsensus`、`ValidatorPermit`、`MechanismCountCurrent`。见[复算方法](parameters.md#子网实际采用的共识)。
 [^cap]: 源码：[v475 容量乘积](https://github.com/RaoFoundation/subtensor/blob/v475/pallets/subtensor/src/subnets/mechanism.rs#L100-L121)、[v495 区分共识](https://github.com/RaoFoundation/subtensor/blob/v495/pallets/subtensor/src/subnets/mechanism.rs#L518-L539)、[v602 单行上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L164-L187)。官方：[保留旧行](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L49-L59)。
 [^switch]: 源码：[模式切换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L549-L618)、[上一次 Yuma 结算块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L644-L654)。

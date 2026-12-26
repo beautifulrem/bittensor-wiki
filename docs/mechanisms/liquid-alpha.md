@@ -13,9 +13,10 @@
 | 固定速率 | `1 − bonds_moving_avg / 1,000,000` | 同一子网的各格 |
 | 早期 Liquid Alpha，见 v1.1.4、v3.0.0 | 从各矿工的共识值取分位数，拟合曲线并限制上下界 | 针对同一个矿工的同一列 |
 | Liquid Alpha 2.0，v3.1.0 引入 | 比较本轮输入、旧记录与参考共识 | 每个验证者与矿工的组合分别计算 |
+| v3.1.6 起 | 指数里的斜率参数先除以 100（v3.1.5 直接代入原值） | 仍然逐对计算 |
 | v446 起 | 还能选择参考哪一轮共识 | 仍然逐对计算 |
 
-早在 2024 年，官方就讨论过 [consensus-based weights](https://blog.bittensor.com/consensus-based-weights-1c5bbb4e029b)。旧代码会用共识的第 25 和第 75 百分位确定曲线参数。2025 年 5 月发布的 v3.1.0 把新版动态系数放到 Yuma 3 一侧，经典分支用固定速率。Liquid Alpha 的代际与 Yuma 的代际要分别查。[^old]
+早在 2024 年 6 月，官方就在 [consensus-based weights](https://blog.bittensor.com/consensus-based-weights-1c5bbb4e029b) 及配套论文中提出用动态 EMA 放大提交揭示对晚跟票者的惩罚。旧代码用共识的第 25 和第 75 百分位确定曲线参数。2025 年 5 月发布的 v3.1.0 把新版动态系数放到 Yuma 3 一侧，经典分支改走固定速率；v3.1.6 又把斜率换算单位缩小 100 倍。Liquid Alpha 的代际与 Yuma 的代际要分别查。[^old]
 
 ## 先判断这轮会不会用
 
@@ -26,14 +27,14 @@
 | 模式 | 本轮采用的参考 |
 |---|---|
 | Current | 这次刚算出的共识 |
-| Previous | 从该机制的 `ConsensusByMechanism` 读取上次记录。未存任何值才退回当前共识 |
+| Previous | 从该机制的 `ConsensusByMechanism` 读取上次记录。读出的历史向量长度为 0 才改取当前共识 |
 | Auto | 惩罚系数 β 的原始值为 65,535 时选 Previous，否则选 Current |
 
 **没有上一轮记录**和**上一轮记录全为零**的处理不同。第一种还会尝试使用本轮共识；第二种已经选到了一个全零向量，会直接走固定速率。上次记录比当前席位数短时，末尾补零；比当前长则截短。
 
 ## 动态系数怎么算
 
-先用 [Yuma 的惩罚系数](yuma-2.md#从评分到记录)算出这一格的本轮输入 P。把旧记录记作 B，参考共识记作 C。下面以按目标 UID 排好序、本轮存在的项为例。[^sigmoid]
+先用 [Yuma 的惩罚系数](yuma-2.md#从评分到记录)算出这一格的本轮输入 P。把旧记录记作 B，参考共识记作 C。下面以本轮输入行与旧记录行均按目标 UID 严格递增、本轮存在的项为例（忽略定点截断及 `[−20, 20]` 的指数输入保护上限；斜率设为 0 时更新率恒取上下界中点）。[^sigmoid]
 
 ```text
 P ≥ B 时，d = max(0, P − C)     提高评分时，看它比共识高多少
@@ -71,13 +72,13 @@ d 限制在 0 至 1。上下界分别是 `alpha_low` 和 `alpha_high` 除以 65,
 
 ## 缺项和零值
 
-稀疏表只保存部分格子。假设旧 B = 0.6，本轮这一对没有条目。固定速率 0.1 会保留 `0.9 × 0.6 = 0.54`。v602 动态分支只遍历本轮输入里的项，缺项不会自动补出这 0.54，整行为空时会直接返回空行。不能把“根本没这一格”和“这一格明确给了 0”当成同一件事。[^sparse]
+稀疏表只保存部分格子。按近似默认参数（上下界 `0.7 / 0.9`，`k = 10`）、旧 `B = 0.6` 对比三种情况：动态分支若本轮显式保留 `P = 0`，则 `d = 0.6`，新 `B ≈ 0.0923`；若本轮根本无该项，v602 动态分支只遍历本轮输入条目，不会写回这一格（整行为空时直接返回空行）；若整轮退回固定速率 `0.1`，两种情况都得到 `0.9 × 0.6 = 0.54`。不能把“根本没这一格”和“这一格明确给了 0”当成同一件事。[^sparse]
 
 还有一个会改变结果的细节。削平上限为零时，原本的正分可能直接从稀疏表消失。复算时要检查插值后的 P 是否仍有该条目。若输入的目标 UID 顺序不递增，生产代码还有保留旧行为的查找分支，逐格复现应以源码为准。
 
 ## 从主网读数看差别
 
-下表取自主网区块 9,805,628，只反映当时配置。SN2 的原始斜率为 10，代入公式后 k 只有 0.1，曲线比图中平缓得多。只看 `alpha_low` 和 `alpha_high` 容易高估实际会用到的速率范围。
+下表取自主网区块 9,805,628，只反映当时配置。SN2 的上下界原值为 `6,554 / 65,534`、原始斜率为 `10`，按 v3.1.6 起的单位代入公式后 `k = 0.1`：当 `d` 从 0 变到 1 时，实际更新率 `a` 只从约 `53.87%` 变到 `56.12%`。只看 `alpha_low` 和 `alpha_high` 容易高估实际会用到的速率范围。
 
 | 子网 | 结算分支 | 动态标志 | 上下界原值 | 斜率原值 |
 |---|---|---|---|---:|
@@ -88,7 +89,7 @@ d 限制在 0 至 1。上下界分别是 `alpha_low` 和 `alpha_high` 除以 65,
 
 按[归档节点示例](parameters.md#子网实际采用的共识)额外读取 `AlphaValues`、`AlphaSigmoidSteepness`、`BondsPenalty` 和 `LiquidAlphaConsensusMode` 即可核对。这个区块的 144 个非根子网均为 Auto，β 原值均为 65,535；仅 6 个子网同时满足 Yuma 3 和动态标志开启。
 
-[^old]: 源码：[v1.1.4 的分位数计算](https://github.com/RaoFoundation/subtensor/blob/v1.1.4/pallets/subtensor/src/epoch/run_epoch.rs#L1157-L1213)、[v3.0.0 的旧分支](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/run_epoch.rs#L1131-L1189)、[v3.1.0 的两条路径](https://github.com/RaoFoundation/subtensor/blob/v3.1.0/pallets/subtensor/src/epoch/run_epoch.rs#L635-L717)。官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)。
+[^old]: 源码：[v1.1.4 的分位数计算](https://github.com/RaoFoundation/subtensor/blob/v1.1.4/pallets/subtensor/src/epoch/run_epoch.rs#L1157-L1213)、[v3.0.0 的旧分支](https://github.com/RaoFoundation/subtensor/blob/v3.0.0/pallets/subtensor/src/epoch/run_epoch.rs#L1131-L1189)、[v3.1.0 的两条路径](https://github.com/RaoFoundation/subtensor/blob/v3.1.0/pallets/subtensor/src/epoch/run_epoch.rs#L635-L717)、[v3.1.5 斜率原值](https://github.com/RaoFoundation/subtensor/blob/v3.1.5/pallets/subtensor/src/epoch/run_epoch.rs#L1285-L1301)、[v3.1.6 除以 100](https://github.com/RaoFoundation/subtensor/blob/v3.1.6/pallets/subtensor/src/epoch/run_epoch.rs#L1294-L1308)。官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)、[Liquid Alpha 工作论文](https://learnbittensor.org/assets/liquid_alpha_weight_copying_b7fcab533907ba4e.pdf)。
 [^mode]: 官方：[v446 发布说明](https://www.bittensor.com/releases/v446-upgrade)。源码：[参考向量及回退顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1704-L1733)、[空向量处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1578-L1599)。
 [^sigmoid]: 源码：[两种差值与曲线](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1870-L1909)、[参数换算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L909-L925)。
 [^sparse]: 源码：[固定更新的两次累加](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1407-L1467)、[动态更新遍历的条目](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1644-L1701)、[稀疏削平](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L921-L945)。

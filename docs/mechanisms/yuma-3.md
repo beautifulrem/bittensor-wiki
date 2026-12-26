@@ -28,10 +28,10 @@
 
 ```text
 本轮输入 P = (1 − β) × 原始权重 + β × 削平后权重
-写回的 B = (1 − a) × 旧 B + a × P
-临时份额 N = B / 这一列所有 B 的合计
+量化前的新 B = (1 − a) × 旧 B + a × P
+临时份额 N = 新 B / 这一列所有新 B 的合计      （仅列和 > 0 时做除法）
 个人得分 = 本轮有效质押占比 × Σ(该行 N × 对应矿工的奖励份额)
-个人分红比例 = 个人得分 / 全部个人得分之和
+个人分红比例 = 个人得分 / 全部个人得分之和  （仅总分 > 0 时做除法）
 ```
 
 两版都会在求分红时按列归一化。第 3 版特地复制一份 B 来算 N，存回去的是 B 本身。这样一来，两个矿工即使眼下各只有一个支持者，其历史记录也能分别是 0.01 和 0.8。下一位验证者给它们同样的票，在前一列里会占更大的比例。
@@ -71,7 +71,7 @@
 | β = 0.5 | 0.45 | 0.045 |
 | β = 0 | 0.9 | 0.09 |
 
-第二、三行是对照实验。区块 9,805,628 上，144 个非根子网的 `BondsPenalty` 都是 65,535，即 β = 1。即使开启了 Liquid Alpha，把更新率调得再高也不能把零输入变成正值。若 A 已有非零共识上限，较早给分的人仍可能比后来才投票的人先积累记录。
+第二、三行是对照实验。区块 9,805,628 上，144 个非根子网的 `BondsPenalty` 都是 65,535，即 β = 1。若旧 B 为零且本轮输入也为零，即使开启 Liquid Alpha 把更新率调得再高，也不能建立正记录（已有非零 B 遇到显式零输入仍可保留衰减后的残值）。若 A 已有非零共识上限，较早给分的人仍可能比后来才投票的人先积累记录。
 
 ## 没有新票时
 
@@ -83,10 +83,10 @@
 
 两种清理动作方向相反。把表想成验证者排成行、矿工排成列。
 
-- **换模型时清一列。** 若子网开启 `BondsResetOn`，触发重置的元数据承诺会清除各验证者对该 UID 的记录，遍及该子网的各套机制。这让旧模型赢得的支持不能自动跟到新模型上。这个开关对两版 Yuma 都适用。[^reset]
+- **带重置标志时清一列。** 链不会自动检测矿工有没有换模型。在已开启 `BondsResetOn` 的 Yuma 子网，只有普通元数据承诺显式带上 `ResetBondsFlag`，才会清除各验证者对该目标 UID 在各套机制下的 bonds 列（不顺带清空已有权重评分，且频道型承诺拒绝此标志）。这个开关对两版 Yuma 都适用。[^reset]
 - **失去许可时清一行。** 算完新许可，不再具有许可的验证者不保留自己的历史行。它作为矿工被别人评分的那一列另算。[^write]
 
-还有一种自然的清理。某个 UID 换了矿工，链按上一次成功结算和新注册块的先后关系，排除针对旧人的记录。仅比较两张表上的 UID 数字，可能把两个人当成同一个人。
+还有一种自然的清理。某个 UID 换了矿工，链优先取上一次成功的 Yuma 结算块 `L`，当目标注册块严格更晚（`registered ≥ L + 1`）时排除针对旧人的 bonds 列；缺少 `L` 时依次回退上次机制结算块加 1 或当前块减 tempo。仅比较两张表上的 UID 数字，可能把两个人当成同一个人。
 
 ## 版本与开关
 
@@ -94,5 +94,5 @@
 
 [^release]: 官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)、[最初的 PR #1593](https://github.com/RaoFoundation/subtensor/pull/1593)、[迁移指南](https://docs.learnbittensor.org/learn/yuma3-migration-guide)。源码：[首次发布的两个分支](https://github.com/RaoFoundation/subtensor/blob/v3.1.0/pallets/subtensor/src/epoch/run_epoch.rs#L635-L717)。
 [^code]: 源码：[读取固定比例的 bonds](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1448-L1458)、[分红前才乘有效质押](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1025-L1078)、[固定系数 EMA](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L1407-L1467)。例子按实数计算，存储时会量化。
-[^reset]: 源码：[元数据承诺钩子](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1410-L1433)、[按目标列清理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1948-L1989)。
-[^write]: 源码：[清除失去许可的行](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1284-L1302)、[写回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L144-L154)、[旧记录截止块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L644-L654)、[默认值](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1520-L1524)与[注册赋值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L569-L582)。
+[^reset]: 源码：[元数据承诺钩子](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1410-L1433)、[普通承诺标志与频道拒绝](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/commitments/src/lib.rs#L581-L592)及[`#L1059-L1086`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/commitments/src/lib.rs#L1059-L1086)、[按目标列清理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1948-L1989)。
+[^write]: 源码：[清除失去许可的行](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1284-L1302)、[写回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L144-L154)、[旧记录截止块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L644-L654)、[存储回退默认值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L1625-L1628)及[`#L3417-L3420`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L3417-L3420)、[注册赋值](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L569-L582)。

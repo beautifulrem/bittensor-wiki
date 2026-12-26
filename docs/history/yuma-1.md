@@ -19,7 +19,7 @@ Learn Bittensor 的[版本回顾](https://github.com/latent-to/developer-docs/bl
 1. **排名分 R**。把每个人给 X 的分数乘以他的质押份额后相加。分数高低在这里起作用。
 2. **支持度 T**。把所有给 X 正分的人的质押份额相加。同一人投 0.01 和投 1，在这一步贡献相同。
 3. **共识系数 C**。用一条 S 形曲线把支持度压到 0 至 1 之间。接近门槛时，增加支持者的作用最明显。
-4. **矿工奖励**。先乘 `R × C`，再把全体矿工的结果换算成相加为 100% 的比例。
+4. **矿工奖励**。论文公式先得到 `I = R × C`；为便于跨代比较，下例再按历史代码的做法除以全体矿工得分之和，换算成相加为 100% 的比例。
 
 ### 同分，支持面不同
 
@@ -48,7 +48,7 @@ X 和 Y 同分，X 得到的奖励约为 Y 的 2.72 倍。门槛以下的 Y 仍�
 
 在提交 `79cc5e859` 中，正分还要达到 `0.1 / (席位数 + 1)` 才计入支持度。算排名分之前，代码还能先把异常高分往下拉，最多执行三次削平。每次都用刚改完的分数重新计算上限。[^early]
 
-借用[总览的三位验证者](../mechanisms/yuma.md#数字例子)，质押占比为 0.5、0.3、0.2，给 A 的分数为 0.2、0.2、0.9。只看这一列，先不算支持度。
+借用[总览的三位验证者](../mechanisms/yuma.md#数字例子)，假设全网正质押都在这三名活跃且有许可的验证者手中，占比为 0.5、0.3、0.2，给 A 的分数为 0.2、0.2、0.9。只看这一列，先不算支持度。
 
 ```text
 每人对排名分的贡献 = S × W                → 0.10、0.06、0.18
@@ -56,7 +56,7 @@ X 和 Y 同分，X 得到的奖励约为 Y 的 2.72 倍。门槛以下的 Y 仍�
 削平一次后的分数 = min(原分数, 本轮上限)  → 0.2、0.2、0.5706
 ```
 
-给分越高，在计算上限时自己的发言权也越大。第三位只有两成质押，却占了本列排名分的 0.18/0.34，超过一半。再算一次时，这个人的影响才会减小。《Stake-Based Consensus for Utility Scoring》第 1.4 节和图 5 也研究了这样的重复削平。论文网址里的 `consensus_v2` 不能用来判断今天某个子网跑的是哪条代码路径。[^iteration]
+给分越高，在计算上限时自己的发言权也越大。第三位只有两成质押，却占了本列排名分的 0.18/0.34，超过一半。再算一次时，这个人的影响才会减小。《Stake-Based Consensus for Utility Scoring》第 1.4 节和图 6（Iterative weight correction）也研究了这样的重复削平。论文网址里的 `consensus_v2` 不能用来判断今天某个子网跑的是哪条代码路径。[^iteration]
 
 ### 3 月 10 日代码里的加权中位数
 
@@ -81,6 +81,6 @@ X 和 Y 同分，X 得到的奖励约为 Y 的 2.72 倍。门槛以下的 Y 仍�
 [^paper]: 原始论文：[Incentivizing Intelligence: The Bittensor Approach，第 4 页公式 1–3 和图 4](https://www.bittensor.com/pdfs/academia/NeurIPS_DAO_Workshop_2022_3_3.pdf#page=4)。配图和数字为本页另设的例子。
 [^sigmoid]: 源码：[2023-03-02 的 sigmoid_safe](https://github.com/RaoFoundation/subtensor/blob/79cc5e859601ea8e22035e12f6f9ec7df0dfbe76/pallets/subtensor/src/math.rs#L77-L86)。
 [^early]: 源码：[旧版逐轮削平、支持度、奖励与 EMA](https://github.com/RaoFoundation/subtensor/blob/79cc5e859601ea8e22035e12f6f9ec7df0dfbe76/pallets/subtensor/src/epoch.rs#L386-L476)、[支持度阈值](https://github.com/RaoFoundation/subtensor/blob/79cc5e859601ea8e22035e12f6f9ec7df0dfbe76/pallets/subtensor/src/math.rs#L507-L519)。
-[^iteration]: 原始论文：[Stake-Based Consensus for Utility Scoring](https://www.bittensor.com/content/consensus_v2)，第 1.4 节与图 5。
-[^median]: 源码：[2023-03-10 的中位数与分红](https://github.com/RaoFoundation/subtensor/blob/77d15478bb6582e989b2915c0f57e4d3cf9f1ea8/pallets/subtensor/src/epoch.rs#L117-L169)、[v0.0.1 的稀疏实现](https://github.com/RaoFoundation/subtensor/blob/v0.0.1/pallets/subtensor/src/epoch.rs#L414-L476)。
+[^iteration]: 原始论文：[Stake-Based Consensus for Utility Scoring](https://www.bittensor.com/content/consensus_v2)，第 1.4 节与图 6。
+[^median]: 源码：[2023-03-10 的稀疏中位数结算](https://github.com/RaoFoundation/subtensor/blob/77d15478bb6582e989b2915c0f57e4d3cf9f1ea8/pallets/subtensor/src/epoch.rs#L367-L391)、[当时已有的 EMA 分红](https://github.com/RaoFoundation/subtensor/blob/77d15478bb6582e989b2915c0f57e4d3cf9f1ea8/pallets/subtensor/src/epoch.rs#L410-L429)、[v0.0.1 的稀疏实现](https://github.com/RaoFoundation/subtensor/blob/v0.0.1/pallets/subtensor/src/epoch.rs#L414-L476)。
 [^sim]: 三方，单一实现：[版本与函数对应](https://github.com/bittensor-church/yuma-simulation/blob/2b976fd5c850ccb4488fb20b3fa6937e80ac9145/src/yuma_simulation/_internal/simulation_utils.py#L289-L355)、[YumaRust 的系数和分红](https://github.com/bittensor-church/yuma-simulation/blob/2b976fd5c850ccb4488fb20b3fa6937e80ac9145/src/yuma_simulation/_internal/yumas.py#L200-L234)。该实现另有权重归一化和浮点近似，不能视为历史主网复刻。

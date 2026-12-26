@@ -30,15 +30,17 @@ Yuma 每轮算两张表。**矿工表**把本轮评分变成奖励比例，**验
 子网先用[拆分向量](emission-split.md)决定两笔预算。以下只算每笔预算里各人所占的比例。若有[多套机制](multi-mechanism.md)，每套各用自己的权重表计算。
 
 1. **确定谁有票。** 把每名验证者有效的质押权重除以有效总量，得到占比 `S`。有多少人举手和举手的人合计占多少质押，是两个不同的数。
-2. **整理每张票。** 一行代表一个验证者，一列代表一个矿工。去掉不合格的项，再把每个非空行的总和调成 1。给 A、B 写 2、8 和写 20、80 得到相同比例。
+2. **整理每张票。** 一行代表一个验证者，一列代表一个矿工。去掉不合格的项，再把每个行和为正的行的总和调成 1（全为显式零的非空行不做除法）。给 A、B 写 2、8 和写 20、80 得到相同比例。
 3. **逐列定上限。** 对同一个矿工，从高分往下累计支持这些分数的质押。第一次够到门槛的那个分数，就是共识权重 `C`。没给这名矿工投票的有效验证者，在这列记 0。
 4. **削平高分。** 每格保留原分数与该列上限中较小的一个。削去的部分不会分给这一行的其他矿工。每行剩下的和叫 `validator_trust`。
 5. **算矿工表。** 每列把保留的分数乘各自的 `S` 后求和，再除以所有列的合计，得到 `incentive`。
 6. **算验证者表。** 用另一份权重更新每对验证者与矿工之间的历史记录（bonds），再结合矿工表算出 `dividends`。[两版分歧](yuma-3.md#同一笔质押移动)主要在这一步。[^epoch]
 
+各步除法只在行和、列和或全体得分之和大于零时执行，空列不产生贡献。若整轮矿工份额全为零，矿工实付为零，未用的本地矿工预算并入本地验证者预算；若验证者分红也全为零，写回的 `Dividends` 保持零，实际发放权重依次回退到活跃有效质押、再回退到过最低门槛但未按活跃与许可屏蔽的质押，仍无人可分则回收。[^zero]
+
 ## 数字例子
 
-假设一条机制只有三位有效验证者和两名被评测的矿工 A、B。以下按实数手算，忽略定点和存储取整。表中的 50%、30%、20% 是归一化后的占比，原始金额都满足许可门槛。
+假设子网只有一套机制、三位有效验证者和两名普通矿工 A、B。三位验证者的有效质押全部来自本地 alpha，没有父子委托；分红数量按验证者抽成和向质押者分配之前的口径计算（生产入口同时传入矿工、本地验证者、根网三笔预算，若某人质押来自根网，本地预算只按其余本地质押者分摊）。以下按实数手算，忽略定点和存储取整。表中的 50%、30%、20% 是归一化后的占比，原始金额都满足许可门槛。[^budget]
 
 | 验证者 | 有效质押占比 | 给 A | 给 B | 削平后 A | 削平后 B | 该行剩余 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -109,7 +111,7 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 | 目标 UID | 一般去掉自评。权重更新时间不晚于目标注册块的项也去掉 | 新矿工接手旧席位，不继承旧人的票 |
 | 提交揭示 | 有尚未过期的提交时，若最早提交块早于目标注册块，还会屏蔽这一项 | 看到一行权重，不能断定每格都能进本轮计算 |
 
-本轮没有有效质押和失去下一轮许可也要区分。前者改变这轮的计算输入，后者会在写回时清掉该验证者的 bonds。[^mask]
+本轮没有有效质押和失去下一轮许可也要区分。旧许可决定能否保留评分行，活跃度只把本轮 `S` 置零而不直接清空有许可者的旧权重：若旧票仍通过目标注册块检查，该行 `validator_trust` 可为正，在 Yuma 2 中旧份额仍可参与分红，在 Yuma 3 中正常分红得分因乘 `S = 0` 而归零。失去下一轮许可的清行发生在本轮分红计算之后。[^mask]
 
 ## 变体与旋钮
 
@@ -121,7 +123,7 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 | `liquid_alpha_enabled` | 在第 3 版中允许逐对调速 | 还要看所选共识向量是否可用 |
 | `bonds_reset_enabled` | 允许特定元数据承诺触发重置 | 换了评测对象后，针对该矿工的旧记录是否继续保留 |
 
-新建 Yuma 子网默认的 `max_validators` 是 64。普通许可看前 K 名，子网主有上面列出的例外。容量另按 `UID 数 × 机制数 ≤ 256` 约束。具体默认值与主网配置见[参数速查](parameters.md)。这里的 β 是惩罚系数，与[根网篮子份额 β](root.md)没有关系。
+新建 Yuma 子网默认的 `max_validators` 是 64。子网主许可在前 K 名算完后额外置真，因此实际许可总数可达到 `K + 1`。容量另按配置的 `max_allowed_uids × 机制数 ≤ 256` 约束，不能只数当前已注册人数。具体默认值与主网配置见[参数速查](parameters.md)。这里的 β 是惩罚系数，与[根网篮子份额 β](root.md)没有关系。
 
 ## 能防住什么
 
@@ -130,13 +132,13 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 ## 防不住什么
 
 - **评测标准错了。** 如果所有验证者都把同一个错误结果判为正确，链上仍会显示高度一致。见[验证为什么难](../analysis/verification.md)。
-- **照抄旧票。** [提交揭示](commit-reveal.md)可以让别人晚些看到新票，无法强迫他们重新评测。[SN100](../events/2026-10-sn100-validator.md) 是一例。
-- **席位和独立性混淆。** 同一人可控制多个 UID。区块 9,791,366 的 143 个子网中，持有许可且最近 7,200 块内更新过权重的验证者数量中位数为 6。这一读数没有测量独立评测者人数。
-- **质押集中。** 全网五个 hotkey 在 2026-11-08 持有 54.9% 的质押价值。[^grey] 部分子网的统计里，中位数子网一个 coldkey 占 49%（原页未标统计日期；同页另记 09-18 为 57.26%、12-02 为 61.14%）。[^oym]
+- **照抄与抢跑抄票。** 官方 2024 年 5 月的权重复制分析指出，诚实验证者各带独立评测噪声，直接抄共识中位数的人与共识一致性反而更高，还能省去评测成本。[^copy] [提交揭示](commit-reveal.md)能推迟公开新票，但 Inference Labs 在 SN2 的实测记录显示，即便叠加 Yuma 3、分组重置 bonds 与时间锁，只要权重在提交截止前提前 1 个区块解密可见，零查询复制者仍能复刻随机变化的权重；[SN100](../events/2026-10-sn100-validator.md) 则有媒体报道多个节点提交同一组旧权重。
+- **席位和独立性混淆。** 同一人可控制多个 UID。区块 9,791,366 的 143 个子网中，持有许可且 `LastUpdate` 距该块不超过 7,200 块的验证者数量中位数为 6。注册与替换席位也会写入 `LastUpdate`，单凭该字段不能证明提交过权重，也没有测量独立评测者人数。
+- **质押集中。** 全网五个 hotkey 在 2026-11-08 持有 54.9% 的质押价值。[^grey] 实证论文统计单个子网前 1% 钱包持有质押占比的中位数约 90%、获得奖励占比中位数约 24%，跨子网奖励基尼系数约 0.76。[^flock] 另一项针对 15 个子网的抽样记录单一 coldkey 占比中位数在 2026-09-18 为 57.26%、12-02 为 61.14%（同页另有未标日期的 49% 卡片，三个数口径不构成连续趋势）。[^oym]
 
 ## 核对一轮
 
-先记录 netuid、机制编号、区块和运行时版本。对照 `Weights`、`ConsensusByMechanism` 和 `ValidatorTrust` 判断哪一列被削平，再看 `Incentive`、`Bonds` 和 `Dividends`。多机制子网还要分清按机制读取的结果和子网合并结果。只拿结算后的 metagraph，无法复原上一轮的全部输入。
+先记录 netuid、机制编号、区块和运行时版本。`Weights`、`Incentive`、`ConsensusByMechanism`、`Bonds` 按机制保存，`ValidatorTrust`、`Dividends` 为子网汇总，`Active` 合并时取逻辑或。核对削平时，先用结算前许可、更新时间、目标注册块和未过期提交复原有效行，再与对应机制的 `ConsensusByMechanism` 逐格比较，行和只能辅助核对。只拿结算后的 metagraph，无法复原上一轮的全部输入。
 
 [^version]: 官方：[yuma_version](https://www.bittensor.com/docs/hyperparameters/yuma-version)。源码：[版本号与结算类型](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/subnet_info.rs#L567-L581)、[注册时写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L565-L582)。
 [^epoch]: 源码：[生产路径的共识、削平和分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L990-L1128)、[按矿工预算分配整数余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1196-L1212)。
@@ -145,3 +147,7 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 [^doc]: 官方：[Yuma Consensus](https://www.bittensor.com/docs/internals/consensus)。
 [^grey]: 三方：[Grey Area Labs](https://greyarealabs.co/2026/03/23/what-is-bittensor)，链上读取日期 2026-11-08。
 [^oym]: 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor)。
+[^zero]: 源码：[行与列非零才除](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs#L325-L377)、[分红全零回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1141-L1174)、[未用矿工预算并入验证者预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L1070-L1092)。
+[^budget]: 源码：[三笔预算传入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L859-L883)、[按本地与根网来源拆分](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L1235-L1259)、[子网主矿工奖励例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L771-L806)。
+[^copy]: 官方：[Weight Copying in Bittensor](https://blog.bittensor.com/weight-copying-in-bittensor-422585ab8fa5)（2024-05-29）及[配套工作论文](https://guides.learnbittensor.org/papers/BT_Weight_Copier-29May2024.pdf)。三方，单一来源：[Inference Labs 在 SN2 的 Yuma 3 实测](https://inference-labs.medium.com/battle-testing-yuma3-a8136c797d1f)（2025-08-14）。
+[^flock]: 学术论文：[Lui & Sun, Bittensor Protocol: The Bitcoin in Decentralized Artificial Intelligence?, arXiv:2507.02951](https://arxiv.org/html/2507.02951)。
