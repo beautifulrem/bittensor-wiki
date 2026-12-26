@@ -17,6 +17,19 @@ test("三网分别占 32、9、1 份，丙成熟后与乙同分", () => {
     changed.reduce((total, row) => total + row.tao, 0),
     0.5,
   );
+
+  // 冻结门槛 θ = 2/7 时，丙成熟后价格占比 s = 1/4 < 2/7，通过率低于刷新门槛时的 1/2
+  const frozen = allocate(0.04, 0, { freezeBar: true });
+  close(frozen[2].bar, 2 / 7);
+  assert.ok(frozen[2].passed < 0.5);
+
+  // 开启资金流门槛（中点 2、温度 1，甲乙丙流量第 3、2、1 名），复现正文 62.20% / 32.52% / 5.28%
+  const gated = allocate(0.04, 0.5, { flowGate: true });
+  assert.ok(Math.abs(gated[0].finalShare - 0.621956) < 1e-5);
+  assert.ok(Math.abs(gated[1].finalShare - 0.325211) < 1e-5);
+  assert.ok(Math.abs(gated[2].finalShare - 0.052833) < 1e-5);
+  // 价格步骤为零的子网不参加流量排名
+  assert.equal(allocate(0.04, 1, { flowGate: true })[2].flowRank, 0);
 });
 
 test("对调兑换方向时权重也要对调", () => {

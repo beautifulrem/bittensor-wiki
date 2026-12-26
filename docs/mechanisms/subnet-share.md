@@ -8,12 +8,14 @@ import AllocationLab from "../.vitepress/theme/AllocationLab.vue"
 > **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
 > **相关**：[排放规则变迁](../history/emission-rules.md)、[刷排放的手法史](../analysis/gaming.md)、[新子网的账](../analysis/new-subnet-economics.md)
 
-每块新发的 TAO 怎么在符合条件的子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。只要可分配的正权重合计大于零，最后归一化到总和为 1。
+每块新发的 TAO 怎么在符合条件的子网之间分，由三步算出：平滑价格打折扣，过价格门槛，再过资金流门槛。第三步现在关着。只要可分配的正权重合计大于零，最后归一化到总和为 1。读本页前建议先了解 [发行与减半](issuance.md) 的每块 `0.5 TAO` 总预算；算出每个子网分到的 TAO 后，下一步去 [兑换池](alpha-pool.md) 看这笔 TAO 如何拆成配池注资与协议买入。
 
 ```text
 权重 = 折扣后的平滑价格 × 价格门槛 × 资金流门槛（主网关闭）
 份额 = 权重 / 全部可发放子网的权重之和
 ```
+
+直观上看，这套三步公式试图同时回答三个问题：市场长期给这个子网定什么价（慢线价格）、撑起这个价格的池内资金在里面待了多久（成熟度折扣）、全网有限的新发 TAO 要不要向排名前列集中（三次方价格门槛）。
 
 ## 谁有资格
 
@@ -85,7 +87,11 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 ### 只改丙的资金年龄
 
-先猜再试。保持三张报价不变，让丙的未成熟比例从 50% 降到 0。折扣后价格翻倍，预算也恰好翻倍吗？
+先猜再试：
+
+1. 保持三张报价不变，让丙的未成熟比例从 `50%` 降到 `0%`。折扣后价格翻倍，预算也恰好翻倍吗？
+2. 勾选“冻结价格门槛 `θ = 2/7`”，模拟两次 360 块刷新之间的窗口，观察丙成熟后的通过比例为何低于 `50%`。
+3. 点“恢复三网示例”后勾选“模拟开启资金流门槛”，对照下文第三步的 `62.20% / 32.52% / 5.28%` 手算结果。
 
 <AllocationLab />
 
@@ -114,7 +120,7 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 ## 第三步：资金流门槛（未启用）
 
-v509 的原始排名直接用[信用流量 R](credited-flow.md)，v600 改成按 `R / √池中 TAO` 从高到低排。假设其他条件不变，R 同为正数时池子小的排前面；R 同为负数时池子大的排前面。按取样时名次参数 48、温度 50，开启后名次 r 的通过比例为
+v509 的原始排名直接用[信用流量 R](credited-flow.md)，v600 改成按 `R / √池中 TAO` 从高到低排。为避免开平方的浮点误差，源码 `FlowRankKey::compare` 先比较正负号，同号时直接用 512 位无符号整数交叉相乘比较 `R_a² × TAO_b` 与 `R_b² × TAO_a`（负数时反向比较，并列时按 `netuid` 升序打破平局）。假设其他条件不变，R 同为正数时池子小的排前面；R 同为负数时池子大的排前面。按取样时名次参数 48、温度 50，开启后名次 r 的通过比例为
 
 ```text
 g(r) = 1 / (1 + exp((r − 48) / 50))
@@ -143,6 +149,15 @@ btcli query subnet-emission-enabled --netuid 1  # 根权限开关
 ```
 
 门槛名次、λ 等链级参数用仓库里的 `tools/params.py` 读。
+
+## 自测练习
+
+<details>
+<summary>练习：两个子网当前的信用流量都是负数 R = −100 TAO。子网 X 池中有 10,000 TAO，子网 Y 池中有 400 TAO。按 v600 的 FlowRankKey 排序，谁排在更前面？为什么这样设计？</summary>
+
+子网 X 排在更前面。逐步复算：X 的比值为 `−100 / √10,000 = −100 / 100 = −1`；Y 的比值为 `−100 / √400 = −100 / 20 = −5`。因为 `−1 > −5`（源码在同为负号时比较 `100² × 400 < 100² × 10,000`，判定 X 更大），深池子网 X 名次更高。这样设计是因为同样流出 100 TAO，对只有 400 TAO 储备的浅池意味着撤走了四分之一资金，冲击远大于 10,000 TAO 深池的百分之一波动。
+
+</details>
 
 [^emit]: 源码：[`subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)，`get_subnets_to_emit_to` 与 `evaluate_emission_gate`。
 [^eligible]: 链上：主网区块 9,805,628，读取上述六个存储项。源码：[初筛与二次分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L64-L127)、[注册开关的读取](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L705-L707)。

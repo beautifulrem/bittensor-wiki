@@ -4,7 +4,15 @@
 > **核对**：v1.2.5、v2.0.0 及归档区块，2026-12-26
 > **相关**：[根网与篮子](../mechanisms/root.md)、[SN28 事件](../events/2025-02-sn28-meme.md)
 
-dTAO 之前没有子网代币。当时根网最多容纳 64 位注册验证者。他们对子网投票，链汇总后决定各子网分到多少 TAO。质押者把 TAO 委托给验证者，拿 TAO 分红。
+dTAO 之前没有子网代币。2023 年 10 月 2 日至 2025 年 2 月 13 日期间，根网（`netuid 0`）最多容纳 64 位注册验证者，由他们提交子网权重决定各子网分到多少 TAO；质押者把 TAO 委托给验证者，直接按 TAO 领分红。阅读本页前可先看 [排放规则变迁](emission-rules.md) 建立时间线，读完可对照 [早期共识](yuma-1.md) 与今天的 [子网份额](../mechanisms/subnet-share.md)。
+
+## 在根网出现之前怎么分 TAO
+
+2021 年 1 月 Kusanagi 与同年 11 月重启的 Nakamoto 都只有一张全网评分图，全体矿工围绕同一类文本表征任务竞争，每块新发的 TAO 在矿工与验证者之间对半分，没有子网主分成。
+
+2023 年 3 月 20 日迁移到 Finney 主网后，底层存储已经带有 `netuid` 编号（例如区块 100,000 时 `NetworksAdded` 只有 `netuid 3`，区块 625,765 时有 `1`、`3`、`11`，区块 1,000,000 时加入 `21`），但当时不允许外部用户自助注册子网。各网络每块拿多少 `EmissionValues` 由基金会直接设定：例如 [2023 年 6 月降发期间](../events/2023-06-miner-collusion.md)，区块 625,765 把 0.1 TAO 拆成 1 号网 `71,555,555 rao`、3 号网 `28,444,445 rao`、11 号网 `0`；到区块 764,194 恢复 1 TAO 时，又把整块额度全部拨给 1 号网。
+
+每增加一种任务都要人工改一次拨款比例，既限制了任务种类，也让单个网络出评测漏洞时牵连全网停发。2023 年 10 月开放自助建网时，协议才引入 `netuid 0` 根网，用链上大验证者投票替代人工定额。
 
 ## 怎么运作
 
@@ -28,30 +36,65 @@ v1.2.5 的根网和参议院分别维护名单。根网设有 64 个 UID，满�
 
 ### 两个子网同分，分到的 TAO 却不同
 
-以 v1.2.5 的 `root_epoch` 为例。先把每位验证者的票归一化。某个子网得到的加权分数记作 R，给过它正分的验证者合计占多少质押记作 T。两者一起决定排放权重。[^votes]
+以 v1.2.5 的 `root_epoch` 为例。根网默认每 `100` 块结算一次（`Tempo[0] = 100`）。链先把每位根网验证者的总质押归一化为 `S_i`，再把每人给各子网的打分行归一化为 `W_ij`，按 64 位小数定点数（`I64F64`）分三步汇总：[^votes]
 
 ```text
-共识系数 = 1 / (1 + exp(−ρ × (T − κ)))
-排放权重 = R × 共识系数
-子网份额 = 排放权重 ÷ 各子网排放权重总和
+加权分   R_j = Σ_i (S_i × W_ij)
+支持度   T_j = Σ_{i: W_ij > 0} S_i
+共识系数 C_j = 1 / (1 + exp(−ρ × (T_j − κ)))
+子网份额 E_j = (R_j × C_j) ÷ Σ_m (R_m × C_m)
 ```
 
-假设两位验证者占 60% 和 40% 的质押。第一人把票按 5∶1 投给甲、乙，第二人全投乙。只考虑这两个子网，取 κ = 0.5、ρ = 10。
+| 符号 | 含义与来源 | 主网切走前读数（区块 4,920,350） | 计算作用 |
+|---|---|---|---|
+| `S_i` | 第 `i` 位根网验证者名下全网总质押占比 | `SubnetworkN[0] = 64` 人，总和归一为 `1` | 决定该验证者的票面分量 |
+| `W_ij` | 验证者 `i` 给子网 `j` 的归一化权重 | 行和为 `1`，非负 | 表达该验证者希望拨给各子网的比例 |
+| `T_j` | 给子网 `j` 投出**严格正票**（`W_ij > 0`）的验证者质押之和 | 范围 `[0, 1]` | 衡量支持面是否跨过半数门槛 |
+| `κ` | `Kappa[0]`，支持度折半中点 | `32,767 / 65,535 ≈ 0.50` | `T_j = κ` 时共识系数恰好为 `0.5` |
+| `ρ` | `Rho[0]`，S 形曲线陡峭度 | `10` | 放大门槛两侧的共识系数差距 |
 
-| 子网 | 加权分 R | 支持度 T | 共识系数 | TAO 份额 |
-|---|---:|---:|---:|---:|
-| 甲 | 0.6 × 5/6 = 0.5 | 0.6 | 0.731 | 约 42.4% |
-| 乙 | 0.6 × 1/6 + 0.4 = 0.5 | 1 | 0.993 | 约 57.6% |
+假设两位验证者占 60% 和 40% 的质押。第一人把票按 5∶1 投给甲、乙，第二人全投乙。只考虑这两个子网，代入主网当时的 `κ = 0.5`、`ρ = 10`。
+
+| 子网 | 加权分 R | 支持度 T | 共识系数 C | R × C | TAO 份额 |
+|---|---:|---:|---:|---:|---:|
+| 甲 | `0.6 × 5/6 = 0.5` | `0.6` | `1 / (1 + e⁻¹) ≈ 0.7311` | `0.3655` | 约 `42.4%` |
+| 乙 | `0.6 × 1/6 + 0.4 = 0.5` | `1.0` | `1 / (1 + e⁻⁵) ≈ 0.9933` | `0.4967` | 约 `57.6%` |
 
 乙得到了两人的支持。这里与[早期共识的支持度](yuma-1.md#早期论文如何给分)思路相近。今天的 Yuma 在子网内部逐列削平高分，不能拿今天的算法重算当年的根网投票。
 
-## 问题
+### 反例：0.001 的极小正票如何跳变支持度
 
-大验证者自己也开子网，或与子网主有关系，票投给谁没有约束。小子网要花时间游说少数几个验证者。质押者不满意只能换验证者，影响不到具体子网。
+注意 `root_epoch` 统计支持度 `T_j` 时只检查 `W_ij > 0`，不看这一票给了多少权重。固定上面的两位验证者（质押 `60%` 与 `40%`），考察第二人单独全票支持的新子网丙：
 
-## 怎么结束的
+- **第一人不给丙投票**（`W_1,丙 = 0`）：丙的加权分 `R_丙 = 0.40`，支持度 `T_丙 = 0.40`（低于 `κ = 0.5`），共识系数只有 `1 / (1 + e¹) ≈ 0.2689`，折算权重 `R × C ≈ 0.1076`。
+- **第一人只分给丙 `0.1%` 的垫票**（`W_1,丙 = 0.001`）：丙的加权分仅微增到 `0.4006`，但由于 `0.001 > 0`，第一人名下整整 `60%` 的质押全部计入 `T_丙`！支持度瞬间从 `0.40` 跳到 `1.00`，共识系数跳到 `0.9933`，折算权重升至 `0.3979`，凭空放大到原来的 **3.7 倍**。
 
-2025 年 2 月 13 日切换到 dTAO。v2.0.0 在迁移时把旧单块排放额除以 10⁹，写成各老子网的初始慢线价格。例如旧排放为 20,000,000 rao，慢线从 0.02 起步。池中却按等量 TAO 和 alpha 初始化，初始现价可以和慢线差很远。旧票的影响由此留在起点里。之后每块按慢线分 TAO，计算后才更新价格。[^handoff]
+这种“只要给一点正票就借走整份支持度”的阶跃效应，使得新子网游说前几大验证者挂上一笔象征性小权重的收益极高，也解释了为什么后来子网内部的 Yuma 共识彻底放弃了二值支持度 Sigmoid，改用按列质押分位数直接削平权重。
+
+## 为什么在 64 个子网规模下失灵
+
+到 dTAO 升级前夕（区块 4,920,350），链上非根子网已满 64 个，根网投票暴露出三项无法靠调参解决的瓶颈：
+
+1. **跨行业评测超出人力上限**：64 个子网横跨大语言模型预训练、音频合成、蛋白质折叠、金融预测与算力出租。任何单一根网验证者团队都无法在链下独立运行 64 套真实基准测试，多数权重长期停留在人工印象分或固定比例。
+2. **角色重叠与利益冲突**：不少排名前列的根网大验证者自己经营子网，或为特定子网提供孵化与基础设施，投票分配没有回避机制，外部子网主不得不把大量精力花在争取前十名大验证者的票仓上。
+3. **质押者无法对单个子网用脚投票**：普通持币人把 TAO 委托给某位根网验证者，只能被动接受该验证者投出的一整套子网组合；就算看空某个高排放子网，只要大验证者不改票，市场资金也没有做空或撤出该子网拨款的通道。
+
+## 怎么结束的：源码写法与主网升级块的实际差异
+
+2025 年 2 月 13 日，主网在区块 `4,920,350 → 4,920,351` 从运行时 `219` 升到 `233`（对应 `v2.0.0`），切换到 dTAO。
+
+这里有一处**只读源码容易误判、必须核对主网归档区块**的关键细节。`v2.0.0` 标签的迁移函数 `migrate_rao` 确实写着把旧单块排放额 `EmissionValues(netuid)` 除以 `10⁹` 写入各子网的初始慢线价格 `SubnetMovingPrice`（后续版本才将这几行注释掉）。单看这段代码，会以为旧根网投票的高低差距被直接带进了 dTAO 的起点。
+
+但读取 Finney 主网归档节点可以看到另一幅实况：
+
+| 主网区块 | 运行时 | 64 个非根子网的链上实际状态 |
+|---:|---:|---|
+| `4,920,350` | `219` | 升级前夕旧 `EmissionValues` 已提前清零，根网 `SubnetworkN[0] = 64` |
+| `4,920,351` | `233` | `migrate_rao` 读到零值，64 个子网以 `SubnetMovingPrice = 0` 进入首轮结算，当块 `SubnetTaoInEmission` 全部为 `0`；池子统一按 `1 TAO ∶ 1 alpha` 初始化，当块根网自动卖出 `0.41 alpha` 后，64 个池一致变为 `709,219,098 rao` 与 `1,410,001,512 alpha-rao`，块末慢线一致更新为 `bits = 6,481`（约 `0.00000151`） |
+| `4,920,352` | `233` | 64 个子网慢线完全相等，严格平分 1 TAO，每网 `SubnetTaoInEmission` 均为 `15,625,000 rao`（`0.015625 TAO`） |
+| `4,921,000` | `233` | 经过 649 块自由买卖，各池慢线显著拉开（如 SN4 升至 `0.001214`，SN7 仅 `0.000016`） |
+
+主网在切换瞬间实际上把 64 个老子网拉回了同一起跑线，真正的排放分化来自升级后持币人用真金白银买入不同子网的 alpha。[^handoff]
 
 根网质押仍可影响子网内的评分权重和分红。这个比例不能直接当作根网决定子网之间 TAO 份额的票数。见 [SN28 的两种权重](../events/2025-02-sn28-meme.md#为什么能压下去)。
 
@@ -61,7 +104,16 @@ v1.2.5 的根网和参议院分别维护名单。根网设有 64 个 UID，满�
 
 读到“根网验证者决定子网排放”，先核对它讨论的是 2025 年 2 月以前的子网间投票，还是之后的子网内评分。旧术语今天也可能被沿用。
 
+## 自测练习
+
+<details>
+<summary>练习：沿用上文 60% 与 40% 两位根网验证者的算例（κ = 0.5、ρ = 10）。若第一人把全部票投给甲，第二人把全部票投给乙，两个子网最终各分到多少 TAO 份额？</summary>
+
+甲分到约 `80.3%`，乙只分到约 `19.7%`（远不止 60% ∶ 40%）。逐步复算：甲的加权分 `R_甲 = 0.6`，支持度 `T_甲 = 0.6`，共识系数 `C_甲 = 1 / (1 + exp(−10 × 0.1)) = 1 / (1 + e⁻¹) ≈ 0.7311`，乘积 `0.6 × 0.7311 ≈ 0.4386`；乙的加权分 `R_乙 = 0.4`，支持度 `T_乙 = 0.4`（跌破半数门槛 `0.5`），共识系数骤降到 `C_乙 = 1 / (1 + e¹) ≈ 0.2689`，乘积 `0.4 × 0.2689 ≈ 0.1076`。归一化后甲占 `0.4386 / (0.4386 + 0.1076) ≈ 80.30%`，乙占 `19.70%`。跨不过 `50%` 质押门槛的子网会被 S 形共识系数大幅压缩。
+
+</details>
+
 [^oct]: 链上：归档节点的 `SubnetLimit`、`NetworkLastLockCost`、`NetworkMinLockCost`，区块 1,405,000 至 1,460,000。
-[^seats]: 源码：[v1.2.5 根网初值](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/migrations/migrate_create_root_network.rs#L60-L70)、[`do_root_register`](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L525-L568)、[参议院上限](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/runtime/src/lib.rs#L512-L515)、[成员配置](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/runtime/src/lib.rs#L633-L645)。
-[^votes]: 源码：[v1.2.5 `root_epoch` 的加权与正票统计](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L370-L420)、[共识系数及归一化](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L423-L464)。示例参数用于解释公式。
-[^handoff]: 源码：[v2.0.0 `migrate_rao`](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/migrations/migrate_rao.rs#L63-L106)、[`run_coinbase` 分配](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L40-L73)、[更新慢线](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L201-L205)、[v2.0.0 `run_coinbase` 的根网分红](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L133-L198)、[`set_tao_weights` 直接返回成功](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/macros/dispatches.rs#L418-L430)。链上：区块 4,920,350 与 4,920,351，后者已写入约 0.18 的 `TaoWeight`。
+[^seats]: 源码：[v1.2.5 根网初值](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/migrations/migrate_create_root_network.rs#L60-L74)、[`do_root_register`](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L525-L568)、[参议院上限](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/runtime/src/lib.rs#L512-L515)、[成员配置](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/runtime/src/lib.rs#L633-L645)。
+[^votes]: 源码：[v1.2.5 `root_epoch` 的加权与正票统计](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L370-L420)、[共识系数及归一化](https://github.com/RaoFoundation/subtensor/blob/v1.2.5/pallets/subtensor/src/coinbase/root.rs#L423-L464)。链上：主网区块 4,920,350 读取 `Kappa[0] = 32,767`、`Rho[0] = 10`、`SubnetworkN[0] = 64`。
+[^handoff]: 源码：[v2.0.0 `migrate_rao`](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/migrations/migrate_rao.rs#L63-L106)、[v602 已注释该写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/migrations/migrate_rao.rs#L88-L93)、[`run_coinbase` 分配](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L40-L73)、[更新慢线](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/coinbase/run_coinbase.rs#L201-L205)、[`set_tao_weights` 直接返回成功](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/macros/dispatches.rs#L418-L430)。链上：主网归档区块 `4,920,350`、`4,920,351`、`4,920,352` 与 `4,921,000` 读取 `SubnetMovingPrice`、`SubnetTAO`、`SubnetAlphaIn`、`SubnetTaoInEmission` 及 `TaoWeight`。

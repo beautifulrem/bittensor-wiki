@@ -1,16 +1,43 @@
 // 三个合格子网，门槛刚刷新，取第二名。只允许改变丙，甲乙的权重始终为正。
-export function allocate(thirdPrice: number, immature: number) {
+export interface AllocateOptions {
+  freezeBar?: boolean;
+  flowGate?: boolean;
+  flowRanks?: [number, number, number];
+}
+
+// 三个合格子网，默认门槛刚刷新并取第二名；可选冻结缓存门槛或模拟开启资金流门槛（中点 2、温度 1）。
+export function allocate(thirdPrice: number, immature: number, options: AllocateOptions = {}) {
   const prices = [0.08, 0.04, thirdPrice * (1 - immature)];
   const totalPrice = prices[0] + prices[1] + prices[2];
-  const shares = prices.map((price) => price / totalPrice);
-  const bar = [...shares].sort((a, b) => b - a)[1];
+  const shares = prices.map((price) => (totalPrice > 0 ? price / totalPrice : 0));
+  const bar = options.freezeBar ? 2 / 7 : [...shares].sort((a, b) => b - a)[1];
   const passed = shares.map((s) => (s === 0 ? 0 : 1 / (1 + (bar / s) ** 3)));
-  const weights = shares.map((share, i) => share * passed[i]);
+  const stage2 = shares.map((share, i) => share * passed[i]);
+
+  const rawOrder = options.flowRanks ?? [3, 2, 1];
+  const activeIndices = [0, 1, 2]
+    .filter((i) => stage2[i] > 0)
+    .sort((a, b) => rawOrder[a] - rawOrder[b]);
+  const rankOf = [0, 0, 0];
+  activeIndices.forEach((subnetIdx, pos) => {
+    rankOf[subnetIdx] = pos + 1;
+  });
+
+  const flowMult = stage2.map((w, i) => {
+    if (!options.flowGate || w === 0) return 1;
+    return 1 / (1 + Math.exp((rankOf[i] - 2) / 1));
+  });
+  const weights = stage2.map((w, i) => w * flowMult[i]);
   const totalWeight = weights[0] + weights[1] + weights[2];
   return prices.map((price, i) => ({
     price,
+    share: shares[i],
+    bar,
     passed: passed[i],
-    tao: (0.5 * weights[i]) / totalWeight,
+    flowRank: rankOf[i],
+    flowMult: flowMult[i],
+    finalShare: totalWeight > 0 ? weights[i] / totalWeight : 0,
+    tao: totalWeight > 0 ? (0.5 * weights[i]) / totalWeight : 0,
   }));
 }
 

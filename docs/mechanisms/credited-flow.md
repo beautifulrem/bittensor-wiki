@@ -4,9 +4,20 @@
 > **核对**：主网区块 9,805,628（2026-12-26）
 > **相关**：[子网份额](subnet-share.md)、[早期 TaoFlow](../history/taoflow.md)、[做空与借贷](lending.md)、[Gamma](gamma.md)
 
-有人花 100 TAO 买一个子网的 alpha。池里马上有了这笔钱，但链会等一段时间才把它计入信用流量。即使买家一直没卖，信用流量也会先升后降。理解这个现象，要分清“这笔资金还有多新”和“这笔交易离现在有多久”。
+有人花 100 TAO 买一个子网的 alpha。池里马上有了这笔钱，但链会等一段时间才把它计入信用流量。即使买家一直没卖，信用流量也会先升后降。理解这个现象，要分清“这笔资金还有多新”和“这笔交易离现在有多久”。读本页前建议先看 [子网份额](subnet-share.md) 了解价格折扣用在哪里，读完可对照已退役的 [TaoFlow](../history/taoflow.md)。
 
-## 两笔账各管什么
+## 直观理解：待解锁信封与会褪色的收据
+
+早期的 TaoFlow 在买入当块就给子网加净流入分，攻击者可以在结算前突击买入、拿完排放再卖出。v509 引入的双时钟记账把每一笔新流入的普通买盘拆成两层同时演化的记录：
+
+- **收据面值（`N`）**：代表这笔净流入离现在有多久，按 60 天时间常数（`FlowDecayRate = 432,000` 块，半衰期约 `41.6` 天）缓慢褪色。
+- **待成熟封存额（`U`）**：刚买入的一瞬间，100% 的面值都被扣在“待成熟信封”里；这个信封同时叠加 60 天褪色时钟和 30 天成熟时钟（`FlowMaturityRate = 216,000` 块），合起来相当于按 `20` 天时间常数（`1 / (1/60 + 1/30) = 20` 天，半衰期 `20 × ln(2) ≈ 13.86` 天）快速拆封。
+
+把收据面值减去信封里尚未拆封的部分（`R = N − U`），刚买入那刻 `100 − 100 = 0`，突击买入拿不到半分即时信用；此后信封拆得比收据褪色快，可用信用一路爬升，到 `30 × ln(3) ≈ 32.96` 天达到峰值（约 `38.49` TAO），随后再随收据褪色缓慢回落。
+
+这个类比有一处重要边界：链**不按单个钱包建档**（源码文件头直接注明 `No per-account flow storage`），整个子网共用一套合并的 `N` 与 `U`。甲昨天买进 100 TAO，乙今天卖出 30 TAO，乙的卖单会按子网级后进先出（`retire_lifo`）直接冲减池里尚未成熟的 `U`。
+
+## 四本子账各管什么
 
 | 符号 | 记录什么 | 用在哪里 |
 |---|---|---|
@@ -52,7 +63,9 @@
   <figcaption>纵轴从 0 到 50 TAO。曲线是公式演算，不代表可提取的余额或子网实际收入。</figcaption>
 </figure>
 
-前一个月 U 比 N 降得快，差值变大。后来 U 已经很小，N 仍在衰减，差值就开始回落。常说的“约 14 天减半”指 U；第 14 天的 R 约为 29.53，并没有得到 50 TAO 的信用。
+前一个月 U 比 N 降得快，差值变大；对 `R(t) = 100 × (exp(−t/60) − exp(−t/20))` 求导可知，精确峰值落在 `t = 30 × ln(3) ≈ 32.96` 天，此时 `N ≈ 57.74`、`U ≈ 19.25`、峰值 `R ≈ 38.49` TAO。后来 U 已经很小，N 仍在衰减，差值就开始回落。常说的“约 14 天减半”指 U；第 14 天的 R 约为 29.53，并没有得到 50 TAO 的信用。
+
+链内实际使用 `Q8.56` 整数定点指数衰减（复用信念锁的 `ConvictionModel::exp_decay`），并把累计经过的时间常数存成带检查点的时钟（`FlowDecayCheckpoint` 与 `FlowMaturityCheckpoint`）。这样即使将来治理修改了衰减速率参数，已有余额也不会在改参数那一块发生跳变。[^clocks]
 
 ## 第 30 天发生不同操作
 
@@ -67,13 +80,33 @@
 
 普通交易按实际成交记录，同一子网合并记账，不会逐个追踪买家。主动销毁或回收用模拟卖出估值。向量里直接烧掉奖励、扣下子网主关联 UID 的奖励，走的都是内部处理流程，不能套用第二行。[^transactions]
 
-注册费中进入押金的部分按普通买入处理；其余实际买入额可以直接计入。借出 TAO 时扣减 N，不像普通卖出那样同时冲掉 U。空头回补能计入的金额受限，先登记在 H 里。以上为 v602 的处理，不能倒用到 [2025 年的流量分配](../history/taoflow.md)。[^other]
+注册费中进入押金的部分按普通买入处理；其余实际买入额可以直接计入。借出 TAO 时扣减 N，不像普通卖出那样同时冲掉 U。空头回补能计入的金额按开仓所得衰减后的比例封顶（`FlowCoverCapBps`，区块 9,805,628 主网为 `10,000` 即 `100%`），同时写入 `N` 和单独的待成熟回补项 `H`（`U.covers`）。以上为 v602 的处理，不能倒用到 [2025 年的流量分配](../history/taoflow.md)。[^other]
+
+<details>
+<summary>协议单元测试验证的三条防刷边界</summary>
+
+v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/credited_flow.rs#L26-L200) 针对常见刷流手法做了逐项断言：
+
+1. **同块快进快出完全归零**（`mixed_ages_partial_exit_and_round_trip`）：先买入 `1,000 rao`，隔一个月再买入 `1,000 rao`，此时 `U` 合并为 `1,000 × (1 + e⁻¹·⁵)`；接着卖出 `900 rao` 按后进先出冲掉 `900` 的 `U`。随后在同一区块内连续执行 `flow_buy(1000)` 与 `flow_sell(1000)`，三元组 `(N, U, R)` 与往返交易前逐位相等。
+2. **卖掉老仓位再买回加信念锁不如一直持有**（`dump_then_rebuy_and_lock_cannot_beat_holding`）：测试对比两条时间线，一条买入 1 TAO 后一直持有，另一条持有满一个月后卖出、立刻买回并加上信念锁（主网 `FlowLockBonusBps = 0`）。从操作当块直到 30 个月后的所有采样点，折腾重买组的信用流量 `R` 始终不高于老实持有组，操作当块更是严格更低（因为重买把已成熟的老仓位重新变成了未成熟的 `U`）。
+3. **铸造 Gamma 即刻生效，空头回补受开仓额封顶**（`gamma_burn_and_short_proceeds_are_immediate`）：用 TAO 铸造并销毁 alpha 购买 Gamma 时，实付 TAO 直接记入 `FlowNet`，未成熟质量 `U` 保持 `0`；随后做空卖出立即从 `FlowNet` 扣减所得，平仓回补时记入 `FlowNet` 的金额不超过 `min(实付回补额, 开仓卖出所得)`，且同步计入待成熟的 `U.covers`。
+
+</details>
 
 ## 读历史区块时
 
 v509 迁移从零建立流量净额。已有子网的开网资金，按从注册到迁移的时间先衰减一次再存入。用这条存储记录向前推时，要从记录附带的时钟起算。再从注册日算一次会重复打折。[^migration]
 
-原始运行时接口中，`EmissionGateInfo` 的价格、通过系数和最终份额是定点数原始位，除以 2⁶⁴；`flow_rank` 直接读整数，0 表示未参排。信用流量接口则把 N 直接记为整数 rao，U 与 H 的合计除以 2⁶⁴，R 保留符号并除以 2³²，才得到以 rao 表示的量。若 SDK 已换算，不要再除一次。[^wire]
+原始运行时接口中，`EmissionGateInfo` 的价格、通过系数和最终份额是定点数原始位，除以 2⁶⁴；`flow_rank` 直接读整数，0 表示未参排。信用流量接口则把 N 直接记为整数 rao，U 与 H 的合计除以 2⁶⁴，R 保留符号并除以 2³²，才得到以 rao 表示的量。例如主网区块 `9,805,628` 的 SN51，`SubnetInitialFunding` 为空，`FlowUnmatured.withheld` 原始位除以 `2⁶⁴` 约为 `17,846.87` TAO（推进到当块时钟前），相对池中 `193,180.74` TAO 的 `SubnetTAO` 占比不到一成，说明池内九成以上资金已度过成熟期。若 SDK 已换算，不要再除一次。[^wire]
+
+## 自测练习
+
+<details>
+<summary>练习：某子网此前各项流量记录均为 0。某人在同一区块内先用 50 TAO 普通买入该子网 alpha，紧接着卖出一半收到 25 TAO（忽略滑点与手续费）。交易刚结束时，该子网的 N、U 和信用流量 R 分别是多少？</summary>
+
+`N = 25` TAO，`U = 25` TAO，`R = 0` TAO。逐步复算：买入 50 TAO 时 `N` 加 `50`、`U` 加 `50`；同块卖出收到 25 TAO 时，`N` 减 `25` 变为 `25`，同时后进先出冲掉 `min(50, 25) = 25` 的未成熟余额 `U`，使 `U` 也变为 `25`。两者相减得 `R = 25 − 25 = 0`，当块快进快出既赚不到正信用流量，剩下的 25 TAO 仍需随时间拆封成熟。
+
+</details>
 
 [^records]: 源码：[v602 `credited_flow_at`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L186-L230)、[价格折扣分子](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L502-L516)、[回补上限与单独计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L323-L340)。官方：[信用流量设计](https://www.bittensor.com/docs/design/credited-flow)。
 [^clocks]: 链上：`FlowDecayRate`、`FlowMaturityRate`、`FlowLockBonusBps`、`FlowBurnBonusBps`，区块 9,805,628。源码：[衰减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L11-L58)、[普通买入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L343-L354)、[卖出冲销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L251-L265)。
