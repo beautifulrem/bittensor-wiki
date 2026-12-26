@@ -146,9 +146,9 @@ TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触�
 协议用多余 TAO 执行链上买入（`chain buy`）时，只是把池里的 `SubnetAlphaIn` 换出来记入协议持仓 `SubnetProtocolAlpha`（归在 `SubnetAlphaOut` 名下）。`SubnetAlphaIn` 减少多少，`SubnetAlphaOut` 就增加多少，两者之和不变，因此协议买入不会加快该子网的 alpha 减半。[^count]
 
 <details>
-<summary>练习：两个同日启动的子网，一个池深很小（大部分每块 TAO 走了协议买入），另一个全走了双边配池注资。哪个子网会先迎来首次 alpha 减半？</summary>
+<summary>练习：假设两个同日启动的子网每块分到的 TAO 预算相同、alpha 现价相同且内部回收率均为 0，但甲因配池上限较低，大部分 TAO 走了协议买入；乙的配池上限更高，全部 TAO 都按现价配对新铸 alpha 入池。哪个子网会先迎来首次 alpha 减半？</summary>
 
-全走双边配池注资的子网会先迎来首次 alpha 减半（假设两者的内部回收比例相同）。每个出块周期里，两个子网在减半前都为参与者铸造 1 枚 `alpha_out`；区别在于配池端：双边配池会额外新铸至多 1 枚 `alpha_in`（按根比例封顶），直接推高 `SubnetAlphaIn + SubnetAlphaOut`；而协议买入只是从池内买出已有 alpha 记入 `SubnetProtocolAlpha`，不新铸任何 alpha。因此配池注资越多的子网，累计 alpha 发行量越快触达 1,050 万枚门槛。
+子网乙会先迎来首次 alpha 减半（若不限定两者的 TAO 预算和现价相同，则仅凭协议买入占比无法直接判定快慢，必须比较每块实际新铸的 `alpha_in` 绝对量）。在相同 TAO 预算与现价下，两网每块都为参与者新铸 1 枚 `alpha_out`，而乙每块按 `TAO / 现价` 足额新铸了更多配池 `alpha_in`；甲超出上限的那部分 TAO 走了协议买入，只是从池内买出已有 alpha 记入 `SubnetProtocolAlpha`，不新铸任何 alpha，因此乙的 `SubnetAlphaIn + SubnetAlphaOut` 更快触达 1,050 万枚门槛。
 
 </details>
 

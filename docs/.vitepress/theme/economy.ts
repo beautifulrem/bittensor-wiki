@@ -226,3 +226,57 @@ export function withdraw(
     tao,
   };
 }
+
+export interface BusinessSimInput {
+  spotPrice: number;
+  poolTao: number;
+  taoUsd: number;
+  externalUsd: number;
+  ownerCostUsd: number;
+  minerCostUsd: number;
+  alphaHalved: boolean;
+}
+
+// 子网 30 天（216,000 块）经营收支模型：区分协议 alpha 补贴（含单日池滑点折算）与外部客户美元收入。
+export function simulateSubnetBusiness(input: BusinessSimInput) {
+  const alphaPerBlock = input.alphaHalved ? 0.5 : 1;
+  const dailyGrossAlpha = 7200 * alphaPerBlock;
+  const ownerDailyAlpha = dailyGrossAlpha * 0.18;
+  const minerDailyAlpha = dailyGrossAlpha * 0.41;
+  const combinedDailySell = ownerDailyAlpha + minerDailyAlpha;
+
+  const alphaReserve = input.poolTao / input.spotPrice;
+  const paperDailyTao = combinedDailySell * input.spotPrice;
+  // 按每日合并卖盘对比当日池深，衡量流动性折价（假设次日由买盘将储备恢复到同量级；若无买盘托底则逐日恶化）
+  const realizedDailyTao = swap(combinedDailySell, alphaReserve, input.poolTao, 0.5);
+  const ownerShareOfSell = 0.18 / (0.18 + 0.41);
+  const minerShareOfSell = 0.41 / (0.18 + 0.41);
+
+  const ownerPaperUsd = 30 * ownerDailyAlpha * input.spotPrice * input.taoUsd;
+  const minerPaperUsd = 30 * minerDailyAlpha * input.spotPrice * input.taoUsd;
+  const ownerSubsidyUsd = 30 * realizedDailyTao * ownerShareOfSell * input.taoUsd;
+  const minerSubsidyUsd = 30 * realizedDailyTao * minerShareOfSell * input.taoUsd;
+
+  // 参照算力租赁常见分账：外部客户实付中 80% 结给提供硬件的矿工，20% 留归平台团队
+  const ownerExternalUsd = input.externalUsd * 0.2;
+  const minerExternalUsd = input.externalUsd * 0.8;
+
+  const ownerNetUsd = ownerSubsidyUsd + ownerExternalUsd - input.ownerCostUsd;
+  const minerNetUsd = minerSubsidyUsd + minerExternalUsd - input.minerCostUsd;
+
+  return {
+    monthlyGrossAlpha: 30 * dailyGrossAlpha,
+    ownerDailyAlpha,
+    minerDailyAlpha,
+    paperDailyTao,
+    realizedDailyTao,
+    ownerPaperUsd,
+    minerPaperUsd,
+    ownerSubsidyUsd,
+    minerSubsidyUsd,
+    ownerExternalUsd,
+    minerExternalUsd,
+    ownerNetUsd,
+    minerNetUsd,
+  };
+}

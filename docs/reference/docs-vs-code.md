@@ -41,6 +41,8 @@
 - `MinerBurned` 有值，但不影响份额。
 - `SubnetInitialFunding` 对 2026 年 12 月以前的子网存的是升级时已经衰减过的值，不要从注册日再衰减一次。
 - 多机制子网在 v499 以前的 `Emission` 读数偏低。
+- 生产运行时已迁移到 `AlphaV2` 与 `TotalHotkeySharesV2`（`SafeFloat` 份额池），直接查旧的 `Alpha` 或 `TotalHotkeyShares` 存储项会漏掉现行质押份额。
+- `v2.0.0` 标签的 `migrate_rao` 虽写有 `EmissionValues / 10⁹ → SubnetMovingPrice`，但主网在区块 `4,920,351` 切换前已将 `EmissionValues` 清零，64 个老子网实际从相同的零慢线起步（见 [根网投票时代](../history/root-voting.md#怎么结束的源码写法与主网升级块的实际差异)）。
 
 ## 自己核对
 

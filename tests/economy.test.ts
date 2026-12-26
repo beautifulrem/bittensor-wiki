@@ -4,6 +4,7 @@ import {
   allocate,
   issuanceSchedule,
   simulatePool,
+  simulateSubnetBusiness,
   swap,
   updateBalancerWeights,
   withdraw,
@@ -127,4 +128,44 @@ test("协议双边注资更新权重后边际现价不变，池税不改现价�
   assert.ok(taxed.slippage > fresh.slippage);
   close(fresh.paperMarketCap, 200);
   close(fresh.extractableTao, (100 * 2000) / 3000);
+});
+
+test("子网经营模型区分账面补贴、池深变现与外部客户收入", () => {
+  const r48 = simulateSubnetBusiness({
+    spotPrice: 0.005618,
+    poolTao: 600,
+    taoUsd: 165,
+    externalUsd: 0,
+    ownerCostUsd: 25_000,
+    minerCostUsd: 45_000,
+    alphaHalved: false,
+  });
+  assert.equal(r48.monthlyGrossAlpha, 216_000);
+  assert.equal(r48.ownerDailyAlpha, 1_296);
+  // 与正文 SN17 约 3.60 万美元账面月额一致（30 × 1,296 × 0.005618 × 165 = 36,040.5936）
+  close(r48.ownerPaperUsd, 36_040.5936);
+  assert.ok(r48.ownerSubsidyUsd < r48.ownerPaperUsd);
+  assert.ok(r48.ownerNetUsd > 0 && r48.minerNetUsd > 0);
+
+  // 跌至第 80 名且无外部收入时，双方均亏损；补入外部收入后矿工端扭亏
+  const r80 = simulateSubnetBusiness({
+    spotPrice: 0.0015,
+    poolTao: 200,
+    taoUsd: 165,
+    externalUsd: 0,
+    ownerCostUsd: 25_000,
+    minerCostUsd: 45_000,
+    alphaHalved: false,
+  });
+  assert.ok(r80.ownerNetUsd < 0 && r80.minerNetUsd < 0);
+  const r80WithClients = simulateSubnetBusiness({
+    spotPrice: 0.0015,
+    poolTao: 200,
+    taoUsd: 165,
+    externalUsd: 50_000,
+    ownerCostUsd: 25_000,
+    minerCostUsd: 45_000,
+    alphaHalved: true,
+  });
+  assert.ok(r80WithClients.minerNetUsd > 0);
 });

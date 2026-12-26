@@ -70,4 +70,14 @@ SN3 在 2026 年先后出现三个训练项目。3 月的 [Covenant-72B](../subn
 ## 作者的判断
 
 协议给了子网一个很好的启动工具，却几乎没给持有人与团队之间的长期约束。信念锁让承诺可见，仍不能强制履行。买 alpha 更接近买一个团队的信用，把它当成买协议的一部分会低估风险。
+
+## 自测练习
+
+<details>
+<summary>练习：某已满一年的子网当前池内储备 SubnetAlphaIn = 4,000 枚，池外总量 SubnetAlphaOut = 12,000 枚（其中协议买入持有 SubnetProtocolAlpha = 2,500 枚、累计销毁 AlphaBurned = 500 枚）。外部接管者单个 hotkey 至少需要积累超过多少信念值才能触发链上易主？易主成功后，原团队签的链下企业客户合同会自动转给新子网主吗？</summary>
+
+单个 `hotkey` 累积的信念值必须**严格大于** `1,620`。逐步复算：合格分母只从池外 `SubnetAlphaOut` 出发（不含池内 `SubnetAlphaIn`），扣掉协议自持与已销毁部分，得到 `12,000 − 2,500 − 500 = 9,000` 枚，乘 `18%` 门槛为 `1,620`（恰好等于 `1,620` 不会触发，且两个 `hotkey` 不能合并相加）。链上易主只把该 `netuid` 的调参与子网主分成权限移交给新账户，原团队在链下签署的客户合同、闭源网关域名与私有评测集均不受链上状态约束，不会自动转移。
+
+</details>
+
 [^change]: 源码：[v602 合格数量、年龄、信念门槛](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1411-L1453)、[所有权更新与事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1484)。例中数量为假设。

@@ -97,7 +97,7 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 v509 迁移从零建立流量净额。已有子网的开网资金，按从注册到迁移的时间先衰减一次再存入。用这条存储记录向前推时，要从记录附带的时钟起算。再从注册日算一次会重复打折。[^migration]
 
-原始运行时接口中，`EmissionGateInfo` 的价格、通过系数和最终份额是定点数原始位，除以 2⁶⁴；`flow_rank` 直接读整数，0 表示未参排。信用流量接口则把 N 直接记为整数 rao，U 与 H 的合计除以 2⁶⁴，R 保留符号并除以 2³²，才得到以 rao 表示的量。例如主网区块 `9,805,628` 的 SN51，`SubnetInitialFunding` 为空，`FlowUnmatured.withheld` 原始位除以 `2⁶⁴` 约为 `17,846.87` TAO（推进到当块时钟前），相对池中 `193,180.74` TAO 的 `SubnetTAO` 占比不到一成，说明池内九成以上资金已度过成熟期。若 SDK 已换算，不要再除一次。[^wire]
+原始运行时接口中，`EmissionGateInfo` 的价格、通过系数和最终份额是定点数原始位，除以 2⁶⁴；`flow_rank` 直接读整数，0 表示未参排。信用流量接口则把 N 直接记为整数 rao，U 与 H 的合计除以 2⁶⁴，R 保留符号并除以 2³²，才得到以 rao 表示的量。例如主网区块 `9,805,628` 的 SN51，`SubnetInitialFunding` 为空，`FlowUnmatured.withheld` 原始位除以 `2⁶⁴` 约为 `17,846.87` TAO（推进到当块时钟前）；这笔子网级衰减账面值相对池中 `193,180.74` TAO 的 `SubnetTAO` 占比不到一成，说明当块成熟度价格折扣率不到一成。若 SDK 已换算，不要再除一次。[^wire]
 
 ## 自测练习
 

@@ -16,13 +16,13 @@ import { sections } from "./.vitepress/sections"
 
 | 学习目标 | 建议顺序 | 读完试着解释 |
 |---|---|---|
-| 零基础 | [概览](start/overview.md) → [角色](start/roles.md) → [一枚 TAO](start/one-tao.md) | 谁测量服务质量，谁结算奖励？ |
-| 经济系统 | [发行](mechanisms/issuance.md) → [子网份额](mechanisms/subnet-share.md) → [兑换池](mechanisms/alpha-pool.md) → [个人退出](start/one-tao.md#先预测再把池子缩小) | 为什么 alpha 变多，换回的 TAO 却可能变少？ |
-| 矿工 | [注册与淘汰](mechanisms/uid-registration.md) → [两场比赛](start/one-tempo.md#矿工甲的两份成绩单) → [押金](mechanisms/collateral.md) | 评分表里的奖励有多少能立即支配？ |
-| 验证者 | [评测难点](analysis/verification.md) → [Yuma 试算](mechanisms/yuma.md#试算一轮) → [提交揭示](mechanisms/commit-reveal.md) | 为什么按时测了也可能没计入这一轮？ |
-| 子网创建者 | [生命周期](mechanisms/subnet-lifecycle.md) → [预算](mechanisms/emission-split.md) → [经营成本](analysis/new-subnet-economics.md) | 收入推迟时要准备多久的运营资金？ |
-| 协议源码 | [证据等级](reference/sources.md) → [区块对账](reference/block-audit.md) → [文档差异](reference/docs-vs-code.md) | 哪些数来自代码默认值，哪些需要查特定区块？ |
-| 历史研究 | [排放沿革](history/emission-rules.md) → [事件表](events/index.md) → [版本表](history/runtime-releases.md) | 一项改动何时发布，何时影响主网？ |
+| 零基础 | [概览](start/overview.md) → [角色](start/roles.md) → [一枚 TAO](start/one-tao.md) → [一个 tempo](start/one-tempo.md) | 谁在链下测量服务质量，链上怎样分两本账结算奖励？ |
+| 完整经济系统 | [发行与减半](mechanisms/issuance.md) → [子网份额](mechanisms/subnet-share.md) → [兑换池](mechanisms/alpha-pool.md) → [内部拆分](mechanisms/emission-split.md) → [份额池与退出](mechanisms/staking.md) | 为什么账面市值很高或 alpha 数量变多，实际能换回的 TAO 却可能变少？ |
+| 矿工 | [角色排障](start/roles.md#矿工) → [注册与淘汰](mechanisms/uid-registration.md) → [两场比赛](start/one-tempo.md#矿工甲的两份成绩单) → [押金](mechanisms/collateral.md) → [补贴与需求](analysis/subsidy-vs-demand.md) | 评分表里的奖励扣掉押金和滑点后，够不够覆盖当期硬件电费？ |
+| 验证者 | [评测难点](analysis/verification.md) → [Yuma 试算](mechanisms/yuma.md#试算一轮) → [Yuma 2](mechanisms/yuma-2.md) / [Yuma 3](mechanisms/yuma-3.md) → [提交揭示](mechanisms/commit-reveal.md) | 为什么按时测了也可能没计入这一轮，质押迁移后两版分红为何分叉？ |
+| 子网创建者 | [生命周期](mechanisms/subnet-lifecycle.md) → [信用流量](mechanisms/credited-flow.md) → [预算拆分](mechanisms/emission-split.md) → [经营收支试算](analysis/new-subnet-economics.md) → [护城河](analysis/moat-and-exit.md) | 冷启动前几周无排放、跌破第 48 名或减半时，需要准备多少运营资金与外部订单？ |
+| 协议源码研究 | [证据等级](reference/sources.md) → [参数速查](mechanisms/parameters.md) → [区块对账](reference/block-audit.md) → [文档与源码差异](reference/docs-vs-code.md) | 哪些数只是代码默认值，怎样用归档区块独立复算主网实发金额？ |
+| 历史与事件研究 | [排放沿革](history/emission-rules.md) → [根网投票](history/root-voting.md) / [TaoFlow](history/taoflow.md) → [事件总表](events/index.md) → [版本表](history/runtime-releases.md) | 代码标签日、运行时升级块与开关生效块为什么必须分开核查？ |
 
 ## 全部目录 {#全部页面}
 
@@ -57,4 +57,13 @@ Bittensor 是一条每 12 秒出一个块的区块链，用新发行的代币向
 
 2025 年 2 月以后，每个子网有自己的代币 alpha 和一个 TAO/alpha 兑换池，子网能分到多少 TAO 主要取决于它的 alpha 价格。之后经历了[按资金流量分配、重回价格和增加门槛等调整](history/emission-rules.md)。读旧文章前，可以先查 [已失效的说法](reference/outdated-claims.md)。
 
-每页开头有一个状态框，写明规则是否还在用、对照哪个版本核对过。正文里的数字尽量带出处；没有出处或只有单一来源的，会标成“三方”“推断”或“未核实”。2026 年 7 月中旬到 12 月，链平均每周发布两到三个版本，动用资金前请用页面里给出的命令重新读一遍链上数值。
+每页开头有一个状态框，写明规则是否还在用、对照哪个版本核对过。全站按用途分成四类文档，阅读时各取所需：
+
+| 文档类型 | 所在栏目 | 适合怎么用 |
+|---|---|---|
+| 循序教程 | 入门（`start/`） | 跟着同一个虚构 GPU 子网与小林的 1 TAO，拿纸笔或交互框从头算完一轮 |
+| 机制与沿革解释 | 机制（`mechanisms/`）、沿革（`history/`） | 查每代规则为什么诞生、公式怎么推导、源码与单元测试锁死了哪些边界 |
+| 分析与实证案例 | 分析（`analysis/`）、子网（`subnets/`）、事件（`events/`）、教训（`lessons/`） | 把规则放回真实主网数据、历史事故与商业成本账本里检验局限 |
+| 核查与参考资料 | 参数速查、参考（`reference/`） | 查标准术语、跑公开节点复算脚本、对照官方文档与部署源码的不一致处 |
+
+正文里的数字尽量带出处；没有出处或只有单一来源的，会标成“三方”“推断”或“未核实”。2026 年 7 月中旬到 12 月，链平均每周发布两到三个版本，动用资金前请用页面里给出的命令重新读一遍链上数值。
