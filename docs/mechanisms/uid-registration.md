@@ -30,6 +30,21 @@
 
 工作量证明注册消耗算力，和付费注册争用同一批席位。两条路径分别调难度和价格。主网区块 9,805,628 读到 144 个非根子网都开放普通注册，另有 SN58、SN81 打开工作量证明注册。开关为真不表示当时有空位或本块仍有注册额度。[^pow]
 
+### 同块两种注册，共用计数却不共用检查
+
+假设一个非根子网已开放两种注册，`MaxRegistrationsPerBlock = 1`，本块计数起初为 0。两名新申请人的账户、价格、可用席位等其他条件都满足。v602 的两条路径都会在成功后递增同一个计数，但只有下面的工作量证明入口在注册前检查这个上限。[^perblock]
+
+| 本块的执行顺序 | 第一笔之后 | 第二笔看到的条件 | 最终计数 |
+|---|---|---|---:|
+| 先付费，再工作量证明 | 已经登记 1 人 | 1 不小于 1，报 `TooManyRegistrationsThisBlock` | 1 |
+| 先工作量证明，再付费 | 已经登记 1 人 | 付费路径继续检查报价、押金和席位 | 2，两笔均成功时 |
+
+这解释了为什么把这个参数读成“每块最多新增一个 UID”会和事件数对不上。换到下一块，单块计数清零。费用和难度另算，不会随计数清零。只要还高于各自下限、半衰期大于零，两者会按共同的衰减系数回落。即使工作量证明入口关闭，对应难度仍可继续回落。[^perblock]
+
+另有一只独立的时钟。以块 1,000 为例，工作所依据的块必须早于 1,000，最多早 5 块。994 已过期，995 至 999 才在年龄窗口内。这个检查只说明材料够新，申请者仍要通过其他资格检查。
+
+[^perblock]: 源码：[v602 工作量证明注册检查与成功计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L88-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与两条衰减路径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
+
 ## 淘汰规则
 
 v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 `Emission`。判断顺序如下。[^sort]

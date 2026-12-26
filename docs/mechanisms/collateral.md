@@ -70,6 +70,21 @@
 
 区块 9,805,628，仅 SN47、SN50、SN82、SN122 的 `CollateralLockShare` 大于零，其中 SN82 约为 95%，其余三个子网约为 50%。四个子网的 `CollateralDrainRatio` 均为 1。子网当前参数不能代表所有旧押金的快照。
 
+### 账上明明有 100 枚，为什么加押 50 枚还要花 TAO
+
+假设同一 coldkey 在一个非根子网拥有甲、乙两个 hotkey，各有 100 枚质押。没有借贷和原有押金。现在要给乙自愿加押 50 枚。先看乙这一笔能动多少，再看全子网总共能动多少。两项取小，才是可以从已有质押转成押金的上限。[^doublecheck]
+
+| 信念锁当前占用 | 乙这笔可用 | 全子网可用 | 从乙原仓划入 | 还需另买 |
+|---:|---:|---:|---:|---:|
+| 80 | 100 | 200 − 80 = 120 | 50 | 0 |
+| 160 | 100 | 200 − 160 = 40 | 40 | 10 |
+
+第二行假定慢价为 0.1 TAO。程序用 `10 × 0.1 = 1 TAO` 计算买入预算。若没有可用 TAO，不能只加押前 40 枚就算成功。若资金和限价检查都通过，新增押金是 40 枚加实际买到的数量。慢价只用来计算预算，池子若只成交 9.8 枚，实际增加 49.8 枚。[^doublecheck]
+
+反过来，设这个子网里这把 coldkey 已无信念锁，乙的 100 枚全是注册押金。甲的 100 枚虽然可用，撤乙时仍要满足乙自己这笔押金。换成另一个 coldkey 同样委托给乙，这笔押金又不会从对方持仓里扣。查余额时三个编号都要对上。
+
+[^doublecheck]: 源码：[v602 单笔可用量与押金归属](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs#L152-L185)、[全子网可用量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L799-L818)、[加押预检、购入与记账](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs#L610-L696)。
+
 ## 局限
 
 锁定后持有的仍是 alpha。alpha 跌得多，押金的威慑也跟着跌。押金管不到不注册的合谋者，也管不到通过验证者漏洞拿分的人。

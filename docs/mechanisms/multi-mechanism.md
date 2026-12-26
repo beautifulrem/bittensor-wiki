@@ -85,6 +85,21 @@ Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 
 
 [^dust]: 源码：[v602 split_emissions 的整数除法与第一个位置补差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L777-L806)、[Yuma 的三次调用](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L865-L882)、[Null 的三次调用](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L230-L256)。三套机制的向量为教学假设。
 
+### 一名验证者，两张表，为什么汇总后少了 1
+
+这里单看 v602 的 Yuma 汇总路径。它先把总预算拆成各机制的整数金额，再用每一份金额除以总额，算出合并指标的权重。假设总额 10，拆完恰好各 5。某名验证者在两场的 `ValidatorTrust` 原始整数都是 65,535。[^fold]
+
+| 步骤 | 加入的量 | 本次存下的整数 |
+|---|---|---:|
+| 加入机制 0 | 0 + 65,535 × 0.5 | 32,767 |
+| 加入机制 1 | 32,767 + 65,535 × 0.5 | 65,534 |
+
+如果两项先加起来再取整，会得到 65,535。实际每次累加都转回 16 位整数，第一步的半个单位不会带到第二步。汇总项比满刻度少 1，不能由此断言有一张票被削平，更不能解释成少付了一个 alpha 最小单位。
+
+核对同一人时要按字段选算法。矿工实付取各场金额相加。活跃标志只要有一场为真。每场的 `Incentive` 和 `ConsensusByMechanism` 分别存入机制自己的索引。汇总的 `Consensus`、`Dividends`、`ValidatorTrust` 等才用上述加权累加。综合预算为零时，为了避免除零，汇总权重改给机制 0 全部、其他机制零；这一步没有创造预算。[^fold]
+
+[^fold]: 源码：[v602 加权后转回整数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L808-L812)、[每场金额、零预算回退与合并](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L907-L983)、[两层写入字段](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L119-L184)。
+
 ## 容易踩的地方
 
 - **改上限和清退是两件事。** Yuma 只注册了 100 人，但上限配成 256 时，直接加第二套机制仍会失败。链检查的是 `256 × 2`。先把上限改到 128 就够了，不需要清退现有的 100 人。[^capacity]

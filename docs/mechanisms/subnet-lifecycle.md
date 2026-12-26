@@ -67,6 +67,20 @@ v3.2.8-320 的旧流程能在注册时直接复用被注销子网的编号。v60
 
 队首若仍缺名额，会继续等。若因其他错误建网失败，链尝试退款，退款成功才从队列撤销申请。[^process]
 
+### 排队时的价格和建网时的价格
+
+接上表。假设块 100 入队时记录的价格中位数为 0.025 TAO，实际托管 100 TAO。到块 110 建网时，中位数已变成 0.04 TAO。用哪一个建池？[^queuedprice]
+
+| 量 | 从哪里取 | 本例 |
+|---|---|---:|
+| 初始 TAO 储备 | 实际支付的锁定金 | 100 TAO |
+| 初始 alpha 储备 | 用入队时记录的中位数换算，最小单位向下取整 | 约 100 ÷ 0.025 = 4,000 枚 |
+| 若误用建网时的中位数 | 100 ÷ 0.04 | 只会算出 2,500 枚 |
+
+再设新编号为 7，tempo 为 360。建网时写入的 `LastEpochBlock` 为 `110 − (7 mod 360) = 103`。103 甚至早于这个子网的创建时间。它给调度器安排错开的起点，不能当作新网已经结算过一轮的证据。历史索引要把注册块和 netuid 放在一起。[^queuedprice]
+
+[^queuedprice]: 源码：[v602 保存入队信息](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L305-L337)、[队首取出建网](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L1183-L1229)、[初始储备](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L461-L483)、[错开调度起点](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L560-L564)。
+
 ## 启动
 
 `btcli tx start-call --netuid <n>` 打开 alpha 交易和排放。主网没有等待时间，也没有截止日期。免疫期从注册算起，拖着不启动等于浪费免疫期，慢线价格也要到启动后才开始走。
@@ -74,6 +88,14 @@ v3.2.8-320 的旧流程能在注册时直接复用被注销子网的编号。v60
 启动后头几周 TAO 收入可能接近零，取决于能否过价格门槛。原因在 [子网份额](subnet-share.md#第一步资金成熟度折扣)：锁定金也算未成熟资金，折扣要几周才消退。
 
 一个实际样本是 SN134。区块 9,805,628 读到它在 9,660,010 注册，首个发放块为 9,763,166。两者相隔 103,156 块，按每块 12 秒折算约 14.3 天。这段时间已用掉免疫期的约四分之一。仅凭这两个高度无法推断团队为什么等待。[^start]
+
+### 未启动时哪条价格线会动
+
+每块的更新循环会访问动态子网。真正分支发生在读 `FirstEmissionBlockNumber` 时。还没有这项记录，函数只更新篮子价格保护用的快线就返回。慢线不积累启动前的报价历史。启动调用写入下一块的高度，之后慢线才按首个发放块计算步长。[^beforestart]
+
+因此在上例中，块 110 至 117 即使观察到快线在变化，也不能把这段时间加到慢线的年龄上。与此同时，注册免疫期已经消耗了 8 块。要判断是否有排放，还得看该块是否符合[发放资格](subnet-share.md#谁有资格)。
+
+[^beforestart]: 源码：[v602 每块更新入口](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L106-L128)、[缺少首发高度时的提前返回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L100-L126)、[启动时写入下一块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L632-L660)。
 
 ## 注销
 
