@@ -27,7 +27,7 @@ Learn Bittensor 的[版本回顾](https://github.com/latent-to/developer-docs/bl
 
 <figure>
 
-![甲占六成质押，给 X 和 Z 投票。乙占四成，给 Y 和 Z 投票。X 与 Y 的排名分相同，Z 同时得到两人支持。](../assets/yuma-trust.svg)
+![甲占六成质押，给 X 和 Z 投票。乙占四成，给 Y 和 Z 投票。X 与 Y 的排名分相同，Z 同时得到两人支持。](../assets/yuma-trust.svg){.negative}
 
 <figcaption>箭头旁是各自分出去的权重。矿工旁的百分比只数支持者的质押，不再乘票面权重。</figcaption>
 </figure>

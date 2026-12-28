@@ -77,14 +77,14 @@ TAO 在全网通用，可以支付链上费用，也可以换入某个子网的�
 
 <figure class="diagram nesting">
   <strong>根网的 19.44 枚从哪里切出来？</strong>
-  <div class="grouping"><b style="flex:18">18%</b><b style="flex:41">矿工 41%</b><b style="flex:41">验证者 41%</b></div>
+  <div class="grouping"><b style="flex:41">矿工 41%</b><b style="flex:18">18%</b><b style="flex:41">验证者 41%</b></div>
   <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
     <path d="M59 0H100V20H0Z" fill="var(--wash)" />
     <path d="M59 0L0 20M100 0V20" stroke="var(--blue)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
   </svg>
   <div class="segments" aria-hidden="true"><i style="flex:19.44"></i><i style="flex:128.16"></i></div>
   <div class="legend"><span>根网 19.44</span><span>本地 128.16</span></div>
-  <figcaption>上面是 360 枚，左边 18% 归子网主。下面只放大验证者的 147.6 枚。根网占全体的 5.4%，在放大后这笔钱里却占约 13.17%。</figcaption>
+  <figcaption>上面是 360 枚，中间 18% 归子网主。下面只放大验证者的 147.6 枚。根网占全体的 5.4%，在放大后这笔钱里却占约 13.17%。</figcaption>
 </figure>
 
 先验算四行之和为 360。根网从验证者的 41% 中分走一部分，把 5.4% 再加到 100% 上会重复计算。
