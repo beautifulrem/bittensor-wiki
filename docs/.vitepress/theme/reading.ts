@@ -13,6 +13,12 @@ const words = (el: Element) => {
   return copy.textContent!.trim();
 };
 
+// 从链接跳到术语表的一行或一条脚注时标出它。站内跳转不更新 :target，所以用类名。
+function here() {
+  document.querySelector(".here-now")?.classList.remove("here-now");
+  document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest("tr, .footnote-item")?.classList.add("here-now");
+}
+
 export function trackReading() {
   let frame = 0;
   function look() {
@@ -33,14 +39,17 @@ export function trackReading() {
       deep: el.tagName === "H3",
     }));
     later();
+    here();
   });
   onMounted(() => {
     addEventListener("scroll", later, { passive: true });
     addEventListener("resize", later);
+    addEventListener("hashchange", here);
   });
   onUnmounted(() => {
     removeEventListener("scroll", later);
     removeEventListener("resize", later);
+    removeEventListener("hashchange", here);
     cancelAnimationFrame(frame);
   });
 }

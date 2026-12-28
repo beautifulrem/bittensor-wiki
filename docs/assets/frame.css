@@ -342,6 +342,12 @@ button:focus-visible {
   background: var(--wash);
 }
 
+/* 表格里指着的一行也是浅底，跳到的那一行再用蓝字区分 */
+.vp-doc .here-now > td:first-child {
+  color: var(--blue);
+  font-weight: 650;
+}
+
 /* 页尾已有全站页脚，正文下面不再留白 */
 .VPDoc.VPDoc {
   padding-bottom: 40px;

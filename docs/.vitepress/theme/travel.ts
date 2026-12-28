@@ -29,7 +29,6 @@ export function smoothTravel(router: Router) {
     clearTimeout(slow);
     loading.value = false;
     await nextTick();
-    here();
     const to = router.route.path;
     const skip = swiped || still.matches || !from || from === to;
     swiped = false;
@@ -45,11 +44,4 @@ export function smoothTravel(router: Router) {
       { duration: 240, easing: EASE, pseudoElement: "::after" },
     );
   };
-  addEventListener("hashchange", here);
-}
-
-// 从链接跳到术语表的一行或一条脚注时标出它。站内跳转不更新 :target，所以用类名。
-function here() {
-  document.querySelector(".here-now")?.classList.remove("here-now");
-  document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest("tr, .footnote-item")?.classList.add("here-now");
 }
