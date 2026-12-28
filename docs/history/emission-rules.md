@@ -39,11 +39,11 @@
 
 <figure class="diagram">
   <strong>子网之间分配 TAO 的主要依据</strong>
-  <div class="slabs" style="--tall: 60px">
+  <div class="slabs loose" style="--tall: 60px">
     <span class="said" style="flex-grow: 500"><i>根网投票<b>500 天</b></i></span>
     <span class="said" style="flex-grow: 264"><i>平滑价格<b>264 天</b></i></span>
-    <span class="said" style="flex-grow: 231"><i>净流入均值<b>231 天</b></i></span>
-    <span class="paid" style="flex-grow: 186"><i>回到价格<b>至今</b></i></span>
+    <span class="said" style="flex-grow: 231"><i>净流入<wbr>均值<b>231 天</b></i></span>
+    <span class="paid" style="flex-grow: 186"><i>回到<wbr>价格<b>至今</b></i></span>
   </div>
   <div class="axis dense"><span style="--at: 0">2023-10</span><span style="--at: 42.34">2025-02</span><span style="--at: 64.7">2025-11</span><span style="--at: 84.25">2026-06</span></div>
   <figcaption>宽度按天数，画到 2026-12-26。这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>

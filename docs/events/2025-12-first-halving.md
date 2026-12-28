@@ -8,11 +8,11 @@
 <figure class="diagram">
   <strong>越线的那一块，为什么仍发 1 TAO？</strong>
   <div class="columns" style="--unit: 110px">
-    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,974</span>
-    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,975</span>
-    <span class="paid" style="--n: 0.5"><b>0.5</b><i></i>7,103,976</span>
+    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,974<small>10,499,999.69</small></span>
+    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,975<small>10,500,000.69</small></span>
+    <span class="paid" style="--n: 0.5"><b>0.5</b><i></i>7,103,976<small>10,500,001.19</small></span>
   </div>
-  <figcaption>2025-12-15。每块开始时先读发行计数。第 7,103,975 块开始时还没到 1,050 万，下一块才按 0.5 TAO 发。参与者的 alpha 发放量不随这次减半。</figcaption>
+  <figcaption>2025-12-15。区块号下面是该块末尾的发行计数。每块开始时先读上一块留下的数，第 7,103,975 块读到的还不足 1,050 万，下一块才按 0.5 TAO 发。参与者的 alpha 发放量不随这次减半。</figcaption>
 </figure>
 
 ## 哪一个块开始减半

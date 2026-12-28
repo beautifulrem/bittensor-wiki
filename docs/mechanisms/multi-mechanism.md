@@ -62,7 +62,7 @@ v602 的机制存储索引为 `netuid + 4,096 × 机制编号`。例如子网 7 
   <b>第一层，分给两场比赛</b>
   <div class="slabs">
     <span class="said" style="flex-grow: 7; --n: 7" data-k="0 a"><i v-for="n in 7"></i>机制 0 分到 7</span>
-    <span class="paid" style="flex-grow: 1; --n: 1" data-k="0 b"><i v-for="n in 1"></i>余数</span>
+    <span class="paid" style="flex-grow: 1; --n: 1" data-k="0 b"><i v-for="n in 1"></i>余 1</span>
     <span class="rest" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>机制 1 分到 3</span>
   </div>
   <b>第二层，分给矿工</b>

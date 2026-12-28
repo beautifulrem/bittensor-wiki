@@ -42,17 +42,17 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
   <strong>把 11 个最小单位逐个放回 UID</strong>
   <b>只剩 UID 2 和 3 的票</b>
   <div class="slabs">
-    <span class="said" style="flex-grow: 2; --n: 2" data-k="2"><i v-for="n in 2"></i>UID 2</span>
-    <span class="paid" style="flex-grow: 9; --n: 9" data-k="3"><i v-for="n in 9"></i>UID 3</span>
+    <span class="said" style="flex-grow: 2; --n: 2" data-k="2"><i v-for="n in 2"></i>UID 2：2</span>
+    <span class="paid" style="flex-grow: 9; --n: 9" data-k="3"><i v-for="n in 9"></i>UID 3：9</span>
   </div>
   <b>整行失效，四个 UID 均分</b>
   <div class="slabs">
-    <span class="rest" style="flex-grow: 2; --n: 2" data-k="0"><i v-for="n in 2"></i>UID 0</span>
-    <span class="rest" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>UID 1</span>
-    <span class="said" style="flex-grow: 3; --n: 3" data-k="2"><i v-for="n in 3"></i>UID 2</span>
-    <span class="paid" style="flex-grow: 3; --n: 3" data-k="3"><i v-for="n in 3"></i>UID 3</span>
+    <span class="rest" style="flex-grow: 2; --n: 2" data-k="0"><i v-for="n in 2"></i>UID 0：2</span>
+    <span class="mid" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>UID 1：3</span>
+    <span class="said" style="flex-grow: 3; --n: 3" data-k="2"><i v-for="n in 3"></i>UID 2：3</span>
+    <span class="paid" style="flex-grow: 3; --n: 3" data-k="3"><i v-for="n in 3"></i>UID 3：3</span>
   </div>
-  <figcaption>每格一个单位，从左到右按 UID 排。按累计目标取整，两行都恰好发完 11 个单位。</figcaption>
+  <figcaption>每格一个单位，冒号后面是分到的数。按累计目标取整，两行都恰好发完 11 个单位。</figcaption>
 </figure>
 
 ### 质押只差一个单位

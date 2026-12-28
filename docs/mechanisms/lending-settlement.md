@@ -84,7 +84,7 @@
 <figure class="diagram">
   <strong>同样只买回 80 枚，最后还差多少？</strong>
   <b>销毁路径 · 另有 12 枚可用</b>
-  <div class="slabs">
+  <div class="slabs loose">
     <span class="said" style="flex-grow: 80"><i><b>80</b></i>已买回</span>
     <span class="cut" style="flex-grow: 12"><i><b><span>12</span></b></i>销毁</span>
     <span class="empty" style="flex-grow: 8"><i><b>8</b></i>缺口</span>

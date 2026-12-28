@@ -54,7 +54,7 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 | 623,244 块 | 51.34 | 56.71 | 100 | 86.47 |
 
 <figure class="diagram">
-  <strong>衰减锁的信念值会暂时高于剩余锁量</strong>
+  <strong>衰减锁的信念值会超过剩余锁量</strong>
   <Plot :to="6" :step="0.1" :start="2" :top="100"
     :solids="[{ f: (t) => 100 * Math.exp(-t / 3), tone: 'said' }]"
     :line="{ f: (t) => 150 * (Math.exp(-t / 3) - Math.exp(-t)), tone: 'paid' }"

@@ -67,7 +67,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
     <span class="paid" style="flex-grow: 1" data-k="2"><i>1,001</i></span>
     <span class="paid" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
   </div>
-  <figcaption>上下对着看。标着空位的那一步没有区块，高度编号仍然连续。</figcaption>
+  <figcaption>上下同一列是同一步。空位那一步没有区块，高度编号仍然连续。</figcaption>
 </figure>
 
 甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。

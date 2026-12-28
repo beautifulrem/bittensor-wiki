@@ -9,7 +9,7 @@
   <strong>移交后的两次升级，间隔相差约 21 倍</strong>
   <div class="slabs">
     <span class="said thin" style="flex-grow: 351"><i></i>351 块后写入 v601</span>
-    <span class="said" style="flex-grow: 7252"><i>再过这么久写入 v602<b>7,252 块</b></i></span>
+    <span class="said" style="flex-grow: 7252"><i>v601 到 v602<b>7,252 块</b></i></span>
   </div>
   <figcaption>移交在区块 9,773,541，v601 写入 9,773,892，v602 写入 9,781,144。条长按区块数绘制，与签名人是谁无关。</figcaption>
 </figure>
