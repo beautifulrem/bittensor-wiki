@@ -30,9 +30,10 @@ const FOOT = 0.14;
 const BACK = -0.55;
 const FRONT = 0.95;
 const along = 0.064; // 池里 1 TAO 的长度
-const drawn = useSpring(() => [depth.value, sold.value], 420);
+const deep = useSpring(() => [depth.value], 800);
+const drawn = useSpring(() => [sold.value], 420);
 const scene = computed(() => {
-  const [tao, alpha] = drawn.value;
+  const [[tao], [alpha]] = [deep.value, drawn.value];
   const got = (n: number) => swap(n, tao * 10, tao, 0.5);
   const prices = Array.from({ length: 11 }, (_, i) => {
     const to = Math.min(alpha, i + 1);
@@ -79,7 +80,7 @@ const marks = computed((): Mark[] => {
 const handles = computed((): Handle[] => [
   {
     key: "depth",
-    at: [LEFT + (scene.value.tao + 0.5) * along, 0.42, FRONT],
+    at: [LEFT + scene.value.tao * along - 0.3, 0.42, FRONT],
     along: [along, 0, 0],
     value: depth.value,
     min: LEAST,
@@ -110,7 +111,7 @@ const handles = computed((): Handle[] => [
       :stage="[6.5, 2.2, 2.4]"
       :yaw="-0.3"
       :pitch="0.5"
-      :pad="[20, 34, 48]"
+      :pad="[16, 22, 48]"
       alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
       @drag="(_, value) => (chosen = value)"
     />
@@ -147,7 +148,7 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.lab {
-  --tall-phone: 270px;
+.vp-doc figure.lab {
+  --tall-phone: 250px;
 }
 </style>
