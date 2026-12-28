@@ -123,7 +123,8 @@ export function paintSolids(
     ]),
   );
   const blocks = solids.map(({ x, z, h, y, blue = 0 }) => ({ x, z, height: h, base: y, spread: 0, tint: blue }));
-  board.draw(blocks, view, style, lit, lifted, 0, [width, height]);
+  const pale = solids[lit]?.blue ? -1 : lit; // 蓝色本身就是选中，不再提亮
+  board.draw(blocks, view, style, pale, lifted, 0, [width, height]);
   const page = target.getContext("2d")!;
   page.clearRect(0, 0, width, height);
   page.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);

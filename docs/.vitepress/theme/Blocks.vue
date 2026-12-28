@@ -263,6 +263,8 @@ canvas:active {
 polygon {
   --face: var(--ink);
   fill: color-mix(in srgb, var(--face) 88%, var(--paper));
+  stroke: var(--behind, var(--paper)); /* 同色的积木挨着时也分得开 */
+  stroke-width: 0.15;
 }
 .blue {
   --face: var(--blue);
