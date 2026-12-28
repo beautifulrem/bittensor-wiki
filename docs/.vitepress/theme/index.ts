@@ -5,6 +5,7 @@ import "@fontsource-variable/hanken-grotesk/wght.css";
 import { sections } from "../sections";
 import "../../assets/wiki.css";
 import "../../assets/diagrams.css";
+import "../../assets/labs.css";
 import "../../assets/home.css";
 
 // 滑杆已走过的一段要着色，按钮改值时也要跟上。

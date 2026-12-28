@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cut } from "../docs/.vitepress/theme/board.ts";
+import { cut, project } from "../docs/.vitepress/theme/board.ts";
 import { shares } from "../docs/.vitepress/theme/live.ts";
+import { fitView, touch } from "../docs/.vitepress/theme/solids.ts";
 
 const { subnets } = JSON.parse(
   readFileSync(new URL("../docs/.vitepress/theme/network.json", import.meta.url), "utf8"),
@@ -48,4 +49,31 @@ test("归子网主的切块单独标出", () => {
 test("解出链上编码的激励列表", () => {
   assert.deepEqual(shares("0x0c0000ffff0100"), [0, 65535, 1]);
   assert.deepEqual(shares("0x0104" + "0200".repeat(256)), Array(256).fill(2));
+});
+
+test("fitView 让场地的八个角都落在留白以内", () => {
+  for (const [yaw, wide] of [
+    [-0.42, 1.7],
+    [1.1, 0.8],
+  ]) {
+    const view = fitView(yaw, 0.5, wide, [7, 2, 5], [0.05, 0.1, 0.08]);
+    const spots = [-3.5, 3.5].flatMap((x) =>
+      [0, 2].flatMap((y) => [-2.5, 2.5].map((z) => project(view, wide, [x, y, z]))),
+    );
+    for (const { x, y } of spots) {
+      assert.ok(x > 0.04 && x < 0.96 && y > 0.09 && y < 0.93, `${x}, ${y}`);
+    }
+  }
+});
+
+test("touch 找到离镜头最近的一块", () => {
+  const view = fitView(0, 0.5, 1.5, [4, 1, 4], [0, 0, 0]);
+  const box = { x: 0, w: 1, d: 1, h: 1 };
+  const solids = [
+    { ...box, key: "后", z: -1.5 },
+    { ...box, key: "前", z: 1 },
+  ];
+  const at = (z: number) => project(view, 1.5, [0, 0.5, z]);
+  assert.equal(touch(view, 1.5, at(1.5).x, at(1.5).y, solids).found, 1);
+  assert.equal(touch(view, 1.5, 0.02, 0.98, solids).found, -1);
 });

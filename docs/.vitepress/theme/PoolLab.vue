@@ -1,312 +1,241 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { simulatePool } from "./economy";
-import { dragWithin, useSpring } from "./motion";
-
-const taoReserve = ref(100);
-const alphaReserve = ref(1000);
-const taoWeight = ref(0.5);
-const direction = ref<"buy" | "sell">("buy");
-const amountIn = ref(10);
-const chargeFee = ref(false);
-const afterYearTax = ref(false);
-
-const state = computed(() =>
-  simulatePool({
-    taoReserve: taoReserve.value,
-    alphaReserve: alphaReserve.value,
-    taoWeight: taoWeight.value,
-    direction: direction.value,
-    amountIn: amountIn.value,
-    chargeFee: chargeFee.value,
-    afterYearTax: afterYearTax.value,
-    outsideAlpha: 2000,
-  }),
-);
-
-const preTaxCompare = computed(() =>
-  simulatePool({
-    taoReserve: taoReserve.value,
-    alphaReserve: alphaReserve.value,
-    taoWeight: taoWeight.value,
-    direction: direction.value,
-    amountIn: amountIn.value,
-    chargeFee: chargeFee.value,
-    afterYearTax: false,
-    outsideAlpha: 2000,
-  }),
-);
-
-function setDirection(next: "buy" | "sell") {
-  if (direction.value === next) return;
-  direction.value = next;
-  amountIn.value = next === "buy" ? 10 : 100;
-}
-
-// 兑换曲线：横轴是池中 TAO，纵轴是 alpha，两者按权重保持乘积不变。
-const W = 640;
-const H = 300;
-const MOST = { buy: 200, sell: 2000 }; // 滑杆允许的最大一笔，图要装得下
-const span = computed(() => Math.max(state.value.tao0 * 2.4, (state.value.tao0 + MOST.buy) * 1.05));
-const top = computed(() =>
-  Math.max(state.value.alpha0 * 2.4, (state.value.alpha0 + MOST.sell) * 1.05),
-);
-const alphaAt = (tao: number) =>
-  state.value.alpha0 * (state.value.tao0 / tao) ** (state.value.wTao / state.value.wAlpha);
-// 从曲线碰到图顶的地方画起，取点按比例加密，陡的一段才不会折。
-const curve = computed(() => {
-  const { tao0, alpha0, wTao, wAlpha } = state.value;
-  const from = tao0 * (alpha0 / top.value) ** (wAlpha / wTao);
-  return Array.from({ length: 97 }, (_, i) => {
-    const tao = from * (span.value / from) ** (i / 96);
-    return `${(tao / span.value) * W},${H - (alphaAt(tao) / top.value) * H}`;
-  }).join(" ");
-});
-const dot = useSpring(() => [state.value.tao0, state.value.tao1]);
-const place = (tao: number) => [
-  (tao / span.value) * W,
-  Math.max(0, H - (alphaAt(tao) / top.value) * H),
-];
-const before = computed(() => place(dot.value[0]));
-const after = computed(() => place(dot.value[1]));
-// 往右拖是投入 TAO，往左拖是卖出 alpha。
-const drag = dragWithin((x) => {
-  const tao = Math.max(x * span.value, 1e-6);
-  const buy = tao >= state.value.tao0;
-  const [size, min, max, step] = buy
-    ? [tao - state.value.tao0, 1, MOST.buy, 1]
-    : [alphaAt(tao) - state.value.alpha0, 10, MOST.sell, 10];
-  direction.value = buy ? "buy" : "sell";
-  amountIn.value = Math.min(max, Math.max(min, Math.round(size / step) * step));
-});
+import Blocks from "./Blocks.vue";
+import { simulatePool, swap } from "./economy";
+import { useSpring } from "./motion";
+import type { Handle, Mark, Solid } from "./solids";
 
 const presets = [
-  { name: "等权", ratio: "1 ∶ 1", weight: 0.5, reserve: 100 },
-  { name: "偏权", ratio: "2 ∶ 3", weight: 0.4, reserve: 100 },
-  { name: "平方", ratio: "2 ∶ 1", weight: 2 / 3, reserve: 90 },
+  { name: "等权 1 ∶ 1", weight: 0.5, tao: 100 },
+  { name: "偏权 2 ∶ 3", weight: 0.4, tao: 100 },
+  { name: "平方 2 ∶ 1", weight: 2 / 3, tao: 90 },
 ];
+const MOST = 1.8; // 储备最多涨到开盘时的几倍，图要装得下
+const start = ref({ tao: 100, alpha: 1000 }); // 开盘时的储备，图的比例尺按它定
+const pool = ref({ tao: 100, alpha: 1000 });
+const weight = ref(0.5);
+const trade = ref(40); // 正数是投入 TAO，负数是卖出 alpha
+const chargeFee = ref(false);
+const tax = ref(false);
+const deals = ref<string[]>([]);
 
-function applyPreset(preset: (typeof presets)[number]) {
-  afterYearTax.value = false;
-  chargeFee.value = false;
-  direction.value = "buy";
-  amountIn.value = 10;
-  taoReserve.value = preset.reserve;
-  alphaReserve.value = 1000;
-  taoWeight.value = preset.weight;
+const rate = computed(() => start.value.alpha / start.value.tao);
+const buying = computed(() => trade.value >= 0);
+const input = (n: number) => (n >= 0 ? n : Math.max(10, Math.round((-n * rate.value) / 10) * 10));
+const settle = (afterYearTax: boolean) =>
+  simulatePool({
+    taoReserve: pool.value.tao,
+    alphaReserve: pool.value.alpha,
+    taoWeight: weight.value,
+    direction: buying.value ? "buy" : "sell",
+    amountIn: input(trade.value),
+    chargeFee: chargeFee.value,
+    afterYearTax,
+    outsideAlpha: 2000,
+  });
+const state = computed(() => settle(tax.value));
+const unit = computed(() => (buying.value ? "alpha" : "TAO"));
+const paid = computed(() => `${input(trade.value)} ${buying.value ? "TAO" : "alpha"}`);
+// 按成交前的现价本来能换到多少
+const ideal = computed(() => {
+  const { netIn, spotBefore } = state.value;
+  return buying.value ? netIn / spotBefore : netIn * spotBefore;
+});
+const formula = computed(() => {
+  const { tao0, alpha0, netIn, exponent, amountOut } = state.value;
+  const [from, to] = buying.value ? [tao0, alpha0] : [alpha0, tao0];
+  const f = (n: number) => +n.toFixed(2);
+  const power = Math.abs(exponent - 1) < 1e-9 ? "" : ` 的 ${f(exponent)} 次方`;
+  return `${f(to)} ×（1 − ${f(from)} ÷ ${f(from + netIn)}${power}）= ${amountOut.toFixed(2)} ${unit.value}`;
+});
+const range = computed(() => ({
+  min: -Math.max(0, Math.floor(start.value.tao * MOST - pool.value.alpha / rate.value)),
+  max: Math.max(0, Math.floor(start.value.tao * MOST - pool.value.tao)),
+}));
+
+function reset(preset = { weight: weight.value, tao: start.value.tao, alpha: start.value.alpha }) {
+  start.value = { tao: preset.tao, alpha: preset.alpha };
+  pool.value = { ...start.value };
+  weight.value = preset.weight;
+  deals.value = [];
 }
+function choose(preset: (typeof presets)[number]) {
+  reset({ ...preset, alpha: 1000 });
+  trade.value = 10;
+}
+function resize(side: "tao" | "alpha", value: number) {
+  reset({ weight: weight.value, ...start.value, [side]: value });
+  trade.value = Math.max(range.value.min, Math.min(range.value.max, trade.value));
+}
+function deal() {
+  const { amountOut, tao1, alpha1 } = state.value;
+  deals.value = [...deals.value, `${paid.value} 换到 ${amountOut.toFixed(2)} ${unit.value}`].slice(-3);
+  pool.value = { tao: tao1, alpha: alpha1 };
+  tax.value = false;
+  trade.value = Math.max(range.value.min, Math.min(range.value.max, trade.value));
+}
+
+// 左右是 TAO，前后是 alpha，角点沿兑换曲线走。
+const SIDE = 3.9;
+const TALL = 0.8;
+const drawn = useSpring(() => {
+  const { tao0, alpha0, tao1, alpha1 } = state.value;
+  const { tao, alpha } = start.value;
+  const miss = buying.value ? alpha1 - (alpha0 - ideal.value) : tao1 - (tao0 - ideal.value);
+  return [tao0 / tao, alpha0 / alpha, tao1 / tao, alpha1 / alpha, Math.max(0, miss) / (buying.value ? alpha : tao)];
+}, 420);
+const X = (n: number) => (n - MOST / 2) * SIDE;
+const Z = (n: number) => (MOST / 2 - n) * SIDE;
+function slab(key: string, [x0, x1, z0, z1]: number[], look: Partial<Solid>): Solid {
+  const gap = 0.05;
+  const [w, d] = [(x1 - x0) * SIDE - gap, (z1 - z0) * SIDE - gap];
+  return { key, x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), w: Math.max(0.01, w), d: Math.max(0.01, d), h: w > 0 && d > 0 ? TALL : 0, ...look };
+}
+const curve = computed(() => {
+  const [t, a] = drawn.value;
+  const power = weight.value / (1 - weight.value);
+  return Array.from({ length: 41 }, (_, i) => 0.4 + i * 0.04)
+    .map((x) => [x, a * (t / x) ** power])
+    .filter(([x, z]) => x < MOST && z < 1.3);
+});
+const solids = computed(() => {
+  const [t0, a0, t1, a1, miss] = drawn.value;
+  const taken = { blue: 1, y: 0.34 };
+  const lost = { tone: 1, y: TALL, h: 0.1 };
+  return [
+    slab("rest", [0, Math.min(t0, t1), 0, Math.min(a0, a1)], { tone: 0.5 }),
+    ...(t1 >= t0
+      ? [
+          slab("in", [t0, t1, 0, a1], {}),
+          slab("out", [0, t0, a1, a0], taken),
+          slab("miss", [0, t0, a1 - miss, a1], lost),
+        ]
+      : [
+          slab("in", [0, t1, a0, a1], {}),
+          slab("out", [t1, t0, 0, a0], taken),
+          slab("miss", [t1 - miss, t1, 0, a0], lost),
+        ]),
+    ...curve.value.map(([x, z], i) => ({ key: "c" + i, x: X(x), z: Z(z), w: 0.07, d: 0.07, h: 0.05 })),
+  ];
+});
+const lit = ref<string>();
+const marks = computed((): Mark[] => {
+  const [t0, a0, t1, a1] = drawn.value;
+  const { tao1, alpha1, amountOut } = state.value;
+  const buy = t1 >= t0;
+  return [
+    { key: "tao", at: [X(Math.min(t0, t1) / 2), 0, Z(0)], text: `池里的 TAO ${tao1.toFixed(1)}`, side: "bottom" },
+    { key: "alpha", at: [X(0), TALL / 2, Z(Math.min(a0, a1) / 2)], text: `alpha ${alpha1.toFixed(0)}`, side: "left" },
+    ...(trade.value
+      ? [
+          {
+            key: "got",
+            at: [X(buy ? t0 / 2 : (t0 + t1) / 2), 1.2, Z(a0)] as Mark["at"],
+            text: `拿走 ${amountOut.toFixed(2)}`,
+            blue: true,
+          },
+        ]
+      : []),
+  ];
+});
+const handles = computed((): Handle[] => {
+  const [, , t, a] = drawn.value;
+  const power = weight.value / (1 - weight.value);
+  const one = SIDE / start.value.tao;
+  return [
+    {
+      key: "corner",
+      at: [X(t), TALL + 0.1, Z(a)],
+      along: [one, 0, ((power * a) / t) * one],
+      value: trade.value,
+      ...range.value,
+      step: 1,
+      name: "拖动角点改变这笔兑换",
+      text: buying.value ? `投入 ${paid.value}` : `卖出 ${paid.value}`,
+    },
+  ];
+});
+const outside = computed(() => {
+  const { tao0, alpha0, spotBefore, wAlpha } = state.value;
+  return { paper: 2000 * spotBefore, real: swap(2000, alpha0, tao0, wAlpha) };
+});
 </script>
 
 <template>
-  <figure class="diagram economy-lab">
+  <figure class="lab">
     <strong>这笔兑换能拿到多少？</strong>
-    <div class="presets compact weights" role="group" aria-label="切换 TAO 与 alpha 权重示例">
+    <p class="result">
+      {{ buying ? "投入" : "卖出" }} {{ paid }}，拿到 <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
+      <small v-if="trade">
+        均价比现价{{ buying ? "贵" : "低" }} {{ (state.slippage * 100).toFixed(1) }}%。按现价本可拿到
+        {{ ideal.toFixed(2) }}，斜线是差的 {{ (ideal - state.amountOut).toFixed(2) }}。
+      </small>
+      <small v-else>往右拖角点是投入 TAO，往左拖是卖出 alpha。</small>
+    </p>
+    <Blocks
+      v-model:lit="lit"
+      :solids="solids"
+      :marks="marks"
+      :handles="handles"
+      :stage="[SIDE * MOST, 1.1, SIDE * MOST]"
+      :yaw="-0.5"
+      :pitch="0.78"
+      :pad="[24, -48, 16]"
+      alt="池子的俯视积木图。左右长度是 TAO 储备，前后长度是 alpha 储备，角点沿兑换曲线移动。"
+      @drag="(_, value) => (trade = value)"
+    />
+    <label class="dial">
+      <span>卖 alpha ／ 投 TAO</span>
+      <input v-model.number="trade" v-fill type="range" :min="range.min" :max="range.max" step="1" :aria-valuetext="paid" />
+      <output>{{ paid }}</output>
+    </label>
+    <div class="choices" role="group" aria-label="TAO 与 alpha 的权重">
       <button
         v-for="preset in presets"
         :key="preset.name"
         type="button"
-        :aria-pressed="
-          taoReserve === preset.reserve && alphaReserve === 1000 && taoWeight === preset.weight
-        "
-        @click="applyPreset(preset)"
+        :aria-pressed="weight === preset.weight"
+        @click="choose(preset)"
       >
-        {{ preset.name }} <span>{{ preset.ratio }}</span>
-        <i aria-hidden="true"><i :style="{ width: preset.weight * 100 + '%' }"></i></i>
+        {{ preset.name }}
       </button>
+      <button type="button" class="go" :disabled="!trade" @click="deal">成交，再来一笔</button>
     </div>
-    <label>
-      池中 TAO 储备　{{ taoReserve }} TAO
-      <input v-model.number="taoReserve" v-fill type="range" min="20" max="1000" step="10" />
-    </label>
-    <label>
-      池中 alpha 储备　{{ alphaReserve }} alpha
-      <input v-model.number="alphaReserve" v-fill type="range" min="200" max="10000" step="100" />
-    </label>
-    <label>
-      权重　TAO {{ (taoWeight * 100).toFixed(1) }}%，alpha
-      {{ ((1 - taoWeight) * 100).toFixed(1) }}%
-      <input v-model.number="taoWeight" v-fill type="range" min="0.1" max="0.9" step="0.05" />
-    </label>
-    <fieldset>
-      <legend>交易方向</legend>
-      <div class="presets compact">
-        <button type="button" :aria-pressed="direction === 'buy'" @click="setDirection('buy')">
-          质押，买 alpha
-        </button>
-        <button type="button" :aria-pressed="direction === 'sell'" @click="setDirection('sell')">
-          撤出，卖 alpha
-        </button>
-      </div>
-    </fieldset>
-    <label v-if="direction === 'buy'">
-      投入数量　{{ amountIn }} TAO
-      <input v-model.number="amountIn" v-fill type="range" min="1" :max="MOST.buy" step="1" />
-    </label>
-    <label v-else>
-      卖出数量　{{ amountIn }} alpha
-      <input v-model.number="amountIn" v-fill type="range" min="10" :max="MOST.sell" step="10" />
-    </label>
-    <label><input v-model="chargeFee" type="checkbox" /> 扣除输入侧兑换费（33 / 65,535）</label>
-    <label>
-      <input v-model="afterYearTax" type="checkbox" />
-      先经历一年 18% 池税（双边储备同乘 0.82，现价不变、池深变浅）
-    </label>
-
-    <div aria-live="polite">
-      <strong
-        >换出 {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}，价格冲击 {{ (state.slippage * 100).toFixed(2) }}%</strong
-      >
-      <svg :viewBox="`-8 -26 ${W + 16} ${H + 58}`" aria-hidden="true">
-        <path :d="`M0 0V${H}H${W}`" class="axis" />
-        <rect
-          class="trade"
-          :x="Math.min(before[0], after[0])"
-          :y="Math.min(before[1], after[1])"
-          :width="Math.abs(after[0] - before[0])"
-          :height="Math.abs(after[1] - before[1])"
-        />
-        <polyline :points="curve" />
-        <circle :cx="before[0]" :cy="before[1]" r="6" class="start" />
-        <circle :cx="after[0]" :cy="after[1]" r="11" class="now" />
-        <text y="-12">池中 alpha</text>
-        <text :x="W" :y="H + 24" text-anchor="end">池中 TAO</text>
-        <rect
-          class="surface"
-          :width="W"
-          :height="H"
-          @pointerdown="drag.pointerdown"
-          @pointermove="drag.pointermove"
-        />
-      </svg>
-      <small>左右拖动圆点。往右是投入 TAO，往左是卖出 alpha。色块的宽和高就是两边储备的变化。</small>
-      <div class="reserves">
-        <div
-          v-for="[name, before, after] in [
-            ['TAO', state.tao0, state.tao1] as const,
-            ['alpha', state.alpha0, state.alpha1] as const,
-          ]"
-          :key="name"
-        >
-          <b
-            >{{ name }}　{{ after > before ? "增加" : "减少" }}
-            {{ Math.abs(after - before).toFixed(2) }}</b
-          >
-          <div class="level" v-for="(value, i) in [before, after]" :key="i">
-            {{ i ? "成交后" : "成交前" }}
-            <span><i :style="{ width: (value / Math.max(before, after)) * 100 + '%' }"></i></span>
-            {{ value.toFixed(2) }}
-          </div>
-        </div>
-        <small>每种资产各用一把尺，只比较同一组的上下两条。</small>
-      </div>
-    </div>
-    <button type="button" @click="applyPreset(presets[0])">恢复等权示例</button>
+    <p v-if="deals.length" class="note" aria-live="polite">
+      {{ deals.join("；") }}。<button type="button" @click="reset()">恢复开盘储备</button>
+    </p>
+    <p class="formula">{{ formula }}</p>
     <details>
-      <summary>查看手续费、成交均价和估值</summary>
-      <p>交易前边际现价 <code>{{ state.spotBefore.toFixed(5) }} TAO / alpha</code>。</p>
+      <summary>改储备、权重和费用</summary>
+      <label class="dial">
+        <span>TAO 储备</span>
+        <input :value="start.tao" v-fill type="range" min="20" max="1000" step="10" @input="resize('tao', +($event.target as HTMLInputElement).value)" />
+        <output>{{ start.tao }}</output>
+      </label>
+      <label class="dial">
+        <span>alpha 储备</span>
+        <input :value="start.alpha" v-fill type="range" min="200" max="10000" step="100" @input="resize('alpha', +($event.target as HTMLInputElement).value)" />
+        <output>{{ start.alpha.toLocaleString() }}</output>
+      </label>
+      <label class="dial">
+        <span>TAO 权重</span>
+        <input v-model.number="weight" v-fill type="range" min="0.1" max="0.9" step="0.05" />
+        <output>{{ (weight * 100).toFixed(1) }}%</output>
+      </label>
+      <label><input v-model="chargeFee" type="checkbox" /> 扣除输入侧兑换费（33 / 65,535）</label>
+      <label><input v-model="tax" type="checkbox" /> 先经历一年 18% 池税：两边储备同乘 0.82，现价不变</label>
       <p>
-        中间过程：扣费 <code>{{ state.fee.toFixed(5) }}</code> 后净入池
-        <code>d = {{ state.netIn.toFixed(5) }}</code>，幂指数
-        <code>w_in / (1 − w_in) = {{ state.exponent.toFixed(3) }}</code>，输出侧留存比例
-        <code>{{ (state.retainedRatio * 100).toFixed(2) }}%</code>。
+        成交前现价 {{ state.spotBefore.toFixed(5) }} TAO / alpha，整笔均价 {{ state.effectivePrice.toFixed(5) }}，成交后现价
+        {{ state.spotAfter.toFixed(5) }}。<template v-if="chargeFee">手续费 {{ state.fee.toFixed(5) }}。</template>
       </p>
+      <p v-if="tax">没有池税时，同一笔能换到 {{ settle(false).amountOut.toFixed(2) }} {{ unit }}。</p>
       <p>
-        成交结果：换出
-        <code>{{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}</code
-        >，整笔均价
-        <code>{{ state.effectivePrice.toFixed(5) }} TAO / alpha</code>（相对交易前现价冲击
-        <code>{{ (state.slippage * 100).toFixed(2) }}%</code>），成交后新现价变为
-        <code>{{ state.spotAfter.toFixed(5) }} TAO / alpha</code>。
+        池外若有 2,000 枚 alpha，按现价值 {{ outside.paper.toFixed(2) }} TAO。一次全部卖回池子，只能换到
+        {{ outside.real.toFixed(2) }} TAO。
       </p>
-      <b v-if="afterYearTax">
-        池税前后对照：边际现价保持 {{ preTaxCompare.spotBefore.toFixed(5) }} TAO / alpha
-        不变，但同笔交易换出量从 {{ preTaxCompare.amountOut.toFixed(4) }} 降至
-        {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}。
-      </b>
-      <b v-else>
-        市值兑现对照：假定池外流通 2,000 枚 alpha，按现价算账面市值为
-        {{ state.paperMarketCap.toFixed(2) }} TAO；若一次性全部卖回池子，最多只能换出
-        {{ state.extractableTao.toFixed(2) }} TAO（池中总共只有 {{ state.tao0.toFixed(2) }} TAO）。
-      </b>
     </details>
     <figcaption>
-      单笔固定权重实数模拟，忽略 <code>Q96</code> 幂函数 1 rao 向上保护舍入与单笔输入上限（1,000
-      倍输入侧储备）。协议逐块注资会另调权重，见正文。
+      按固定权重做实数计算，忽略链上的取整和单笔输入上限（输入侧储备的 1,000 倍）。逐块注资会另调权重，见正文。
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-svg {
-  width: 100%;
-  margin-top: 0.8rem;
-}
-polyline {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-.axis {
-  fill: none;
-  stroke: var(--muted);
-}
-.trade {
-  fill: color-mix(in srgb, var(--gray) 34%, transparent);
-}
-.start {
-  fill: var(--vp-c-bg);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-.now {
-  fill: var(--blue);
-  stroke: var(--vp-c-bg);
-  stroke-width: 3;
-}
-text {
-  fill: var(--muted);
-  font-size: 15px;
-}
-.surface {
-  fill: transparent;
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-.weights i {
-  display: block;
-  height: 6px;
-  background: var(--gray);
-}
-.weights button > i {
-  margin: 6px 8px;
-}
-.weights i i {
-  background: var(--blue);
-}
-.weights span {
-  white-space: nowrap;
-}
-.level {
-  display: grid;
-  grid-template-columns: auto 1fr 9ch;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: right;
-  margin-top: 0.35rem;
-}
-.reserves b {
-  display: block;
-  margin-top: 1rem;
-}
-.level span {
-  background: var(--line);
-}
-.level i {
-  display: block;
-  height: 0.9rem;
-  background: var(--ink);
-}
-.level:last-child i {
-  background: var(--blue);
-}
-</style>
