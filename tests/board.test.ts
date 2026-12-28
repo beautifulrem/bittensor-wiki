@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cut, project } from "../docs/.vitepress/theme/board.ts";
 import { shares } from "../docs/.vitepress/theme/live.ts";
-import { fitView, touch } from "../docs/.vitepress/theme/solids.ts";
+import { farToNear, fitView, touch } from "../docs/.vitepress/theme/solids.ts";
 
 const { subnets } = JSON.parse(
   readFileSync(new URL("../docs/.vitepress/theme/network.json", import.meta.url), "utf8"),
@@ -76,4 +76,19 @@ test("touch 找到离镜头最近的一块", () => {
   const at = (z: number) => project(view, 1.5, [0, 0.5, z]);
   assert.equal(touch(view, 1.5, at(1.5).x, at(1.5).y, solids).found, 1);
   assert.equal(touch(view, 1.5, 0.02, 0.98, solids).found, -1);
+});
+
+test("没有 WebGL 时，挡住别人的积木后画", () => {
+  const box = { x: 0, z: 0, w: 1, d: 1, h: 1 };
+  const solids = [
+    { ...box, key: "刀口", z: 2, w: 0.1, d: 1.1, h: 1.1, y: 0.1 },
+    { ...box, key: "上层", y: 1.1 },
+    { ...box, key: "前面的小块", x: 4, z: 2, h: 0.2, y: 0.1 },
+    { ...box, key: "下层", y: 0.1 },
+    { ...box, key: "底板", w: 12, d: 6, h: 0.1 },
+  ];
+  const order = farToNear([-3, 6, 12], solids).map(({ key }) => key);
+  assert.equal(order[0], "底板");
+  assert.ok(order.indexOf("下层") < order.indexOf("上层"));
+  assert.ok(order.indexOf("上层") < order.indexOf("刀口"));
 });

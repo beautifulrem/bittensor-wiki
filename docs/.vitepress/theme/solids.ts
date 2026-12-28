@@ -54,17 +54,38 @@ export function fitView(yaw: number, pitch: number, wide: number, [w, h, d]: Vec
   return view;
 }
 
-// 看得见的三个面，按从远到近排好，用于没有 WebGL 的地方和脚本载入之前。
+// 从远到近排好。两块之间若有一个面隔开，和镜头同侧的那块不会被另一块挡住；叠在一起的，后写的在前。
+export function farToNear(eye: Vector, solids: Solid[]) {
+  const boxes = solids.map(({ x, z, w, d, h, y = 0 }) => [[x - w / 2, x + w / 2], [y, y + h], [z - d / 2, z + d / 2]]);
+  const covers = (a: number, b: number) => {
+    let apart = false;
+    for (let i = 0; i < 3; i++) {
+      const [[low, high], [from, to]] = [boxes[a][i], boxes[b][i]];
+      const above = low >= to - 1e-6;
+      if (!above && high > from + 1e-6) continue;
+      apart = true;
+      if (above ? eye[i] <= low : eye[i] >= high) return false;
+    }
+    return apart || a > b;
+  };
+  const order: Solid[] = [];
+  const seen = new Set<number>();
+  const visit = (a: number) => {
+    if (seen.has(a)) return;
+    seen.add(a);
+    for (let b = 0; b < solids.length; b++) if (b !== a && !seen.has(b) && covers(a, b)) visit(b);
+    order.push(solids[a]);
+  };
+  solids.forEach((_, i) => visit(i));
+  return order;
+}
+
+// 看得见的三个面，用于没有 WebGL 的地方和脚本载入之前。
 export function faces(view: View, wide: number, solids: Solid[]) {
   const { eye } = aim(view);
-  return solids
-    .filter((solid) => solid.h > 0.004)
-    .map((solid) => {
+  return farToNear(eye, solids.filter((solid) => solid.h > 0.004))
+    .flatMap((solid) => {
       const { x, z, w, d, h, y = 0 } = solid;
-      return { solid, far: Math.hypot(x - eye[0], y + h / 2 - eye[1], z - eye[2]), x, z, w, d, h, y };
-    })
-    .sort((a, b) => b.far - a.far)
-    .flatMap(({ solid, x, z, w, d, h, y }) => {
       const right = x + (eye[0] > x ? w : -w) / 2;
       const front = z + (eye[2] > z ? d : -d) / 2;
       const [l, r, b, f] = [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
