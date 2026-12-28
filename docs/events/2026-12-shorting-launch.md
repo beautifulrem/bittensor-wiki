@@ -1,9 +1,16 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2026-12 做空与杠杆做多上线
 
 > **证据**：官方规格与发布页、社群日报、链上参数  
 > **相关**：[做空与借贷](../mechanisms/lending.md)
 
 alpha 做空于 2026 年 12 月 15 日 18:49 UTC 在主网开放，杠杆做多在次日 17:52 UTC 开放。开放做空后一小时多，最小名义额就从 10 TAO 降到了 0.25 TAO。六天内，单个子网可做空的比例从 1% 分三次调到 20%，最长持仓从 7 天调到一年。
+
+<Facts :of='[["做空开放", "12-15 18:49", "UTC"], ["做多开放", "次日 17:52", "抵押借 TAO 关闭"], ["改参数", "12 次", "一周内"], ["可做空比例", "1% → 20%", "六天内"]]' />
 
 | 日期 | 事件 |
 |---|---|
@@ -17,6 +24,8 @@ alpha 做空于 2026 年 12 月 15 日 18:49 UTC 在主网开放，杠杆做多�
 ## 参数改动记录
 
 最初每 2,000 块取样，两次不同就二分到变化处。2026-12-26 又逐项对比了表中 12 个区块及各自的前一块。两次取样间改动又改回的情况仍可能漏掉。时间为 UTC。
+
+<Sequence>
 
 | 时间 | 区块 | 改动 |
 |---|---:|---|
@@ -32,26 +41,13 @@ alpha 做空于 2026 年 12 月 15 日 18:49 UTC 在主网开放，杠杆做多�
 | 12-21 23:14 | 9,774,200 | 可做空比例 10% → 20% |
 | 12-22 14:59 | 9,778,924 | 做多担保系数 25% → 75% |
 
+</Sequence>
+
 ### 担保系数降到 25% 的 15 小时 49 分钟
 
 假设等权池对应的子网一共发行 10,000 枚 alpha，借款占池内 TAO 的 2%。[抛售覆盖量](../mechanisms/lending.md#担保系数-75-用在哪里)在乘系数之前约为 `10,000 × (2 × 0.02 − 0.02²) = 396` 枚。系数 25% 时这项为 99 枚，调回 75% 后为 297 枚。
 
 还需另加利息预留量，池中随借款配出的 alpha 也算担保。个人要另交多少，单凭 25% 这个系数算不出。见 [v508 公式](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L181-L198)和[两次检查](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L299-L311)。
-
-<figure class="diagram trend steps">
-  <strong>单个子网的可做空比例上限 · 主网</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 95H150V75H300V50H450V0H600V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 95H150V75H300V50H450V0H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 12.5%; --level: 95%"><b>1%</b>12-15</span>
-    <span style="left: 37.5%; --level: 75%"><b>5%</b>12-16</span>
-    <span style="left: 62.5%; --level: 50%"><b>10%</b>12-18</span>
-    <span style="left: 87.5%; --level: 0%"><b>20%</b>12-21</span>
-  </div>
-  <figcaption>2026 年 12 月主网。横向按调参次序排列，间隔不代表持续时间。</figcaption>
-</figure>
 
 ## 支持与反对
 

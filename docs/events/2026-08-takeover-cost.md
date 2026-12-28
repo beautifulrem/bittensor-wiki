@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Facts from "../.vitepress/theme/Facts.vue";
 import TakeoverLab from "../.vitepress/theme/TakeoverLab.vue";
 </script>
 
@@ -8,6 +9,8 @@ import TakeoverLab from "../.vitepress/theme/TakeoverLab.vue";
 > **相关**：[信念锁与易主](../mechanisms/conviction.md)
 
 v446 修正了易主门槛的分母，不再计入协议持有和已销毁的 alpha。修正本身合理，副作用是接管变便宜：中位成本从 2,182 TAO 降到 1,765。团队在同一天（2026 年 8 月 14 日）又发 v447，改为只看单个 hotkey 是否超过 18%，中位成本升到 3,915。
+
+<Facts :of='[["原来", "2,182 TAO", "接管成本中位数"], ["v446", "1,765 TAO", "副作用"], ["v447", "3,915 TAO", "同一天补救"], ["样本", "88 个子网", "区块 8,844,344"]]' />
 
 | | v446 前 | v446 | v447 |
 |---|---:|---:|---:|

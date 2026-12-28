@@ -1,3 +1,8 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2021-05 Kusanagi 停摆
 
 > **证据**：基金会回顾、Taostats 历史说明。未找到同期技术复盘。<br>
@@ -5,7 +10,11 @@
 
 第一条网络 Kusanagi 于 2021 年 1 月启动，5 月停摆。基金会在 2023 年的回顾中把原因归为早期共识问题，未说明具体故障。11 月网络以 Nakamoto 的名称重启。
 
+<Facts :of='[["启动", "2021-01-03", "没有预挖"], ["停摆", "5 月中旬", "归因于早期共识问题"], ["重启", "11 月 2 日", "约五个半月后"], ["带入新链", "546,113 TAO", "单一来源"]]' />
+
 ## 经过
+
+<Sequence>
 
 | 日期 | 事件 |
 |---|---|
@@ -13,6 +22,8 @@
 | 2021-05 中旬 | Kusanagi 停摆 |
 | 2021-11-02 | Nakamoto 启动 |
 | 2023-03-20 | 再次分叉到 Finney，理由是内核性能问题 |
+
+</Sequence>
 
 ## 影响
 

@@ -1,3 +1,8 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2024-07 PyPI 恶意包盗币
 
 > **证据**：基金会公告、Finney 归档、法院文件和第三方报道。金额为诉方主张。<br>
@@ -5,7 +10,11 @@
 
 2024 年 5 月，PyPI 上的 `bittensor` 6.12.2 含窃取密钥的代码。基金会称，下载该版本后使用过 coldkey 的用户存在泄露风险。7 月 2 日出现大批资金转出，基金会限制网络访问，随后主网进入安全模式。[^court]
 
+<Facts :of='[["恶意包上架", "05-22", "第 41 天盗取最多"], ["限制访问", "35 分钟", "从首笔异常转出算起"], ["盗取合计", "61,793.90 TAO", "起诉状主张"], ["转账恢复", "07-12 21:11", "次日又停 3 小时 30 分"]]' />
+
 ## 经过
+
+<Sequence>
 
 | 时间（UTC） | 事件 |
 |---|---|
@@ -23,6 +32,8 @@
 | 07-13 04:34:48 | 区块 3,374,600 再次进入安全模式 |
 | 07-13 08:05:24 | 区块 3,375,543 再次退出，同块有注册与撤出质押记录 |
 
+</Sequence>
+
 ### 有限开放恢复了哪些操作
 
 按[7 月 9 日公告](https://blog.bittensor.com/reopening-bittensor-8252ee749980)，有限开放允许提交权重、登记服务、写入承诺、设置根网权重和预约更换 coldkey。普通转账、质押和新注册不在名单内。公告中的美国东部夏令时 17:00 对应当日 21:00 UTC。
@@ -36,14 +47,6 @@
 - Manifold 称暂停 wTAO 桥拦下约 1 万 TAO 的转出。这是拦下的金额，不宜当作追回金额从损失中扣除。
 
 基金会公告没有给出损失总数。法院文件转述诉方主张，三波合计 61,793.90 TAO，约 3,030 万美元。其中已经包括 7 月 2 日的 32,395 TAO。没有逐笔追回和赔付资料，无法据此确定净损失。[^court]
-
-<figure class="diagram bars">
-  <strong>起诉状所列三波盗取量 · TAO</strong>
-  <div><span>05-30</span><i style="--size: 3.183%" aria-hidden="true"></i><b>1,031</b></div>
-  <div><span>06-01</span><i style="--size: 87.569%" aria-hidden="true"></i><b>28,368</b></div>
-  <div><span>07-02</span><i style="--size: 100%" aria-hidden="true"></i><b>32,395</b></div>
-  <figcaption>2024 年，金额为起诉状中的约数。只看 7 月 2 日会漏掉前两波。法院未认定损失总额。</figcaption>
-</figure>
 
 ## 为什么能成功
 

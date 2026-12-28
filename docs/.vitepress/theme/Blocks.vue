@@ -55,21 +55,23 @@ const solids = computed(() =>
 );
 
 const spots = computed(() =>
-  [...props.marks, ...props.handles].map(({ key, at }) => {
-    const { x, y } = project(view.value, wide.value, at);
-    return { key, left: x * 100 + "%", top: y * 100 + "%" };
+  [...props.marks, ...props.handles].map((item) => {
+    const { x, y } = project(view.value, wide.value, item.at);
+    // 印在积木上的字顺着左右方向的棱倾斜
+    const rotate = "side" in item && item.side === "on" ? slope({ at: item.at, along: [1, 0, 0] }) : undefined;
+    return { key: item.key, left: x * 100 + "%", top: y * 100 + "%", rotate };
   }),
 );
 const spot = (key: string) => {
-  const { left, top } = spots.value.find((s) => s.key === key)!;
-  return { left, top };
+  const { left, top, rotate } = spots.value.find((s) => s.key === key)!;
+  return { left, top, rotate };
 };
 // 把手的数值加 1 时在屏幕上走过的像素
-function travel({ at, along }: Handle) {
+function travel({ at, along }: Pick<Handle, "at" | "along">) {
   const [a, b] = [at, at.map((n, i) => n + along[i]) as Vector].map((p) => project(view.value, wide.value, p));
   return [(b.x - a.x) * size.value.width, (b.y - a.y) * size.value.height];
 }
-const slope = (handle: Handle) => {
+const slope = (handle: Pick<Handle, "at" | "along">) => {
   const [dx, dy] = travel(handle);
   return Math.atan2(dy, dx) + "rad";
 };
@@ -238,7 +240,7 @@ watch(isDark, () => nextTick(dress));
       v-for="mark in marks"
       :key="mark.key"
       class="mark"
-      :class="[mark.side ?? 'top', { blue: mark.blue }]"
+      :class="[mark.side ?? 'top', { blue: mark.blue, pale: mark.pale }]"
       :style="spot(mark.key)"
     >
       {{ mark.text }}<small v-if="mark.note">{{ mark.note }}</small>
@@ -342,6 +344,13 @@ polygon {
 .mark.right {
   text-align: left;
   translate: 10px -50%;
+}
+.mark.on {
+  translate: -50% -50%;
+}
+.mark.pale {
+  color: var(--paper);
+  -webkit-text-stroke: 0;
 }
 /* 把手画成一个带双向箭头的方块，按下的范围更大 */
 .handle {

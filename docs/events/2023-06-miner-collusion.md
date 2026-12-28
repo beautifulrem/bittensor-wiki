@@ -1,3 +1,8 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2023-06 评分争议与排放骤降
 
 > **证据**：主网归档记录、转引的社群说明和官方月报。未核实矿工与验证者串通的说法。<br>
@@ -5,9 +10,13 @@
 
 2023 年 6 月 15 日，Finney 上的每块排放先短暂归零，回到 1 TAO 后再次下调至 0.1 TAO。7 月 4 日起恢复到 1 TAO。链上可以核对金额和时间，无法单凭这些读数判断参与者是否串通。
 
+<Facts :of='[["开始", "06-15 14:45", "先归零 26 分钟"], ["最低", "0.1 TAO／块", "原来每块 1 TAO"], ["恢复", "19 天后", "07-04 22:11 UTC"], ["少发的预算", "约 12.5 万 TAO", "按固定速率估算"]]' />
+
 ## 同一天的三次变化
 
 当时 `NetworksAdded` 列出 netuid 1、3、11。把三者的 `EmissionValues` 相加，可以看出每块分配的总额。下表对照每次变化前后两块，时间为后一个块的 UTC 时间，略去毫秒。
+
+<Sequence>
 
 | 区块 | 2023 年时间 | 排放合计（TAO/块） |
 |---|---|---:|
@@ -16,23 +25,9 @@
 | 625,764 → 625,765 | 06-15 16:43:48 | 1 → 0.1 |
 | 764,193 → 764,194 | 07-04 22:11:36 | 0.1 → 1 |
 
-第一次变化与恢复相隔 130 块。若只在下午三点前后各取一个样本，就可能把短暂的零值当成随后约 19 天的排放水平。
+</Sequence>
 
-<figure class="diagram trend steps">
-  <strong>三个网络的排放合计 · TAO/块</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0H120V100H240V0H360V90H480V0H600V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 0H120V100H240V0H360V90H480V0H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 10%; --level: 0%"><b>1</b>调整前</span>
-    <span style="left: 30%; --level: 100%"><b>0</b>14:45</span>
-    <span style="left: 50%; --level: 0%"><b>1</b>15:11</span>
-    <span style="left: 70%; --level: 90%"><b>0.1</b>16:43</span>
-    <span style="left: 90%; --level: 0%"><b>1</b>07-04</span>
-  </div>
-  <figcaption>前三个时刻都是 6 月 15 日，最后一次恢复在 7 月 4 日。横向按阶段等距排列，不表示持续时长。</figcaption>
-</figure>
+第一次变化与恢复相隔 130 块。若只在下午三点前后各取一个样本，就可能把短暂的零值当成随后约 19 天的排放水平。
 
 ## 影响
 

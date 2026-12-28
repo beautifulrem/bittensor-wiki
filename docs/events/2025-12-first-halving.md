@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Facts from "../.vitepress/theme/Facts.vue";
 import HalvingLab from "../.vitepress/theme/HalvingLab.vue";
 </script>
 
@@ -9,6 +10,7 @@ import HalvingLab from "../.vitepress/theme/HalvingLab.vue";
 
 2025 年 12 月 15 日 13:31:24 UTC，发行量越过 1,050 万，区块 7,103,975 是最后一个发 1 TAO 的块，下一块起每块 0.5。每天按 7,200 块估算，发行预算从 7,200 降到 3,600 TAO。
 
+<Facts :of='[["时刻", "12-15 13:31", "UTC"], ["触发", "1,050 万枚", "发行计数越线"], ["首个 0.5 的块", "7,103,976", "越线后的下一块"], ["每天的预算", "3,600 TAO", "原来 7,200"]]' />
 
 ## 哪一个块开始减半
 

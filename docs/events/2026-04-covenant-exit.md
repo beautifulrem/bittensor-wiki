@@ -1,9 +1,17 @@
+<script setup>
+import CaseSwitch from "../.vitepress/theme/CaseSwitch.vue"
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2026-04 Covenant AI 退出
 
 > **证据**：双方公开声明、多家媒体；双方说法有直接冲突  
 > **相关**：[信念锁与易主](../mechanisms/conviction.md)、[谁控制这条链](../analysis/decentralisation.md)、[护城河与退出](../analysis/moat-and-exit.md)
 
 2026 年 4 月 9 日，运营 SN3 Templar、Grail、Basilica 三个子网的 Covenant AI 宣布离开，创始人 Sam Dare 称 Bittensor 的治理是“decentralization theatre”。TAO 当天跌 15% 到 24%，相关子网代币最多跌约四成。
+
+<Facts :of='[["宣布退出", "04-09", "运营三个子网"], ["TAO 当天", "跌 15% 到 24%", "各家窗口不同"], ["SN3 重启", "4 天后", "换成 Teutonic 机制"], ["链上易主", "127 天后", "08-14"]]' />
 
 退出前一个月，团队发表 [Covenant-72B 训练报告](https://arxiv.org/html/2603.08163v2#S4.F5)。全程至少 70 个不同节点的更新被采用。平均每步有 24.4 个活跃节点，实际采用 16.9 个。训练分工和计算见 [Templar](../subnets/templar.md)。
 
@@ -26,6 +34,8 @@
 | SN3 | 04-09 23:04:00 | 7,933,708 | 274,201 → 0 | 1 → 1 |
 | SN81 | 04-09 23:06:12 | 7,933,719 | 966,552 → 0 | 1 → 1 |
 
+<CaseSwitch id="covenant-emission" />
+
 表中两列都按前一块到本块列出。v393 对每个符合条件的子网先算 TAO 份额，再按该子网自己的发行计数算参与者侧的 alpha。六个区块中，`SubnetAlphaOutEmission` 都是 1,000,000,000 个最小单位。即使入池 TAO 降到 0，矿工和验证者仍有待分的 alpha，个人到账另看结算。[^separate]
 
 当时只要两种注册开关中至少一种开启，就能通过这项筛选。六个区块的普通注册开关都开着，未见 `Sudo` 或 `AdminUtils` 事件。可以单独关闭 TAO 发放的 `SubnetEmissionEnabled` 到 5 月 28 日的 v411 才加入。不能把后来才有的开关倒推到 4 月。[^switch]
@@ -38,21 +48,18 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 
 ## 后续
 
+<Sequence>
+
 | 日期 | 事件 |
 |---|---|
+| 04-09 | Covenant AI 宣布退出 |
 | 04-10 | Steeves 发文否认 |
-| 04-13 | Const 用 [Teutonic](../subnets/teutonic.md) 机制重启 SN3；08-14 经 [信念锁](../mechanisms/conviction.md) 规则易主并改名 |
+| 04-13 | Const 用 [Teutonic](../subnets/teutonic.md) 机制重启 SN3 |
 | 05-28 | 信念锁随运行时 411 上线，让持有人能看到并约束子网主的承诺 |
 | 06-22 | Steeves 公布 18 个月去中心化路线图 |
+| 08-14 | SN3 经 [信念锁](../mechanisms/conviction.md) 规则易主，改名 Teutonic |
 
-<figure class="diagram measures">
-  <strong>SN3 恢复运作和链上易主差了多久？</strong>
-  <div><b>2026 年 4 月 9 日至 8 月 14 日 · 共 127 天</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 4"></i><i style="flex: 123"></i></div>
-    <div class="legend"><span>4 天后新机制运行</span><span>再过 123 天链上易主</span></div>
-  </div>
-  <figcaption>原团队 4 月 9 日宣布退出，4 月 13 日新机制开始运行。长条按天数绘制，绝大部分时间里新机制已在运行，链上还没易主。</figcaption>
-</figure>
+</Sequence>
 
 ## 教训
 
