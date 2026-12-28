@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useData } from "vitepress";
-import { createBoard, cut, LENS, pick, project, type Block, type Vector } from "./board";
+import { createBoard, cut, LENS, palette, pick, project, type Block, type Vector } from "./board";
 import { follow } from "./live";
 import { useSpring } from "./motion";
 import network from "./network.json";
@@ -140,7 +140,7 @@ function blocks(now: number): Block[] {
 const canvas = ref<HTMLCanvasElement>();
 const failed = ref(false);
 let board: ReturnType<typeof createBoard>;
-let colors: { ink: Vector; paper: Vector; blue: Vector; dark: boolean };
+let colors: ReturnType<typeof palette>;
 let shown: Block[] = [];
 let frame = 0;
 let seen = true;
@@ -303,13 +303,7 @@ function disconnect() {
 
 const { isDark } = useData();
 function dress() {
-  const style = getComputedStyle(canvas.value!);
-  const color = (name: string) => {
-    const hex = style.getPropertyValue(name).trim().slice(1);
-    const digits = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex;
-    return [0, 2, 4].map((i) => (parseInt(digits.slice(i, i + 2), 16) / 255) ** 2.2) as Vector;
-  };
-  colors = { ink: color("--ink"), paper: color("--paper"), blue: color("--blue"), dark: isDark.value };
+  colors = palette(canvas.value!, isDark.value);
   refresh();
 }
 function build() {

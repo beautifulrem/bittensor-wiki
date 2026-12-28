@@ -1,10 +1,10 @@
-// 首页的子网沙盘。每个子网是一块积木，按激励切开，用 WebGL2 直接画。
+// 全站的积木都由这里画，用的是 WebGL2。首页的沙盘里每个子网是一块积木，按激励切开。
 // 场景可以看成一张高度图：先从正上方画一遍高度，再用它的多级缩小图算遮蔽和软阴影。
 
 export interface Piece {
   uid: number;
   share: number; // 占本子网激励的比例
-  owned: boolean; // 归子网主名下，会被销毁或回收
+  owned: boolean | number; // 归子网主名下，会被销毁或回收。填 0 到 1 的数时，中间值是灰色
   x: number;
   z: number;
   w: number;
@@ -53,6 +53,7 @@ export interface Block {
   x: number;
   z: number;
   height: number;
+  base?: number; // 底面离地多高
   spread: number; // 0 合拢，1 切块散开
   tint: number; // 0 原色，1 选中的蓝
 }
@@ -67,7 +68,7 @@ export interface View {
 }
 export type Vector = [number, number, number];
 
-const SIZE = 0.88; // 积木边长，格子边长为 1
+export const SIZE = 0.88; // 积木边长，格子边长为 1
 const SPREAD = 0.34;
 export const LENS = 2.3; // 焦距，以画面高度为 1，相当于约 25 度的长焦
 const MARGIN = 3;
@@ -78,7 +79,7 @@ precision highp float;
 precision highp sampler2D;
 uniform sampler2D blocks;
 uniform vec2 board;
-uniform float hovered, lifted;
+uniform float hovered, lifted, raise;
 `;
 
 const boxes = `${shared}
@@ -96,17 +97,17 @@ void main() {
   int n = int(info.x);
   vec4 block = texelFetch(blocks, ivec2(n, 0), 0);
   float spread = block.w;
-  float tint = texelFetch(blocks, ivec2(n, 1), 0).x;
+  vec2 more = texelFetch(blocks, ivec2(n, 1), 0).xy;
   float on = info.z == hovered ? lifted : 0.0;
   vec2 size = rect.zw * ${SIZE};
   vec2 gap = min(vec2(0.009 + 0.012 * spread), size * 0.22);
   vec2 middle = (rect.xy + rect.zw * 0.5 - 0.5) * ${SIZE} * (1.0 + ${SPREAD} * spread);
-  vec3 full = vec3(size.x - gap.x, block.z + 0.16 * on, size.y - gap.y);
+  vec3 full = vec3(size.x - gap.x, block.z + raise * on, size.y - gap.y);
   half_ = full * 0.5;
   local = corner * half_;
   normal = face;
-  at = vec3(block.x + middle.x, half_.y, block.y + middle.y) + local;
-  look = vec3(tint, info.y, on);
+  at = vec3(block.x + middle.x, more.y + half_.y, block.y + middle.y) + local;
+  look = vec3(more.x, info.y, on);
   gl_Position = above
     ? vec4(at.xz / board, 1.0 - 2.0 * at.y / ${TALLEST}.0, 1.0)
     : camera * vec4(at, 1.0);
@@ -186,8 +187,8 @@ void main() {
   float bounce = (1.0 - n.y) * 0.5 * open;
 
   vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), look.y); // 白积木略暗，才能和白底分开
-  if (look.y > 0.5 && normal.y > 0.5) {
-    float line = (at.x + at.z) * 16.0;
+  if (look.y > 0.5) {
+    float line = (at.x + at.y + at.z) * 16.0;
     float soft = fwidth(line);
     float stripe = smoothstep(0.5 - soft, 0.5, abs(fract(line) - 0.5) + 0.12);
     base = mix(base, ink, stripe * 0.55 * clamp(1.2 - soft, 0.0, 1.0));
@@ -255,7 +256,7 @@ const cross = (a: Vector, b: Vector): Vector => [
 ];
 
 // 镜头：给出三条轴，画图、投影和拾取共用。
-function aim({ yaw, pitch, distance, x, y, z }: View) {
+export function aim({ yaw, pitch, distance, x, y, z }: View) {
   const back: Vector = [
     Math.sin(yaw) * Math.cos(pitch),
     Math.sin(pitch),
@@ -264,6 +265,17 @@ function aim({ yaw, pitch, distance, x, y, z }: View) {
   const right = unit(cross([0, 1, 0], back));
   const eye: Vector = [x + back[0] * distance, y + back[1] * distance, z + back[2] * distance];
   return { eye, back, right, up: cross(back, right) };
+}
+
+// 从页面的颜色变量取线性颜色。
+export function palette(element: Element, dark: boolean) {
+  const style = getComputedStyle(element);
+  const color = (name: string) => {
+    const hex = style.getPropertyValue(name).trim().slice(1);
+    const digits = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex;
+    return [0, 2, 4].map((i) => (parseInt(digits.slice(i, i + 2), 16) / 255) ** 2.2) as Vector;
+  };
+  return { ink: color("--ink"), paper: color("--paper"), blue: color("--blue"), dark };
 }
 
 export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: number) {
@@ -376,17 +388,19 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
       style: { ink: Vector; paper: Vector; blue: Vector; dark: boolean; lamp: Vector },
       hovered: number,
       lifted: number,
+      raise = 0.16,
+      [across, down] = [canvas.width, canvas.height],
     ) {
       const state = new Float32Array(list.length * 8);
       list.forEach((block, n) => {
         state.set([block.x, block.z, block.height, block.spread], n * 4);
-        state[(list.length + n) * 4] = block.tint;
+        state.set([block.tint, block.base ?? 0], (list.length + n) * 4);
       });
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, list.length, 2, 0, gl.RGBA, gl.FLOAT, state);
 
       const { eye, back, right, up } = aim(view);
-      const wide = canvas.width / canvas.height;
+      const wide = across / down;
       const [near, far] = [view.distance * 0.2, view.distance * 3];
       const lens = (axis: Vector, scale: number) => [...axis.map((n) => n * scale), -dot(axis, eye) * scale];
       const [a, b, c] = [lens(right, (2 * LENS) / wide), lens(up, 2 * LENS), lens(back, 1)];
@@ -404,6 +418,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
         gl.uniform2f(pass.at("board"), board[0], board[1]);
         gl.uniform1f(pass.at("hovered"), hovered);
         gl.uniform1f(pass.at("lifted"), lifted);
+        gl.uniform1f(pass.at("raise"), raise);
         gl.uniform1i(pass.at("above"), Number(name === "relief"));
         gl.uniformMatrix4fv(pass.at("camera"), false, camera);
         if (name === "relief") {
@@ -434,7 +449,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
           gl.activeTexture(gl.TEXTURE1);
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.viewport(0, 0, across, down);
           // 先只写深度，之后光照只算看得见的像素
           gl.uniform1i(pass.at("above"), 0);
           gl.enable(gl.CULL_FACE); // 俯视图左右是镜像的，只在镜头里剔除背面
@@ -459,16 +474,16 @@ export function project(view: View, wide: number, point: Vector) {
   };
 }
 
-// 指针射线碰到的第一块积木和切块；没碰到时只给出它落在地面的位置。
-export function pick(view: View, wide: number, x: number, y: number, blocks: Block[], pieces: Piece[][]) {
+// 从镜头穿过画面上一点的射线，以及它碰到一个长方体的远近。
+export function cast(view: View, wide: number, x: number, y: number) {
   const { eye, back, right, up } = aim(view);
   const [sx, sy] = [((x - 0.5) * wide) / LENS, (0.5 - y) / LENS];
   const ray = eye.map((_, i) => right[i] * sx + up[i] * sy - back[i]) as Vector;
-  const hit = (cx: number, cz: number, w: number, d: number, top: number) => {
+  const hit = (cx: number, cz: number, w: number, d: number, top: number, base = 0) => {
     let [enter, leave] = [0, Infinity];
     for (const [i, low, high] of [
       [0, cx - w / 2, cx + w / 2],
-      [1, 0, top],
+      [1, base, top],
       [2, cz - d / 2, cz + d / 2],
     ]) {
       const [a, b] = [(low - eye[i]) / ray[i], (high - eye[i]) / ray[i]];
@@ -477,6 +492,12 @@ export function pick(view: View, wide: number, x: number, y: number, blocks: Blo
     }
     return enter < leave ? enter : Infinity;
   };
+  return { eye, ray, hit };
+}
+
+// 指针碰到的第一块积木和切块；没碰到时只给出它落在地面的位置。
+export function pick(view: View, wide: number, x: number, y: number, blocks: Block[], pieces: Piece[][]) {
+  const { eye, ray, hit } = cast(view, wide, x, y);
   let near = -eye[1] / ray[1];
   const found: { block?: number; piece?: number } = {};
   blocks.forEach(({ x: cx, z: cz, height, spread }, n) => {
