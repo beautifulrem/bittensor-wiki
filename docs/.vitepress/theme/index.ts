@@ -1,8 +1,9 @@
-import { h } from "vue";
+import { h, watch } from "vue";
 import { useData, type Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import { sections } from "../sections";
+import { remember } from "./opened";
 import "../../assets/wiki.css";
 import "../../assets/diagrams.css";
 import "../../assets/labs.css";
@@ -15,8 +16,9 @@ function fill(el: HTMLInputElement) {
 
 export default {
   extends: DefaultTheme,
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
     app.directive("fill", { mounted: fill, updated: fill });
+    if (!import.meta.env.SSR) watch(() => router.route.path, remember, { immediate: true });
   },
   Layout() {
     const { page } = useData();
