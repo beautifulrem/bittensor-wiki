@@ -22,6 +22,7 @@
   --vp-c-brand-soft: color-mix(in srgb, var(--blue) 16%, transparent);
   --vp-c-text-1: var(--ink);
   --vp-c-text-2: var(--muted);
+  --vp-c-text-3: var(--muted);
   --vp-c-divider: var(--line);
   --vp-c-gutter: var(--line);
   --vp-c-default-soft: var(--wash);
@@ -167,9 +168,11 @@
 @supports (animation-timeline: scroll()) {
   .VPNavBar.has-sidebar::after {
     content: "";
+    z-index: 1;
     position: absolute;
     inset: auto 0 0;
-  background: var(--blue);
+    height: 3px;
+    background: var(--blue);
     mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / 36) 100%;
     animation: read linear both;
     animation-timeline: scroll(root);
@@ -178,6 +181,13 @@
   @keyframes read {
     from { clip-path: inset(0 100% 0 0); }
     to { clip-path: inset(0); }
+  }
+
+  /* 减少动态效果时动画会直接停在终点，满格的进度是错的，不如不显示。 */
+  @media (prefers-reduced-motion: reduce) {
+    .VPNavBar.has-sidebar::after {
+      display: none;
+    }
   }
 }
 
@@ -260,7 +270,7 @@
   margin: 20px 0 26px;
 }
 
-/* 铭牌：版本、核对日期和相关条目 */
+/* 资料栏：版本、核对日期和相关条目 */
 .article-meta {
   margin-block: 24px 34px;
   padding: 12px 18px;
@@ -529,6 +539,12 @@ input[type="range"]:focus-visible {
 }
 
 input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* 两种滑块不能写进同一条规则，浏览器遇到不认识的选择器会整条丢弃。 */
+input[type="range"]:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }

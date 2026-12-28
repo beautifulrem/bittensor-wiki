@@ -100,7 +100,7 @@ onUnmounted(() => observer?.disconnect());
   color: var(--ink);
   text-decoration: none;
   text-wrap: balance;
-  opacity: 0.42;
+  opacity: 0.64;
   transition: opacity 0.2s ease;
 }
 .vp-doc .tape a.active {
