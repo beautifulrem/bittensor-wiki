@@ -87,8 +87,10 @@ function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
   const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
   const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
-  const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
-  held = { x: event.clientX, y: event.clientY, value };
+  const wanted = held.value + along / (dx * dx + dy * dy);
+  const value = clamp(wanted, handle.min, handle.max);
+  const over = wanted - value; // 拖过头的一段先记着，拉回来时把手才对得上手
+  held = { x: event.clientX - over * dx, y: event.clientY - over * dy, value };
   set(handle, value);
 }
 function key(event: KeyboardEvent, handle: Handle) {
