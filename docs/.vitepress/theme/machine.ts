@@ -6,6 +6,8 @@ export interface Flow {
   incentive: number[];
 }
 
+const GAP = 0.034; // 色块间距占图高的比例
+
 function stack(sizes: number[], height: number, gap: number) {
   const usable = height - gap * (sizes.length - 1);
   let y = 0;
@@ -22,7 +24,7 @@ function ribbon(x0: number, y0: number, h0: number, x1: number, y1: number, h1: 
 }
 
 export function layout(flow: Flow, width: number, height: number, bar: number) {
-  const gap = height * 0.034;
+  const gap = height * GAP;
   const gate = width * 0.6;
   const miners = flow.incentive.length;
   const left = stack(flow.stake, height, gap);
@@ -79,6 +81,9 @@ export function layout(flow: Flow, width: number, height: number, bar: number) {
     paid: paid.filter(({ i, j }) => seen(flow.passed[j][i])),
   };
 }
+
+// 指针在图高的 y 处时，最下面那位验证者的质押是多少，色块上沿才正好对准指针。
+export const stakeAt = (y: number, count: number) => (1 - y) / (1 - GAP * (count - 1));
 
 // 标签对准色块中点，挤在一起时彼此让开，且不超出图的高度。
 export function spread(boxes: { y: number; h: number }[], height: number, step: number) {

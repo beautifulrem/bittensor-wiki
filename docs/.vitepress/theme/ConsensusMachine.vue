@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
-import { layout, spread } from "./machine";
+import { layout, spread, stakeAt } from "./machine";
 import { dragWithin, useSpring } from "./motion";
 import { consensus } from "./yuma";
 
@@ -86,7 +86,7 @@ onUnmounted(() => {
 });
 
 const stakeDrag = dragWithin((_, y) => {
-  percent.value = Math.round(Math.min(70, Math.max(5, (1 - y) * 100)));
+  percent.value = Math.round(Math.min(70, Math.max(5, stakeAt(y, N) * 100)));
 });
 
 // 结算时，代币按奖励占比从闸口滚到各矿工名下。连按会叠加，不必等上一批走完。
