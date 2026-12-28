@@ -42,3 +42,25 @@ test("文章导语先于资料栏，保留换行、内部链接和普通引文",
   assert.doesNotMatch(md.render("# 标题\n\n> 普通引文\n\n正文"), /article-meta|article-lead/);
   assert.doesNotMatch(md.render("# 标题\n\n> **核对**：v602\n\n## 标签"), /article-lead/);
 });
+
+test("数量不当代码排，长标识符在词界断开，日期不折行", async () => {
+  const md = await createMarkdownRenderer("docs", config.markdown);
+  const html = md.render("`1 × 13.17% = 0.1317` `v602` `NetworkRegistrationAllowed` 2026-12-26");
+  assert.ok(html.includes('<span class="amount">1 × 13.17% = 0.1317</span>'));
+  assert.ok(html.includes('<code class="tight">v602</code>'));
+  assert.ok(html.includes("<code>Network<wbr>Registration<wbr>Allowed</code>"));
+  assert.ok(html.includes('<span class="tight">2026-12-26</span>'));
+});
+
+test("宽表在手机上按内容堆叠或滚动", async () => {
+  const md = await createMarkdownRenderer("docs", config.markdown);
+  const long = "先乘质押再记份额再按列归一";
+  const wordy = md.render(`|名|甲|乙|丙|\n|---|---|---|---|\n|一|${long}|${long}|1|`);
+  assert.ok(wordy.includes('<div class="table stack">'));
+  assert.ok(wordy.includes(`<td data-label="甲">${long}</td>`));
+  const numbers = md.render(
+    `|名${"|未成熟比例".repeat(5)}|\n|---${"|---".repeat(5)}|\n|一${"|0.08".repeat(5)}|`,
+  );
+  assert.ok(numbers.includes('<div class="table wide">'));
+  assert.ok(numbers.includes('<td class="tight">0.08</td>'));
+});

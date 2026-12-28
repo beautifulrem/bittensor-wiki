@@ -1,5 +1,6 @@
 import { defineConfig } from "vitepress";
 import footnote from "markdown-it-footnote";
+import { prose } from "./prose.ts";
 import { sections } from "./sections.ts";
 
 function directory(path: string) {
@@ -13,6 +14,7 @@ export default defineConfig({
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
   markdown: {
+    codeCopyButtonTitle: "复制",
     anchor: {
       slugify: (title) =>
         title
@@ -23,6 +25,7 @@ export default defineConfig({
     },
     config(md) {
       md.use(footnote);
+      prose(md);
       // 仅处理文章标题后的资料栏。保留原 Markdown 的引用和链接解析。
       md.core.ruler.before("inline", "wiki-intro", ({ tokens }) => {
         const start =

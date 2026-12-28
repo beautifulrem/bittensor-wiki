@@ -354,76 +354,227 @@
   }
 }
 
-.vp-doc table {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  overflow: auto;
-  border-top: 2px solid var(--ink);
+/* 行内代码和算式 */
+.vp-doc .tight {
+  white-space: nowrap;
+}
+
+.vp-doc .amount {
   font-variant-numeric: tabular-nums;
-  overscroll-behavior-x: contain;
+}
+
+.vp-doc :not(pre) > code {
+  padding: 2px 5px;
+  border-radius: 0;
+  background: var(--ground);
+  line-height: 1;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.vp-doc :is(td, th) code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.vp-doc div[class*="language-"] {
+  margin: 16px 0;
+  border-radius: 0;
+  background: var(--ground);
+}
+
+.vp-doc [class*="language-"] pre {
+  padding: 14px 0;
+}
+
+.vp-doc [class*="language-"] code {
+  padding: 0 18px;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.vp-doc [class*="language-"] > button.copy {
+  top: 6px;
+  right: 6px;
+  border-radius: 0;
+}
+
+.vp-doc .language-text code {
+  color: var(--ink);
+}
+
+.vp-doc .language-text b {
+  color: var(--blue);
+  font-weight: 650;
+}
+
+.vp-doc [class*="language-"] > .lang,
+.vp-doc .language-text > button.copy {
+  display: none;
+}
+
+/* 表格 */
+.vp-doc .table {
+  margin: 20px 0;
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .vp-doc table tr:nth-child(n) {
-  border: none;
+  border: 0;
   background: none;
 }
 
 .vp-doc table :is(th, td) {
+  padding: 9px 18px 8px 0;
   border: 0;
-  padding: 11px 16px 11px 0;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  vertical-align: baseline;
+  overflow-wrap: break-word;
+}
+
+.vp-doc table :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .vp-doc table th {
-  text-align: left;
-  font-size: 14px;
-  font-weight: 650;
+  position: sticky;
+  top: var(--stuck, 0);
+  z-index: 1;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
   color: var(--ink);
-  background: none;
+  font-weight: 650;
   text-wrap: balance;
 }
 
-.vp-doc table tbody td {
-  border-top: 1px solid var(--line);
-}
-
-.vp-doc :is(td, th, .footnotes, figcaption) {
-  overflow-wrap: anywhere;
-  line-height: 1.7;
+.vp-doc table tbody > tr > * {
+  border-bottom: 1px solid var(--line);
 }
 
 @media (hover: hover) {
   .vp-doc table tbody tr:nth-child(n):hover {
-    background: var(--wash);
+    background: var(--ground);
   }
 }
 
-@media (min-width: 721px) {
-  .VPDoc .vp-doc table:not(:has(th:nth-child(4))) {
-    display: table;
-    border-collapse: separate;
-    border-spacing: 0;
-    width: 100%;
+/* 表头停在顶栏下面，窄屏的顶栏多一行目录条。 */
+.VPDoc {
+  --stuck: 48px;
+}
+
+@media (min-width: 960px) {
+  .VPDoc {
+    --stuck: calc(var(--vp-nav-height) + 48px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .VPDoc {
+    --stuck: var(--vp-nav-height);
   }
 }
 
 @media (max-width: 720px) {
-  .VPDoc .vp-doc table :is(td, th) {
-    padding: 10px 12px 10px 0;
-    min-width: 6em;
+  .vp-doc table :is(th, td) {
+    padding-right: 12px;
   }
 
-  .VPDoc .vp-doc table:has(th:nth-child(3)) tr > :not(:first-child) {
-    min-width: 10em;
+  /* 算式和命令折行时后面几行缩进。 */
+  .vp-doc :is(.language-text, .language-bash) code {
+    padding-inline: 16px;
+    white-space: normal;
   }
 
-  .VPDoc .vp-doc table:has(th:nth-child(4)) tr > :first-child {
+  .vp-doc :is(.language-text, .language-bash) .line {
+    display: block;
+    padding-left: 1.5em;
+    text-indent: -1.5em;
+    white-space: pre-wrap;
+  }
+
+  /* 文字多的宽表一行变一组，列名写在左边。 */
+  .vp-doc .stack :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .vp-doc .stack thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .vp-doc .stack table {
+    border-top: 2px solid var(--ink);
+  }
+
+  .vp-doc .stack tr {
+    padding-block: 9px;
+  }
+
+  .vp-doc .stack tr + tr {
+    border-top: 1px solid var(--line) !important;
+  }
+
+  .vp-doc .stack tbody td:nth-child(n) {
+    display: flow-root;
+    padding: 2px 0 2px 7em;
+    border: 0;
+    text-align: left !important;
+    white-space: normal;
+  }
+
+  .vp-doc .stack tbody td:first-child {
+    padding-left: 0;
+    font-weight: 650;
+  }
+
+  .vp-doc .stack td::before {
+    content: attr(data-label);
+    float: left;
+    width: 6.4em;
+    margin-left: -7em;
+    color: var(--muted);
+  }
+
+  .vp-doc .stack td:first-child::before {
+    content: none;
+  }
+
+  /* 数字多的宽表横向滚动，首列固定，右边还有内容时露出一道黑边。 */
+  .vp-doc .wide {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background:
+      linear-gradient(var(--paper) 0 0) right / 12px 100% no-repeat local,
+      linear-gradient(var(--ink) 0 0) right / 3px 100% no-repeat scroll;
+  }
+
+  .vp-doc .wide tr > :not(:last-child) {
+    padding-right: 9px;
+  }
+
+  .vp-doc .wide tr > :first-child {
     position: sticky;
     left: 0;
+    z-index: 2;
     background: var(--paper);
-    max-width: 9em;
-    white-space: normal;
     box-shadow: 1px 0 var(--line);
+  }
+
+  .vp-doc .wide th {
+    top: auto;
+    background: none;
   }
 }
 
@@ -450,6 +601,7 @@
 .vp-doc :is(figcaption, .footnotes) {
   color: var(--muted);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .vp-doc .footnotes {
