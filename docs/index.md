@@ -24,15 +24,65 @@ const directory = computed(() => {
 
 每条路线最后都有一个可以独立回答的问题。初读时先跟着案例算，再回到机制页查依据。
 
-| 学习目标 | 建议顺序 | 读完试着解释 |
-|---|---|---|
-| 零基础 | [概览](start/overview.md) → [角色](start/roles.md) → [一枚 TAO](start/one-tao.md) → [一个 tempo](start/one-tempo.md) | 谁在链下测量服务质量，链上怎样分两本账结算奖励？ |
-| 完整经济系统 | [发行与减半](mechanisms/issuance.md) → [子网份额](mechanisms/subnet-share.md) → [兑换池](mechanisms/alpha-pool.md) → [内部拆分](mechanisms/emission-split.md) → [份额池与退出](mechanisms/staking.md) | 为什么账面市值很高或 alpha 数量变多，实际能换回的 TAO 却可能变少？ |
-| 矿工 | [角色排障](start/roles.md#矿工) → [注册与淘汰](mechanisms/uid-registration.md) → [两场比赛](start/one-tempo.md#矿工甲的两份成绩单) → [押金](mechanisms/collateral.md) → [补贴与需求](analysis/subsidy-vs-demand.md) | 评分表里的奖励扣掉押金和滑点后，够不够覆盖当期硬件电费？ |
-| 验证者 | [评测难点](analysis/verification.md) → [Yuma 试算](mechanisms/yuma.md#试算一轮) → [Yuma 2](mechanisms/yuma-2.md) / [Yuma 3](mechanisms/yuma-3.md) → [提交揭示](mechanisms/commit-reveal.md) | 为什么按时测了也可能没计入这一轮，质押迁移后两版分红为何分叉？ |
-| 子网创建者 | [生命周期](mechanisms/subnet-lifecycle.md) → [信用流量](mechanisms/credited-flow.md) → [预算拆分](mechanisms/emission-split.md) → [经营收支试算](analysis/new-subnet-economics.md) → [护城河](analysis/moat-and-exit.md) | 冷启动前几周无排放、跌破第 48 名或减半时，需要准备多少运营资金与外部订单？ |
-| 协议源码研究 | [证据等级](reference/sources.md) → [参数速查](mechanisms/parameters.md) → [区块对账](reference/block-audit.md) → [文档与源码差异](reference/docs-vs-code.md) | 哪些数只是代码默认值，怎样用归档区块独立复算主网实发金额？ |
-| 历史与事件研究 | [排放沿革](history/emission-rules.md) → [根网投票](history/root-voting.md) / [TaoFlow](history/taoflow.md) → [事件总表](events/index.md) → [版本表](history/runtime-releases.md) | 代码标签日、运行时升级块与开关生效块为什么必须分开核查？ |
+<div class="routes">
+<details name="paths" open><summary>零基础</summary>
+
+[概览](start/overview.md) → [角色](start/roles.md) → [一枚 TAO](start/one-tao.md) → [一个 tempo](start/one-tempo.md)
+
+谁在链下测量服务质量，链上怎样分两本账结算奖励？
+
+</details>
+
+<details name="paths"><summary>完整经济系统</summary>
+
+[发行与减半](mechanisms/issuance.md) → [子网份额](mechanisms/subnet-share.md) → [兑换池](mechanisms/alpha-pool.md) → [内部拆分](mechanisms/emission-split.md) → [份额池与退出](mechanisms/staking.md)
+
+为什么账面市值很高或 alpha 数量变多，实际能换回的 TAO 却可能变少？
+
+</details>
+
+<details name="paths"><summary>矿工</summary>
+
+[角色排障](start/roles.md#矿工) → [注册与淘汰](mechanisms/uid-registration.md) → [两场比赛](start/one-tempo.md#矿工甲的两份成绩单) → [押金](mechanisms/collateral.md) → [补贴与需求](analysis/subsidy-vs-demand.md)
+
+评分表里的奖励扣掉押金和滑点后，够不够覆盖当期硬件电费？
+
+</details>
+
+<details name="paths"><summary>验证者</summary>
+
+[评测难点](analysis/verification.md) → [Yuma 试算](mechanisms/yuma.md#试算一轮) → [Yuma 2](mechanisms/yuma-2.md) / [Yuma 3](mechanisms/yuma-3.md) → [提交揭示](mechanisms/commit-reveal.md)
+
+为什么按时测了也可能没计入这一轮，质押迁移后两版分红为何分叉？
+
+</details>
+
+<details name="paths"><summary>子网创建者</summary>
+
+[生命周期](mechanisms/subnet-lifecycle.md) → [信用流量](mechanisms/credited-flow.md) → [预算拆分](mechanisms/emission-split.md) → [经营收支试算](analysis/new-subnet-economics.md) → [护城河](analysis/moat-and-exit.md)
+
+冷启动前几周无排放、跌破第 48 名或减半时，需要准备多少运营资金与外部订单？
+
+</details>
+
+<details name="paths"><summary>协议源码研究</summary>
+
+[证据等级](reference/sources.md) → [参数速查](mechanisms/parameters.md) → [区块对账](reference/block-audit.md) → [文档与源码差异](reference/docs-vs-code.md)
+
+哪些数只是代码默认值，怎样用归档区块独立复算主网实发金额？
+
+</details>
+
+<details name="paths"><summary>历史与事件研究</summary>
+
+[排放沿革](history/emission-rules.md) → [根网投票](history/root-voting.md) / [TaoFlow](history/taoflow.md) → [事件总表](events/index.md) → [版本表](history/runtime-releases.md)
+
+代码标签日、运行时升级块与开关生效块为什么必须分开核查？
+
+</details>
+
+
+</div>
 
 ## 先算一遍，再查答案
 

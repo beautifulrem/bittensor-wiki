@@ -219,17 +219,22 @@
 
 .spotlight {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
   align-items: center;
   gap: 6%;
   margin-block: 52px;
-  border-block: 1px solid var(--line);
-  padding: 48px 1vw;
+  border-radius: 20px;
+  padding: clamp(28px, 4vw, 60px);
+  background: #111624;
+  color: white;
 }
 
-.number, .generations b, .VPHome .vp-doc .spotlight a:hover,
-.VPHome .vp-doc .spotlight > div:first-child a {
+.number {
   color: var(--blue);
+}
+
+.spotlight .number, .comparison {
+  color: #89aaff;
 }
 
 .vp-doc .spotlight h2 {
@@ -238,20 +243,62 @@
   margin: 18px 0 12px;
   padding: 0;
   line-height: 1.35;
+  text-wrap: balance;
 }
 
 .spotlight p {
-  color: var(--muted);
+  color: #d0d6e7;
+  max-width: 30em;
 }
 
-.generations a {
+.spotlight .assumptions {
+  font-size: 13px;
+  max-width: none;
+  text-wrap: pretty;
+  color: #aebad4;
+  margin-bottom: 26px;
+}
+
+.spotlight a + a {
+  margin-left: 24px;
+}
+
+.VPHome .vp-doc .spotlight a:hover {
+  text-decoration: underline;
+}
+
+.readings {
   display: flex;
-  gap: 25px;
-  padding: 15px 0;
+  justify-content: space-between;
+  font: 13px/1.5 var(--vp-font-family-mono);
 }
 
-.generations a + a {
-  border-top: 1px solid var(--line);
+.comparison output {
+  display: block;
+  font-size: clamp(22px, 2.3vw, 32px);
+}
+
+.VPHome .vp-doc .readings a:last-child, .comparison g:last-child {
+  color: #73e4d7;
+}
+
+.comparison svg {
+  width: 100%;
+  margin: 12px 0;
+}
+
+.comparison label {
+  color: white;
+  font-size: 14px;
+}
+
+.comparison input {
+  width: 100%;
+  display: block;
+  height: 32px;
+  cursor: pointer;
+  appearance: auto;
+  accent-color: #94b1ff;
 }
 
 @media (max-width: 959px) {
@@ -338,8 +385,8 @@
   }
 
   .spotlight {
-    gap: 16px;
-    padding: 32px 0;
+    gap: 32px;
+    padding: 24px 20px;
     margin-block: 30px;
   }
 }
@@ -364,6 +411,44 @@
 
 .VPHome .vp-doc table td {
   padding-block: 16px;
+}
+
+.routes details {
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+
+.routes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 16px 0;
+}
+
+.routes summary::-webkit-details-marker {
+  display: none;
+}
+
+.routes summary::after {
+  content: "+";
+  font: 24px var(--vp-font-family-mono);
+}
+
+.routes details[open] summary, .routes summary:hover {
+  color: var(--blue);
+}
+
+.routes details[open] summary::after {
+  content: "−";
+}
+
+.routes details p {
+  margin: 0 0 16px;
+  color: var(--muted);
 }
 
 .directory-search {
