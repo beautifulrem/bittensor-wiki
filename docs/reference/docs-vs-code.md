@@ -27,13 +27,6 @@
 | 篮子交易指南 | 单一持仓 1/16，滑点 2% | 主网约 12%，5% |
 | Root Reborn 指南 | 篮子交易命令只在测试网可用 | 主网 2026-09-21 起可用 |
 
-<figure class="diagram tracks">
-  <strong>文档里的默认值和主网读数</strong>
-  <div><i data-art="lens" aria-hidden="true"></i><b>价格门槛</b><span>默认第 32 名</span><span>主网第 48 名</span></div>
-  <div><i data-art="layers" aria-hidden="true"></i><b>机制数上限</b><span>默认 2 条</span><span>主网 8 条</span></div>
-  <figcaption>2026-12-24 核对。文档即使写对了代码默认值，也可能与部署后的配置不同。</figcaption>
-</figure>
-
 ## 存储项里的陷阱
 
 - `BlockEmission` 仍是 1 TAO，没有参与计算。

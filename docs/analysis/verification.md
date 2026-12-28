@@ -21,16 +21,6 @@
 
 表里没有给任务排难度。例如压缩结果可以逐字节比较，但如果没有原始文件，公开评分程序也不足以重做这一次比赛。
 
-<figure class="diagram objects sequence">
-  <strong>怎样复核一次评分</strong>
-  <div>
-    <span><i data-art="files" aria-hidden="true"></i><b>取得原始输入</b>固定题目与版本</span>
-    <span><i data-art="chip" aria-hidden="true"></i><b>独立重算</b>运行评测程序</span>
-    <span><i data-art="check" aria-hidden="true"></i><b>对照分数</b>检查允许误差</span>
-  </div>
-  <figcaption>适用于能重算的任务。两人转发同一份结果，仍只有一次评测。</figcaption>
-</figure>
-
 ### 题单相同，判定还可能不同
 
 Affine 的重放指南记录了一次项目方自测。去掉单独检查退步的锚题后，第 219 轮有 2,000 道计分题，顺序和权重全部对上。锚题不进入增益和 z 值，却能否决一次晋级。该版重放工具没有执行这项否决。只拿到同一批题，不能断定谁应该获胜。[^affine]
@@ -42,6 +32,14 @@ Affine 的重放指南记录了一次项目方自测。去掉单独检查退步�
 | 差值 | 平均增加 0.02 | 该更新在这批样本上有帮助 |
 | 波动 | 样本标准差 0.01，标准误约 0.00577 | 三条记录之间的差异 |
 | 计分 | `max(0, 0.02 − 2 × 0.01 / √3) ≈ 0.00845` | 按当时公式能得到的中间分数 |
+
+<figure class="diagram uncertainty">
+  <strong>平均改善 0.02，扣掉不确定性还剩多少？</strong>
+  <div class="time-edge"><span>0</span><span>0.01</span><span>0.02</span><span>0.03</span></div>
+  <div class="range" aria-hidden="true"><i></i></div>
+  <div class="time-edge"><b>下界约 0.00845</b><b>均值 0.02</b></div>
+  <figcaption>三个点是三条样本的损失差。蓝条是保留下来的改善，斜纹是从均值里扣掉的两倍标准误。这里只画第 58 轮的算法。</figcaption>
+</figure>
 
 如果只有三条损失差，复算到这里就用完了证据。要验证原始损失，须取得同一基础模型、提交文件、评测文本和运行设置。要核对发放，还要看跨轮汇总与链上提交。第 59 轮开始，项目的计分路径又变了。
 

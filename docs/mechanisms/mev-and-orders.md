@@ -67,16 +67,6 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 4. 签名并广播**外层载体** `MevShield::submit_encrypted(ciphertext)`（使用 `nonce = n`，且运行时 `CheckMortality` 强制要求载体必须是寿命不超过 8 个区块的有期交易）。`v602` 的 `ShieldCarrierLocator` 还允许将 `submit_encrypted` 包在单层 `Proxy::proxy` 内，使开启 `RealPaysFee` 的真实账户同时支付载体手续费。
 5. 交易池扩展 `CheckShieldedTxValidity` 只验证密文格式可解析，不检查密钥哈希。轮到对应密钥的出块者构块时，先打包并执行外层载体（仅发出 `EncryptedSubmitted { id, who }` 事件）；当且仅当载体执行成功且 `carrier_dispatched_in` 为真时，构块者才在本地用对应的 ML-KEM-768 解封装私钥调用 `try_unshield_tx` 解密，并在**同一区块**内紧随其后执行内层交易。
 
-<figure class="diagram objects sequence">
-  <strong>MEV Shield 加密与同块解密流程</strong>
-  <div>
-    <span><i data-art="lock" aria-hidden="true"></i><b>读取 NextKey 加密</b>签内层 n+1 与载体 n</span>
-    <span><i data-art="clock" aria-hidden="true"></i><b>密文入交易池</b>检验格式与 8 块寿命上限</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>目标出块者解封</b>载体成功后同块执行内层</span>
-  </div>
-  <figcaption>密文在交易池阶段不可读；若外层代理过滤拒绝载体，内层明文不会被揭示。</figcaption>
-</figure>
-
 ### 跨密钥轮换、安全模式与测试网行为
 
 - **跨过密钥轮换**：若硬件钱包确认耗时过长导致交易错过 `NextKeyExpiresAt`，出块者因本地解封装私钥不匹配而不会收录该载体，交易在最多 8 个区块寿命到期后从交易池自动淘汰，不扣手续费；客户端 SDK 也会在二次确认后再读取 `NextKey` 并在广播前复核过期块号。[^shield-edge]
@@ -127,6 +117,13 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 | 成交 30 | 0 | 100 | 已成交 30，剩 70 |
 | 再成交 50 | 30 | 70 | 已成交 80，剩 20 |
 | 明确成交 20 | 80 | 20 | `Fulfilled`，订单完成 |
+
+<figure class="diagram">
+  <strong>前两笔成交后，订单只剩最后一段</strong>
+  <div class="time-edge"><span>0 TAO</span><span>累计输入</span><span>100 TAO</span></div>
+  <div class="grouping"><b style="flex:3">第一笔 30</b><b style="flex:5">第二笔 50</b><span style="flex:2">余 20</span></div>
+  <figcaption>左边两段已经用掉 80%。最后一笔填 21 会多用 1 TAO，省略数量又会按原单的 100 TAO 请求。要恰好完成，需明确填 20。</figcaption>
+</figure>
 
 第三笔若填 21，超过余量。若填 0，也不满足正数条件。若省去部分数量，含义是一次执行原始订单的全部金额，已有部分成交的订单不能这样收尾。这三种请求都会触发 `IncorrectPartialFillAmount`。第二笔即使成交价更好，买到了更多 alpha，也不会增加剩余的 20 TAO。
 

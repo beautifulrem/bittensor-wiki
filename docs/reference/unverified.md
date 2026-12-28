@@ -18,13 +18,6 @@
 | 2023 年 6 月矿工与验证者串通 | 社群截图讨论重复考题和矿工共享回答，链上能证实排放下降 | 查同期调查或可复核的评测与投票记录 | [评分争议](../events/2023-06-miner-collusion.md#争议来自哪里) |
 | Yuma 1 对应哪套已部署公式、何时切换 | 旧指南有 V1 名称。早期论文、代码和第三方模拟器没有给出一致的部署映射 | 查同时标明版本名称、代码提交和生效区块的同期记录 | [早期共识](../history/yuma-1.md) |
 
-<figure class="diagram tracks">
-  <strong>同一条线索中，证据能说明什么</strong>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>SN49 转移</b><span>链上可查金额</span><span>动机仍未知</span></div>
-  <div><i data-art="layers" aria-hidden="true"></i><b>出块名单</b><span>链上可查公钥</span><span>运营方待核实</span></div>
-  <figcaption>区块记录能确认操作或数量。推断谁在控制账户、为何操作，还需要独立证据。</figcaption>
-</figure>
-
 ## 待公布的日期
 
 [抵押 alpha 借 TAO](../mechanisms/lending.md#做多)的开放日期未查到。2026-12-26 复查时主网和测试网的 `IsLongingEnabled` 都关着。主网已开放的是杠杆做多。

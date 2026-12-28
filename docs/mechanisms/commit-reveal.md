@@ -35,16 +35,6 @@
 2. **本地时间锁加密并提交**。客户端把明文载荷序列化，用 Quicknet 公钥与目标 `reveal_round` 做 BLS12-381 IBE 时间锁加密（对称流密码为 `AES-GCM`），调用 `commit_timelocked_weights`（或机制变体 `commit_timelocked_mechanism_weights`）上链。`v602` 检查 `commit_reveal_version == CommitRevealWeightsVersion`（主网为 4）、速率限制、Yuma 子网单笔密文上限 `5,000` 字节（`MAX_CRV3_COMMIT_SIZE_BYTES = 32,768` 字节供 Null 子网按机制数平分）以及单 hotkey 同轮次队列上限（默认 10 笔），通过后将 `(who, cur_block, commit, reveal_round)` 写入 `TimelockedWeightCommits(netuid_index, cur_epoch)`，并发出 `TimelockedWeightsCommitted` 事件。[^commit-entry]
 3. **逐块步进自动解密**。每个区块的 `block_step` 调用 `reveal_crv3_commits_for`，跳过因 `MaxEpochsPerBlock` 上限被延期的子网，对其余子网遍历所有机制执行 `reveal_crv3_commits_for_subnet`。链取出 `reveal_epoch = cur_epoch - reveal_period` 批次的全部密文，逐条查询 `pallet_drand::Pulses(round_number)`；签名已到时校验证书头长度（`v.len() == 32` 且 `w.len() == 32`），执行 `tld::<TinyBLS381, AESGCMStreamCipherProvider>(commit, sig)` 解密，再解码载荷并调用 `do_set_mechanism_weights` 写入权重，成功则发出 `TimelockedWeightsRevealed`。[^reveal-flow]
 
-<figure class="diagram objects sequence">
-  <strong>第 4 版时间锁提交揭示</strong>
-  <div>
-    <span><i data-art="lock" aria-hidden="true"></i><b>提交密文</b>附带 hotkey 与目标 Drand 轮次</span>
-    <span><i data-art="clock" aria-hidden="true"></i><b>等待双时钟</b>到达揭示轮次且脉冲上链</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>链上自动揭示</b>核对身份与权重规则后写入</span>
-  </div>
-  <figcaption>提交后控制权移交链上，提交者不能再根据他人揭示结果选择性弃权。</figcaption>
-</figure>
-
 ## CRv3 与 CRv4 的关键差异：密文抄袭漏洞与身份绑定
 
 CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `LegacyWeightsTlockPayload` 只包含三个字段：`uids`、`values`、`version_key`，没有绑定提交者身份。[^payload-diff]
@@ -80,6 +70,14 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 - 若在第 40 轮第 1 块提交，距离第 42 轮开始还有约 720 块（8,640 秒，约 2,880 个 Drand 轮次）；
 - 若在第 40 轮第 350 块提交，距离第 42 轮开始只剩约 370 块（4,440 秒，约 1,480 个 Drand 轮次）。
+
+<figure class="diagram">
+  <strong>同一批揭示，早交和晚交要等多久？</strong>
+  <div class="time-edge"><span>第 40 轮</span><span>第 41 轮</span><span>42 轮开始</span></div>
+  <div class="time-band"><b>第 1 块交 · 约等 720 块</b></div>
+  <div class="time-band"><span style="flex:350"></span><b style="flex:370">晚交 · 约 370 块</b></div>
+  <figcaption>蓝条从提交开始，到第 42 轮入口结束。第 350 块才交也在第 40 批。窗口打开后若目标脉冲还没上链，两笔都可能继续等。</figcaption>
+</figure>
 
 `RevealPeriodEpochs`（范围 1 至 100，默认 1）是轮次号之差，并非固定秒数。第 40 轮提交后，不同子网轮次下链的处理行为如下表：[^window]
 

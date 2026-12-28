@@ -100,13 +100,6 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 注：若期间完全没有其他人的交易改变池储备，同一人先买再全卖只能把自己的入场冲击原路退回，损耗仅剩双程兑换费；但现实中一买一卖相隔数周，入场抬高的现价往往被套利或矿工卖盘填平，退出时还要再吃一次单向卖出冲击，上表第 4 列即按“退出时池子仍处于 `1,000 TAO ∶ 10,000 alpha`”计算两腿各自相对 `0.10` 基准价的冲击之和。大额资金进出浅池必须拆单或使用 [批量限价单](mev-and-orders.md)。
 
-<figure class="diagram tracks">
-  <strong>同一笔质押的两种估值</strong>
-  <div><i data-art="files" aria-hidden="true"></i><b>账面估值</b><span>数量 × 现价</span><span>未计滑点</span></div>
-  <div><i data-art="pool" aria-hidden="true"></i><b>撤出报价</b><span>模拟兑换</span><span>含滑点和费用</span></div>
-  <figcaption>卖出金额相同，池子越浅，成交均价通常越偏离交易前的现价。</figcaption>
-</figure>
-
 ### 跨两个兑换池时看哪个价格
 
 从甲网把质押转到乙网时，先卖甲网的 alpha，再用所得 TAO 买乙网的 alpha。两边都是动态池时，限价表示每交出 1 枚甲网 alpha 至少想换回多少乙网 alpha。两次兑换只在来源端收一次兑换费。[^move]
@@ -119,6 +112,15 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 | 在乙池买入 | 12,000 × (1,000/11) / (1,000 + 1,000/11) | 1,000 枚乙网 alpha |
 
 申请移动 1,200 枚时，不允许部分成交会整笔失败；允许时把输入截到上限。实际结果还受费用和池子权重影响，多步兑换也可能产生偏差。[^limit]
+
+<figure class="diagram">
+  <strong>想转 1,200 枚，上限只有 1,000 枚</strong>
+  <b>不接受部分成交</b>
+  <div class="time-band"><span>1,200 枚全部留在甲网</span></div>
+  <b>接受部分成交</b>
+  <div class="time-band"><b style="flex:5">送入兑换的 1,000 枚</b><span>200</span></div>
+  <figcaption>两条都按甲网 alpha 计。下行右边的 200 枚没有卖出。左边的输入先换成约 90.91 TAO，再换成乙网的 1,000 枚 alpha，恰好同数。</figcaption>
+</figure>
 
 ### 为什么撤出成功，目标子网却没多出质押
 
@@ -149,6 +151,8 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 链上同时提供 `pallet-limit-orders`，支持离线签名或链上 `authorize_order` 授权的限价买单、止盈单、止损单，以及 `v448` 基于单次消费产出记录（`LinkedOutputs`）的多腿联动与止盈/止损互斥，由链下中继单笔或批量净额撮合。中继停机时订单不会自动成交。三级密钥轮换、三明治算例、联动状态转换与批量净额对冲细节见 [MEV 防护与链上限价单](mev-and-orders.md)。
 
 ## 父子 hotkey
+
+[切换老陈的委托比例](../start/roles.md#父子委托childkey怎样借权重怎样分账)，可以看到两人各自离许可门槛有多远，以及 110 枚分红怎样沿权重来源分回去。
 
 验证者可以把某个子网上的质押权重按比例借给最多 5 个 childkey，alpha 不移动。常见用途有两个：每个子网用不同的热钥匙，一把泄露只影响一个子网；把权重借给实际运行验证者的人。
 

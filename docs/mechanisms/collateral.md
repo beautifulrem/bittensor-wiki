@@ -23,16 +23,6 @@
 
 例如 T = 1 TAO、p = 75%，没有旧押金。假设兑换价格恰为 1 TAO 换 1 alpha，不计费用。锁定 0.75 alpha，其余 0.25 alpha 回收。未自设下限时，k = 1 需要挣到 0.75 alpha 才能全部释放；k = 0.2 则要挣 3.75 alpha。
 
-<figure class="diagram proportion">
-  <strong>注册费 1 TAO 的拆分示例</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 75"></i><i style="flex: 25"></i></div>
-  <div class="legend">
-    <span>锁为押金 <b>75%</b></span>
-    <span>不退部分 <b>25%</b></span>
-  </div>
-  <figcaption>假设没有已有押金，p = 75%。锁住的是价值 0.75 TAO 的 alpha，释放速度另由 k 决定。</figcaption>
-</figure>
-
 ## 重新注册还要交多少
 
 假设在同一子网上用原来的 hotkey 和 coldkey 重新注册。报价 10 TAO，p 的原值为 39,321，即 60%，旧押金为 4 alpha。平滑价为每枚 1 TAO。
@@ -44,6 +34,14 @@
 | 加回不退部分 | 2 + 10 × 40% | 实付 6 TAO |
 | 假设整笔换到 6 alpha | 6 × 2/6 | 新增押金 2 alpha |
 | 新旧合计 | 4 + 2 | 锁定 6 alpha |
+
+<figure class="diagram measures">
+  <strong>报价 10 TAO，为什么只需再付 6 TAO？</strong>
+  <div class="segments" aria-hidden="true"><i style="flex:4"></i><i style="flex:2"></i><i style="flex:4"></i></div>
+  <div class="legend"><span>旧押金抵 4</span><span>补押金 2</span><span>不退 4</span></div>
+  <div class="brackets"><b>目标押金 6</b><b>本次付款 6</b></div>
+  <figcaption>两个括号都包含中间的 2 TAO。左侧的 4 已经锁着，右侧的 4 这次要付，但不变成押金。</figcaption>
+</figure>
 
 旧押金按平滑价抵扣，新押金按实际成交拆分。若实付还是 6 TAO，只换到 5.94 alpha，则新增押金为 1.98 alpha。这个数只演示拆分，实际成交还要满足限价。事件 `CollateralLocked` 里的 `locked` 是本次新增，`total_locked` 是合计。
 

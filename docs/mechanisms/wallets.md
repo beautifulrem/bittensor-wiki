@@ -53,14 +53,12 @@
 
 可以给代理加公告延迟：交易先公布哈希，过了延迟才能执行，期间本人可以否决。`btcli proxy protect` 把这一套自动配好，默认延迟 36 小时，资金存进没有私钥的纯代理账户。
 
-<figure class="diagram objects sequence">
-  <strong>带公告延迟的代理操作</strong>
-  <div>
-    <span><i data-art="key" aria-hidden="true"></i><b>代理公告</b>登记操作摘要</span>
-    <span><i data-art="clock" aria-hidden="true"></i><b>等待期</b>本人可否决</span>
-    <span><i data-art="check" aria-hidden="true"></i><b>等待期结束</b>未否决才可执行</span>
-  </div>
-  <figcaption>延迟给账户主人留下核对和否决的时间。直接换 coldkey 的规则不同。</figcaption>
+<figure class="diagram">
+  <strong>假设代理在第 500 块公告，延迟 100 块</strong>
+  <div class="time-edge"><span>第 500 至 599 块</span><span>第 600 块起，公告仍在时</span></div>
+  <div class="time-band"><b>本人可否决</b><b>本人仍可否决</b></div>
+  <div class="time-band"><span>代理必须等待</span><b class="risk">代理可执行</b></div>
+  <figcaption>分界线是最早可执行的时刻。右侧两种操作都可提交，谁先移除公告，另一方就不能再用这份公告。右栏没有固定时长。</figcaption>
 </figure>
 
 假设第 500 块公告，延迟 100 块，第 600 块才可以提交与公告相符的调用。到期不会自动执行。外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
@@ -125,7 +123,7 @@ v602 迁移可转移的 TAO、质押、锁、子网所有权、关联 hotkey 和
 ## 建议的分层
 
 1. 资金放硬件钱包或多签，助记词离线抄两份，分开存放。
-2. 从它授权一个带延迟的 NonTransfer 代理，放在日常电脑上。它不能直接转账，但能销毁、花费和锁住资金，看到陌生公告要在延迟内否决。
+2. 从它授权一个带延迟的 NonTransfer 代理，放在日常电脑上。它不能直接转账，但能销毁、花费和锁住资金。发现陌生公告应尽早否决。延迟结束后，只要公告还在就能否决，但代理也可以执行。[^result]
 3. 再由这个代理给具体用途发窄权限代理，例如 Staking 或 Owner。
 4. 服务器上只放 hotkey。用允许名单控制能装的依赖。
 5. 子网主把所有权放进 2-of-3 多签，用 Owner 代理改参数。
@@ -139,7 +137,7 @@ v602 迁移可转移的 TAO、质押、锁、子网所有权、关联 hotkey 和
 [^deposit]: 官方：[登记押金和付款方](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/wallet-crypto-types.mdx#L151-L166)。链上：两网同页首快照。
 [^small]: 源码：[v602 转账范围](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L30-L34)、[两类单笔上限](https://github.com/RaoFoundation/subtensor/blob/v602/common/src/lib.rs#L57-L58)、[严格小于](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L987-L997)。
 [^scope]: 源码：[v602 权限组合](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L33-L34)、[质押操作](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L452-L472)、[领取与调仓](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L597-L614)、[按代理类型选择](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L236-L250)。
-[^result]: 源码：[v602 公告检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L619-L644)、[内部执行结果](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L1428-L1438)。
+[^result]: 源码：[v602 否决公告](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L575-L587)、[公告检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L619-L644)、[内部执行结果](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L1428-L1438)。
 [^reserve]: 官方：[v602 押金与费用承担者](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/proxies.mdx#L538-L547)。源码：[计价单位](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L302-L309)、[两组参数](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1107-L1115)、[公告预留](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L489-L522)、[数量变化与退回](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/proxy/src/lib.rs#L1300-L1328)。
 [^switch]: 源码：[v499 公告](https://github.com/RaoFoundation/subtensor/blob/v499/pallets/subtensor/src/macros/dispatches.rs#L2447-L2467)、[v500 直接更换](https://github.com/RaoFoundation/subtensor/blob/v500/pallets/subtensor/src/macros/dispatches.rs#L936-L954)、[旧公告过渡](https://github.com/RaoFoundation/subtensor/blob/v500/pallets/subtensor/src/macros/dispatches.rs#L2455-L2494)。
 [^assets]: 官方：[v602 转移范围](https://github.com/RaoFoundation/subtensor/blob/v602/docs/tx/swap-coldkey.mdx#L8-L15)、[Gamma 存款限制](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/gamma.mdx#L340-L342)。

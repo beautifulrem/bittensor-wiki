@@ -46,16 +46,6 @@
 
 ## 更新流程
 
-<figure class="diagram objects sequence">
-  <strong>一条规则变更如何写进 Wiki</strong>
-  <div>
-    <span><i data-art="lens" aria-hidden="true"></i><b>核对</b>对照版本和区块</span>
-    <span><i data-art="pen" aria-hidden="true"></i><b>更新</b>修改正文与沿革</span>
-    <span><i data-art="check" aria-hidden="true"></i><b>构建</b>检查站内链接</span>
-  </div>
-  <figcaption>机制变动先更新参数和规则，再记入沿革。旧规则保留原页并标明有效期。</figcaption>
-</figure>
-
 1. 先改 [参数速查](../mechanisms/parameters.md) 和对应机制页，更新状态框里的版本和日期。
 2. 规则变了，在 [排放规则变迁](../history/emission-rules.md) 或 [其他已退役的规则](../history/retired.md) 加一行。
 3. 出了事，在 [事件总表](../events/index.md) 加一行。影响超出单个子网，或有普遍教训，才单独成页。

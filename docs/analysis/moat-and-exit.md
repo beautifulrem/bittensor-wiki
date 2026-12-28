@@ -26,13 +26,6 @@
 
 三种里沉默最伤人，因为没有任何信号触发链上的保护机制。
 
-<figure class="diagram tracks">
-  <strong>团队退出后，哪些东西能交接</strong>
-  <div><i data-art="layers" aria-hidden="true"></i><b>链上易主</b><span>新子网主</span><span>接手管理权</span></div>
-  <div><i data-art="files" aria-hidden="true"></i><b>客户与合同</b><span>取决于团队</span><span>不自动转移</span></div>
-  <figcaption>同一个 netuid 可以由新团队运营，原业务未必随之延续。</figcaption>
-</figure>
-
 ## 怎样检验交接是否完成
 
 SN3 在 2026 年先后出现三个训练项目。3 月的 [Covenant-72B](../subnets/templar.md) 合并多个节点的参数改动。6 至 8 月的 [Teutonic-I](../subnets/teutonic.md#整模对决) 以整模对决换擂主。12 月的 [35B 赛道](../subnets/teutonic.md#35b-协作训练)另有基础模型。把三段成绩按 netuid 接成一条曲线，模型替换就会被读成能力变化。

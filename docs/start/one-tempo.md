@@ -65,6 +65,19 @@
 | 甲 | 32.8 | 24.6 | 57.4 |
 | 乙 | 41.0 | 49.2 | 90.2 |
 
+<figure class="diagram measures">
+  <strong>两场各发 73.8 枚，谁在哪场拉开差距？</strong>
+  <div><b>算力 · 相差 8.2 枚</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 32.8"></i><i style="flex: 41"></i></div>
+    <div class="legend"><span>甲 32.8</span><span>乙 41.0</span></div>
+  </div>
+  <div><b>在线率 · 相差 24.6 枚</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 24.6"></i><i style="flex: 49.2"></i></div>
+    <div class="legend"><span>甲 24.6</span><span>乙 49.2</span></div>
+  </div>
+  <figcaption>每条都是同样多的 alpha。乙合计领先 32.8 枚，其中四分之三来自在线率这场比赛。</figcaption>
+</figure>
+
 两人合计 147.6，正好用完矿工预算。若甲自设的[注册押金](../mechanisms/collateral.md)还差 2 枚，先补 2，余下 55.4 按正常路径计入质押。若收款的是子网主关联 hotkey，另有[奖励扣除](../mechanisms/emission-split.md#发给子网主-uid-的矿工奖励)规则。[^miner]
 
 ### 质押占六成，能否直接拿六成分红

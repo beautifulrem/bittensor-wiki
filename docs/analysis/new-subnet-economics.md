@@ -51,13 +51,6 @@ import BusinessLab from "../.vitepress/theme/BusinessLab.vue";
 
 这一估算假设 alpha 的卖出价与池子价格一致，实际会更低。第 60 名子网的池子只有约 500 TAO，持续卖出会明显压价。
 
-<figure class="diagram tracks">
-  <strong>SN17 同一块的两笔发放，折成日额</strong>
-  <div><i data-art="pool" aria-hidden="true"></i><b>11.83 TAO</b><span>5.37 注资</span><span>另有 6.46 买入</span></div>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>子网主</b><span>约 1,296 alpha</span><span>账面约 7.28 TAO</span></div>
-  <figcaption>区块 9,786,638 的日额估算。上行的两项相加得到协议分配总量。下行按子网主自己的 alpha 分成估值。</figcaption>
-</figure>
-
 ### 试算：跌破第 48 名或减半后，需要多少外部收入补缺
 
 跟着下面两步在模型里做压力测试：

@@ -44,17 +44,6 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 
 从合并到主网生效可以很快。2026 年 12 月 9 日到 22 日的两周里打了 11 个版本标签。升级前没有固定的公示期。
 
-<figure class="diagram objects sequence">
-  <strong>同一份运行时代码如何上线</strong>
-  <div>
-    <span><i data-art="files" aria-hidden="true"></i><b>构建</b>生成 wasm</span>
-    <span><i data-art="server" aria-hidden="true"></i><b>开发网</b>自动部署</span>
-    <span><i data-art="check" aria-hidden="true"></i><b>测试网</b>人工批准</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>主网</b>提案获批生效</span>
-  </div>
-  <figcaption>发布页可能比主网升级更晚出现。记录生效时间要看链上升级事件。</figcaption>
-</figure>
-
 ### 一次升级，三个可核对的信号
 
 以 v602 为例。发布流程先固定标签，再提出主网多签。见到标签，不能据此推定已切换。若只看到外层交易成功，也要继续读内层结果。[^events]
@@ -64,6 +53,14 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 | 9,781,144，交易索引 25 | 两条 `MultisigExecuted`，`Sudo.Sudid` 内层结果为 Ok，`System.CodeUpdated` | 多签执行，内层调用成功并写入代码 |
 | 同一块 | `System.LastRuntimeUpgrade` 仍为 601 | 用这个字段查切换块本身会读到旧版本 |
 | 9,781,145 | `System.LastRuntimeUpgrade` 为 602 | 下一块已记录新的运行时版本 |
+
+<figure class="diagram">
+  <strong>写入新版的区块仍在运行旧版</strong>
+  <div class="time-band"><span>区块 9,781,144</span><span>区块 9,781,145</span></div>
+  <div class="grouping"><b style="flex:1">执行 v601</b><b style="flex:1">执行 v602</b></div>
+  <div class="time-band"><b class="written">写入 v602</b><b class="written">保留 v602</b></div>
+  <figcaption>沿左列读，代码已经更新，执行版本仍为 601。到右列才看到 LastRuntimeUpgrade 变成 602。一次升级要对照相邻两块。</figcaption>
+</figure>
 
 发布程序还会核对终局区块的实际代码与该标签的构建产物。同一天里，“代码已写入”和“新版本已执行”可以对应两个相邻的块。
 

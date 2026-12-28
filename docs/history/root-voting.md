@@ -20,16 +20,6 @@ dTAO 之前没有子网代币。2023 年 10 月 2 日至 2025 年 2 月 13 日�
 
 2023 年 10 月开放时名额 12 个，10 月 10 日前提到 32。首笔注册锁定 1,000 TAO，之后每注册一次翻倍、再随时间回落；10 月 10 日前最低价设为 100 TAO。[^oct]
 
-<figure class="diagram objects sequence">
-  <strong>dTAO 之前，投票决定各子网拿多少</strong>
-  <div>
-    <span><i data-art="check" aria-hidden="true"></i><b>根网验证者</b>提交子网权重</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>根网汇总</b>加权分数乘共识系数</span>
-    <span><i data-art="tau" aria-hidden="true"></i><b>分配 TAO</b>直接付给参与者</span>
-  </div>
-  <figcaption>2023-10 至 2025-02 的旧机制。当时没有子网 alpha。</figcaption>
-</figure>
-
 ### 64 个席位和 12 个席位
 
 v1.2.5 的根网和参议院分别维护名单。根网设有 64 个 UID，满员后申请者要**超过**已有成员中的最低质押才能替换。参议院的成员上限为 12。前者牵涉子网间分配，后者参与当时的链上治理。把根网的 64 人全叫作参议员，会把两种权力混在一起。[^seats]
@@ -59,6 +49,19 @@ v1.2.5 的根网和参议院分别维护名单。根网设有 64 个 UID，满�
 |---|---:|---:|---:|---:|---:|
 | 甲 | `0.6 × 5/6 = 0.5` | `0.6` | `1 / (1 + e⁻¹) ≈ 0.7311` | `0.3655` | 约 `42.4%` |
 | 乙 | `0.6 × 1/6 + 0.4 = 0.5` | `1.0` | `1 / (1 + e⁻⁵) ≈ 0.9933` | `0.4967` | 约 `57.6%` |
+
+<figure class="diagram measures">
+  <strong>原始加权分打平，乙怎样反超甲？</strong>
+  <div><b>加权分 R</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 50"></i><i style="flex: 50"></i></div>
+    <div class="legend"><span>甲 0.50</span><span>乙 0.50</span></div>
+  </div>
+  <div><b>乘共识系数再归一化</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 42.4"></i><i style="flex: 57.6"></i></div>
+    <div class="legend"><span>甲约 42.4%</span><span>乙约 57.6%</span></div>
+  </div>
+  <figcaption>给甲投正票的人占 60% 质押，给乙投正票的人占 100%。乙的支持更广，乘共识系数时损失更少。</figcaption>
+</figure>
 
 乙得到了两人的支持。这里与[早期共识的支持度](yuma-1.md#早期论文如何给分)思路相近。今天的 Yuma 在子网内部逐列削平高分，不能拿今天的算法重算当年的根网投票。
 

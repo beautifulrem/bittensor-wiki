@@ -10,17 +10,6 @@
 
 ## 从评分到记录
 
-<figure class="diagram objects sequence">
-  <strong>每个矿工单独算一列</strong>
-  <div>
-    <span><i data-art="check" aria-hidden="true"></i><b>处理评分</b>按 β 扣除超额部分</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>乘质押</b>算出本轮各人占比</span>
-    <span><i data-art="clock" aria-hidden="true"></i><b>并入历史</b>新旧份额加权平均</span>
-    <span><i data-art="alpha" aria-hidden="true"></i><b>计算分红</b>用矿工份额加权</span>
-  </div>
-  <figcaption>质押已经在第二步计入。最后算分红时不再乘一次质押。</figcaption>
-</figure>
-
 沿用[三位验证者给 A、B 评分的例子](yuma.md#数字例子)。用 `W` 表示归一化后的原始票，`H` 表示削平后的票。两种票分别有用途。
 
 - 算矿工奖励始终用 `H`。
@@ -38,6 +27,19 @@
 | 乙 | 0.06 | 0.24 | 3/10 | 12/33 |
 | 丙 | 0.04 | 0.02 | 1/5 | 1/33 |
 | 合计 | 0.20 | 0.66 | 1 | 1 |
+
+<figure class="diagram measures">
+  <strong>同一个甲，在两列里占多少？</strong>
+  <div><b>给 A 的加权票合计 0.20</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 10"></i><i style="flex: 6"></i><i style="flex: 4"></i></div>
+    <div class="legend"><span>甲 10/20</span><span>乙 6/20</span><span>丙 4/20</span></div>
+  </div>
+  <div><b>给 B 的加权票合计 0.66</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 40"></i><i style="flex: 24"></i><i style="flex: 2"></i></div>
+    <div class="legend"><span>甲 40/66</span><span>乙 24/66</span><span>丙 2/66</span></div>
+  </div>
+  <figcaption>每位矿工各占完整的一行。甲在 A 的支持者中占一半，在 B 的支持者中超过六成。两条蓝色部分的分母不同。</figcaption>
+</figure>
 
 例如甲对 B 的 0.40 占全体 0.66 的 20/33。每列分别除以本列总支持量，即使是同三个人支持，A 列分母为 0.20、B 列为 0.66，甲在两列的份额加起来也能大于 1。
 

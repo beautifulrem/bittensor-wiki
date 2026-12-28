@@ -67,6 +67,13 @@ import YumaLab from "../.vitepress/theme/YumaLab.vue"
 
 A 的 0.9 只有丙支持，降到 0.2 才得到足够质押支持。B 的 0.8 由甲、乙共同支持，已经过线。只有丙给 A 的那一格被削平。
 
+<figure class="diagram clip-vote">
+  <strong>只改一格，丙的票少了七成</strong>
+  <div><b>提交时</b><span class="for-a" style="flex:9">给 A　0.9</span><span class="for-b">B</span></div>
+  <div><b>削平后</b><span class="for-a" style="flex:2">0.2</span><span class="trimmed">削去 0.7</span><span class="for-b">B</span></div>
+  <figcaption>每行宽度都是 1。右边给 B 的 0.1 原封不动。斜纹部分从计算中去掉，既不转给 B，也不把剩下的 0.3 放大到 1。</figcaption>
+</figure>
+
 
 
 ```text

@@ -5,17 +5,6 @@
 
 按时间排列。有链接的十五件单独成页，写明经过、影响、争议和教训；其余在表里说完。来源等级见 [来源与证据等级](../reference/sources.md)。
 
-<figure class="diagram timeline">
-  <strong>从第一条网络到信念锁</strong>
-  <div class="moments">
-    <span><b>2021-01</b>首条网络启动</span>
-    <span><b>2023-10</b>开放自建子网</span>
-    <span><b>2025-02</b>引入子网代币</span>
-    <span><b>2026-05</b>信念锁上线</span>
-  </div>
-  <figcaption>四个时间点按先后排列。更完整的事件和对应日期见下方年表。</figcaption>
-</figure>
-
 ## 2020 至 2023
 
 | 日期 | 事件 |

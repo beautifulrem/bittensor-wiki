@@ -45,14 +45,13 @@ The Block 写 15%，Cointelegraph 写 18%，FalconX 写数小时内 24%。取的
 | 05-28 | 信念锁随运行时 411 上线，让持有人能看到并约束子网主的承诺 |
 | 06-22 | Steeves 公布 18 个月去中心化路线图 |
 
-<figure class="diagram timeline">
-  <strong>SN3 的三次变化</strong>
-  <div class="moments">
-    <span><b>04-09</b>原团队宣布退出</span>
-    <span><b>04-13</b>新机制开始运行</span>
-    <span><b>08-14</b>链上易主并改名</span>
+<figure class="diagram measures">
+  <strong>SN3 恢复运作和链上易主差了多久？</strong>
+  <div><b>2026 年 4 月 9 日至 8 月 14 日 · 共 127 天</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 4"></i><i style="flex: 123"></i></div>
+    <div class="legend"><span>4 天后新机制运行</span><span>再过 123 天链上易主</span></div>
   </div>
-  <figcaption>2026 年。重启运营和变更链上所有权相隔约四个月。</figcaption>
+  <figcaption>原团队 4 月 9 日宣布退出，4 月 13 日新机制开始运行。长条按天数绘制，绝大部分时间里新机制已在运行，链上还没易主。</figcaption>
 </figure>
 
 ## 教训

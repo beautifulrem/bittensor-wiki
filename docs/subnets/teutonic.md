@@ -6,13 +6,6 @@
 
 两位矿工从同一份模型出发，各自把它改进了一点。Teutonic-I 只保留一个擂主。到了 12 月的 35B 协作训练，两份改动都有机会进入下一轮，验证端还会分别测量去掉其中一份要损失多少。
 
-<figure class="diagram tracks">
-  <strong>同为 SN3，下一轮从哪里开始</strong>
-  <div><i data-art="layers" aria-hidden="true"></i><b>整模对决</b><span>两份模型同场测试</span><span>保留一份</span></div>
-  <div><i data-art="files" aria-hidden="true"></i><b>协作训练</b><span>多份改动试合并</span><span>复测后决定去留</span></div>
-  <figcaption>前者选下一任擂主，后者选一组更新与合并系数。两种比赛的奖励另算。</figcaption>
-</figure>
-
 ## 整模对决
 
 Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决，换了 203 次擂主，占约 9.39%。项目使用“10B”这个名称，模型卡和权重元数据记录的是 8,602,037,248 个参数。[^model]
@@ -65,6 +58,16 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
 | 配对差值的标准误 | 0.000145 | 0.000410 |
 | 写入模型的系数 | 0.066667 | 0.075189 |
 | 单轮奖励权重 | 0.083317 | 0.084334 |
+
+<figure class="diagram selection">
+  <strong>两轮都合并了 11 份更新，中途淘汰了多少？</strong>
+  <b>第 58 轮 · 收到 18 份</b>
+  <div class="units" aria-hidden="true"><i></i><i></i><i></i></div>
+  <b>第 59 轮 · 收到 11 份</b>
+  <div class="units" aria-hidden="true"><i></i></div>
+  <div class="legend"><span>合并 11</span><span>单测过关但未合并 4</span><span>单测未过 3</span></div>
+  <figcaption>每格一份文件，按结果分组。第 58 轮有 7 份没进入模型，第 59 轮全部进入。图中不比较两轮的损失值。</figcaption>
+</figure>
 
 **第 58 轮**用固定系数做比较。15 份通过单测，去掉一份后其余仍各乘 `1/15`。计分先减去两倍标准误，负值按零计。用文件中未四舍五入的数字算，`(0.00445578 − 2 × 0.00014496) / 0.05 ≈ 0.083317`。[^old]
 

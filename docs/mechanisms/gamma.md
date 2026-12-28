@@ -18,16 +18,6 @@ Gamma 让买家按美元安排算力预算，也让子网能核对铸造和消�
 
 铸造时销毁 alpha，消费时扣除 Gamma。服务商若有其他报酬，要查子网自己的定价和结算规则。仅凭链上的消费量，无法推出服务商收到多少美元。
 
-<figure class="diagram objects sequence">
-  <strong>一次 Gamma 消费</strong>
-  <div>
-    <span><i data-art="alpha" aria-hidden="true"></i><b>销毁 alpha</b>计价 1 美元</span>
-    <span><i data-art="card" aria-hidden="true"></i><b>铸造积分</b>1 Gamma</span>
-    <span><i data-art="server" aria-hidden="true"></i><b>使用服务</b>积分随消费扣除</span>
-  </div>
-  <figcaption>按铸造时的协议计价举例。服务商提供服务，链不会把扣掉的积分转给服务商。</figcaption>
-</figure>
-
 ## 铸造
 
 ```text
@@ -44,6 +34,14 @@ Gamma 让买家按美元安排算力预算，也让子网能核对铸造和消�
 | 实付 | 1 TAO |
 | 计价 | `9 × 0.08 = 0.72` TAO |
 | 铸造 | `0.72 × 200 = 144` Gamma |
+
+<figure class="diagram bars">
+  <strong>花了相当于 200 美元的 TAO，为什么只铸出 144 Gamma？</strong>
+  <div><span>实付折美元</span><i style="--size:100%" aria-hidden="true"></i><b>200</b></div>
+  <div><span>9 枚按现价</span><i style="--size:90%" aria-hidden="true"></i><b>180</b></div>
+  <div><span>9 枚按慢价</span><i style="--size:72%" aria-hidden="true"></i><b>144</b></div>
+  <figcaption>先看买到了几枚，再看每枚按哪一个价格折算。中间一行是假设按 0.10 计价的对照。实际用较低的 0.08，最后一行才是积分面额。</figcaption>
+</figure>
 
 若要求最少拿到 150 Gamma，这笔铸造失败。预算换成了多少 alpha、销毁的 alpha 按什么价格折算，都会影响结果。
 

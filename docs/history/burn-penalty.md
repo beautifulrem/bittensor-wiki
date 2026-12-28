@@ -13,11 +13,12 @@
 `MinerBurned` 的分母是当轮分配给矿工的激励总额。分子是发往子网主关联 hotkey 后实际被扣下的部分，销毁和回收都算。没有矿工激励时记 0。后期拆分向量里的 `burn`、`recycle` 在每块就处理掉了，不能再算进这个分子。[^ratio]
 
 <figure class="diagram bars">
-  <strong>旧规则下的剩余权重 · 归一化前</strong>
-  <div><span>不烧毁</span><i style="--size: 100%" aria-hidden="true"></i><b>100</b></div>
-  <div><span>烧毁一半</span><i style="--size: 50%" aria-hidden="true"></i><b>50</b></div>
-  <div><span>全部烧毁</span><i style="--size: 0%" aria-hidden="true"></i><b>0</b></div>
-  <figcaption>假设原权重为 100，其他子网仍有正权重。2026-12-15 起取消这一步。</figcaption>
+  <strong>同样扣下 20 枚矿工奖励，甲最终分到多少 TAO？</strong>
+  <div><span>v421</span><i style="--size:20%" aria-hidden="true"></i><b>20%</b></div>
+  <div><span>v432</span><i style="--size:33.333%" aria-hidden="true"></i><b>33.33%</b></div>
+  <div><span>v440–502</span><i style="--size:21.95%" aria-hidden="true"></i><b>21.95%</b></div>
+  <div><span>v505</span><i style="--size:50%" aria-hidden="true"></i><b>50%</b></div>
+  <figcaption>下方两网算例的最终份额。每条灰底代表甲乙合计的 100%。取消折扣后，同价的甲乙各拿一半。</figcaption>
 </figure>
 
 ## 同一笔扣款在四种版本下的结果

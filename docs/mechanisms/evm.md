@@ -26,13 +26,6 @@ btcli evm balance -w <wallet>
 
 原生 TAO 有 9 位小数，EVM 侧用 18 位。从 EVM 最小单位折算到原生单位时，整数除以 10⁹ 一次。收到的数若已经按 rao 记账，无须再除。读哪个字段由接口决定。
 
-<figure class="diagram tracks">
-  <strong>同一个 1 TAO 的两种整数表示</strong>
-  <div><i data-art="cube" aria-hidden="true"></i><b>EVM</b><span>18 位小数</span><span>10¹⁸ 个最小单位</span></div>
-  <div><i data-art="layers" aria-hidden="true"></i><b>原生链</b><span>9 位小数</span><span>10⁹ rao</span></div>
-  <figcaption>从 EVM 的最小单位换算到 rao，整数值要除以 10⁹。</figcaption>
-</figure>
-
 ### 同一笔 0.25 TAO 的两种写法
 
 v3.3.0-361 已有两套质押接口。v602 仍保留 V1 供已有合约使用，新调用使用 V2。两者都把**直接调用方的镜像**当作 coldkey。用户直接调用，质押归用户镜像。合约发起调用，扣合约镜像的余额，仓位也归它，传入的 hotkey 指定验证者。[^caller]
@@ -55,6 +48,14 @@ v3.3.0-361 已有两套质押接口。v602 仍保留 V1 供已有合约使用，
 | 1,000,000,000 | 1 rao | 1,000,000,000 |
 | 1,000,000,000,123,456,789 | 1,000,000,000 rao | 1,000,000,000,000,000,000 |
 | `(2⁶⁴) × 10⁹` | 超出范围，转换失败 | 没有结果 |
+
+<figure class="diagram">
+  <strong>第三行的末九位去了哪里？</strong>
+  <div class="time-edge"><span>左边保留为 rao</span><span>右边是余数</span></div>
+  <div class="time-band"><b style="flex:10">1,000,000,000</b><b class="risk" style="flex:9">123,456,789</b></div>
+  <div class="time-band"><b style="flex:10">1,000,000,000</b><span style="flex:9">000,000,000</span></div>
+  <figcaption>上行是 EVM 输入，下行是往返转换后的同一单位。十亿个最小单位才凑成 1 rao，末九位无法从商里复原。色块按位数分组。</figcaption>
+</figure>
 
 第一行和最后一行尤其容易混淆。前者能表示，转换结果就是零。后者连结果都没有。具体交易是否接受零金额，仍要检查所调接口。这里也不能把第三行舍去的 123,456,789 个 EVM 最小单位记作手续费。
 

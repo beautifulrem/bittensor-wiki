@@ -52,16 +52,17 @@
 
 若子网注销，篮子里那一份换成 TAO，仍归原来的份额持有人。
 
-<figure class="diagram tracks">
-  <strong>v602 的两条收益领取路径</strong>
-  <div><i data-art="pool" aria-hidden="true"></i><b>常规领取</b><span>按份额卖出</span><span>再存入根网</span></div>
-  <div><i data-art="tau" aria-hidden="true"></i><b>直接赎回</b><span>按份额卖出</span><span>进入自由余额</span></div>
-  <figcaption>两条路径都换回 TAO。撤回原有本金不会自动触发其中任何一条。</figcaption>
-</figure>
-
 ### 只赎回手中的一部分
 
 假设整个篮子有 100 β，你有 30 β，打算赎回 10 β。你用掉了自己份额的三分之一，但只取出整个篮子的十分之一。买来的 β 和分红得到的 β 合并算。直接赎回不动原来的根网本金，也不顺带领取单独记账的递延分红。
+
+<figure class="diagram basket">
+  <strong>赎回 10 β，是三分之一还是十分之一？</strong>
+  <div class="grouping"><b style="flex:3">你的 30 β</b><span style="flex:7">其他人持有 70 β</span></div>
+  <div class="units" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="time-edge"><b>赎回 10</b><span>全篮子剩 90 β</span></div>
+  <figcaption>一格代表 10 β。你原来有左边三格，赎回第一格后还剩两格。卖出篮中资产时，分母是全部十格。</figcaption>
+</figure>
 
 | 篮子中的项目 | 整项估值 | 赎回 10 β 对应的权益 | 例中实际处理 |
 |---|---:|---:|---|

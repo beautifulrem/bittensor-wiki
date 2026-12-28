@@ -114,45 +114,6 @@
   cursor: pointer;
 }
 
-/* 兑换池图解，标注按原图中的箭头定位 */
-.wiki-pool {
-  position: relative;
-  font-size: clamp(.75rem, 1.5vw, 1rem);
-  margin-block: -4%;
-  background: white;
-  --blue: #1748d9;
-}
-
-.wiki-pool img {
-  clip-path: inset(11% 0);
-}
-
-.wiki-pool > :is(span, strong) {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-weight: 600;
-}
-
-.wiki-pool span {
-  left: 31%;
-  top: 34%;
-  color: var(--blue);
-}
-
-.wiki-pool span:last-child {
-  top: 66%;
-  color: #393e49;
-}
-
-.wiki-pool strong {
-  top: 58%;
-  left: 50%;
-  color: white;
-  background: #073dc9;
-  border-radius: .2rem;
-  padding-inline: .35em;
-}
-
 /* 阅读页 */
 .chapter {
   display: flex;

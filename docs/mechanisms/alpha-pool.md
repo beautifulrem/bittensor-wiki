@@ -12,14 +12,6 @@ import PoolLab from "../.vitepress/theme/PoolLab.vue";
 
 自 2025 年 2 月 13 日 dTAO 升级（区块 4,920,351）起，每个非根子网都有自己的 alpha 和 TAO/alpha 兑换池。质押时用 TAO 买入 alpha，撤出时再卖回池子。只有协议能注入流动性。
 
-<figure>
-<div class="wiki-pool">
-<img src="../assets/pool.webp" width="1942" height="809" alt="质押时用 TAO 换取子网 alpha，撤出时用 alpha 换回 TAO">
-<span>质押</span><strong>兑换池</strong><span>撤出</span>
-</div>
-<figcaption>质押时用 TAO 换 alpha，撤出时换回 TAO。两次兑换的价格可能不同。</figcaption>
-</figure>
-
 ## 同样的报价，为什么卖出的金额不同 {#直观理解双罐自动柜台流动性与市值幻觉}
 
 卖出 alpha 时，池子直接付出 TAO，无需等另一位买家下单。这种按储备和公式给交易定价的机制叫**自动做市商**（AMM）。
@@ -124,13 +116,6 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 子网刚开时根比例接近 1，几乎全是注资。alpha 越发越多，根比例下降，更多 TAO 变成买盘。一家研究机构统计，2026 年 6 月 1 日到 11 月 9 日链上买入合计 383,802 TAO，约占新发 TAO 的三分之二。[^oym] 现在多数子网 alpha 的买方里有协议自己。
 
-<figure class="diagram tracks">
-  <strong>子网分到的 TAO 去哪里</strong>
-  <div><i data-art="pool" aria-hidden="true"></i><b>配得上 alpha</b><span>按现价配对</span><span>一起注入池子</span></div>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>超出配额</b><span>市价买 alpha</span><span>协议持有</span></div>
-  <figcaption>两条路径可以在同一块内同时发生。根比例越低，可用于配对的 alpha 上限越低。</figcaption>
-</figure>
-
 ### 预算减半，哪一笔先变
 
 按 v602 举例。现价每枚 0.10 TAO，根比例 25%，该子网这一块给参与者铸 1 枚 alpha。配池上限是 0.25 枚 alpha，最多能配 0.025 TAO。保持这些条件不动，只改分到的 TAO。
@@ -140,6 +125,15 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 | 0.060 | 0.60 | 0.25 | 0.025 | 0.035 |
 | 0.030 | 0.30 | 0.25 | 0.025 | 0.005 |
 | 0.020 | 0.20 | 0.20 | 0.020 | 0 |
+
+<figure class="diagram funding">
+  <strong>总预算减半，先缩的是买入部分</strong>
+  <div><b>0.060</b><span><i style="width:41.6667%"></i><i style="width:58.3333%"></i></span></div>
+  <div><b>0.030</b><span><i style="width:41.6667%"></i><i style="width:8.3333%"></i></span></div>
+  <div><b>0.020</b><span><i style="width:33.3333%"></i></span></div>
+  <div class="legend"><span>配池</span><span>协议买入</span></div>
+  <figcaption>同一刻度，单位为 TAO。虚线是配池上限 0.025。前两行都能配满，买入从 0.035 降到 0.005。第三行连配池都不够，买入为零。</figcaption>
+</figure>
 
 第一行到第二行，TAO 预算减半，两个池内配对的数字却没动。第三行预算才低于配额，买入归零。表中假定成交成功、没有暂存、忽略取整。真实读数见[一个区块的两条路径](../reference/block-audit.md#再把两条路径分开)。
 

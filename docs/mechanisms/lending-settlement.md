@@ -26,11 +26,13 @@
 
 主动平仓时先保留信念锁仍要求锁住的部分，余下的先付息再还本。假设利息已结清，可卖部分全部卖完只能得到 97 TAO，欠款还差 3 TAO。
 
-<figure class="diagram tracks">
-  <strong>同一笔 3 TAO 的缺口</strong>
-  <div><i data-art="pool" aria-hidden="true"></i><b>最多补 2</b><span>缺口超限</span><span>回滚，仓位保留</span></div>
-  <div><i data-art="tau" aria-hidden="true"></i><b>最多补 5</b><span>实际只补 3</span><span>余额充足则结清</span></div>
-  <figcaption>v601 增加可指定补款上限的入口。旧入口的上限是 0，无法用余额填这笔缺口。</figcaption>
+<figure class="diagram shortfall">
+  <strong>差 3 TAO 才能结清，补款上限设多少？</strong>
+  <div class="slots" aria-hidden="true">
+    <b>上限 2</b><i></i><i></i><i class="gap"></i><i></i><i></i>
+    <b>上限 5</b><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <figcaption>一格是 1 TAO。第一行还差一格，整笔回滚，实际不扣款。第二行只需动用前三格，余额足够就能结清。旧入口的补款上限为 0。</figcaption>
 </figure>
 
 `close_buy_long_v2` 的补款上限包含这次平仓要补的利息和本金。可支配余额不足，哪怕上限足够也不能结清。抵押借款则是另一条路径，持有人在开仓时已经拿到 TAO，主动平仓要从余额还本金。[^topup]
@@ -45,6 +47,13 @@
 | 所在批次起点 | 向下取到 600 的整数倍 | 1,200 |
 | 最早处理 | 1,250 + 10,000 | 11,250 |
 | 最迟处理 | 1,200 + 10,000 + 7,200 − 1 | 18,399 |
+
+<figure class="diagram">
+  <strong>到期只打开处理窗口，具体哪一块还没定</strong>
+  <div class="time-edge"><span>开仓 1,250</span><span>最早 11,250</span><span>最迟 18,399</span></div>
+  <div class="time-band"><span style="flex:10000">等待 10,000 块</span><b style="flex:7150">可处理 7,150 块</b></div>
+  <figcaption>从开仓开始按块数画。开仓时已进入该批次 50 块，余下的处理窗口因此比 7,200 块少 50 块，首尾都算。</figcaption>
+</figure>
 
 链在窗口内随机选块。持仓期间若管理者改变期限，已开的仓位也会跟着移动窗口。[^time]
 
@@ -61,6 +70,15 @@
 | 从池里按比例取出（Lift） | 随配套 TAO 归池 | 开仓没有增铸，不需要补销 | 0 |
 | 另行铸造（Mint），储备可再销 30 枚 | 销毁 | 只需再销 20 枚 | 0 |
 | 另行铸造，储备距离最低保留量只有 12 枚 | 销毁 | 再销 12 枚，剩 8 枚 | 8 |
+
+<figure class="diagram measures">
+  <strong>同样只买回 80 枚，最后还差多少？</strong>
+  <div><b>销毁路径 · 另有 12 枚可用</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 80"></i><i style="flex: 12"></i><i style="flex: 8"></i></div>
+    <div class="legend"><span>已买回 80</span><span>另销毁 12</span><span>未消缺口 8</span></div>
+  </div>
+  <figcaption>原仓位 100 枚。只看回购量会以为还差 20 枚，但其中 12 枚已由额外销毁补上。这里只统计本仓位新增缺口。</figcaption>
+</figure>
 
 第三行可以用 `100 = 80 + 12 + 8` 对账。若只看交易池里买回多少，后两行看起来完全相同。保留最低储备是为了让池子还能报价。以下注销情形中，整个池子即将退役，又是另一条路径。
 

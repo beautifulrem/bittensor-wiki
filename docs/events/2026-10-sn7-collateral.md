@@ -17,13 +17,6 @@ SN7 Allways 是跨链兑换子网，矿工交押金担保兑换完成，超时�
 
 兑换退款和矿工赔付是两笔不同的账。周报没有列出全体矿工被扣金额和未赔余额。
 
-<figure class="diagram tracks">
-  <strong>同一笔兑换，结果和判定发生分歧</strong>
-  <div><i data-art="check" aria-hidden="true"></i><b>实际结果</b><span>兑换已完成</span><span>本应保留押金</span></div>
-  <div><i data-art="clock" aria-hidden="true"></i><b>验证者判定</b><span>误报超时</span><span>矿工被扣押金</span></div>
-  <figcaption>据 2026-10-23 周报转述。普通用户的兑换结果与矿工的押金损失要分开看。</figcaption>
-</figure>
-
 ## 教训
 
 - 验证者能罚钱，它就成了攻击目标。罚没逻辑的测试要比发奖逻辑更严，因为错发奖励只是多花代币，错罚会直接拿走别人的本金。

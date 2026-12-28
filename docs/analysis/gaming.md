@@ -34,13 +34,6 @@ SN105、SN107、SN55、SN61 的事例各只见于一家社群汇总站（1t1b �
 
 **操纵裁判**。伪造事件让裁判误判，见 [SN7 事件](../events/2026-10-sn7-collateral.md)。SN61 据报道有人冒充验证者查询矿工接口（一名矿工称自己的名次和分数因此被拿走）。
 
-<figure class="diagram tracks">
-  <strong>同样追逐奖励，计分的层级不同</strong>
-  <div><i data-art="tau" aria-hidden="true"></i><b>子网之间</b><span>争取更高份额</span><span>分到 TAO</span></div>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>子网内部</b><span>争取更高评分</span><span>分到 alpha</span></div>
-  <figcaption>核查异常时，先分清是子网总份额变了，还是内部排名变了。</figcaption>
-</figure>
-
 ## 哪些对策有效
 
 | 对策 | 有效范围 | 弱点 |
@@ -63,6 +56,22 @@ SN56 Gradients 在 2026 年 12 月公布了一次门槛复核。团队用不同�
 |---|---:|---:|---:|---:|
 | 甲 | +3.6% | −0.4% | −0.2% | +1.0% |
 | 乙 | +1.0% | +1.0% | +1.0% | +1.0% |
+
+<figure class="diagram curves">
+  <strong>平均都好 1%，哪一份连赢三次？</strong>
+  <svg viewBox="0 0 340 156" aria-hidden="true">
+    <path d="M26 109H316" stroke="var(--muted)"/>
+    <path d="M52 19L170 119L288 114" stroke="var(--blue)" stroke-width="2" fill="none"/>
+    <path d="M52 84H288" stroke="var(--teal)" stroke-width="3" stroke-dasharray="5 2"/>
+    <g fill="var(--blue)"><circle cx="52" cy="19" r="4"/><circle cx="170" cy="119" r="4"/><circle cx="288" cy="114" r="4"/></g>
+    <g fill="currentColor" font-size="13" text-anchor="middle">
+      <text x="12" y="113">0</text><text x="86" y="15">+3.6%</text><text x="173" y="75">乙 · 每次 +1%</text>
+      <text x="136" y="127">−0.4%</text><text x="257" y="127">−0.2%</text>
+      <text x="52" y="150">第一批</text><text x="170" y="150">第二批</text><text x="288" y="150">第三批</text>
+    </g>
+  </svg>
+  <figcaption>横线是旧冠军的成绩基准。实线甲只在第一批领先，虚线乙三次都在零线上方。三点是不同批次的结果，连线只为看清变化。</figcaption>
+</figure>
 
 只报均值，两份提交并列。按批次看，甲有两次退步，乙三次都改善。若同一程序重复运行时也经常波动 1%，仅凭这个均值无法说明新程序稳定领先。表中数据用来演示波动，项目实际判定还看任务胜场。
 

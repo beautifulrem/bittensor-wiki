@@ -19,6 +19,15 @@
 | 卖回 5,000 枚 | 49,005 | 500,000 | 得到 `49,500 × 5,000 / 500,000 = 495` TAO |
 | 补足担保 | 49,005 | 500,000 | 开仓者再交 1,505 TAO，合计锁住 2,000 TAO |
 
+<figure class="diagram short-money">
+  <strong>2,000 TAO 的担保里，自己要出多少？</strong>
+  <div class="grouping">
+    <b style="flex:495">卖出所得<br>495</b><b style="flex:1505">自己另付<br>1,505</b>
+  </div>
+  <div class="separate">另存 500</div>
+  <figcaption>两行同一刻度。第一行凑足担保，第二行是从池子配套取出的 500 TAO，平仓时归还，不能用它再抵一次保证金。</figcaption>
+</figure>
+
 ### 同一个仓位为什么有三个数
 
 - **担保 2,000 TAO**。取卖出所得和按较高价格计算的名义额中较大的一项，乘本次主网的 4 倍。即 `4 × max(495, 5,000 × max(现价, 慢价))`。所需担保减去已锁的 495 TAO，就是另交的保证金。这里的慢价是 `ShortSlowPrice`，半衰期 25 块。[^cover]
@@ -116,13 +125,6 @@ v508 起可以用同一验证者名下的根网质押担保。担保中的 TAO �
 设该子网的 alpha 发行总量为 1,000,000 枚，池里仍是 50,000 TAO 和 500,000 枚 alpha。借 100 TAO，占比 `l = 100 / 50,000 = 0.002`。对等权池，抛售覆盖量约为 `1,000,000 × (2l − l²) × 75% = 2,997` 枚。扣除配套的 1,000 枚，还需抵押约 1,997 枚，**另加利息预留量**。把系数调到 25% 也只改变第一项。[^formula]
 
 当前主网做多的基础年利率和上限均为 18%。v601 起可使用[信念锁](conviction.md)下的 alpha 担保。可卖出的数量还受剩余锁定量限制。
-
-<figure class="diagram tracks">
-  <strong>两种杠杆仓位的兑换方向</strong>
-  <div><i data-art="alpha" aria-hidden="true"></i><b>做空开仓</b><span>卖出 alpha</span><span>锁定 TAO</span></div>
-  <div><i data-art="tau" aria-hidden="true"></i><b>杠杆做多</b><span>买入 alpha</span><span>锁定 alpha</span></div>
-  <figcaption>平仓时方向相反。杠杆做多借出的 TAO 当场买入 alpha，不能直接提走。</figcaption>
-</figure>
 
 ## 仓位数量
 

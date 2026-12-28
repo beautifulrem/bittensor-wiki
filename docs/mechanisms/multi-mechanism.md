@@ -44,6 +44,15 @@ v602 的机制存储索引为 `netuid + 4,096 × 机制编号`。例如子网 7 
 
 第一层按机制拆，第二层才在各场比赛里按分数拆。用最小单位计算，假设矿工预算为 11，向量 `[43690, 21845]` 刚好是 2/3 和 1/3。分别向下取整得 7 和 3，相加还差 1，余数给机制 0。于是两场分别有 8 和 3。[^budget]
 
+<figure class="diagram pieces">
+  <strong>同一排 11 个单位，先分比赛，再分矿工</strong>
+  <b>第一层 · 机制 0 得到余数 1</b>
+  <div><span style="flex: 7" class="slate">机制 0 · 7</span><span style="flex: 1" class="gold">1</span><span style="flex: 3" class="slate">机制 1 · 3</span></div>
+  <b>第二层 · 前 8 格来自机制 0，后 3 格来自机制 1</b>
+  <div><span style="flex: 6" class="blue">甲 6</span><span style="flex: 2" class="teal">乙 2</span><span style="flex: 3" class="teal">乙 3</span></div>
+  <figcaption>上下同一列指同一份预算。金色的第 8 格补给机制 0。乙在两场都得分，合计 2 + 3 = 5。</figcaption>
+</figure>
+
 | 比赛 | 预算 | 甲、乙的矿工份额 | 甲得到 | 乙得到 |
 |---|---:|---|---:|---:|
 | 机制 0 | 8 | 3/4、1/4 | 6 | 2 |

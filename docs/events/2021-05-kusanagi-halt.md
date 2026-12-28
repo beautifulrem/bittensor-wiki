@@ -24,13 +24,6 @@
 
 即使新链起始总额与旧链末尾总额相同，仍要逐项对照两边的余额分配，才能确认每位持有人都收到了正确数量。今天的 Finney 高度不能直接用来查 2021 年同一高度的交易。
 
-<figure class="diagram tracks">
-  <strong>2021 年 11 月重启时，什么从零开始</strong>
-  <div><i data-art="layers" aria-hidden="true"></i><b>区块高度</b><span>重新计数</span><span>从 0 开始</span></div>
-  <div><i data-art="tau" aria-hidden="true"></i><b>已挖总量</b><span>沿用旧链数量</span><span>546,113 TAO</span></div>
-  <figcaption>据历史资料，带入约 546,113 TAO。现有 Finney 链无法独立验证这一数字。</figcaption>
-</figure>
-
 ## 教训
 
 - 早期网络重启时，把余额快照和计算方法一起公开，后人才能核对。546,113 这个数现在无法独立验证。

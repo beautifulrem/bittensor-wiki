@@ -76,6 +76,23 @@ v421 恢复价格信号时，根比例和烧毁惩罚都曾影响结果。后续
 
 回到 v602 快照，假设只有丙有一半资金还未成熟。折扣后价格变成 0.08、0.04、0.02。在[三网手算](../mechanisms/subnet-share.md#从三张报价算到-05-tao)的教学门槛下，最后约为 76.19%、21.43%、2.38%。丙的折扣和门槛连续生效。**主网取样时已在计算信用流量，流量排名门槛仍关闭**。设计文档里的可选步骤需要查当时开关才能用于历史对账。
 
+<figure class="diagram measures">
+  <strong>同样三个子网，领先者随分配规则改变</strong>
+  <div><b>早期按价格</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 50"></i><i style="flex: 25"></i><i style="flex: 25"></i></div>
+    <div class="legend"><span>甲 50%</span><span>乙 25%</span><span>丙 25%</span></div>
+  </div>
+  <div><b>TaoFlow 按流量</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 25"></i><i style="flex: 50"></i><i style="flex: 25"></i></div>
+    <div class="legend"><span>甲 25%</span><span>乙 50%</span><span>丙 25%</span></div>
+  </div>
+  <div><b>v602 教学门槛</b>
+    <div class="segments" aria-hidden="true"><i style="flex: 76.19"></i><i style="flex: 21.43"></i><i style="flex: 2.38"></i></div>
+    <div class="legend"><span>甲 76.19%</span><span>乙 21.43%</span><span>丙 2.38%</span></div>
+  </div>
+  <figcaption>每行共 100 份。乙靠流量反超甲。价格重新参与分配后，丙有一半资金未成熟，折扣和门槛一起压低了它的份额。</figcaption>
+</figure>
+
 <details>
 <summary>自测。只看到乙的份额变成甲的两倍，能确定正在运行 TaoFlow 吗？</summary>
 

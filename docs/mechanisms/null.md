@@ -23,13 +23,6 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 
 假设甲刚交过一份评分，结算前乙的质押反超。链会查乙在这条机制上的权重行。若乙没有可用权重，链不会退回去找甲。反过来，乙这轮没有更新，但以前的行仍满足条件，链就能继续用那一行。只看 `Active` 标志无法判断旧评分有没有被使用。[^row]
 
-<figure class="diagram tracks">
-  <strong>Null 的矿工预算怎么分</strong>
-  <div><i data-art="check" aria-hidden="true"></i><b>有可用权重</b><span>用当选者权重</span><span>按权重分配</span></div>
-  <div><i data-art="files" aria-hidden="true"></i><b>无有效权重</b><span>覆盖所有 UID</span><span>平均分配</span></div>
-  <figcaption>两种结果都只涉及矿工预算。验证者分红另按质押比例计算。</figcaption>
-</figure>
-
 ### 手算一笔 11 个单位的预算
 
 假设 UID 0、1、2、3 的质押权重之比为 6、3、1、0。UID 0 当选，且不是子网主。它在区块 100 写入 `[5, 2, 1, 3]`。这里只看分配的中间结果，矿工预算 11 个最小单位，本地分红预算 10 个，根网预算为零，未开提交揭示。
@@ -44,6 +37,15 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 为什么剩余权重是 1 比 3，却分到 2 和 9？链按 UID 顺序计算**到这个位置为止，一共应该发多少**，向下取整后减去已发金额。到 UID 2 该发 `⌊11 × 1/4⌋ = 2`，到 UID 3 该发 `⌊11 × 4/4⌋ = 11`，所以最后一人拿 9。只把每个人单独向下取整会少发一个单位。[^round]
 
 若 UID 2、3 也已换人，整行失效。此时给所有已注册 UID 相同的权重，累计数为 2、5、8、11，实际分配 `[2, 3, 3, 3]`。这类均分包括没有质押的 UID，也包括当选者。两种情况下，算分红用的仍是原来那组质押比例。
+
+<figure class="diagram pieces">
+  <strong>把 11 个最小单位逐个放回 UID</strong>
+  <b>只剩 UID 2 和 3 的票</b>
+  <div><span style="flex: 2" class="blue">2</span><span style="flex: 9" class="teal">9</span></div>
+  <b>整行失效，四个 UID 均分</b>
+  <div><span style="flex: 2" class="slate">2</span><span style="flex: 3" class="gold">3</span><span style="flex: 3" class="blue">3</span><span style="flex: 3" class="teal">3</span></div>
+  <figcaption>每格一个单位，数字是实发数量。第一行从 UID 2 开始，第二行依次是 UID 0、1、2、3。按累计目标取整，两行都恰好发完 11 个单位。</figcaption>
+</figure>
 
 ### 质押只差一个单位
 

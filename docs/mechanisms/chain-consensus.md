@@ -15,16 +15,6 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 
 主网区块 9,805,628 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构。Own Your Mind 则称节点由 Opentensor Foundation 运行。[^nodes]
 
-<figure class="diagram objects sequence">
-  <strong>一个区块从产生到确定</strong>
-  <div>
-    <span><i data-art="clock" aria-hidden="true"></i><b>Aura 排班</b>分配出块时隙</span>
-    <span><i data-art="layers" aria-hidden="true"></i><b>授权节点</b>提出区块</span>
-    <span><i data-art="shield" aria-hidden="true"></i><b>GRANDPA</b>投票确定终局</span>
-  </div>
-  <figcaption>终局需要超过三分之二的投票权同意。矿工评分由另一套共识处理。</figcaption>
-</figure>
-
 ## 两种进度
 
 区块浏览器里的最新块和已终局块可能不同。前者回答“节点目前接在哪个分支后面”，后者回答“哪些历史已经得到足够终局票的确认”。
@@ -37,12 +27,16 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 
 假设某轮总票重为 12，区块 A 有两个竞争的子块 B、C。没有重复投票，有 6 票预提交给 B，3 票给 C，还有 3 票没投。
 
-<figure class="diagram bars">
-  <strong>同一轮预提交对不同区块的支持量</strong>
-  <div><span>共同祖先 A</span><i style="--size: 75%" aria-hidden="true"></i><b>9 / 12</b></div>
-  <div><span>子块 B</span><i style="--size: 50%" aria-hidden="true"></i><b>6 / 12</b></div>
-  <div><span>子块 C</span><i style="--size: 25%" aria-hidden="true"></i><b>3 / 12</b></div>
-  <figcaption>A 的 9 票来自 B、C 两支，不能把三条再相加。只有 A 超过了 8 票。</figcaption>
+<figure class="diagram vote-tree">
+  <strong>12 票里，哪 9 票也支持了 A？</strong>
+  <div class="ancestor">共同祖先 A　<b>6 + 3 = 9 票</b></div>
+  <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M75 40V20H225V40M150 20V0" fill="none" stroke="currentColor" stroke-width="2"/>
+  </svg>
+  <div class="branches"><b>子块 B　6 票</b><b>子块 C　3 票</b></div>
+  <div class="ballots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="legend"><span>投 B 的 6 票</span><span>投 C 的 3 票</span><span>未投的 3 票</span></div>
+  <figcaption>一格代表一票。两支都经过 A，只有 A 超过 8 票。不能把 A 的 9 票再加到 B、C 上。</figcaption>
 </figure>
 
 这个算例只演示票如何向共同祖先汇集。完整终局还要满足预投票和轮次条件。主网取样时，`Grandpa.Authorities` 有 20 项、总票重为 20。按超过三分之二计算至少要 14 票重。分母来自 GRANDPA 的带权名单，不能直接套用 Aura 名单的长度。[^finality]
@@ -56,6 +50,13 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 甲 | 1,000 | 2,000 | 998 | 2 |
 | 乙 | 1,001 | 2,002 | 998 | 3 |
 | 丙 | 1,002 | 2,003 | 1,002 | 0 |
+
+<figure class="diagram">
+  <strong>时隙走了三步，区块高度只走两步</strong>
+  <div class="time-band"><span>2,000</span><span>2,001</span><span>2,002</span><span>2,003</span></div>
+  <div class="time-band"><b>1,000</b><b class="risk">空位</b><b>1,001</b><b>1,002</b></div>
+  <figcaption>上行是时隙号，下行是这条分支的区块高度。橙色格没有对应区块，高度编号仍然连续。</figcaption>
+</figure>
 
 甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。
 

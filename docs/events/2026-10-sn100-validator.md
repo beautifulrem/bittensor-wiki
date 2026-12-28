@@ -26,13 +26,6 @@ SN100 Cortex 的子网主验证者两次提交权重承诺相隔 36,334 块，�
 
 [项目后来的说明](https://github.com/CortexLM/cortex/blob/d9b2885dba52e0ed8a6d6eb6a988f1a2d6e0bd23/README.md#L7-L9)写的是先汇成一份结果包，再由多名验证者核对并提交。这个分工可以产生相同的权重，不能据此断言事发时所有人都独立重测过，或都抄了别人的结果。[提交揭示](../mechanisms/commit-reveal.md)能推迟看到新权重的时间，无法保证用的是新一轮评测。
 
-<figure class="diagram tracks">
-  <strong>评测停摆时，旧权重仍在分配奖励</strong>
-  <div><i data-art="server" aria-hidden="true"></i><b>原有矿工</b><span>旧权重有记录</span><span>可能仍有得分</span></div>
-  <div><i data-art="chip" aria-hidden="true"></i><b>新矿工</b><span>旧权重无记录</span><span>可能没有得分</span></div>
-  <figcaption>据 2026-10-15 社群日报，其他验证者仍在提交相同的旧权重。</figcaption>
-</figure>
-
 ## 教训
 
 - **子网主**：给“超过 N 个 tempo 没有新权重”设报警。验证者进程要有自动重启和备用机。
