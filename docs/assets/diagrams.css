@@ -1,615 +1,560 @@
-/* 图中的数字、时间与操作名称沿用正文排版。 */
+/* 文章里的静态图：正面不变形的实心块。长短、高低都按数值画。 */
 .vp-doc figure.diagram {
-  --rule: var(--line);
+  --z: 14px;
   width: 100%;
-  margin: 1.35rem auto;
-  padding: 1rem clamp(.6rem, 2.5vw, 1.4rem);
-  font-size: .95rem;
+  margin: 28px 0;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  line-height: 1.55;
+  line-height: 1.5;
   text-align: left;
-}
-
-/* 可操作的试算台有底色，静态图直接画在纸面上。 */
-.vp-doc figure:is(.economy-lab, #yuma-lab, .delegation) {
-  --vp-c-bg-soft: var(--paper);
-  --line: color-mix(in srgb, var(--ink) 22%, transparent);
-  padding: clamp(16px, 3vw, 30px);
-  background: var(--ground);
-}
-
-.vp-doc figure:is(.economy-lab, #yuma-lab, .delegation) figcaption {
-  color: inherit;
-}
-
-.vp-doc figure.diagram:not(.economy-lab, #yuma-lab, .delegation) {
-  border: 0;
-  border-radius: 0;
-  padding-inline: 0;
-  margin-block: 1.6rem;
-}
-
-.vp-doc figure.diagram figcaption {
-  margin-top: .8rem;
-  padding: 0;
-  border: 0;
-  font-size: .85rem;
-}
-
-.economy-lab [aria-live], #yuma-lab [aria-live] {
-  margin-top: 1rem;
-  border-block-start: 1px solid var(--line);
-  padding-top: 1rem;
-}
-
-.VPDoc .vp-doc .diagram details:not(.custom-block) {
-  border: 0;
-  border-radius: 0;
-  border-block-start: 1px solid var(--line);
-  margin: 1rem 0 0;
-  padding: 0;
-}
-
-.VPDoc .vp-doc .diagram details:not(.custom-block) > summary {
-  padding: .7rem 0;
-  color: var(--blue);
-  border: 0;
+  print-color-adjust: exact;
 }
 
 .diagram > strong {
   display: block;
-  margin-bottom: .9rem;
-  font-size: 1.2rem;
+  font-size: 19px;
   font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-.moments {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  text-align: center;
+.vp-doc figure.diagram figcaption {
+  margin-top: 14px;
+  font-size: 14px;
 }
 
-.moments span {
+/* 颜色按角色给，曲线图也用这几个类：黑是各人交的，蓝是链上算出来的，斜线是归子网主、削掉或烧掉的，灰是其余，虚线是空着或还没到。 */
+.said, .mid, .paid, .rest, .faint, .cut, .empty {
+  --tone: var(--ink);
+  --face: var(--tone);
+  --lid: color-mix(in srgb, var(--face) 74%, #fff);
+  --side: color-mix(in srgb, var(--face) 84%, #fff);
+}
+
+.paid {
+  --tone: var(--blue);
+  --side: color-mix(in srgb, var(--face) 74%, #000);
+}
+
+.rest, .faint {
+  --tone: color-mix(in srgb, var(--ink) 26%, var(--paper));
+  --lid: color-mix(in srgb, var(--face) 55%, #fff);
+  --side: color-mix(in srgb, var(--face) 76%, #000);
+}
+
+.faint {
+  --tone: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+
+.mid {
+  --tone: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+
+.empty {
+  --tone: var(--muted);
+}
+
+.dark .said {
+  --tone: color-mix(in srgb, var(--ink) 90%, #000);
+  --lid: #fff;
+  --side: color-mix(in srgb, var(--face) 62%, #000);
+}
+
+.dark :is(.rest, .faint) {
+  --lid: color-mix(in srgb, var(--face) 74%, #fff);
+}
+
+/* 一块积木：本身是正面，两个伪元素是顶面和右侧面 */
+.diagram :is(.slabs, .bars, .columns) i {
   position: relative;
-  color: var(--muted);
+  display: grid;
+  place-content: center;
+  height: var(--tall);
+  min-width: 0;
+  background: var(--face);
+  color: var(--paper);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
 }
 
-.moments b {
-  display: block;
+.diagram :is(.slabs, .bars, .columns) i::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--z);
+  background: var(--lid);
+  transform: skewX(-45deg);
+  transform-origin: 0 100%;
+}
+
+.diagram :is(.slabs, .bars, .columns) i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 100%;
+  width: var(--z);
+  background: var(--side);
+  transform: skewY(-45deg);
+  transform-origin: 0 0;
+}
+
+.diagram i:is(.rest, .cut, .empty), .diagram :is(.rest, .faint, .cut, .empty) i {
   color: var(--ink);
 }
 
-/* 横条、占比和削平示例 */
-.bars > div {
-  display: grid;
-  grid-template-columns: 6.2em 1fr 4.2em;
-  gap: .65rem;
-  align-items: center;
-  padding-block: .28rem;
+.diagram i.cut, .diagram .cut i {
+  background: repeating-linear-gradient(-60deg, var(--face) 0 1.5px, transparent 1.5px 7px) var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
-.bars b {
-  text-align: right;
+.diagram i.cut::before, .diagram .cut i::before {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--face);
+}
+
+.diagram i.cut::after, .diagram .cut i::after {
+  background: var(--face);
+}
+
+/* 斜线上的字要垫一块底 */
+.diagram .cut i span {
+  padding: 1px 7px;
+  background: var(--paper);
+}
+
+.diagram i.empty, .diagram .empty i {
+  background: none;
+  border: 1.5px dashed var(--face);
+}
+
+.diagram i.empty::before, .diagram .empty i::before {
+  inset-inline: -1.5px;
+  background: none;
+  border: 1.5px dashed var(--face);
+  border-bottom: 0;
+}
+
+.diagram i.empty::after, .diagram .empty i::after {
+  inset-block: -1.5px;
+  background: none;
+  border: 1.5px dashed var(--face);
+  border-left: 0;
+}
+
+/* 前一块的侧面会伸进空格子，字往右让开 */
+.diagram .slabs > span + .empty i {
+  padding-left: calc(var(--z) - 3px);
+}
+
+/* 连着的空格子只留最后一格的侧面 */
+.diagram .empty i:not(:last-of-type)::after {
+  content: none;
+}
+
+/* 一排积木。每一份的宽度就是它的数值，名字写在正下方。 */
+.diagram .slabs {
+  --tall: 52px;
+  position: relative;
+  display: flex;
+  margin-top: calc(var(--z) + 14px);
+  padding-right: calc(var(--z) - 3px);
+}
+
+.diagram > b {
+  display: block;
+  margin-top: 16px;
+}
+
+.diagram > b + .slabs {
+  margin-top: calc(var(--z) + 6px);
+}
+
+.diagram .slabs > span {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+  align-content: start;
+  font-size: 14px;
+  line-height: 24px;
   white-space: nowrap;
 }
 
-.bars i {
-  height: .7rem;
-  background: linear-gradient(to right, var(--blue) var(--size), var(--line) var(--size));
+.diagram .slabs i {
+  margin-right: 3px;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.segments, .legend {
-  display: flex;
-  gap: 2px;
+.diagram .slabs i > b {
+  font-size: 17px;
 }
 
-.segments {
-  height: 1.35rem;
-  overflow: hidden;
+/* 最后一份太窄时，名字向左伸 */
+.diagram .slabs > .thin:last-child {
+  justify-items: end;
 }
 
-.legend {
-  flex-wrap: wrap;
-  gap: .4rem 1rem;
-  margin-top: .6rem;
+.diagram .slabs > .thin i {
+  justify-self: stretch;
+  min-width: 3px;
 }
 
-.legend span::before {
-  content: "";
-  display: inline-block;
-  height: .52rem;
-  width: .52rem;
-  margin-right: .25rem;
+.diagram .columns > .thin {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
 }
 
-.economy-lab label {
-  display: block;
-  margin: .75rem 0;
-}
-
-.economy-lab > button, #yuma-lab > button {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  padding: .5rem 0;
-}
-
-.diagram fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.diagram legend {
-  padding: 0 0 .5rem;
-}
-
-.diagram input[type="checkbox"] {
-  appearance: auto;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-right: .3rem;
-  accent-color: var(--ink);
-  vertical-align: -.2rem;
-}
-
-#stake-value {
-  color: var(--blue);
-  font-weight: bold;
-}
-
-.diagram .presets {
+/* 一格一个的名额，分几行排 */
+.diagram .seats {
+  --tall: 18px;
+  --z: 8px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: .4rem;
-  margin-bottom: .8rem;
+  grid-template-columns: repeat(32, 1fr);
+  gap: 13px 0;
 }
 
-.diagram .presets.compact {
-  display: flex;
+.diagram .seats .empty i {
+  border: 1px solid color-mix(in srgb, var(--face) 60%, var(--paper));
 }
 
-#yuma-lab button, .economy-lab button {
-  cursor: pointer;
+.diagram .seats .empty i::before, .diagram .seats .empty i::after {
+  content: none;
 }
 
-.diagram :is(.presets, .options) button {
-  flex: 1;
-  min-height: 2.75rem;
-  padding: .35rem .5rem;
-  border: 1px solid var(--ink);
-  line-height: 1.45;
-  text-wrap: balance;
-  transition: background-color .15s ease;
+.diagram .seats > span {
+  display: contents;
 }
 
-.diagram :is(.presets, .options) button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-@media (hover: hover) {
-  .diagram :is(.presets, .options) button:not([aria-pressed="true"]):hover {
-    background: color-mix(in srgb, var(--ink) 10%, transparent);
-  }
-}
-
-#yuma-lab .segments {
-  height: .85rem;
-  margin-top: .35rem;
-}
-
-#yuma-lab .legend {
-  margin: .35rem 0 1rem;
-}
-
-.segments i:first-child, .legend span:first-child::before { background: var(--blue); }
-.segments i:nth-child(2), .legend span:nth-child(2)::before { background: var(--ink); }
-.segments i:nth-child(3), .legend span:nth-child(3)::before { background: var(--gray); }
-.segments i:nth-child(4), .legend span:nth-child(4)::before { background: var(--sky); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .segments :is(i, span), .level i, .weights i i {
-    transition: flex-grow .3s var(--ease-out), width .3s var(--ease-out), left .3s var(--ease-out);
-  }
-}
-
-/* 节点顺序 */
-.timeline .moments span::before {
-  display: block;
-  content: "";
-  width: .5rem;
-  height: .5rem;
-  margin: .4rem auto .7rem;
-  border-radius: 50%;
-  background: var(--blue);
-}
-
-.timeline .moments {
-  background: linear-gradient(var(--line), var(--line)) center .63rem / 100% 1px no-repeat;
-}
-
-.timeline b {
-  color: var(--blue);
-}
-
-/* 发布频率与机制曲线 */
-.months > div {
-  display: flex;
-  gap: 1.1%;
+/* 横跨几份的括号 */
+.diagram .brace {
+  margin: 14px 0 -8px calc((100% - var(--z) + 3px) * var(--from) / 100);
+  width: calc((100% - var(--z) + 3px) * var(--size) / 100 - 3px);
+  border: solid var(--ink);
+  border-width: 2px 2px 0;
+  height: 14px;
   text-align: center;
 }
 
-.months span {
-  flex: 1;
-  white-space: nowrap;
-  align-self: end;
-}
-
-.months b {
-  display: block;
-  color: var(--blue);
-}
-
-.months b::after {
-  content: "";
-  display: block;
-  margin: .2rem auto;
-  width: 75%;
-  height: calc(var(--n) * .45rem);
-  background: var(--blue);
-}
-
-.plot {
+.diagram .brace b {
   position: relative;
-  margin: 2.4rem 1.8rem 2.5rem;
-  height: 6rem;
-  border-bottom: 1px solid var(--ink);
-  background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+  top: -14px;
+  padding-inline: 8px;
+  background: var(--paper);
 }
 
-.plot svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: var(--blue);
+.diagram .brace.under {
+  margin-block: 8px 16px;
+  border-width: 0 2px 2px;
 }
 
-.plot span {
-  position: absolute;
+.diagram .brace.under b {
   top: 0;
-  height: 100%;
+}
+
+/* 界线：门槛、上限、一半 */
+.diagram u {
+  position: absolute;
+  z-index: 1;
+  border-left: 2px dashed var(--ink);
+  box-shadow: -1px 0 var(--paper), inset 1px 0 var(--paper);
+  text-decoration: none;
+  pointer-events: none;
+}
+
+.diagram .slabs > u {
+  top: calc(var(--z) * -1 - 4px);
+  height: calc(var(--z) + var(--tall) + 4px);
+  left: calc((100% - var(--z) + 3px) * var(--at) / 100 - 2.5px);
+}
+
+/* 按数值定位的刻度 */
+.diagram .axis {
+  position: relative;
+  height: 28px;
+  margin-right: calc(var(--z) - 3px);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.diagram .axis span {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--at) * 1%);
+  white-space: nowrap;
+  translate: calc(var(--at) * -1%);
+}
+
+.diagram .axis span::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--at) * 1%);
+  bottom: 100%;
+  height: 7px;
+  border-left: 1.5px solid var(--ink);
+}
+
+/* 横条。数字跟在条的末端。 */
+.diagram .bars {
+  --tall: 28px;
+  --room: 128px;
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: calc(var(--z) + 8px) 16px;
+  margin-top: calc(var(--z) + 14px);
+}
+
+.diagram .bars > div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.diagram .bars :is(i, b) {
+  grid-area: 1 / 2;
+  margin-left: calc((100% - var(--room)) * var(--from, 0) / 100);
+}
+
+.diagram .bars i {
+  width: calc((100% - var(--room)) * var(--size) / 100);
+}
+
+.diagram .bars b {
+  position: relative;
+  z-index: 2;
+  justify-self: start;
+  background: var(--paper);
+  margin-left: calc((100% - var(--room)) * var(--end) / 100 + var(--z) + 7px);
+  white-space: nowrap;
+}
+
+.diagram .bars > u, .diagram .bars::before {
+  grid-column: 2;
+  inset-block: calc(var(--z) * -1 - 6px) -8px;
+  left: calc((100% - var(--room)) * var(--at) / 100 - 1px);
+}
+
+/* 指到一条，从它的末端垂下一根线，别的条报出是它的几倍。 */
+.diagram .bars::before {
+  position: absolute;
+  z-index: 1;
+  border-left: 2px solid var(--blue);
+  pointer-events: none;
+}
+
+.diagram .bars[style*="--at"]::before {
+  content: "";
+}
+
+.diagram .bars b[data-tip]::after {
+  content: attr(data-tip);
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* 立柱。高度是数值，宽度可以是时间。 */
+.diagram .columns {
   display: flex;
   align-items: flex-end;
-  white-space: nowrap;
-  transform: translate(-50%, 1.45rem);
+  margin-top: 12px;
+  padding-right: calc(var(--z) - 3px);
 }
 
-.plot b, .plot span::before {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--level) - 1.45rem);
-  transform: translate(-50%, -50%);
-  background: var(--blue);
-  border-radius: 50%;
-}
-
-.plot span::before {
-  content: "";
-  width: .42rem;
-  height: .42rem;
-  box-shadow: 0 0 0 2px var(--vp-c-bg);
-}
-
-.plot b {
-  margin-top: -1rem;
-  color: var(--blue);
-  background: var(--vp-c-bg);
-  padding-inline: .16rem;
-}
-
-@media (max-width: 35em) {
-  .vp-doc figure.diagram {
-    font-size: .86rem;
-  }
-
-  .timeline .moments {
-    grid-auto-flow: row;
-    gap: .6rem;
-    text-align: left;
-    background: none;
-  }
-
-  .timeline .moments span {
-    display: flex;
-    align-items: center;
-    gap: .45rem;
-  }
-
-  .timeline b {
-    white-space: nowrap;
-  }
-
-  .timeline .moments span::before {
-    margin: 0 .25rem;
-  }
-
-  .timeline .moments span + span::after {
-    content: "";
-    position: absolute;
-    left: .47rem;
-    bottom: calc(50% + .4rem);
-    height: .8rem;
-    border-left: 1px solid var(--line);
-  }
-
-  .bars > div {
-    gap: .25rem;
-  }
-
-  .legend {
-    gap: .3rem .8rem;
-  }
-
-  .plot {
-    font-size: .75rem;
-  }
-
-  .steps .plot {
-    margin-inline: .2rem;
-  }
-
-  .months > div {
-    font-size: .66rem;
-    gap: 0;
-  }
-}
-
-/* 同一尺度内拆分预算 */
-.measures > div + div {
-  margin-top: 1rem;
-}
-
-.measures .segments {
-  gap: 0;
-  margin-block: .35rem;
-  height: 1rem;
-}
-
-.measures .segments i:nth-child(2), .measures .legend span:nth-child(2)::before,
-.funding i + i, .funding .legend span:nth-child(2)::before {
-  background: var(--gray);
-}
-
-.measures .segments i:nth-child(3), .measures .legend span:nth-child(3)::before {
-  background: var(--sky);
-}
-
-.pieces > div {
-  display: flex;
-  position: relative;
-  margin: .45rem 0 1rem;
-  color: var(--vp-c-bg);
-  overflow: hidden;
-}
-
-.pieces > div::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, var(--vp-c-bg) 1px, transparent 1px) 0 0 / calc(100% / 11) 100%;
-  mask: linear-gradient(black 18%, transparent 18% 82%, black 82%);
-}
-
-.pieces span {
-  text-align: center;
-  font-weight: 600;
-  line-height: 2.5;
+.diagram .columns > span {
+  flex: 1 1 0;
   min-width: 0;
-  background: var(--ink);
-  box-shadow: inset 1px 0 var(--vp-c-bg);
-}
-
-.pieces .blue { background: var(--blue); }
-.pieces .teal { background: var(--gray); }
-.pieces .gold { background: var(--sky); color: var(--ink); }
-
-.funding > div:not(.legend) {
   display: grid;
-  grid-template-columns: 6ch 1fr;
-  gap: .8rem;
-  margin: 1rem 0;
+  justify-items: center;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
 }
 
-.funding > div > span:not(.legend span) {
-  display: flex;
-  position: relative;
-  background: var(--vp-c-bg-soft);
+.diagram .columns b {
+  margin-bottom: calc(var(--z) + 3px);
+  translate: calc(var(--z) / 2);
 }
 
-.funding i:first-child { background: var(--blue); }
-
-.funding span:has(i)::before {
-  content: "";
-  position: absolute;
-  top: -.5rem;
-  bottom: -.5rem;
-  left: 41.6667%;
-  border-left: 2px dashed var(--ink);
-  box-shadow: -1px 0 var(--vp-c-bg);
+.diagram .columns i {
+  width: calc(100% - 3px);
+  justify-self: start;
+  height: calc(var(--n) * var(--unit));
 }
 
-.slots {
-  display: grid;
-  grid-template-columns: 5em repeat(5, 1fr);
-  gap: 4px;
+.diagram .columns > .thin b {
+  background: var(--paper);
 }
 
-.slots i {
-  background: var(--blue);
-}
-
-.slots i:nth-child(5), .slots i:nth-child(6),
-.slots i:nth-child(11), .slots i:nth-child(12) {
-  background: var(--line);
-}
-
-.slots .gap {
-  border: 2px dashed var(--sky);
-  background: none;
-}
-
-/* 重叠的两笔钱 */
-.brackets {
-  display: grid;
-  grid-template-columns: 2fr 1fr 2fr;
-  text-align: center;
-  margin-top: 1rem;
-}
-
-.brackets b {
-  border: 2px solid var(--muted);
-  border-top: none;
-  padding-top: .25rem;
+.diagram .columns small {
   color: var(--muted);
+  font-size: 13px;
 }
 
-.brackets b:first-child { grid-column: 1 / 3; }
-.brackets b:last-child { grid-column: 2 / 4; color: var(--blue); border-color: currentColor; }
-
-.grouping, .clip-vote div, .time-band, .time-edge {
-  display: flex;
-  text-align: center;
-  align-items: stretch;
+.diagram .columns + .axis {
+  margin-top: 2px;
 }
 
-.grouping > *, .clip-vote span, .time-band > * {
-  display: grid;
-  place-items: center;
-  padding-block: .5rem;
-  background: var(--blue);
-  color: var(--vp-c-bg);
-  box-shadow: inset 1px 0 var(--vp-c-bg);
+/* 一个单位一块，叠起来 */
+.diagram .piled > span {
+  padding-right: 5px;
 }
 
-.grouping b + b, .clip-vote .for-b, .time-band .written {
-  background: var(--gray);
+.diagram .piled i, .diagram .piled i::after {
+  background: repeating-linear-gradient(to top, var(--face) 0 calc(var(--unit) - 2px), var(--paper) 0 var(--unit));
 }
 
-.grouping b:nth-child(3) { background: var(--ink); }
-.grouping span, .time-band span {
-  background: var(--wash);
+.diagram .piled i::after {
+  --face: var(--side);
+}
+
+/* 指到一份：抬起来，别的退后，块上的数改报它占几成。 */
+.diagram .slabs b[data-tip] {
+  font-size: 0;
+}
+
+.diagram .slabs b[data-tip]::after {
+  content: attr(data-tip);
+  font-size: 15px;
+}
+
+/* 退后的块混进底色，不用透明度，免得叠住的侧面和字都看不清 */
+.diagram[data-lit] :is(.slabs > span, .bars > div, .columns > span):not(.lit) i {
+  --face: color-mix(in srgb, var(--tone) 18%, var(--paper));
+  --lid: color-mix(in srgb, var(--face) 74%, #fff);
+  --side: color-mix(in srgb, var(--face) 84%, var(--ink));
   color: var(--ink);
 }
 
-.short-money .separate {
-  width: 25%;
-  margin-top: .35rem;
-  padding-block: .5rem;
-  background: var(--wash);
-  text-align: center;
+@media (prefers-reduced-motion: no-preference) {
+  .diagram :is(.slabs, .bars, .columns) i {
+    transition: translate .2s var(--ease-out), background-color .15s;
+  }
+
+  .diagram :is(.slabs, .bars, .columns) i::before, .diagram :is(.slabs, .bars, .columns) i::after {
+    transition: background-color .15s;
+  }
+
+  /* 指到时颜色立刻变，移开才慢慢退回 */
+  .diagram[data-lit] :is(.slabs, .bars, .columns) i {
+    transition-duration: .2s, 0s;
+  }
+
+  .diagram[data-lit] :is(.slabs, .bars, .columns) i::before, .diagram[data-lit] :is(.slabs, .bars, .columns) i::after {
+    transition-duration: 0s;
+  }
 }
 
-.clip-vote div { margin-block: .55rem; }
-.clip-vote b { width: 4.5em; align-self: center; text-align: left; }
-.clip-vote .for-b { flex: 1; }
-.clip-vote .trimmed {
-  flex: 7;
-  color: var(--ink);
-  background: repeating-linear-gradient(120deg, var(--line) 0 2px, transparent 2px 6px);
+.diagram .slabs > .lit i {
+  z-index: 1;
+  translate: 0 -8px;
 }
 
-.time-edge {
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: .85rem;
-  margin-bottom: .5rem;
+.diagram :is(.slabs, .bars, .columns) {
+  touch-action: pan-y;
 }
 
-.time-band {
-  margin: .45rem 0 .75rem;
-  font-size: .87rem;
+/* 进入画面时画一次：横条和曲线往右长，立柱往上长，写着字的积木不动正面，只推出厚度。默认就是完整的图，脚本没跑也不缺。 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .diagram .enter:is(.bars, .columns) i, .diagram .enter :is(.solid, .line, .edge) {
+    animation: grow-x .7s var(--ease-out) backwards;
+  }
+
+  .diagram .enter.columns i {
+    animation-name: grow-y;
+  }
+
+  .diagram .enter .edge {
+    animation-duration: .2s;
+    animation-delay: .4s;
+  }
+
+  .diagram .enter.slabs i::before {
+    animation: rise .7s var(--ease-out) backwards;
+  }
+
+  .diagram .enter.slabs i::after {
+    animation: push .7s var(--ease-out) backwards;
+  }
+
+  @keyframes rise {
+    from { transform: skewX(-45deg) scaleY(0); }
+  }
+
+  @keyframes push {
+    from { transform: skewY(-45deg) scaleX(0); }
+  }
+
+  @keyframes grow-x {
+    from { clip-path: inset(-16px 100% 0 0); }
+    to { clip-path: inset(-16px -16px 0 0); }
+  }
+
+  @keyframes grow-y {
+    from { clip-path: inset(100% -16px 0 0); }
+    to { clip-path: inset(-16px -16px 0 0); }
+  }
 }
 
-.time-band > * { flex: 1; }
-.time-band .risk { background: var(--sky); color: var(--ink); }
+@media (max-width: 720px) {
+  .vp-doc figure.diagram {
+    --z: 10px;
+  }
 
-.basket .grouping { font-size: .84rem; }
+  .diagram .slabs > span, .diagram .columns > span {
+    font-size: 13px;
+  }
 
-.units {
-  display: flex;
-  height: 2rem;
-  margin: .45rem 0 .8rem;
-  mask: linear-gradient(90deg, black 90%, transparent 90%) 0 0 / calc(100% / var(--cells)) 100%;
-}
+  .diagram .slabs i > b {
+    font-size: 15px;
+  }
 
-.basket .units { --cells: 10; }
-.basket .units i:first-child { flex: 1; background: var(--sky); }
-.basket .units i:nth-child(2) { flex: 2; background: var(--blue); }
-.basket .units i:last-child { flex: 7; background: var(--line); }
+  /* 刻度挨得太近时错开一行 */
+  .diagram .axis.dense {
+    height: 46px;
+  }
 
-.selection .units { --cells: 18; }
-.selection .units i:first-child { width: calc(1100% / 18); background: var(--blue); }
-.selection .units i:nth-child(2) { width: calc(400% / 18); background: var(--ink); }
-.selection .units i:nth-child(3) { width: calc(300% / 18); background: var(--gray); }
+  .diagram .axis.dense span:nth-child(even) {
+    top: 26px;
+  }
 
-.net-flow > div {
-  display: grid;
-  grid-template-columns: 2em 1fr 1fr 4em;
-  text-align: center;
-  align-items: center;
-  padding-block: .2rem;
-}
+  .diagram .axis.dense span:nth-child(even)::before {
+    height: 25px;
+  }
 
-.net-flow i {
-  display: block;
-  font-style: normal;
-  line-height: 2;
-  background: var(--gray);
-  color: var(--vp-c-bg);
-}
+  .diagram .seats {
+    grid-template-columns: repeat(16, 1fr);
+  }
 
-.net-flow span:first-of-type i { background: var(--sky); color: var(--ink); }
-.net-flow span + span { border-left: 1px solid var(--ink); height: 100%; }
+  .diagram .columns span span {
+    display: none;
+  }
 
-.uncertainty :is(.time-edge, .range) {
-  margin-inline: 5px;
-}
+  .diagram .bars {
+    --room: 72px;
+    column-gap: 10px;
+    font-size: 14px;
+  }
 
-.range {
-  position: relative;
-  background: linear-gradient(90deg, var(--blue) 28.1667%, transparent 28.1667% 66.6667%, var(--vp-c-bg-soft) 66.6667%),
-    repeating-linear-gradient(120deg, var(--line) 0 2px, transparent 2px 6px);
-  height: 1.6rem;
-  margin-bottom: .5rem;
-}
+  .diagram .bars.signed {
+    --room: 88px;
+  }
 
-.range::before, .range::after, .range i {
-  content: "";
-  position: absolute;
-  left: 33.333%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink);
-}
+  .diagram .bars b[data-tip] {
+    font-size: 0;
+  }
 
-.range::after { left: 100%; }
-.range i { left: 66.667%; }
-.uncertainty .time-edge:last-of-type { width: 75%; }
-
-.curves svg {
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  margin: auto;
-}
-
-.curves .legend span:nth-child(2)::before {
-  background: var(--gray);
+  .diagram .bars b[data-tip]::after {
+    margin-left: 0;
+  }
 }

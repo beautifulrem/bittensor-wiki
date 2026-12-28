@@ -35,11 +35,13 @@ Gamma 让买家按美元安排算力预算，也让子网能核对铸造和消�
 | 计价 | `9 × 0.08 = 0.72` TAO |
 | 铸造 | `0.72 × 200 = 144` Gamma |
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>花了相当于 200 美元的 TAO，为什么只铸出 144 Gamma？</strong>
-  <div><span>实付折美元</span><i style="--size:100%" aria-hidden="true"></i><b>200</b></div>
-  <div><span>9 枚按现价</span><i style="--size:90%" aria-hidden="true"></i><b>180</b></div>
-  <div><span>9 枚按慢价</span><i style="--size:72%" aria-hidden="true"></i><b>144</b></div>
+  <div class="bars">
+    <div style="--end: 100"><span>实付折美元</span><i class="said" style="--size: 100"></i><b>200</b></div>
+    <div style="--end: 90"><span>9 枚按现价</span><i class="rest" style="--size: 90"></i><b>180</b></div>
+    <div style="--end: 72"><span>9 枚按慢价</span><i class="paid" style="--size: 72"></i><b>144</b></div>
+  </div>
   <figcaption>先看买到了几枚，再看每枚按哪一个价格折算。中间一行是假设按 0.10 计价的对照。实际用较低的 0.08，最后一行才是积分面额。</figcaption>
 </figure>
 

@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import Plot from "../.vitepress/theme/Plot.vue";
+</script>
+
 # Liquid Alpha：每格记录更新多快
 
 > **状态**：v602 可选。当前要走 Yuma 3 分支才能使用
@@ -66,17 +70,15 @@ a = 下界 + (上界 − 下界) / (1 + exp(−k × (d − 0.5)))
 
 d 限制在 0 至 1。上下界分别是 `alpha_low` 和 `alpha_high` 除以 65,535。斜率 k 是 `alpha_sigmoid_steepness` 除以 100。以 0.7、0.9、10 近似默认参数，d 越接近 0.5，更新率对差值变化越敏感。
 
-<figure class="diagram trend">
+<figure class="diagram">
   <strong>更新率 a 随差值 d 的变化</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 99.33L30 98.90L60 98.20L90 97.07L120 95.26L150 92.41L180 88.08L210 81.76L240 73.11L270 62.25L300 50.00L330 37.75L360 26.89L390 18.24L420 11.92L450 7.59L480 4.74L510 2.93L540 1.80L570 1.10L600 0.67" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 0%; --level: 99.33%"><b>70.1%</b>d = 0</span>
-    <span style="left: 50%; --level: 50%"><b>80%</b>d = 0.5</span>
-    <span style="left: 100%; --level: 0.67%"><b>89.9%</b>d = 1</span>
-  </div>
-  <figcaption>纵轴只画 70% 至 90%。固定速率的默认值是 10%，在图外。</figcaption>
+  <Plot :to="1" :step="0.01" :start="0.5" :top="100"
+    :solids="[{ f: (d) => 70 + 20 / (1 + Math.exp(-10 * (d - 0.5))), tone: 'paid' }, { f: () => 10, tone: 'said' }]"
+    :x="[[0, 'd = 0'], [0.5, '0.5'], [1, '1']]"
+    :y="[[10, '10%'], [70, '70%'], [90, '90%']]"
+    :say="(d) => `d = ${d}，更新率 ${(70 + 20 / (1 + Math.exp(-10 * (d - 0.5)))).toFixed(1)}%`"
+  />
+  <figcaption>蓝色是动态更新率，始终在 70% 与 90% 之间。最底下一层是固定速率的默认值 10%。</figcaption>
 </figure>
 
 ### 一张票，两种参考

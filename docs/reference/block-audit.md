@@ -20,12 +20,11 @@
 | 协议买入已支付的 TAO，`SubnetExcessTao` | 290,606,230 | 52,652,372 |
 | 两项之和 | 499,999,911 | 68,747,640 |
 
-<figure class="diagram proportion">
+<figure class="diagram">
   <strong>本块进入池子的 TAO，按两条路径分</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 209393681"></i><i style="flex: 290606230"></i></div>
-  <div class="legend">
-    <span>配池 <b>41.88%</b></span>
-    <span>协议买入 <b>58.12%</b></span>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 41.88"><i>配池<b>41.88%</b></i></span>
+    <span class="paid" style="flex-grow: 58.12"><i>协议买入<b>58.12%</b></i></span>
   </div>
   <figcaption>分母为上表两项之和。SN51 的占比另算，其中约 76.59% 走了协议买入。</figcaption>
 </figure>

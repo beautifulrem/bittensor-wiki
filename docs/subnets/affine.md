@@ -69,12 +69,14 @@ n 是配对题数。两题算出增益 `(4 × 0.5 − 2 × 0.5) / 6 ≈ 0.1667`�
 | [191](https://affine.io/public/rounds/r000191/round.json) → [192](https://affine.io/public/rounds/r000192/round.json) | 1.964475 / 0.941060 ≈ 2.088 | 0.436268 / 0.770143 ≈ 0.566 | 确认、合并、记付 |
 | [282](https://affine.io/public/rounds/r000282/round.json) → [283](https://affine.io/public/rounds/r000283/round.json) | 2.190659 / 1.032656 ≈ 2.121 | 0.259898 / 0.847260 ≈ 0.307 | 未通过，未记付 |
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>换题后，领先幅度相当于多少个标准误</strong>
-  <div><span>第 191 轮</span><i style="--size: 94.41%" aria-hidden="true"></i><b>0.566</b></div>
-  <div><span>复评门槛</span><i style="--size: 83.33%" aria-hidden="true"></i><b>0.500</b></div>
-  <div><span>第 282 轮</span><i style="--size: 51.13%" aria-hidden="true"></i><b>0.307</b></div>
-  <figcaption>第 282 轮的更新仍多答对了一些题，但复评优势不足半个标准误。表中增益和标准误都以百分点计，二者相除得到 z。</figcaption>
+  <div class="bars">
+    <div style="--end: 94.41"><span>第 191 轮</span><i class="paid" style="--size: 94.41"></i><b>0.566</b></div>
+    <div style="--end: 51.13"><span>第 282 轮</span><i class="said" style="--size: 51.13"></i><b>0.307</b></div>
+    <u style="--at: 83.33"></u>
+  </div>
+  <figcaption>虚线是复评门槛 0.5。第 282 轮的更新仍多答对了一些题，但复评优势不足半个标准误。表中增益和标准误都以百分点计，二者相除得到 z。</figcaption>
 </figure>
 
 第 191 轮的[训练文件](https://affine.io/public/rounds/r000191/batch.json)有 34 道题，每题两条回答，训练设置为四步。项目记录的训练时间约 1,012 秒。复算时在该轮 `entries` 找 `status=winner`，再到**下一轮**的 `confirmation` 核对 `pending_round_id`。第 191 轮文件自己的确认栏处理的是第 190 轮。

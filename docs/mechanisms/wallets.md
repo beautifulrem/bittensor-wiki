@@ -55,10 +55,18 @@
 
 <figure class="diagram">
   <strong>假设代理在第 500 块公告，延迟 100 块</strong>
-  <div class="time-edge"><span>第 500 至 599 块</span><span>第 600 块起，公告仍在时</span></div>
-  <div class="time-band"><b>本人可否决</b><b>本人仍可否决</b></div>
-  <div class="time-band"><span>代理必须等待</span><b class="risk">代理可执行</b></div>
-  <figcaption>分界线是最早可执行的时刻。右侧两种操作都可提交，谁先移除公告，另一方就不能再用这份公告。右栏没有固定时长。</figcaption>
+  <b>本人</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 1" data-k="1"><i>可以否决</i></span>
+    <span class="said" style="flex-grow: 1" data-k="2"><i>仍可否决</i></span>
+  </div>
+  <b>代理</b>
+  <div class="slabs">
+    <span class="empty" style="flex-grow: 1" data-k="1"><i>必须等待</i></span>
+    <span class="paid" style="flex-grow: 1" data-k="2"><i>可以执行</i></span>
+  </div>
+  <div class="axis"><span style="--at: 0">第 500 块公告</span><span style="--at: 50">第 600 块起</span></div>
+  <figcaption>分界是最早可执行的时刻。右侧两种操作都可提交，谁先移除公告，另一方就不能再用这份公告。右栏没有固定时长。</figcaption>
 </figure>
 
 假设第 500 块公告，延迟 100 块，第 600 块才可以提交与公告相符的调用。到期不会自动执行。外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]

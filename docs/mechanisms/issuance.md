@@ -20,19 +20,16 @@ TAO 没有预挖，也没有代币销售。每发完剩余额度的一半，每�
 | 第三次减半 | 18,375,000 | 0.125 | 900 | 约再过四年 |
 | 第四次减半 | 19,687,500 | 0.0625 | 450 | 约再过四年 |
 
-<figure class="diagram trend steps">
+<figure class="diagram">
   <strong>发行量到达门槛后的每块产量 · TAO</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0H150V50H300V75H450V87.5H600V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 0H150V50H300V75H450V87.5H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 12.5%; --level: 0%"><b>1</b>起始</span>
-    <span style="left: 37.5%; --level: 50%"><b>0.5</b>1,050</span>
-    <span style="left: 62.5%; --level: 75%"><b>0.25</b>1,575</span>
-    <span style="left: 87.5%; --level: 87.5%"><b>0.125</b>1,837.5</span>
+  <div class="columns" style="--unit: 150px">
+    <span class="said" style="flex-grow: 1050; --n: 1"><b>1</b><i></i></span>
+    <span class="paid" style="flex-grow: 525; --n: 0.5"><b>0.5</b><i></i></span>
+    <span class="empty" style="flex-grow: 262.5; --n: 0.25"><b>0.25</b><i></i></span>
+    <span class="empty thin" style="flex-grow: 131.25; --n: 0.125"><b>0.125</b><i></i></span>
   </div>
-  <figcaption>横轴按顺序列出累计发行量门槛，单位为万 TAO。每发完剩余额度的一半，单块产量就减半。</figcaption>
+  <div class="axis dense"><span style="--at: 0">0</span><span style="--at: 53.33">1,050</span><span style="--at: 80">1,575</span><span style="--at: 93.33">1,837.5</span></div>
+  <figcaption>横轴是累计发行量，单位为万 TAO。蓝色是现在，虚线还没到。每发完剩余额度的一半，单块产量就减半。</figcaption>
 </figure>
 
 ## 为什么按发行量触发减半，不按区块高度

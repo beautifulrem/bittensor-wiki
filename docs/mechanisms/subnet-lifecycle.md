@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import Plot from "../.vitepress/theme/Plot.vue";
+</script>
+
 # 子网生命周期
 
 > **状态**：现行  
@@ -31,17 +35,14 @@
 
 新注册的锁定金进入本子网的兑换池，成为初始 TAO。旧资料说的“注销时退款”只涉及特定时期注册的子网，见下文的两个区块分界。
 
-<figure class="diagram trend">
+<figure class="diagram">
   <strong>注册后锁定金的回落 · TAO</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0L300 50L597 99.5L600 99.5V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 0L300 50L597 99.5L600 99.5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 0%; --level: 0%"><b>200</b>刚注册</span>
-    <span style="left: 50%; --level: 50%"><b>100</b>第 2 天</span>
-    <span style="left: 100%; --level: 99.5%"><b>1</b>第 4 天</span>
-  </div>
+  <Plot :to="4" :step="0.1" :start="2" :top="200"
+    :solids="[{ f: (d) => Math.max(1, 200 - 50 * d), tone: 'paid' }]"
+    :x="[[0, '刚注册'], [1, '1 天'], [2, '2 天'], [3, '3 天'], [4, '4 天']]"
+    :y="[[100, '100'], [200, '200']]"
+    :say="(d) => `第 ${d} 天，${Math.max(1, Math.round(200 - 50 * d))} TAO`"
+  />
   <figcaption>假设上次支付 100 TAO，之后无人注册。报价翻倍后线性回落，最低 1 TAO。主网还要间隔 1.5 天才能再注册。</figcaption>
 </figure>
 

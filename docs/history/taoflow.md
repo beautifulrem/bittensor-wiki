@@ -98,14 +98,13 @@ v411 的注册流程已把注册费中实际买入的 TAO 记为流入。到 v41
 
 以上统计来自第三方报道和链上读数。[^src]
 
-<figure class="diagram proportion">
+<figure class="diagram">
   <strong>TaoFlow 时期的一次全网快照 · 子网数</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 77"></i><i style="flex: 51"></i></div>
-  <div class="legend">
-    <span>排放为零 <b>77</b></span>
-    <span>有排放 <b>51</b></span>
+  <div class="slabs seats">
+    <span class="paid"><i v-for="n in 51"></i></span>
+    <span class="empty"><i v-for="n in 77"></i></span>
   </div>
-  <figcaption>2026-05-31，区块 8,305,598。128 个子网中，约六成当时分不到 TAO。</figcaption>
+  <figcaption>2026-05-31，区块 8,305,598。一格一个子网，蓝色 51 个有排放，空格 77 个为零。128 个子网中，约六成当时分不到 TAO。</figcaption>
 </figure>
 
 ## 替代者

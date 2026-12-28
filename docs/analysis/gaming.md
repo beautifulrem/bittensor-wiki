@@ -57,20 +57,18 @@ SN56 Gradients 在 2026 年 12 月公布了一次门槛复核。团队用不同�
 | 甲 | +3.6% | −0.4% | −0.2% | +1.0% |
 | 乙 | +1.0% | +1.0% | +1.0% | +1.0% |
 
-<figure class="diagram curves">
+<figure class="diagram">
   <strong>平均都好 1%，哪一份连赢三次？</strong>
-  <svg viewBox="0 0 340 156" aria-hidden="true">
-    <path d="M26 109H316" stroke="var(--muted)"/>
-    <path d="M52 19L170 119L288 114" stroke="var(--blue)" stroke-width="2" fill="none"/>
-    <path d="M52 84H288" stroke="var(--gray)" stroke-width="3" stroke-dasharray="5 2"/>
-    <g fill="var(--blue)"><circle cx="52" cy="19" r="4"/><circle cx="170" cy="119" r="4"/><circle cx="288" cy="114" r="4"/></g>
-    <g fill="currentColor" font-size="13" text-anchor="middle">
-      <text x="12" y="113">0</text><text x="86" y="15">+3.6%</text><text x="173" y="75">乙 · 每次 +1%</text>
-      <text x="136" y="127">−0.4%</text><text x="257" y="127">−0.2%</text>
-      <text x="52" y="150">第一批</text><text x="170" y="150">第二批</text><text x="288" y="150">第三批</text>
-    </g>
-  </svg>
-  <figcaption>横线是旧冠军的成绩基准。实线甲只在第一批领先，虚线乙三次都在零线上方。三点是不同批次的结果，连线只为看清变化。</figcaption>
+  <div class="bars signed">
+    <div style="--end: 100"><span>甲 · 第一批</span><i class="said" style="--from: 10; --size: 90"></i><b>+3.6%</b></div>
+    <div style="--end: 10"><span>甲 · 第二批</span><i class="said" style="--from: 0; --size: 10"></i><b>−0.4%</b></div>
+    <div style="--end: 10"><span>甲 · 第三批</span><i class="said" style="--from: 5; --size: 5"></i><b>−0.2%</b></div>
+    <div style="--end: 35"><span>乙 · 第一批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
+    <div style="--end: 35"><span>乙 · 第二批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
+    <div style="--end: 35"><span>乙 · 第三批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
+    <u style="--at: 10"></u>
+  </div>
+  <figcaption>虚线是旧冠军的成绩。甲只在第一批领先，后两批都落在左边。乙三次都越过虚线。</figcaption>
 </figure>
 
 只报均值，两份提交并列。按批次看，甲有两次退步，乙三次都改善。若同一程序重复运行时也经常波动 1%，仅凭这个均值无法说明新程序稳定领先。表中数据用来演示波动，项目实际判定还看任务胜场。

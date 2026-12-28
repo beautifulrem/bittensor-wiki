@@ -54,15 +54,17 @@ v1.2.5 的根网和参议院分别维护名单。根网设有 64 个 UID，满�
 | 甲 | `0.6 × 5/6 = 0.5` | `0.6` | `1 / (1 + e⁻¹) ≈ 0.7311` | `0.3655` | 约 `42.4%` |
 | 乙 | `0.6 × 1/6 + 0.4 = 0.5` | `1.0` | `1 / (1 + e⁻⁵) ≈ 0.9933` | `0.4967` | 约 `57.6%` |
 
-<figure class="diagram measures">
+<figure class="diagram">
   <strong>原始加权分打平，乙怎样反超甲？</strong>
-  <div><b>加权分 R</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 50"></i><i style="flex: 50"></i></div>
-    <div class="legend"><span>甲 0.50</span><span>乙 0.50</span></div>
+  <b>加权分 R</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 50" data-k="1"><i>甲<b>0.50</b></i></span>
+    <span class="said" style="flex-grow: 50" data-k="2"><i>乙<b>0.50</b></i></span>
   </div>
-  <div><b>乘共识系数再归一化</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 42.4"></i><i style="flex: 57.6"></i></div>
-    <div class="legend"><span>甲约 42.4%</span><span>乙约 57.6%</span></div>
+  <b>乘共识系数再归一化</b>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 42.4" data-k="1"><i>甲<b>约 42.4%</b></i></span>
+    <span class="paid" style="flex-grow: 57.6" data-k="2"><i>乙<b>约 57.6%</b></i></span>
   </div>
   <figcaption>给甲投正票的人占 60% 质押，给乙投正票的人占 100%。乙的支持更广，乘共识系数时损失更少。</figcaption>
 </figure>

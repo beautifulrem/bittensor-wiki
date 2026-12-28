@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import Plot from "../.vitepress/theme/Plot.vue";
+</script>
+
 # 信念锁与易主
 
 > **状态**：现行。锁定功能 2026-05-28 随运行时 411 上线，易主规则 2026-07-16 随 v432 上线，现行门槛 v447 起（2026-08-14）  
@@ -23,17 +27,14 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 
 311,622 块约 43 天。锁 43 天得到约 63%，三个月约 88%。默认的衰减锁另有公式，因为锁定量本身在减少：新锁的信念值 43 天时约为初始锁量的 52%，约三个月时 56%，之后回落。锁在子网主 hotkey 上的，信念值立刻等于锁定量。
 
-<figure class="diagram trend">
+<figure class="diagram">
   <strong>永久锁的信念值 · 占初始锁定量</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 100L30 90.125L60 81.225L90 73.204L120 65.975L150 59.46L180 53.589L210 48.297L240 43.528L270 39.229L286.667 37.027L300 35.355L330 31.864L360 28.717L390 25.882L420 23.326L450 21.022L480 18.946L510 17.075L540 15.389L570 13.87L600 12.5V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 100L30 90.125L60 81.225L90 73.204L120 65.975L150 59.46L180 53.589L210 48.297L240 43.528L270 39.229L286.667 37.027L300 35.355L330 31.864L360 28.717L390 25.882L420 23.326L450 21.022L480 18.946L510 17.075L540 15.389L570 13.87L600 12.5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 0%; --level: 100%"><b>0%</b>起点</span>
-    <span style="left: 47.778%; --level: 37.027%"><b>约 63%</b>43 天</span>
-    <span style="left: 100%; --level: 12.5%"><b>约 88%</b>90 天</span>
-  </div>
+  <Plot :to="90" :step="1" :start="43" :top="100"
+    :solids="[{ f: (d) => 100 * (1 - Math.exp(-d / 43.28)), tone: 'paid' }]"
+    :x="[[0, '起点'], [30, '30 天'], [60, '60 天'], [90, '90 天']]"
+    :y="[[50, '50%'], [100, '100%']]"
+    :say="(d) => `第 ${d} 天，信念值 ${Math.round(100 * (1 - Math.exp(-d / 43.28)))}%`"
+  />
   <figcaption>按文中公式，初始信念值为零，期间不追加。子网主 hotkey 的即时计入规则除外。</figcaption>
 </figure>
 
@@ -52,21 +53,16 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 | 311,622 块 | 71.65 | 52.30 | 100 | 63.21 |
 | 623,244 块 | 51.34 | 56.71 | 100 | 86.47 |
 
-<figure class="diagram curves">
-  <strong>衰减锁的信念值会暂时高于剩余锁量</strong>
-  <svg viewBox="-34 -4 354 145" aria-hidden="true">
-    <path d="M0 10H300M0 60H300M0 110H300" stroke="var(--line)" fill="none"/>
-    <g fill="currentColor" font-size="13">
-      <text x="-31" y="14">100</text><text x="-23" y="64">50</text><text x="-16" y="114">0</text>
-      <text y="130">0</text><text x="150" y="130" text-anchor="middle">3</text><text x="300" y="130" text-anchor="end">6</text>
-    </g>
-    <polyline points="0,10.00 10,16.45 20,22.48 30,28.13 40,33.41 50,38.35 60,42.97 70,47.29 80,51.34 90,55.12 100,58.66 110,61.97 120,65.07 130,67.96 140,70.68 150,73.21 160,75.58 170,77.80 180,79.88 190,81.82 200,83.64 210,85.34 220,86.93 230,88.42 240,89.81 250,91.11 260,92.33 270,93.47 280,94.54 290,95.53 300,96.47" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
-    <polyline points="0,110.00 10,92.48 20,79.27 30,69.51 40,62.51 50,57.70 60,54.63 70,52.93 80,52.29 90,52.47 100,53.29 110,54.57 120,56.21 130,58.09 140,60.14 150,62.29 160,64.49 170,66.71 180,68.92 190,71.09 200,73.21 210,75.26 220,77.24 230,79.14 240,80.95 250,82.68 260,84.32 270,85.88 280,87.36 290,88.75 300,90.07" fill="none" stroke="var(--gray)" stroke-dasharray="4 2" stroke-width="2.5"/>
-    <path d="M100 10V110" stroke="var(--muted)" stroke-dasharray="2 2"/>
-    <circle cx="100" cy="58.66" r="3" fill="var(--blue)"/><circle cx="100" cy="53.29" r="3" fill="var(--gray)"/>
-  </svg>
-  <div class="legend"><span>实线 · 剩余锁量</span><span>虚线 · 信念值</span></div>
-  <figcaption>横轴每 1 单位为 311,622 块。初始锁定 100 枚，信念为零。到横轴 2 时，还锁着 51.34 枚，信念值却有 56.71。信念值不是可取出的余额。</figcaption>
+<figure class="diagram">
+  <strong>衰减锁的信念值会超过剩余锁量</strong>
+  <Plot :to="6" :step="0.1" :start="2" :top="100"
+    :solids="[{ f: (t) => 100 * Math.exp(-t / 3), tone: 'said' }]"
+    :line="{ f: (t) => 150 * (Math.exp(-t / 3) - Math.exp(-t)), tone: 'paid' }"
+    :x="[[0, '0'], [2, '2'], [4, '4'], [6, '6']]"
+    :y="[[50, '50'], [100, '100']]"
+    :say="(t) => `还锁着 ${(100 * Math.exp(-t / 3)).toFixed(2)}，信念值 ${(150 * (Math.exp(-t / 3) - Math.exp(-t))).toFixed(2)}`"
+  />
+  <figcaption>实心块是剩余锁量，蓝线是信念值。横轴每 1 单位为 311,622 块，初始锁定 100 枚，信念为零。蓝线越过实心块时到顶，之后也往下走。信念值不是可取出的余额。</figcaption>
 </figure>
 
 第二段时间里，锁住的数量还在下降，信念值却继续上升。长期看两项指数都趋近于零，所以衰减锁的信念值最终也会回落。这是**分数**和**剩余锁量**不能互相替代的原因。

@@ -1,0 +1,87 @@
+import { onContentUpdated } from "vitepress";
+
+// 文章里静态图的共同行为：指到、点到或用方向键走到一份，它就抬起来。图本身不靠脚本也完整。
+const PART = ".slabs > span, .bars > div, .columns > span";
+const bound = new WeakSet<Element>();
+
+function light(figure: HTMLElement, part?: HTMLElement) {
+  const keys = part?.dataset.k?.split(" ") ?? [];
+  figure.toggleAttribute("data-lit", !!part);
+  for (const el of figure.querySelectorAll<HTMLElement>(PART)) {
+    const linked = el.dataset.k?.split(" ").some((key) => keys.includes(key));
+    el.classList.toggle("lit", el === part || !!linked);
+  }
+  for (const el of figure.querySelectorAll<HTMLElement>("[data-tip]")) delete el.dataset.tip;
+  for (const bars of figure.querySelectorAll<HTMLElement>(".bars")) bars.style.removeProperty("--at");
+  if (part?.matches(".bars > div")) compare(part);
+  for (const el of figure.querySelectorAll<HTMLElement>(".slabs > .lit")) share(el);
+}
+
+const size = (row: Element) => Number(row.querySelector("i")!.style.getPropertyValue("--size"));
+
+// 从这一条的末端垂一根线，别的条报出是它的几倍。
+function compare(row: HTMLElement) {
+  const bars = row.parentElement!;
+  if (bars.matches(".signed")) return;
+  bars.style.setProperty("--at", String(size(row)));
+  for (const other of bars.querySelectorAll(":scope > div:not(.lit)")) {
+    other.querySelector("b")!.dataset.tip = `${+(size(other) / size(row)).toFixed(2)} 倍`;
+  }
+}
+
+// 块上写的是数量时，换成它占整条的几成。
+function share(part: HTMLElement) {
+  const row = part.parentElement!;
+  const count = part.querySelector<HTMLElement>("i > b");
+  if (!count || row.matches(".loose") || part.textContent!.includes("%")) return;
+  const grow = (el: Element) => Number((el as HTMLElement).style.flexGrow || 1);
+  const all = [...row.querySelectorAll(":scope > span")].reduce((sum, el) => sum + grow(el), 0);
+  count.dataset.tip = `占 ${+((grow(part) / all) * 100).toFixed(1)}%`;
+}
+
+function bind(figure: HTMLElement) {
+  if (bound.has(figure)) return;
+  bound.add(figure);
+  const parts = [...figure.querySelectorAll<HTMLElement>(PART)];
+  if (!parts.length) return;
+  const lit = () => parts.findIndex((el) => el.matches(".lit"));
+  const under = (event: MouseEvent) =>
+    document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(PART) ?? undefined;
+
+  figure.tabIndex = 0;
+  figure.setAttribute("aria-label", figure.querySelector("strong")?.textContent ?? "");
+  // 手指横着划也能逐个看；上下划是翻页，浏览器会收走这次触摸。
+  figure.addEventListener("pointermove", (event) => light(figure, under(event)));
+  figure.addEventListener("click", (event) => light(figure, under(event)));
+  figure.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && light(figure));
+  figure.addEventListener("pointercancel", () => light(figure));
+  figure.addEventListener("blur", () => light(figure));
+  figure.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") light(figure);
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    light(figure, parts[Math.min(parts.length - 1, Math.max(0, lit() + by))]);
+  });
+}
+
+export function figures() {
+  let seen: IntersectionObserver | undefined;
+  onContentUpdated(() => {
+    document.querySelectorAll<HTMLElement>(".vp-doc figure.diagram").forEach(bind);
+
+    // 从下面滚进来的图画一遍；打开页面就在眼前的不动，免得先有后无。
+    const waiting = new WeakSet<Element>();
+    seen?.disconnect();
+    seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) waiting.add(target);
+        else {
+          if (waiting.has(target) && boundingClientRect.top > 0) target.classList.add("enter");
+          seen!.unobserve(target);
+        }
+      }
+    });
+    document.querySelectorAll(".diagram :is(.slabs, .bars, .columns, .plot)").forEach((el) => seen!.observe(el));
+  });
+}

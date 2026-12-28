@@ -26,13 +26,20 @@
 
 主动平仓时先保留信念锁仍要求锁住的部分，余下的先付息再还本。假设利息已结清，可卖部分全部卖完只能得到 97 TAO，欠款还差 3 TAO。
 
-<figure class="diagram shortfall">
+<figure class="diagram">
   <strong>差 3 TAO 才能结清，补款上限设多少？</strong>
-  <div class="slots" aria-hidden="true">
-    <b>上限 2</b><i></i><i></i><i class="gap"></i><i></i><i></i>
-    <b>上限 5</b><i></i><i></i><i></i><i></i><i></i>
+  <b>上限 2，整笔回滚</b>
+  <div class="slabs loose">
+    <span class="said" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>补 2</span>
+    <span class="empty" style="flex-grow: 1; --n: 1"><i v-for="n in 1"></i>还差 1</span>
+    <span style="flex-grow: 2"></span>
   </div>
-  <figcaption>一格是 1 TAO。第一行还差一格，整笔回滚，实际不扣款。第二行只需动用前三格，余额足够就能结清。旧入口的补款上限为 0。</figcaption>
+  <b>上限 5，结清</b>
+  <div class="slabs loose">
+    <span class="paid" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>用掉 3</span>
+    <span class="rest" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>没动用 2</span>
+  </div>
+  <figcaption>一格是 1 TAO。第一行还差一格，实际不扣款。第二行只需动用前三格，余额足够就能结清。旧入口的补款上限为 0。</figcaption>
 </figure>
 
 `close_buy_long_v2` 的补款上限包含这次平仓要补的利息和本金。可支配余额不足，哪怕上限足够也不能结清。抵押借款则是另一条路径，持有人在开仓时已经拿到 TAO，主动平仓要从余额还本金。[^topup]
@@ -50,8 +57,11 @@
 
 <figure class="diagram">
   <strong>到期只打开处理窗口，具体哪一块还没定</strong>
-  <div class="time-edge"><span>开仓 1,250</span><span>最早 11,250</span><span>最迟 18,399</span></div>
-  <div class="time-band"><span style="flex:10000">等待 10,000 块</span><b style="flex:7150">可处理 7,150 块</b></div>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 10000"><i>等待 10,000 块</i></span>
+    <span class="paid" style="flex-grow: 7150"><i>可处理 7,150 块</i></span>
+  </div>
+  <div class="axis"><span style="--at: 0">开仓 1,250</span><span style="--at: 58.31">最早 11,250</span><span style="--at: 100">最迟 18,399</span></div>
   <figcaption>从开仓开始按块数画。开仓时已进入该批次 50 块，余下的处理窗口因此比 7,200 块少 50 块，首尾都算。</figcaption>
 </figure>
 
@@ -71,13 +81,15 @@
 | 另行铸造（Mint），储备可再销 30 枚 | 销毁 | 只需再销 20 枚 | 0 |
 | 另行铸造，储备距离最低保留量只有 12 枚 | 销毁 | 再销 12 枚，剩 8 枚 | 8 |
 
-<figure class="diagram measures">
+<figure class="diagram">
   <strong>同样只买回 80 枚，最后还差多少？</strong>
-  <div><b>销毁路径 · 另有 12 枚可用</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 80"></i><i style="flex: 12"></i><i style="flex: 8"></i></div>
-    <div class="legend"><span>已买回 80</span><span>另销毁 12</span><span>未消缺口 8</span></div>
+  <b>销毁路径 · 另有 12 枚可用</b>
+  <div class="slabs loose">
+    <span class="said" style="flex-grow: 80"><i><b>80</b></i>已买回</span>
+    <span class="cut" style="flex-grow: 12"><i><b><span>12</span></b></i>销毁</span>
+    <span class="empty" style="flex-grow: 8"><i><b>8</b></i>缺口</span>
   </div>
-  <figcaption>原仓位 100 枚。只看回购量会以为还差 20 枚，但其中 12 枚已由额外销毁补上。这里只统计本仓位新增缺口。</figcaption>
+  <figcaption>原仓位 100 枚。只看回购量会以为还差 20 枚，但其中 12 枚已由额外销毁补上，未消缺口是 8 枚。这里只统计本仓位新增缺口。</figcaption>
 </figure>
 
 第三行可以用 `100 = 80 + 12 + 8` 对账。若只看交易池里买回多少，后两行看起来完全相同。保留最低储备是为了让池子还能报价。以下注销情形中，整个池子即将退役，又是另一条路径。

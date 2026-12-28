@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AllocationLab from "../.vitepress/theme/AllocationLab.vue"
+import Plot from "../.vitepress/theme/Plot.vue";
 </script>
 
 # 子网份额
@@ -59,17 +60,14 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 占比等于门槛时，先保留一半权重；是门槛两倍时保留约 89%；只有门槛一半时保留约 11%。这些是通过比例，**还要和所有子网一起归一化**。
 
-<figure class="diagram trend">
+<figure class="diagram">
   <strong>价格门槛的通过比例 · v602</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 100L30 99.9L60 99.206L90 97.371L120 93.985L150 88.889L180 82.237L210 74.46L240 66.138L270 57.837L300 50L330 42.9L360 36.657L390 31.279L420 26.709L450 22.857L480 19.623L510 16.912L540 14.637L570 12.724L600 11.111V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 100L30 99.9L60 99.206L90 97.371L120 93.985L150 88.889L180 82.237L210 74.46L240 66.138L270 57.837L300 50L330 42.9L360 36.657L390 31.279L420 26.709L450 22.857L480 19.623L510 16.912L540 14.637L570 12.724L600 11.111" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 25%; --level: 88.889%"><b>11%</b>门槛一半</span>
-    <span style="left: 50%; --level: 50%"><b>50%</b>正好达标</span>
-    <span style="left: 100%; --level: 11.111%"><b>89%</b>门槛两倍</span>
-  </div>
+  <Plot :to="2" :step="0.05" :start="1" :top="100"
+    :solids="[{ f: (s) => (s ? 100 / (1 + (1 / s) ** 3) : 0), tone: 'paid' }]"
+    :x="[[0, '0'], [0.5, '门槛一半'], [1, '正好达标'], [2, '门槛两倍']]"
+    :y="[[50, '50%'], [100, '100%']]"
+    :say="(s) => `门槛的 ${s} 倍，通过 ${s ? Math.round(100 / (1 + (1 / s) ** 3)) : 0}%`"
+  />
   <figcaption>横轴表示折扣后的价格占比相当于门槛的几倍。通过比例还要乘以折扣后的价格并归一化。</figcaption>
 </figure>
 

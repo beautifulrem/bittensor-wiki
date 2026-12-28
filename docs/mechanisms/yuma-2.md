@@ -28,17 +28,21 @@
 | 丙 | 0.04 | 0.02 | 1/5 | 1/33 |
 | 合计 | 0.20 | 0.66 | 1 | 1 |
 
-<figure class="diagram measures">
+<figure class="diagram">
   <strong>同一个甲，在两列里占多少？</strong>
-  <div><b>给 A 的加权票合计 0.20</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 10"></i><i style="flex: 6"></i><i style="flex: 4"></i></div>
-    <div class="legend"><span>甲 10/20</span><span>乙 6/20</span><span>丙 4/20</span></div>
+  <b>给 A 的加权票合计 0.20</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 10" data-k="1"><i>甲<b>10/20</b></i></span>
+    <span class="rest" style="flex-grow: 6" data-k="2"><i>乙<b>6/20</b></i></span>
+    <span class="rest" style="flex-grow: 4" data-k="3"><i>丙<b>4/20</b></i></span>
   </div>
-  <div><b>给 B 的加权票合计 0.66</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 40"></i><i style="flex: 24"></i><i style="flex: 2"></i></div>
-    <div class="legend"><span>甲 40/66</span><span>乙 24/66</span><span>丙 2/66</span></div>
+  <b>给 B 的加权票合计 0.66</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 40" data-k="1"><i>甲<b>40/66</b></i></span>
+    <span class="rest" style="flex-grow: 24" data-k="2"><i>乙<b>24/66</b></i></span>
+    <span class="rest thin" style="flex-grow: 2" data-k="3"><i></i>丙 2/66</span>
   </div>
-  <figcaption>每位矿工各占完整的一行。甲在 A 的支持者中占一半，在 B 的支持者中超过六成。两条蓝色部分的分母不同。</figcaption>
+  <figcaption>每位矿工各占完整的一行。甲在 A 的支持者中占一半，在 B 的支持者中超过六成。两行的分母不同。</figcaption>
 </figure>
 
 例如甲对 B 的 0.40 占全体 0.66 的 20/33。每列分别除以本列总支持量，即使是同三个人支持，A 列分母为 0.20、B 列为 0.66，甲在两列的份额加起来也能大于 1。

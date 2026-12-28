@@ -16,10 +16,12 @@
 
 以 Khala 一行为例，11 月新发 `3,600 × 30 = 108,000` TAO，按每天收盘价折合约 2,180 万美元。收入则来自 SubConnect 11 月 4 日按团队数据做的年化估计。按 `7,000 万 × 30 / 365` 折合约 575 万美元，报告列 580 万。把报告中的两个约数相除得到 3.76。这一行没有给出客户在 11 月的实付总额。[^src]
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>2026 年 11 月增发与 30 天收入估计 · 万美元</strong>
-  <div><span>增发</span><i style="--size: 100%" aria-hidden="true"></i><b>2,180</b></div>
-  <div><span>估计收入</span><i style="--size: 26.606%" aria-hidden="true"></i><b>580</b></div>
+  <div class="bars">
+    <div style="--end: 100"><span>增发</span><i class="paid" style="--size: 100"></i><b>2,180</b></div>
+    <div style="--end: 26.606"><span>估计收入</span><i class="said" style="--size: 26.606"></i><b>580</b></div>
+  </div>
   <figcaption>Khala 用团队自报的年化数字折算收入。按图中约数，增发估值约为估计收入的 3.76 倍。</figcaption>
 </figure>
 

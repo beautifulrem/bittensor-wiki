@@ -18,12 +18,11 @@
 
 质押数据来自 [Grey Area Labs](https://greyarealabs.co/2026/03/23/what-is-bittensor) 和 [Own Your Mind](https://ownyourmind.ai/projects/bittensor)。后一页另记 9 月 18 日为 57.26%、12 月 2 日为 61.14%。矿工激励按链上 UID 和登记关系统计。
 
-<figure class="diagram proportion">
+<figure class="diagram">
   <strong>全网质押集中度</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 54.9"></i><i style="flex: 45.1"></i></div>
-  <div class="legend">
-    <span>前五个 hotkey <b>54.9%</b></span>
-    <span>其余 hotkey <b>45.1%</b></span>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 54.9"><i>前五个 hotkey<b>54.9%</b></i></span>
+    <span class="rest" style="flex-grow: 45.1"><i>其余 hotkey<b>45.1%</b></i></span>
   </div>
   <figcaption>2026-11-08 的质押快照。这里按 hotkey 统计，无法直接推算背后有多少人。</figcaption>
 </figure>
@@ -41,12 +40,28 @@ SN53 engy 的项目说明列出两种角色。主验证者抽样检查推理结�
 | C | 25% | 评测二 | 0.2 | 0.8 |
 | D | 20% | 评测三 | 0.2 | 0.8 |
 
-<figure class="diagram sources-map">
+<figure class="diagram">
   <strong>四张票背后，第一份报告占了多少？</strong>
-  <div class="grouping"><b style="flex:55">评测一 · 55%</b><b style="flex:25">评测二</b><b style="flex:20">评测三</b></div>
-  <div class="grouping"><span style="flex:30">A · 30%</span><span style="flex:25">B · 25%</span><span style="flex:25">C · 25%</span><span style="flex:20">D · 20%</span></div>
-  <div class="grouping"><b style="flex:55">给甲 0.8</b><b style="flex:45">给甲 0.2</b></div>
-  <figcaption>宽度代表质押。A 和 B 都用第一份报告，两人的票加起来越过一半。右边两份独立报告合计只有 45%。</figcaption>
+  <b>评测报告</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 55" data-k="a b"><i>评测一 55%</i></span>
+    <span class="rest" style="flex-grow: 25" data-k="c"><i>评测二</i></span>
+    <span class="rest" style="flex-grow: 20" data-k="d"><i>评测三</i></span>
+  </div>
+  <b>谁用了它</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 30" data-k="a"><i>A 30%</i></span>
+    <span class="said" style="flex-grow: 25" data-k="b"><i>B 25%</i></span>
+    <span class="rest" style="flex-grow: 25" data-k="c"><i>C 25%</i></span>
+    <span class="rest" style="flex-grow: 20" data-k="d"><i>D 20%</i></span>
+  </div>
+  <b>给甲的分</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 55" data-k="a b"><i>0.8</i></span>
+    <span class="rest" style="flex-grow: 45" data-k="c d"><i>0.2</i></span>
+    <u style="--at: 50"></u>
+  </div>
+  <figcaption>宽度代表质押，虚线是一半。A 和 B 都用第一份报告，两人的票加起来越过一半。右边两份独立报告合计只有 45%。</figcaption>
 </figure>
 
 1. 甲有 55% 的活跃质押支持 0.8，乙只有 45%。按默认 κ，两个共识上限分别是 0.8 和 0.2。

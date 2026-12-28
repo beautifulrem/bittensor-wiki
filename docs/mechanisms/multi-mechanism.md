@@ -18,12 +18,25 @@
 
 区块 9,805,628，144 个非根子网中有 10 个配置了两套机制。SN12 的占比为 `[65535, 0]`，SN44 为 `[0, 65535]`，SN120 为 `[58982, 6553]`。前两例都配置了两套，只有一套拿到正比例。
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>Yuma 的 UID 容量上限</strong>
-  <div><span>1 条机制</span><i style="--size: 100%" aria-hidden="true"></i><b>256</b></div>
-  <div><span>2 条机制</span><i style="--size: 50%" aria-hidden="true"></i><b>128</b></div>
-  <div><span>4 条机制</span><i style="--size: 25%" aria-hidden="true"></i><b>64</b></div>
-  <figcaption>同一子网的 UID 数乘以机制数不能超过 256。此图不适用于 Null。</figcaption>
+  <b>1 条机制</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 1"><i>256</i></span>
+  </div>
+  <b>2 条机制</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 1"><i>128</i></span>
+    <span class="rest" style="flex-grow: 1"><i>128</i></span>
+  </div>
+  <b>4 条机制</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 1"><i>64</i></span>
+    <span class="rest" style="flex-grow: 1"><i>64</i></span>
+    <span class="rest" style="flex-grow: 1"><i>64</i></span>
+    <span class="rest" style="flex-grow: 1"><i>64</i></span>
+  </div>
+  <figcaption>一块是一条机制最多能有的 UID 数。UID 数乘以机制数不能超过 256。此图不适用于 Null。</figcaption>
 </figure>
 
 ## 哪些共用，哪些分开
@@ -44,13 +57,21 @@ v602 的机制存储索引为 `netuid + 4,096 × 机制编号`。例如子网 7 
 
 第一层按机制拆，第二层才在各场比赛里按分数拆。用最小单位计算，假设矿工预算为 11，向量 `[43690, 21845]` 刚好是 2/3 和 1/3。分别向下取整得 7 和 3，相加还差 1，余数给机制 0。于是两场分别有 8 和 3。[^budget]
 
-<figure class="diagram pieces">
+<figure class="diagram">
   <strong>同一排 11 个单位，先分比赛，再分矿工</strong>
-  <b>第一层 · 机制 0 得到余数 1</b>
-  <div><span style="flex: 7" class="slate">机制 0 · 7</span><span style="flex: 1" class="gold">1</span><span style="flex: 3" class="slate">机制 1 · 3</span></div>
-  <b>第二层 · 前 8 格来自机制 0，后 3 格来自机制 1</b>
-  <div><span style="flex: 6" class="blue">甲 6</span><span style="flex: 2" class="teal">乙 2</span><span style="flex: 3" class="teal">乙 3</span></div>
-  <figcaption>上下同一列指同一份预算。浅蓝的第 8 格补给机制 0。乙在两场都得分，合计 2 + 3 = 5。</figcaption>
+  <b>第一层，分给两场比赛</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 7; --n: 7" data-k="0 a"><i v-for="n in 7"></i>机制 0 分到 7</span>
+    <span class="paid" style="flex-grow: 1; --n: 1" data-k="0 b"><i v-for="n in 1"></i>余 1</span>
+    <span class="rest" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>机制 1 分到 3</span>
+  </div>
+  <b>第二层，分给矿工</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 6; --n: 6" data-k="0 a"><i v-for="n in 6"></i>甲 6</span>
+    <span class="rest" style="flex-grow: 2; --n: 2" data-k="0 b"><i v-for="n in 2"></i>乙 2</span>
+    <span class="rest" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>乙 3</span>
+  </div>
+  <figcaption>一格一个单位，上下同一列是同一份预算。第 8 格是余数，补给机制 0，所以它有 8 格可分。乙在两场都得分，合计 2 + 3 = 5。</figcaption>
 </figure>
 
 | 比赛 | 预算 | 甲、乙的矿工份额 | 甲得到 | 乙得到 |
