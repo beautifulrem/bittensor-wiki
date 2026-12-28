@@ -4,7 +4,9 @@ import network from "./network.json";
 import type { Mark, Solid } from "./solids.ts";
 import { settle } from "./yuma.ts";
 
-export type Piece = Omit<Solid, "key">;
+export interface Piece extends Omit<Solid, "key"> {
+  tell?: string; // 指着它时写出来的字
+}
 export interface Thing {
   note: string;
   pieces: Piece[];
@@ -47,8 +49,8 @@ function sales(): Thing {
   return {
     note: `池里有 100 TAO 和 1,000 alpha，每次卖 100 枚 alpha。照开盘价每次该得 10 TAO，实际从 ${got[0].toFixed(2)} 一路降到 ${got[7].toFixed(2)}。`,
     pieces: got.flatMap((tao, i) => [
-      { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10) },
-      { x: X(i), z: 0.85, w: 0.8, d: 1.2, h: h(tao), blue: 1 },
+      { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10), tell: "照开盘价 10 TAO" },
+      { x: X(i), z: 0.85, w: 0.8, d: 1.2, h: h(tao), blue: 1, tell: `第 ${i + 1} 次换回 ${tao.toFixed(2)} TAO` },
     ]),
     marks: [
       { at: [X(0), h(10), -0.75], text: "照开盘价 10" },
@@ -69,7 +71,8 @@ function seats(): Thing {
     note: `SN64 有 ${uids} 个 UID，区块 ${network.block.toLocaleString("en-US")} 时只有 ${paid.length} 个拿到激励，其余都是零。`,
     pieces: range(uids).map((uid) => {
       const share = shares.get(uid) ?? 0;
-      return { ...at(uid), w: 0.37, d: 0.27, h: 0.1 + (share / most) * 2.7, blue: Number(share > 0), tone: share ? 0 : 0.5 };
+      const tell = `UID ${uid} ${share ? `占 ${((share / sum) * 100).toFixed(1)}%` : "没有激励"}`;
+      return { ...at(uid), w: 0.37, d: 0.27, h: 0.1 + (share / most) * 2.7, blue: Number(share > 0), tone: share ? 0 : 0.5, tell };
     }),
     marks: [{ at: [x, 2.8, z], text: `最高的占 ${((most / sum) * 100).toFixed(1)}%`, blue: true }],
   };
@@ -81,8 +84,8 @@ function cliff(): Thing {
   return {
     note: `评分不动，只把丙的质押从 40% 加到 60%。49% 时他分到 ${(dividend(49) * 100).toFixed(0)}% 的分红，51% 时是 ${(dividend(51) * 100).toFixed(0)}%。`,
     pieces: range(21).flatMap((i) => [
-      { x: X(40 + i), z: -0.7, w: 0.31, d: 1.1, h: h((40 + i) / 100) },
-      { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1 },
+      { x: X(40 + i), z: -0.7, w: 0.31, d: 1.1, h: h((40 + i) / 100), tell: `质押 ${40 + i}%` },
+      { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1, tell: `质押 ${40 + i}%，分红 ${(dividend(40 + i) * 100).toFixed(0)}%` },
     ]),
     marks: [
       { at: [X(40), h(0.4), -0.7], text: "质押 40%" },
@@ -93,16 +96,25 @@ function cliff(): Thing {
   };
 }
 function queue(): Thing {
-  const list = network.subnets.map(({ tao }) => tao).sort((a, b) => b - a);
+  const list = [...network.subnets].sort((a, b) => b.tao - a.tao);
+  const [first, edge] = [list[0].tao, list[47].tao];
   const at = (i: number) => ({ x: ((i % 16) - 7.5) * 0.43, z: (Math.floor(i / 16) - 4.5) * 0.45 });
-  const h = (tao: number) => 0.12 + (tao / list[0]) * 2.7;
+  const h = (tao: number) => 0.12 + (tao / first) * 2.7;
   const last = at(47);
   return {
-    note: `${list.length} 个子网按每天分到的 TAO 排队。第 1 名 ${list[0]} 枚，第 48 名 ${list[47]} 枚。`,
-    pieces: list.map((tao, i) => ({ ...at(i), w: 0.39, d: 0.41, h: h(tao), tone: i < 48 ? 0 : 0.5, blue: Number(i === 47) })),
+    note: `${list.length} 个子网按每天分到的 TAO 排队。第 1 名 ${first} 枚，第 48 名 ${edge} 枚。`,
+    pieces: list.map(({ netuid, name, tao }, i) => ({
+      ...at(i),
+      w: 0.39,
+      d: 0.41,
+      h: h(tao),
+      tone: i < 48 ? 0 : 0.5,
+      blue: Number(i === 47),
+      tell: `第 ${i + 1} 名 ${name || "SN" + netuid} ${tao}`,
+    })),
     marks: [
-      { at: [at(0).x, h(list[0]), at(0).z], text: "第 1 名", note: String(list[0]) },
-      { at: [last.x, h(list[47]), last.z], text: "第 48 名", note: String(list[47]), blue: true },
+      { at: [at(0).x, h(first), at(0).z], text: "第 1 名", note: String(first) },
+      { at: [last.x + 0.2, h(edge), last.z], text: "第 48 名", note: String(edge), side: "right", blue: true },
     ],
   };
 }
@@ -129,11 +141,11 @@ function eras(): Thing {
   const X = (date: number) => ((date - from) / (to - from) - 0.5) * 7;
   const parts = starts.map(([date, name], i) => {
     const [a, b] = [X(day(date)), X(i + 1 < starts.length ? day(starts[i + 1][0]) : to)];
-    return { name, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.45, blue: Number(i === starts.length - 1) };
+    return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.45, blue: Number(i === starts.length - 1) };
   });
   return {
     note: "子网之间分 TAO 的主要依据换过五次。每级台阶是一套规则，越宽用得越久，蓝色是现在这套。",
-    pieces: parts.map(({ x, w, h, blue }) => ({ x, z: 0, w, d: 2.6, h, blue, tone: blue ? 0 : 0.5 })),
+    pieces: parts.map(({ name, date, x, w, h, blue }) => ({ x, z: 0, w, d: 2.6, h, blue, tone: blue ? 0 : 0.5, tell: `${name}，${date} 起` })),
     marks: parts.map(({ name, x, h, blue }) => ({ at: [x, h, -1.3], text: name, blue: !!blue })),
   };
 }

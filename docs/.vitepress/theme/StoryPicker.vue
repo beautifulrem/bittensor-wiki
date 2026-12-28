@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { STAGE, things } from "./objects";
+import type { Mark } from "./solids";
 import { stories } from "./stories";
 
 const open = ref(0);
+const lit = ref<string>();
 const thing = computed(() => things[stories[open.value].id]);
 
 // 七件实物用同一批积木，多出来的缩成零。每块八个数，由弹簧带着走。
@@ -26,7 +28,26 @@ const solids = computed(() =>
     return { key: String(i), x, z, w, d, h, y, tone, blue };
   }),
 );
-const marks = computed(() => thing.value.marks.map((mark, i) => ({ ...mark, key: String(i) })));
+const marks = computed((): Mark[] => {
+  const { marks, pieces } = thing.value;
+  const piece = pieces[Number(lit.value ?? -1)];
+  if (!piece?.tell) return marks.map((mark, i) => ({ ...mark, key: "m" + i }));
+  // 指着一块时写出它是什么，原来浮在上方的字先让开
+  return [
+    ...marks.filter(({ side }) => side).map((mark, i) => ({ ...mark, key: "m" + i })),
+    { key: "tell", at: [piece.x, (piece.y ?? 0) + piece.h + 0.1, piece.z - piece.d / 2], text: piece.tell, blue: !!piece.blue },
+  ];
+});
+
+// 手机上收起前面的答案会让整页变短，按下的那一行要留在原处。
+async function choose(i: number, event: MouseEvent) {
+  const row = event.currentTarget as Element;
+  const { top } = row.getBoundingClientRect();
+  lit.value = undefined;
+  open.value = i;
+  await nextTick();
+  scrollBy({ top: row.getBoundingClientRect().top - top, behavior: "instant" });
+}
 </script>
 
 <template>
@@ -34,7 +55,7 @@ const marks = computed(() => thing.value.marks.map((mark, i) => ({ ...mark, key:
     <h2>先挑一个问题</h2>
     <template v-for="(story, i) in stories" :key="story.id">
       <h3 :style="{ order: i * 3 }">
-        <button type="button" :aria-expanded="i === open" :aria-controls="'steps-' + story.id" @click="open = i">
+        <button type="button" :aria-expanded="i === open" :aria-controls="'steps-' + story.id" @click="choose(i, $event)">
           {{ story.title }}<small>{{ story.label }}</small>
         </button>
       </h3>
@@ -48,7 +69,7 @@ const marks = computed(() => thing.value.marks.map((mark, i) => ({ ...mark, key:
       </div>
     </template>
     <figure :style="{ order: open * 3 + 1 }">
-      <Blocks :solids="solids" :marks="marks" :stage="STAGE" :pad="[12, 36, 40]" :alt="thing.note" />
+      <Blocks v-model:lit="lit" :solids="solids" :marks="marks" :stage="STAGE" :pad="[12, 30, 40]" :alt="thing.note" />
       <figcaption>{{ thing.note }}</figcaption>
     </figure>
   </section>
@@ -57,8 +78,9 @@ const marks = computed(() => thing.value.marks.map((mark, i) => ({ ...mark, key:
 <style scoped>
 .questions {
   display: grid;
-  grid-template: auto repeat(14, auto) 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 4vw, 64px);
+  grid-template: auto repeat(14, auto) 1fr / minmax(0, 1.3fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 3vw, 48px);
+  overflow-anchor: none;
 }
 .VPHome .vp-doc .questions h2 {
   grid-area: 1 / 2;
@@ -67,7 +89,7 @@ const marks = computed(() => thing.value.marks.map((mark, i) => ({ ...mark, key:
 }
 .vp-doc figure {
   --tall: 540px;
-  --tall-phone: 290px;
+  --tall-phone: 260px;
   grid-area: 1 / 1 / -1;
   align-self: center;
   margin: 0;
@@ -129,12 +151,14 @@ small {
   line-height: 1.65;
 }
 .vp-doc .answer ol {
+  display: grid;
   min-height: 200px;
   margin: 0;
   padding: 0 0 10px;
   list-style: none;
 }
 .vp-doc .answer li {
+  display: grid;
   margin: 0;
 }
 .vp-doc .answer a {
@@ -176,6 +200,9 @@ small {
     margin-bottom: 8px;
     text-align: left;
     text-wrap: pretty;
+  }
+  .answer {
+    transition: none;
   }
   .vp-doc .answer a {
     min-height: 44px;
