@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { defineConfig } from "vitepress";
 import footnote from "markdown-it-footnote";
 import { sections } from "./sections.ts";
@@ -12,7 +13,36 @@ export default defineConfig({
   description: "从一次结算读懂 Bittensor 的评分、分红和子网经济。",
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
+  vite: {
+    resolve: {
+      alias: Object.entries({
+        VPLocalNav: "LocalNav",
+        VPDocAsideOutline: "Outline",
+        VPSidebarGroup: "SidebarTree",
+      }).map(([stock, own]) => ({
+        find: new RegExp(`^.*/${stock}\\.vue$`),
+        replacement: join(import.meta.dirname, `theme/${own}.vue`),
+      })),
+    },
+    plugins: [
+      {
+        name: "wiki-labels", // 默认主题里写死的英文读屏名称
+        enforce: "pre",
+        transform(code, id) {
+          if (!/theme-default\/components\/VP\w+\.vue$/.test(id)) return;
+          return Object.entries({
+            "Main Navigation": "主导航",
+            "Sidebar Navigation": "章节目录",
+            "mobile navigation": "打开菜单",
+            "extra navigation": "更多",
+            ">Pager<": ">上一篇和下一篇<",
+          }).reduce((text, [english, chinese]) => text.replace(english, chinese), code);
+        },
+      },
+    ],
+  },
   markdown: {
+    codeCopyButtonTitle: "复制代码",
     anchor: {
       slugify: (title) =>
         title
@@ -57,6 +87,8 @@ export default defineConfig({
       md.renderer.rules.link_open = (tokens, i, options, env, renderer) => {
         const token = tokens[i];
         const href = token.attrGet("href") ?? "";
+        const label = token.attrGet("aria-label")?.match(/^Permalink to "(.*)"$/s);
+        if (label) token.attrSet("aria-label", `本节链接：${label[1]}`);
         if (!/^(?:[a-z]+:|\/)/i.test(href) && /\.md(?:#|$)/.test(href)) {
           const prefix = env.realPath && env.path !== env.realPath ? "../" : "";
           token.attrSet("href", prefix + (directory(href) || "./"));
@@ -68,20 +100,25 @@ export default defineConfig({
   themeConfig: {
     logo: "/tau.svg",
     siteTitle: "Bittensor Wiki",
-    socialLinks: [{ icon: "github", link: "https://github.com/beautifulrem/bittensor-wiki" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/beautifulrem/bittensor-wiki", ariaLabel: "GitHub 仓库" }],
     nav: [
       { text: "阅读指南", link: "/guide/" },
       { text: "交互试算", link: "/lab/" },
       { text: "子网研究", link: "/subnets/overview/", activeMatch: "^/subnets/" },
       { text: "历史事件", link: "/events/", activeMatch: "^/events/" },
       { text: "参数速查", link: "/mechanisms/parameters/" },
-      { text: "全部目录", link: "/directory/" },
+      {
+        text: "全部目录",
+        link: "/directory/",
+        activeMatch: "^/(directory|start|history|analysis|lessons|reference|mechanisms/(?!parameters/))",
+      },
     ],
-    sidebar: sections.map((group) => ({ ...group, collapsed: true })),
-    outline: { label: "本页目录", level: [2, 3] },
-    sidebarMenuLabel: "全部章节",
-    returnToTopLabel: "返回顶部",
+    sidebar: sections,
     docFooter: { prev: "上一篇", next: "下一篇" },
+    darkModeSwitchLabel: "深色模式",
+    darkModeSwitchTitle: "切换到深色",
+    lightModeSwitchTitle: "切换到浅色",
+    skipToContentLabel: "跳到正文",
     search: {
       provider: "local",
       options: {
