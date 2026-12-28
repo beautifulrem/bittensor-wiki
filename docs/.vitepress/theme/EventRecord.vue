@@ -5,7 +5,7 @@ import LinkedRows from "./LinkedRows.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { data } from "./record.data";
-import type { Mark, Solid } from "./solids";
+import type { Handle, Mark, Solid } from "./solids";
 
 // 表格写在 docs/events/index.md 里，这里读同一份数据来画图，并按类型筛选表里的行。
 const { events } = data;
@@ -74,7 +74,7 @@ const solids = computed((): Solid[] => {
     const thick = wide.value[n < YEARS ? 0 : 1] - 0.08;
     const brick = { key: "e" + i, tone: event.link ? 0 : 0.5, blue: Number(i === picked.value) };
     return narrow.value
-      ? { ...brick, x: (from + seen / 2) * BRICK - across / 2, z: along(n), w: Math.max(0.01, seen * BRICK - 0.06), d: thick, h: 0.4 * seen, y: 0.06 }
+      ? { ...brick, x: (from + seen / 2) * BRICK - across / 2, z: along(n), w: Math.max(0.01, seen * BRICK - 0.06), d: thick, h: 0.7 * seen, y: 0.06 }
       : { ...brick, x: along(n), z: 0, w: thick, d: DEEP, h: (LAYER - 0.04) * seen, y: 0.06 + from * LAYER };
   });
   return [...plates, ...bricks];
@@ -87,6 +87,35 @@ const marks = computed(() =>
       : { ...mark, text, at: [along(n), 0, DEEP / 2 + 0.2], side: "bottom" };
   }),
 );
+
+// 把手停在选中的那一列，拖过空着的年月时跳到下一件。
+const column = computed(() => place[picked.value]);
+const stop = useSpring(() => [column.value], 800);
+const handles = computed((): Handle[] => {
+  const n = column.value;
+  const from = Math.floor(stop.value[0]);
+  const spot = along(from) + (along(from + 1) - along(from)) * (stop.value[0] - from);
+  const step = wide.value[n < YEARS ? 0 : 1];
+  const { year, time, text } = events[picked.value];
+  return [
+    {
+      key: "time",
+      at: narrow.value ? [across / 2 + 0.55, 0, spot] : [spot, -1.1, DEEP / 2 + 0.2],
+      along: narrow.value ? [0, 0, step] : [step, 0, 0],
+      value: n,
+      min: 0,
+      max: columns.length - 1,
+      step: 1,
+      name: "拖动年月",
+      text: `${year}-${time}，${text}`,
+    },
+  ];
+});
+function slide(_: string, n: number) {
+  if (n === column.value) return;
+  const next = n > column.value ? list.value.find((i) => place[i] >= n) : list.value.filter((i) => place[i] <= n).at(-1);
+  if (next !== undefined) picked.value = list.value.filter((i) => place[i] === place[next]).at(-1)!; // 这一列最上面的一件
+}
 
 onMounted(() => {
   const asked = new URLSearchParams(location.search).get("type");
@@ -105,12 +134,14 @@ onMounted(() => {
       v-model:lit="lit"
       :solids="solids"
       :marks="marks"
-      :stage="narrow ? [across, 0.4, total] : [total, highest * LAYER, DEEP]"
+      :handles="handles"
+      :stage="narrow ? [across, 0.7, total] : [total, highest * LAYER, DEEP]"
       :yaw="narrow ? 0 : -0.2"
-      :pitch="narrow ? 1.2 : 0.24"
-      :pad="narrow ? [42, 6, 6] : [4, 12, 34]"
+      :pitch="narrow ? 1.02 : 0.24"
+      :pad="narrow ? [42, 6, 6] : [4, 8, 64]"
       :alt="`${events.length} 件事按时间排成的积木，${LAST} 年有 ${place.filter((n) => n >= YEARS).length} 件。`"
       @pick="pick"
+      @drag="slide"
     />
     <label class="dial">
       <span>按时间翻看</span>
@@ -130,7 +161,7 @@ onMounted(() => {
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。高低只说明本表收录了多少条。</figcaption>
+    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。高低是收录条数。</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />
@@ -139,8 +170,8 @@ onMounted(() => {
 
 <style scoped>
 figure.record {
-  --tall: 312px;
-  --tall-phone: 354px;
+  --tall: 340px;
+  --tall-phone: 366px;
 }
 .VPDoc .vp-doc .record .result {
   min-height: 4.05em;
@@ -248,6 +279,13 @@ figcaption .own {
     grid-template-columns: 58px 1fr;
     border-top: 1px solid var(--line);
     padding-block: 8px;
+  }
+  /* 一行折成几行后，左边的蓝条仍要和整行一样高 */
+  .rows :deep(tr.on) {
+    box-shadow: -10px 0 var(--ground), -14px 0 var(--blue);
+  }
+  .rows :deep(tr.on td:first-child) {
+    box-shadow: none;
   }
   .vp-doc .rows :deep(td) {
     min-width: 0;

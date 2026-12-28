@@ -47,6 +47,9 @@ div :deep(tr.on td:first-child) {
   font-weight: 650;
   box-shadow: -10px 0 var(--ground), -14px 0 var(--blue);
 }
+div :deep(td:first-child) {
+  min-width: 108px;
+}
 @media (min-width: 721px) {
   div :deep(td:first-child) {
     white-space: nowrap;
