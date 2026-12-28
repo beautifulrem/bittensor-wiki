@@ -5,6 +5,7 @@ import { createMarkdownRenderer } from "vitepress";
 import config from "../docs/.vitepress/config.ts";
 import { readTerms } from "../docs/.vitepress/glossary.ts";
 import { sections } from "../docs/.vitepress/sections.ts";
+import { measure } from "../docs/.vitepress/theme/articles.data.ts";
 import { createSearch, findTerms, nearest } from "../docs/.vitepress/theme/search.ts";
 
 test("目录与侧栏恰好收录每篇文章一次", () => {
@@ -110,4 +111,17 @@ test("搜索先给术语释义，整句找不到时按词放宽", () => {
   assert.equal(search("如何成为授权节点").hits[0].section.link, "/c/");
   assert.equal(search("量子").hits.length, 0);
   assert.deepEqual(nearest("yumma", ["tempo", "yuma", "evm"], (name) => [name]), ["yuma"]);
+});
+
+test("字数不含脚注和标记，二级标题包括它下面的小节", () => {
+  const { size, lead, parts } = measure(
+    "---\ntitle: 甲\n---\n\n# 标题\n\n> **状态**：现行\n\n第一段有 [链接](a.md)。[^1]\n\n## 二级\n\n三个字\n\n### 三级\n\nv602 两词\n\n## 末节\n\n字\n\n[^1]: 很长的来源",
+  );
+  assert.equal(lead, "第一段有 链接。");
+  assert.deepEqual(parts, [
+    ["二级", 8],
+    ["三级", 3],
+    ["末节", 1],
+  ]);
+  assert.equal(size, 2 + 4 + 6 + 2 + 3 + 2 + 3 + 2 + 1);
 });
