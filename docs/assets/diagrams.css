@@ -1,17 +1,28 @@
 /* 图中的数字、时间与操作名称沿用正文排版。 */
 .vp-doc figure.diagram {
-  --rule: #e2e6ef;
+  --rule: var(--line);
   width: 100%;
   margin: 1.35rem auto;
   padding: 1rem clamp(.6rem, 2.5vw, 1.4rem);
   border: 1px solid var(--rule);
-  border-radius: .65rem;
+  border-radius: 14px;
   font-size: .91rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   line-height: 1.55;
   text-align: left;
-  background: white;
+  background: var(--vp-c-bg);
+}
+
+.vp-doc figure:is(.economy-lab, #yuma-lab) {
+  background: linear-gradient(var(--wash), transparent 10rem), var(--vp-c-bg);
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 0 8px 28px #122b6810;
+}
+
+.dark .diagram [data-art] {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 
 .diagram > strong {
@@ -140,7 +151,7 @@
 .bars i {
   height: .7rem;
   border-radius: .15rem;
-  background: linear-gradient(to right, var(--blue) var(--size), #eef1f7 var(--size));
+  background: linear-gradient(to right, var(--blue) var(--size), var(--line) var(--size));
 }
 
 .clipped > div:last-of-type i {
@@ -216,14 +227,15 @@
 
 #yuma-lab button, .economy-lab button {
   flex: 1;
-  min-height: 2.2rem;
+  min-height: 2.75rem;
+  background: var(--vp-c-bg);
   border: 1px solid var(--rule);
-  border-radius: .35rem;
+  border-radius: .6rem;
   cursor: pointer;
 }
 
 :is(#yuma-lab, .economy-lab) button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  background: #edf3ff;
+  background: var(--wash);
   border-color: var(--blue);
   color: var(--blue);
 }
@@ -238,9 +250,15 @@
 }
 
 .segments i:first-child, .legend span:first-child::before { background: var(--blue); }
-.segments i:nth-child(2), .legend span:nth-child(2)::before { background: #272e3b; }
-.segments i:nth-child(3), .legend span:nth-child(3)::before { background: #7ba3ff; }
-.segments i:nth-child(4), .legend span:nth-child(4)::before { background: #c6cfdf; }
+.segments i:nth-child(2), .legend span:nth-child(2)::before { background: var(--ink); }
+.segments i:nth-child(3), .legend span:nth-child(3)::before { background: #7790c6; }
+.segments i:nth-child(4), .legend span:nth-child(4)::before { background: #ad8ad6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .segments i {
+    transition: flex-grow .25s ease-out;
+  }
+}
 
 /* 节点顺序与结算周期 */
 .timeline .moments span::before {
@@ -251,7 +269,7 @@
   margin: .4rem auto .7rem;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 4px #ebf0ff;
+  box-shadow: 0 0 0 4px var(--wash);
 }
 
 .timeline .moments {
@@ -264,7 +282,7 @@
 
 .ticks {
   margin: .4rem 0 .55rem;
-  background: #e5ebfa;
+  background: var(--line);
   mask: linear-gradient(90deg, black 86%, transparent 86%) left / calc(100% / 36) 100%;
 }
 
@@ -323,7 +341,7 @@
   margin: 2.2rem 1.25rem 2.5rem;
   height: 6rem;
   border-bottom: 1px solid #bbc5dc;
-  background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), #edf0f6 calc(25% - 1px) 25%);
+  background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
 }
 
 .plot svg {
@@ -361,8 +379,8 @@
 
 .plot b {
   margin-top: -1rem;
-  color: #153fbc;
-  background: white;
+  color: var(--blue);
+  background: var(--vp-c-bg);
   border-radius: .2rem;
   padding-inline: .16rem;
 }

@@ -10,7 +10,6 @@ export default defineConfig({
   lang: "zh-CN",
   title: "Bittensor 中文 Wiki",
   description: "从一次结算读懂 Bittensor 的评分、分红和子网经济。",
-  appearance: false,
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
   markdown: {
@@ -44,10 +43,13 @@ export default defineConfig({
   },
   themeConfig: {
     logo: "/tau.svg",
+    siteTitle: "Bittensor Wiki",
+    socialLinks: [{ icon: "github", link: "https://github.com/beautifulrem/bittensor-wiki" }],
     nav: [
-      { text: "入门", link: "/start/overview/" },
-      { text: "Yuma 专题", link: "/mechanisms/yuma/" },
-      { text: "事件", link: "/events/" },
+      { text: "入门指南", link: "/start/overview/", activeMatch: "^/start/" },
+      { text: "Yuma 共识", link: "/mechanisms/yuma/" },
+      { text: "子网研究", link: "/subnets/overview/", activeMatch: "^/subnets/" },
+      { text: "历史事件", link: "/events/", activeMatch: "^/events/" },
       { text: "参数速查", link: "/mechanisms/parameters/" },
       { text: "全部目录", link: "/#全部页面" },
     ],
@@ -68,7 +70,7 @@ export default defineConfig({
           },
         },
         translations: {
-          button: { buttonText: "搜索", buttonAriaLabel: "搜索文档" },
+          button: { buttonText: "搜索文档", buttonAriaLabel: "搜索文档" },
           modal: {
             displayDetails: "显示正文",
             resetButtonTitle: "清空搜索",

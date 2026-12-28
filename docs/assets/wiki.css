@@ -1,22 +1,69 @@
 :root {
-  --ink: #121827;
-  --muted: #546077;
-  --blue: #1748d9;
-  --line: #dde3ee;
+  --ink: #101117;
+  --muted: #535b6d;
+  --blue: #1748ed;
+  --wash: #edf2ff;
+  --line: #e0e4ec;
+  --vp-c-bg-soft: #f5f7fa;
   --vp-c-brand-1: var(--blue);
   --vp-c-brand-2: #1235a0;
   --vp-c-brand-3: var(--blue);
   --vp-c-text-1: var(--ink);
   --vp-c-text-2: var(--muted);
   --vp-c-divider: var(--line);
+  --vp-nav-height: 72px;
+  --vp-nav-logo-height: 32px;
+  --vp-sidebar-width: 264px;
+  --vp-sidebar-bg-color: var(--vp-c-bg);
   --vp-font-family-base: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
-.vp-doc h1 + blockquote {
-  margin-block: 1.4rem;
-  padding: .8rem 1.15rem;
-  border-color: var(--blue);
-  background: #f3f6ff;
+:root.dark {
+  --ink: #eff1fa;
+  --muted: #aab3c7;
+  --line: #303445;
+  --wash: #1a2644;
+  --blue: #8cacff;
+  --vp-c-bg: #10121a;
+  --vp-c-bg-soft: #181c28;
+  --vp-c-brand-2: #b5ceff;
+}
+
+.dark .VPNavBar .logo {
+  filter: invert(1);
+}
+
+.VPNavBarTitle .title span {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+
+.VPNavBar .divider .divider-line {
+  background: var(--line);
+}
+
+@media (min-width: 768px) {
+  .VPNavBar .content-body .menu {
+    margin-inline: auto;
+    order: -1;
+  }
+
+  .VPNavBar .content-body .search {
+    flex-grow: 0;
+    padding: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1170px) {
+  .VPNavBar .menu .VPNavBarMenuLink {
+    padding-inline: 7px;
+  }
+
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys,
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder {
+    display: none;
+  }
 }
 
 .vp-doc blockquote p {
@@ -47,13 +94,15 @@
 }
 
 .vp-doc .footnote-item:target {
-  background: #edf3ff;
+  background: var(--wash);
 }
 
 :is(#yuma-lab, .economy-lab) :is(fieldset, .lab-round) {
   display: grid;
   margin-top: 1rem;
   gap: .6rem;
+  border: none;
+  min-width: 0;
 }
 
 :is(#yuma-lab, .economy-lab) legend {
@@ -70,6 +119,8 @@
   position: relative;
   font-size: clamp(.75rem, 1.5vw, 1rem);
   margin-block: -4%;
+  background: white;
+  --blue: #1748d9;
 }
 
 .wiki-pool img {
@@ -102,240 +153,186 @@
   padding-inline: .35em;
 }
 
-/* 首页 */
-.VPHome .vp-doc.container {
-  max-width: 1160px;
-  margin: auto;
-}
-
-.wiki-intro, .wiki-focus {
-  display: grid;
-  grid-template-columns: 46fr 54fr;
-  align-items: center;
-  gap: 3%;
-}
-
-.wiki-intro {
-  padding: clamp(2.5rem, 5vw, 5rem) 0;
-}
-
-.wiki-version, .wiki-focus span, .wiki-routes span {
-  color: var(--blue);
-  font: 600 .85rem var(--vp-font-family-mono);
-  letter-spacing: .04em;
-}
-
-.wiki-version::before {
-  content: "";
-  display: inline-block;
-  vertical-align: middle;
-  width: 1.65rem;
-  height: 3px;
-  margin-right: .75rem;
-  background: var(--blue);
-}
-
-.vp-doc .wiki-intro h1 {
-  font-size: clamp(2.25rem, 4.7vw, 4rem);
-  font-weight: 750;
-  line-height: 1.18;
-  letter-spacing: -.045em;
-  margin: 1rem 0;
-}
-
-.wiki-intro p, .wiki-focus p {
-  color: var(--muted);
-  font-size: 1.08rem;
-  max-width: 24em;
-  text-wrap: pretty;
-}
-
-.wiki-actions {
+/* 阅读页 */
+.chapter {
   display: flex;
-  gap: .8rem;
-  margin-top: 1.65rem;
-}
-
-.VPHome .vp-doc :is(nav, .wiki-intro, .wiki-focus) a {
-  text-decoration: none;
-}
-
-.wiki-actions a {
-  padding: .65rem 1.25rem;
-  border-radius: .5rem;
-  border: 1px solid var(--line);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.wiki-actions a:first-child {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: white;
-}
-
-.wiki-actions a:is(:hover, :focus-visible) {
-  background: var(--ink);
-  color: white;
-}
-
-.wiki-intro figure {
-  text-align: center;
-  margin: 0;
-}
-
-.wiki-flow {
-  position: relative;
-}
-
-.wiki-flow::before, .wiki-flow::after {
-  content: "";
-  position: absolute;
-  top: 47.2%;
-  right: 60.5%;
-  transform: translateY(-50%);
-  border-block: .28rem solid transparent;
-  border-left: .45rem solid var(--blue);
-  z-index: 1;
-}
-
-.wiki-flow::after {
-  right: 27%;
-}
-
-.wiki-intro figure figcaption {
-  display: grid;
-  grid-template-columns: 31% 37% 32%;
-  margin: 0;
-  max-width: none;
-  font-weight: 550;
-  font-size: .8rem;
-  color: var(--ink);
-}
-
-.wiki-intro figcaption span {
-  position: relative;
-}
-
-.wiki-intro figcaption span + span::before {
-  position: absolute;
-  left: 0;
-  transform: translateX(-50%);
-  content: "→";
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
   color: var(--blue);
 }
 
-.wiki-routes, .wiki-directory section {
-  display: grid;
-  border-block: 1px solid var(--line);
-}
-
-.wiki-routes {
-  grid-template-columns: repeat(3, 1fr);
-  padding: 1.75rem 0;
-}
-
-.wiki-routes a {
+.chapter a, .chapter span {
   color: var(--muted);
-  font-size: .92rem;
-  padding-inline: clamp(1rem, 2.5vw, 2.6rem);
 }
 
-.wiki-routes a + a {
-  border-left: 1px solid var(--line);
+.chapter a:hover {
+  color: var(--blue);
 }
 
-.wiki-routes strong {
-  display: block;
-  color: var(--ink);
-  font-size: 1.23rem;
-  margin: .5rem 0;
+.VPDoc .content-container {
+  max-width: 740px;
 }
 
-.wiki-focus {
-  background: #f1f5ff;
-  border-radius: 1rem;
-  padding: clamp(1.4rem, 4vw, 3.5rem);
-  margin: 3rem 0;
-  grid-template-columns: 54fr 42fr;
-}
-
-.vp-doc .wiki-focus h2 {
-  border: 0;
-  margin: .9rem 0;
-  padding: 0;
-  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+.VPDoc .vp-doc h1 {
+  font-size: clamp(29px, 3vw, 40px);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -.035em;
   text-wrap: balance;
 }
 
-.wiki-focus nav a {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 0;
+.VPDoc .vp-doc h2 {
+  margin: 2.8rem 0 1.2rem;
+  padding-top: 0;
+  border: none;
+  letter-spacing: -.02em;
+}
+
+.vp-doc :is(p, li) {
+  line-height: 1.9;
+}
+
+.vp-doc :is(p, li, td) a {
+  text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, var(--blue) 35%, transparent);
+}
+
+.vp-doc :is(p, li, td) a:hover {
+  text-decoration-color: currentColor;
+}
+
+.vp-doc h1 + blockquote {
+  margin-block: 1.4rem;
+  padding: 16px 20px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc h1 + blockquote strong {
   color: var(--ink);
 }
 
-.wiki-focus nav a + a {
-  border-top: 1px solid #d5def3;
+.vp-doc table {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
 }
 
-.wiki-focus b, .wiki-routes a:hover strong {
-  color: var(--blue);
+.vp-doc table :is(th, td) {
+  border: 0;
+  padding: 12px 16px;
 }
 
-.wiki-directory section {
-  grid-template-columns: 9rem 1fr;
-  padding: 1.2rem 0;
-  border-top: none;
-}
-
-.wiki-directory h3 {
-  font-size: 1rem;
-  line-height: 1.7;
-  margin: 0;
-}
-
-.wiki-directory div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .7rem 1.6rem;
-}
-
-.wiki-directory a {
+.vp-doc table th {
+  text-align: left;
+  font-size: 13px;
   color: var(--muted);
 }
 
-@media (max-width: 760px) {
-  .wiki-intro, .wiki-focus, .wiki-routes, .wiki-directory section {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
+.vp-doc table tr {
+  border: none;
+}
 
-  .wiki-intro figure {
-    width: min(100%, 460px);
-    margin: 1rem auto 0;
-  }
+.vp-doc table tr:nth-child(even) {
+  background: transparent;
+}
 
-  .wiki-routes a {
-    padding: 0;
-  }
+.vp-doc table tbody tr {
+  border-top: 1px solid var(--line);
+}
 
-  .wiki-routes a + a {
-    border: 0;
-  }
+.vp-doc table tbody tr:hover {
+  background: var(--vp-c-bg-soft);
+}
 
-  .wiki-routes strong {
-    display: inline-block;
-    margin: 0 .75rem;
-    font-size: 1rem;
-  }
+.vp-doc .footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
 
-  .wiki-directory div {
-    gap: .7rem 1.1rem;
-  }
+.vp-doc .footnotes li {
+  padding: 4px 8px;
+  border-radius: 6px;
+}
 
-  .wiki-focus nav a {
-    gap: .6rem;
-    font-size: .9rem;
+.VPSidebar .nav .group {
+  border: 0;
+  padding: 4px 0;
+}
+
+.VPSidebar .nav {
+  counter-reset: group;
+  padding-top: 12px;
+}
+
+.VPSidebar .group .level-0 > .item {
+  padding-block: 4px;
+  counter-increment: group;
+}
+
+.VPSidebar .level-0 > .item > .text::before {
+  content: counter(group, decimal-leading-zero);
+  font: 12px var(--vp-font-family-mono);
+  margin-right: 12px;
+  color: var(--muted);
+}
+
+.VPSidebar .level-1 > .item {
+  margin-left: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.VPSidebar .level-1.is-active > .item {
+  background: var(--wash);
+  border-color: var(--blue);
+  border-radius: 0 7px 7px 0;
+}
+
+.VPDocAside .outline-link {
+  white-space: normal;
+  line-height: 1.55;
+  padding-block: 5px;
+  font-size: 13px;
+}
+
+.VPDocAside .outline-link.active {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .VPSidebar {
+    border-right: 1px solid var(--line);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .VPNavBar.has-sidebar::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--blue);
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
   }
 }
