@@ -31,7 +31,7 @@ const facts: Record<string, { fact: string; bars: Bar[] }> = {
     ],
   },
   "2025-02-sn28-meme": {
-    fact: "矿工不做任何工作，持币越多得分越高。据一篇署名分析，根网质押出手后，币价几小时内跌约 98%。",
+    fact: "矿工不做任何工作，持币越多得分越高。据一篇署名分析，基金会用根网质押影响评分后，币价几小时内跌约 98%。",
     bars: [
       { value: 100, top: "100%", foot: "出手前" },
       { value: 2, top: "约 2%", foot: "几小时后", look: "settled" },

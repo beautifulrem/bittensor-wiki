@@ -26,9 +26,11 @@ const current = computed(() => events[active.value]);
 const X = (n: number) => (n - reel.value[0]) * STEP;
 const slot = (count: number) => Math.min(1.15, ROOM / count);
 const seen = computed(() => events.map((_, n) => n).filter((n) => Math.abs(X(n)) < 9.5));
+const over = ref(-1); // 鼠标指着的一件，稍微长高、变深
+const peek = useSpring(() => events.map((_, n) => Number(n === over.value)), 420);
 const near = (n: number) => Math.max(0, 1 - Math.abs(n - reel.value[0]) * 1.8); // 走到正中时上色、长高
 const tall = (n: number, value: number) =>
-  (value / Math.max(...events[n].bars.map((bar) => bar.value))) * TALL * (0.72 + 0.28 * near(n));
+  (value / Math.max(...events[n].bars.map((bar) => bar.value))) * TALL * (0.72 + 0.28 * Math.max(near(n), 0.35 * peek.value[n]));
 const solids = computed(() =>
   seen.value.flatMap((n) => {
     const { bars } = events[n];
@@ -44,7 +46,7 @@ const solids = computed(() =>
         d: DEEP,
         h: tall(n, value),
         y: BASE,
-        tone: look === "lost" ? 0.5 + 0.35 * on : 0.5 - 0.5 * on,
+        tone: look === "lost" ? 0.5 + 0.35 * on : 0.5 - Math.max(0.5 * on, 0.15 * peek.value[n]),
         blue: look === "settled" ? on : 0,
       })),
     ];
@@ -54,7 +56,7 @@ const marks = computed(() =>
   seen.value.flatMap((n): Mark[] => {
     const { bars, title, date, month } = events[n];
     const silent = n ? month - events[n - 1].month : 0;
-    const gap: Mark[] = silent > 5 ? [{ key: "gap" + n, at: [X(n - 0.5), BASE, 0], text: `隔 ${silent} 个月` }] : [];
+    const gap: Mark[] = silent > 5 ? [{ key: "gap" + n, at: [X(n - 0.5), 0, 0.8], text: "", note: `隔 ${silent} 个月`, side: "bottom" }] : [];
     if (n !== active.value) return [...gap, { key: "title" + n, at: [X(n), 0, 0.8], text: title, note: date, side: "bottom" }];
     const wide = slot(bars.length);
     return [
@@ -72,24 +74,36 @@ const marks = computed(() =>
 
 // 拖着走，松手后按速度滑到最近的一件，轻点旁边的一件就过去。
 let held: { x: number; at: number; step: number; moved: boolean; speed: number; last: number; time: number } | undefined;
-function grab(event: PointerEvent) {
-  if (event.button) return;
+// 相邻两件事在屏幕上隔多少像素
+function pace(event: PointerEvent) {
   const { width, height } = (event.currentTarget as Element).getBoundingClientRect();
   const wide = width / height;
   const view = fitView(0, PITCH, wide, stage.value, [pad[0] / width, pad[1] / height, pad[2] / height]);
   const [a, b] = [0, STEP].map((x) => project(view, wide, [x, 1, DEEP / 2]).x * width);
-  held = { x: event.clientX, at: at.value, step: b - a, moved: false, speed: 0, last: event.clientX, time: event.timeStamp };
+  return b - a;
+}
+function under(event: PointerEvent) {
+  const { left, width } = (event.currentTarget as Element).getBoundingClientRect();
+  return Math.round(at.value + (event.clientX - left - width / 2) / pace(event));
+}
+function grab(event: PointerEvent) {
+  if (event.button) return;
+  held = { x: event.clientX, at: at.value, step: pace(event), moved: false, speed: 0, last: event.clientX, time: event.timeStamp };
 }
 function pull(event: PointerEvent) {
-  if (!held) return;
+  if (!held) {
+    over.value = event.pointerType === "mouse" ? under(event) : -1;
+    return;
+  }
   const far = event.clientX - held.x;
   if (!held.moved) {
     if (Math.abs(far) < 6) return;
     held.moved = true;
+    over.value = -1;
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   }
-  const pace = (event.clientX - held.last) / Math.max(1, event.timeStamp - held.time);
-  held.speed += (pace - held.speed) * 0.6;
+  const now = (event.clientX - held.last) / Math.max(1, event.timeStamp - held.time);
+  held.speed += (now - held.speed) * 0.6;
   held.last = event.clientX;
   held.time = event.timeStamp;
   at.value = Math.min(last + 0.4, Math.max(-0.4, held.at - far / held.step));
@@ -99,10 +113,7 @@ function drop(event: PointerEvent) {
   const { step, moved, speed, time } = held;
   held = undefined;
   if (moved) go(at.value - (event.timeStamp - time < 80 ? (speed * 260) / step : 0));
-  else if (event.type === "pointerup") {
-    const { left, width } = (event.currentTarget as Element).getBoundingClientRect();
-    go(at.value + (event.clientX - left - width / 2) / step);
-  }
+  else if (event.type === "pointerup") go(under(event));
 }
 const go = (to: number) => (at.value = Math.min(last, Math.max(0, Math.round(to))));
 </script>
@@ -117,7 +128,7 @@ const go = (to: number) => (at.value = Math.min(last, Math.max(0, Math.round(to)
     </div>
     <div class="tape">
       <Blocks :solids="solids" :marks="marks" :stage="stage" :yaw="0" :pitch="PITCH" :pad="pad" :alt="`${current.title}。${current.fact}`" />
-      <div class="grab" @pointerdown="grab" @pointermove="pull" @pointerup="drop" @pointercancel="drop"></div>
+      <div class="grab" @pointerdown="grab" @pointermove="pull" @pointerup="drop" @pointercancel="drop" @pointerleave="over = -1"></div>
     </div>
     <div class="steps">
       <button type="button" :disabled="active === 0" @click="go(active - 1)">上一件</button>
