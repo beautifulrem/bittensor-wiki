@@ -20,7 +20,7 @@ const props = withDefaults(
   }>(),
   { marks: () => [], handles: () => [], yaw: -0.42, pitch: 0.5, pad: () => [28, 36, 28] as Vector, lit: undefined },
 );
-const emit = defineEmits<{ "update:lit": [key?: string]; drag: [key: string, value: number] }>();
+const emit = defineEmits<{ "update:lit": [key?: string]; pick: [key?: string]; drag: [key: string, value: number] }>();
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const size = ref({ width: 688, height: 400 });
@@ -145,7 +145,9 @@ function move(event: PointerEvent) {
   }
   const at = touch(view.value, wide.value, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, solids.value);
   lamp = [at.x, 2.4, at.z];
-  emit("update:lit", props.solids[at.found]?.key);
+  const key = props.solids[at.found]?.key;
+  emit("update:lit", key);
+  if (event.type === "pointerup") emit("pick", key); // 点一下，没有拖动
   refresh();
 }
 function release(event: PointerEvent) {
@@ -211,7 +213,7 @@ watch(isDark, () => nextTick(dress));
       v-for="mark in marks"
       :key="mark.key"
       class="mark"
-      :class="[mark.side ?? 'top', { blue: mark.blue }]"
+      :class="[mark.side ?? 'top', { blue: mark.blue, pale: mark.pale }]"
       :style="spot(mark.key)"
     >
       {{ mark.text }}<small v-if="mark.note">{{ mark.note }}</small>
@@ -311,6 +313,13 @@ polygon {
 .mark.right {
   text-align: left;
   translate: 10px -50%;
+}
+.mark.on {
+  translate: -50% -50%;
+}
+.mark.pale {
+  color: var(--paper);
+  -webkit-text-stroke: 0;
 }
 /* 把手画成一个带双向箭头的方块，按下的范围更大 */
 .handle {

@@ -17,8 +17,9 @@ export interface Mark {
   at: Vector;
   text: string;
   note?: string; // 第二行，字小一些
-  side?: "top" | "bottom" | "left" | "right"; // 文字在这一点的哪一边
+  side?: "top" | "bottom" | "left" | "right" | "on"; // 文字在这一点的哪一边，on 是印在积木面上
   blue?: boolean;
+  pale?: boolean; // 印在黑色或蓝色积木上时用浅字
 }
 export interface Handle {
   key: string;
