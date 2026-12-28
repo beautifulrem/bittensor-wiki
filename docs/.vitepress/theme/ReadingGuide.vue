@@ -4,6 +4,7 @@ import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { data } from "./articles.data";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import { opened } from "./opened";
 import { lengthOf } from "./reading";
 import type { Handle, Mark, Solid } from "./solids";
@@ -24,21 +25,22 @@ const longest = routes[0].total;
 
 const { hash } = useData();
 const seen = ref<string[]>([]);
-const route = shallowRef(routes.find(({ id }) => id === stories[0].id)!);
+const tabs = stories.map(({ id }) => routes.find((route) => route.id === id)!);
+const route = shallowRef(tabs[0]);
 const minute = ref(1); // 走到这条路线的第几分钟
 const step = computed(() => route.value.stairs.find(({ end }) => minute.value < end) ?? route.value.stairs.at(-1)!);
 const stand = ({ from, long }: { from: number; long: number }) => (minute.value = from + long / 2);
 stand(route.value.stairs[0]);
 
 // 左右是阅读时间，前后是七条路线，一级台阶是一篇。
-const narrow = ref(false);
-const long = computed(() => (narrow.value ? 8.4 : 13.4)); // 窄屏把路线收短，图才占得满
+const narrow = useNarrow();
+const long = computed(() => (narrow.value ? 7.4 : 13.4)); // 窄屏把路线收短，图才占得满
 const X = (n: number) => (n / longest - 0.5) * long.value;
 const Z = (row: number) => row - 3;
 const row = computed(() => routes.indexOf(route.value));
-const high = (path: string, n: number) => (seen.value.includes(path) ? 0.1 : 0.32 + n * 0.14);
+const high = (path: string, n: number) => (seen.value.includes(path) ? 0.1 : 0.3 + n * 0.16);
 const flat = routes.flatMap((from, r) => from.stairs.map((stair) => ({ ...stair, r, route: from })));
-const drawn = useSpring(() => [X(minute.value), high(step.value.path, step.value.n), Z(row.value)], 420);
+const drawn = useSpring(() => [X(minute.value), high(step.value.path, step.value.n), Z(row.value)], 800);
 const heights = useSpring(() => flat.map(({ path, n }) => high(path, n)));
 const solids = computed(() =>
   flat.map(({ key, r, from, long: mine, path }, i): Solid => ({
@@ -58,7 +60,7 @@ const marks = computed(() =>
 const handles = computed((): Handle[] => [
   {
     key: "walk",
-    at: [drawn.value[0], drawn.value[1] + 0.12, drawn.value[2]],
+    at: [drawn.value[0], drawn.value[1] + (narrow.value ? 0.9 : 0.3), drawn.value[2]],
     along: [long.value / longest, 0, 0],
     value: minute.value,
     min: 0,
@@ -69,29 +71,31 @@ const handles = computed((): Handle[] => [
   },
 ]);
 
+const slowest = computed(() => Math.max(...route.value.stairs.map((stair) => stair.long)));
 const lit = ref<string>();
 const shown = computed(() => flat.find(({ key }) => key === lit.value) ?? { ...step.value, route: route.value });
-let down = [0, 0];
-function choose(event: MouseEvent) {
-  const found = flat.find(({ key }) => key === lit.value);
-  if (!found || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 6) return;
+function pick(key?: string) {
+  const found = flat.find((stair) => stair.key === key);
+  if (!found) return;
   route.value = found.route;
   stand(found);
   history.replaceState(history.state, "", "#" + found.route.id);
 }
+function walk(value: number) {
+  minute.value = value;
+  lit.value = undefined; // 触屏点过的那一块不再占着说明
+}
+// 从这条路线里第一篇没打开过的开始
+function start(to = route.value) {
+  route.value = to;
+  stand(to.stairs.find(({ path }) => !seen.value.includes(path)) ?? to.stairs[0]);
+  lit.value = undefined;
+}
 
 // 要排在弹簧之后，弹簧才跟得上这里的改动。
 onMounted(() => {
-  narrow.value = innerWidth < 720;
   seen.value = opened();
-  watch(
-    hash,
-    (value) => {
-      route.value = routes.find(({ id }) => "#" + id === value) ?? route.value;
-      stand(route.value.stairs.find(({ path }) => !seen.value.includes(path)) ?? route.value.stairs[0]);
-    },
-    { immediate: true },
-  );
+  watch(hash, (value) => start(tabs.find(({ id }) => "#" + id === value)), { immediate: true });
 });
 </script>
 
@@ -100,24 +104,33 @@ onMounted(() => {
     <header>
       <h1>阅读指南</h1>
       <nav aria-label="选择阅读路线">
-        <a v-for="{ id, label, total } in routes" :key="id" :href="'#' + id" :aria-current="route.id === id || undefined">
-          {{ label }}<small>{{ total }} 分钟</small>
+        <a
+          v-for="tab in tabs"
+          :key="tab.id"
+          :href="'#' + tab.id"
+          :aria-current="route === tab || undefined"
+          @click="start(tab)"
+        >
+          {{ tab.label }}<small>{{ tab.total }} 分钟</small>
         </a>
       </nav>
     </header>
     <p class="how">一级台阶是一篇文章，长度是阅读时间，按每分钟 400 字估算。打开过的会压平。</p>
-    <div class="board" @pointerdown.capture="down = [$event.clientX, $event.clientY]" @click="choose">
+    <div class="board">
       <Blocks
-        v-model:lit="lit"
+        :lit="lit"
         :solids="solids"
         :marks="narrow ? [] : marks"
         :handles="handles"
-        :stage="[long, 0.9, 7]"
-        :yaw="-0.22"
-        :pitch="0.72"
+        :stage="[long, 1, 7]"
+        :yaw="-0.17"
+        :pitch="0.64"
         :pad="narrow ? [14, 0, 14] : [66, 14, 14]"
         alt="七条阅读路线，每条是一排台阶。一级台阶是一篇文章，长度是阅读时间。"
-        @drag="(_, value) => (minute = value)"
+        @drag="(_, value) => walk(value)"
+        @pick="pick"
+        @update:lit="lit = $event ?? lit"
+        @pointerleave="$event.pointerType === 'mouse' && (lit = undefined)"
       />
       <section class="here">
         <h2>{{ shown.ask }}</h2>
@@ -129,7 +142,7 @@ onMounted(() => {
       <h2>{{ route.title }}</h2>
       <p>{{ route.intro }}</p>
       <ol>
-        <li v-for="stair in route.stairs" :key="stair.key" :class="{ now: shown.key === stair.key }">
+        <li v-for="stair in route.stairs" :key="stair.key" :class="{ now: shown.key === stair.key }" :style="{ '--long': stair.long / slowest }">
           <a :href="stair.href" @pointerenter="lit = stair.key" @pointerleave="lit = undefined" @focus="stand(stair)">
             <b>{{ stair.ask }}</b>
             <small>{{ stair.name }}，{{ stair.long }} 分钟{{ seen.includes(stair.path) ? "，打开过" : "" }}</small>
@@ -195,7 +208,7 @@ nav a[aria-current] small {
   color: inherit;
 }
 .board {
-  --tall: 480px;
+  --tall: 500px;
   position: relative;
 }
 .here {
@@ -245,10 +258,17 @@ nav a[aria-current] small {
 .vp-doc .route li {
   flex: 1 1 0;
   margin: 0;
-  border-top: 14px solid var(--ink);
 }
-.vp-doc .route li.now {
-  border-color: var(--blue);
+/* 长度也是阅读时间 */
+li::before {
+  content: "";
+  display: block;
+  width: calc(100% * var(--long));
+  height: 14px;
+  background: var(--ink);
+}
+li.now::before {
+  background: var(--blue);
 }
 li a {
   display: block;
@@ -282,6 +302,9 @@ li.now b {
   .vp-doc .map h1 {
     font-size: 32px;
   }
+  .board {
+    --tall: 360px;
+  }
   .here {
     position: static;
     width: auto;
@@ -296,12 +319,8 @@ li.now b {
     flex-direction: column;
     gap: 0;
   }
-  .vp-doc .route li {
-    border-top: 1px solid var(--line);
-    border-left: 14px solid var(--ink);
-  }
   li a {
-    padding: 8px 0 8px 12px;
+    padding: 6px 0 14px;
   }
 }
 </style>
