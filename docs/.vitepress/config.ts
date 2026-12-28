@@ -23,6 +23,30 @@ export default defineConfig({
     },
     config(md) {
       md.use(footnote);
+      // 仅处理文章标题后的资料栏。保留原 Markdown 的引用和链接解析。
+      md.core.ruler.before("inline", "wiki-intro", ({ tokens }) => {
+        const start =
+          tokens.findIndex((t) => t.type === "heading_close" && t.tag === "h1" && t.level === 0) +
+          1;
+        if (!start || tokens[start]?.type !== "blockquote_open") return;
+        const end = tokens.findIndex(
+          (t, i) => i > start && t.type === "blockquote_close" && t.level === 0,
+        );
+        const fields = tokens.slice(start + 1, end).filter((t) => t.type === "inline");
+        if (!/^\*\*(状态|类型|证据|核对|适用)\*\*：/.test(fields[0]?.content ?? "")) return;
+
+        tokens[start].tag = tokens[end].tag = "aside";
+        tokens[start].attrSet("class", "article-meta");
+        tokens[start].attrSet("aria-label", "本文资料");
+        for (const field of fields) {
+          field.content = field.content.replace(/(?:<br\s*\/?>)?\n/g, "  \n");
+        }
+        if (tokens[end + 1]?.type === "paragraph_open") {
+          const lead = tokens.splice(end + 1, 3);
+          lead[0].attrSet("class", "article-lead");
+          tokens.splice(start, 0, ...lead);
+        }
+      });
       md.renderer.rules.footnote_anchor_name = (tokens, i) => {
         const { label, id } = tokens[i].meta;
         return label == null ? String(id + 1) : ":" + md.utils.escapeHtml(label);
