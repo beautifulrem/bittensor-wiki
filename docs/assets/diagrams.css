@@ -217,7 +217,7 @@
   }
 }
 
-/* 节点顺序与结算周期 */
+/* 节点顺序 */
 .timeline .moments span::before {
   display: block;
   content: "";
@@ -235,36 +235,6 @@
 .timeline b {
   color: var(--blue);
 }
-
-.ticks {
-  margin: .4rem 0 .55rem;
-  background: var(--line);
-  mask: linear-gradient(90deg, black 86%, transparent 86%) left / calc(100% / 36) 100%;
-}
-
-.ticks::before {
-  content: "";
-  display: block;
-  height: 2rem;
-  background: var(--blue);
-}
-
-/* 往下读一段，就走过相应的区块。 */
-@supports (animation-timeline: view()) {
-  .ticks::before {
-    animation: accrue steps(36) both;
-    animation-timeline: view();
-    animation-range: entry 100% cover 60%;
-  }
-
-  @keyframes accrue {
-    from { width: 0; }
-    to { width: 100%; }
-  }
-}
-
-.cycle .moments span:first-child { text-align: left; }
-.cycle .moments span:last-child { text-align: right; }
 
 /* 发布频率与机制曲线 */
 .months > div {
@@ -447,36 +417,6 @@
 .pieces .teal { background: var(--gray); }
 .pieces .gold { background: var(--sky); color: var(--ink); }
 
-.vote-tree .ancestor {
-  margin: auto;
-  width: fit-content;
-  background: var(--wash);
-  padding: .5rem 1rem;
-}
-
-.vote-tree svg {
-  height: 42px;
-  width: 100%;
-  color: var(--muted);
-}
-
-.branches {
-  display: flex;
-  justify-content: space-around;
-}
-
-.ballots {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  height: 1.65rem;
-  margin-top: .9rem;
-  mask: linear-gradient(to right, black 91%, transparent 91%) 0 0 / calc(100% / 12) 100%;
-}
-
-.ballots i:first-child { background: var(--blue); }
-.ballots i:nth-child(2) { background: var(--ink); }
-.ballots i:last-child { background: var(--gray); }
-
 .funding > div:not(.legend) {
   display: grid;
   grid-template-columns: 6ch 1fr;
@@ -522,7 +462,7 @@
   background: none;
 }
 
-/* 重叠的两笔钱和嵌套预算 */
+/* 重叠的两笔钱 */
 .brackets {
   display: grid;
   grid-template-columns: 2fr 1fr 2fr;
@@ -565,12 +505,6 @@
   color: var(--ink);
 }
 
-.nesting svg {
-  display: block;
-  width: 100%;
-  height: 3.6rem;
-}
-
 .short-money .separate {
   width: 25%;
   margin-top: .35rem;
@@ -603,14 +537,6 @@
 .time-band > * { flex: 1; }
 .time-band .risk { background: var(--sky); color: var(--ink); }
 
-.distribution svg {
-  display: block;
-  width: 100%;
-  height: 9rem;
-  fill-opacity: .72;
-}
-
-.distribution .time-edge { padding-inline: .25rem; }
 .basket .grouping { font-size: .84rem; }
 
 .units {
@@ -629,16 +555,6 @@
 .selection .units i:first-child { width: calc(1100% / 18); background: var(--blue); }
 .selection .units i:nth-child(2) { width: calc(400% / 18); background: var(--ink); }
 .selection .units i:nth-child(3) { width: calc(300% / 18); background: var(--gray); }
-
-.matrix {
-  width: min(100%, 340px);
-  aspect-ratio: 1;
-  margin: 1rem auto;
-  background: linear-gradient(var(--blue) calc(100% / 64), var(--line) 0);
-  mask: repeating-linear-gradient(to right, black 0 74%, transparent 74% 100%) 0 0 / calc(100% / 64) 100%,
-        repeating-linear-gradient(to bottom, black 0 74%, transparent 74% 100%) 0 0 / 100% calc(100% / 64);
-  mask-composite: intersect;
-}
 
 .net-flow > div {
   display: grid;

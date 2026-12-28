@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SparseLab from "../.vitepress/theme/SparseLab.vue"
+</script>
+
 # Templar 如何训练 Covenant-72B
 
 > **状态**：历史案例。2026 年 3 月公布训练报告，4 月团队退出。<br>
@@ -35,12 +39,7 @@ Templar 在 SN3 训练 Covenant-72B 时，每个节点各自保存一份模型�
 
 把共同起点减去本地训练的终点，得到一组差值，论文称为**伪梯度**。SparseLoCo 按每 4,096 个位置分组，选出绝对值最大的 64 个，再用 2 位表示每个选中值。接收方还要知道这些值在哪些位置，所以压缩率不能只拿位数相除。团队报告相对传输稠密梯度压缩了 146 倍以上。[^outer]
 
-<figure class="diagram sparse-update">
-  <strong>4,096 个位置，这轮只传 64 个</strong>
-  <div class="legend"><span>本轮发出 64 个</span>其余 4,032 个留在本地</div>
-  <div class="matrix" aria-hidden="true"></div>
-  <figcaption>按改动的绝对值从大到小重排。每个方格是一处改动，每行 64 格，第一行刚好占全部位置的 1/64。通信还要传索引，位置比例不能直接当作字节压缩率。</figcaption>
-</figure>
+<SparseLab />
 
 没传出去的差值留在本地。假设某个参数从 1.00 变到 0.96，差值为 0.04，本轮没有入选，之前的误差为零。下一轮这个位置又有 0.01 的差值，压缩之前先算 `0.01 + 0.95 × 0.04 = 0.048`。即使这次仍排不进前 64，这部分信息也能继续影响后面的训练。
 

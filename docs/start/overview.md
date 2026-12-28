@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import BudgetLab from "../.vitepress/theme/BudgetLab.vue"
+</script>
+
 # 概览
 
 > **状态**：现行  
@@ -56,18 +60,7 @@ dTAO 升级为每个非根子网引入了各自独立的代币 alpha 和配套�
 
 再看矿工的账。假设这个子网每块给参与者铸出 1 枚 alpha，其中 41% 给矿工。360 块后，矿工合计可以分到 `360 × 1 × 41% = 147.6` 枚 alpha。
 
-<figure class="diagram measures">
-  <strong>同一轮的 2% 和 41%，各自从哪里分？</strong>
-  <div><b>全网新发 180 TAO</b>
-    <div class="segments" aria-hidden="true"><i style="flex:2"></i><i style="flex:98"></i></div>
-    <div class="legend"><span>这个子网 3.6</span><span>其他子网 176.4</span></div>
-  </div>
-  <div><b>这个子网给参与者发 360 枚 alpha</b>
-    <div class="segments" aria-hidden="true"><i style="flex:41"></i><i style="flex:59"></i></div>
-    <div class="legend"><span>矿工 147.6</span><span>其余参与者 212.4</span></div>
-  </div>
-  <figcaption>每条各占一整笔预算。上面按 TAO 分给子网，下面按 alpha 分给人。不能拿上面的 3.6 再乘 41%。</figcaption>
-</figure>
+<BudgetLab />
 
 **2% 决定子网分到多少 TAO，41% 决定矿工分到多少 alpha。** 至于每台显卡能拿多少，还要看[算力和在线率怎样分别计奖](one-tempo.md#数字走一遍)。
 

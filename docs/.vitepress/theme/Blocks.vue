@@ -120,7 +120,8 @@ let frame = 0;
 function paint() {
   frame = 0;
   if (!canvas.value) return;
-  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp }, last.value, lift.value[0]);
+  const stripes = Math.min(16, size.value.width / props.stage[0] / 8); // 斜线约 8 像素一条，图小了也数得清
+  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp, stripes }, last.value, lift.value[0]);
 }
 function refresh() {
   if (seen) frame ||= requestAnimationFrame(paint);
@@ -185,6 +186,7 @@ onUnmounted(() => {
   sight?.disconnect();
   cancelAnimationFrame(frame);
 });
+defineExpose({ drawn });
 watch([solids, view], refresh);
 watch(isDark, () => nextTick(dress));
 </script>

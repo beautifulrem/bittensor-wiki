@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import RevealLab from "../.vitepress/theme/RevealLab.vue"
+</script>
+
 # 提交揭示与承诺
 
 > **状态**：现行，时间锁权重协议第 4 版为主网默认，保留手动揭示队列接口  
@@ -71,13 +75,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 - 若在第 40 轮第 1 块提交，距离第 42 轮开始还有约 720 块（8,640 秒，约 2,880 个 Drand 轮次）；
 - 若在第 40 轮第 350 块提交，距离第 42 轮开始只剩约 370 块（4,440 秒，约 1,480 个 Drand 轮次）。
 
-<figure class="diagram">
-  <strong>同一批揭示，早交和晚交要等多久？</strong>
-  <div class="time-edge"><span>第 40 轮</span><span>第 41 轮</span><span>42 轮开始</span></div>
-  <div class="time-band"><b>第 1 块交 · 约等 720 块</b></div>
-  <div class="time-band"><span style="flex:350"></span><b style="flex:370">晚交 · 约 370 块</b></div>
-  <figcaption>蓝条从提交开始，到第 42 轮入口结束。第 350 块才交也在第 40 批。窗口打开后若目标脉冲还没上链，两笔都可能继续等。</figcaption>
-</figure>
+<RevealLab />
 
 `RevealPeriodEpochs`（范围 1 至 100，默认 1）是轮次号之差，并非固定秒数。第 40 轮提交后，不同子网轮次下链的处理行为如下表：[^window]
 

@@ -11,6 +11,7 @@ export interface Solid {
   y?: number; // 底面离地多高，用来叠放
   tone?: number; // 0 实心，0.5 灰，1 斜线
   blue?: number; // 1 是蓝色
+  loose?: boolean; // 同 Block
 }
 export interface Mark {
   key: string;
@@ -53,17 +54,36 @@ export function fitView(yaw: number, pitch: number, wide: number, [w, h, d]: Vec
   return view;
 }
 
-// 看得见的三个面，按从远到近排好，用于没有 WebGL 的地方和脚本载入之前。
+// 先画被挡住的。两块之间总能隔一个平面，和镜头不在同一侧的那块挡不住另一块，可以先画。
+function sort(solids: Solid[], eye: Vector) {
+  const low = [solids.map(({ x, w }) => x - w / 2), solids.map(({ y = 0 }) => y), solids.map(({ z, d }) => z - d / 2)];
+  const high = [solids.map(({ x, w }) => x + w / 2), solids.map(({ y = 0, h }) => y + h), solids.map(({ z, d }) => z + d / 2)];
+  function first(a: number, b: number) {
+    for (let i = 0; i < 3; i++) {
+      if (high[i][a] <= low[i][b] + 1e-3 && eye[i] >= high[i][a]) return true;
+      if (low[i][a] >= high[i][b] - 1e-3 && eye[i] <= low[i][a]) return true;
+    }
+    return false;
+  }
+  const done = new Set<number>();
+  const order: Solid[] = [];
+  function visit(b: number) {
+    if (done.has(b)) return;
+    done.add(b);
+    for (let a = 0; a < solids.length; a++) if (!done.has(a) && first(a, b) && !first(b, a)) visit(a);
+    order.push(solids[b]);
+  }
+  solids.forEach((_, i) => visit(i));
+  return order;
+}
+
+// 看得见的三个面，按先后排好，用于没有 WebGL 的地方和脚本载入之前。
 export function faces(view: View, wide: number, solids: Solid[]) {
   const { eye } = aim(view);
-  return solids
-    .filter((solid) => solid.h > 0.004)
-    .map((solid) => {
+  const shown = solids.filter((solid) => solid.h > 0.004);
+  return sort(shown, eye)
+    .flatMap((solid) => {
       const { x, z, w, d, h, y = 0 } = solid;
-      return { solid, far: Math.hypot(x - eye[0], y + h / 2 - eye[1], z - eye[2]), x, z, w, d, h, y };
-    })
-    .sort((a, b) => b.far - a.far)
-    .flatMap(({ solid, x, z, w, d, h, y }) => {
       const right = x + (eye[0] > x ? w : -w) / 2;
       const front = z + (eye[2] > z ? d : -d) / 2;
       const [l, r, b, f] = [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
@@ -103,7 +123,7 @@ export function paintSolids(
   target: HTMLCanvasElement,
   solids: Solid[],
   view: View,
-  style: ReturnType<typeof palette> & { lamp: Vector },
+  style: ReturnType<typeof palette> & { lamp: Vector; stripes: number },
   lit: number,
   lifted: number,
 ) {
@@ -122,7 +142,7 @@ export function paintSolids(
       { uid: 0, share: 1, owned: tone, x: 0.5 - w / SIZE / 2, z: 0.5 - d / SIZE / 2, w: w / SIZE, d: d / SIZE },
     ]),
   );
-  const blocks = solids.map(({ x, z, h, y, blue = 0 }) => ({ x, z, height: h, base: y, spread: 0, tint: blue }));
+  const blocks = solids.map(({ x, z, h, y, blue = 0, loose }) => ({ x, z, height: h, base: y, spread: 0, tint: blue, loose }));
   board.draw(blocks, view, style, lit, lifted, 0, [width, height]);
   const page = target.getContext("2d")!;
   page.clearRect(0, 0, width, height);

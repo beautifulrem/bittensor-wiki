@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cut, project } from "../docs/.vitepress/theme/board.ts";
 import { shares } from "../docs/.vitepress/theme/live.ts";
-import { fitView, touch } from "../docs/.vitepress/theme/solids.ts";
+import { faces, fitView, touch } from "../docs/.vitepress/theme/solids.ts";
 
 const { subnets } = JSON.parse(
   readFileSync(new URL("../docs/.vitepress/theme/network.json", import.meta.url), "utf8"),
@@ -76,4 +76,15 @@ test("touch 找到离镜头最近的一块", () => {
   const at = (z: number) => project(view, 1.5, [0, 0.5, z]);
   assert.equal(touch(view, 1.5, at(1.5).x, at(1.5).y, solids).found, 1);
   assert.equal(touch(view, 1.5, 0.02, 0.98, solids).found, -1);
+});
+
+test("faces 先画被挡住的一块，不论谁的中心更近", () => {
+  const long = { key: "长", x: 0, z: 0, w: 8, d: 1, h: 0.3 };
+  const small = { key: "小", x: -3.5, z: 0, w: 0.5, d: 0.8, h: 1, y: 0.3 }; // 叠在长台的远端，中心离镜头更远
+  const behind = { key: "后", x: 3, z: -1.2, w: 1, d: 1, h: 2 };
+  const view = fitView(0.3, 0.42, 1.5, [8, 3, 4], [0, 0, 0]);
+  for (const solids of [[small, long, behind], [behind, small, long]]) {
+    const drawn = [...new Set(faces(view, 1.5, solids).map(({ solid }) => solid))];
+    assert.deepEqual(drawn, [behind, long, small]);
+  }
 });
