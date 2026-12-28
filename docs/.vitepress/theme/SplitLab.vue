@@ -54,7 +54,7 @@ const solids = computed((): Solid[] => {
     const way = Math.min(1, Math.abs(gx - tx) / 1.7); // 还在路上时抬高一些
     return [
       { key: "a" + i, x: SOURCE + x, z, y, ...size, ...look(i) },
-      { key: "b" + i, x: tx, z: tz, y: ty + 3.2 * way * (1 - way), ...size, ...look(i) },
+      { key: "b" + i, x: tx, z: tz, y: ty + 3.2 * way * (1 - way), loose: way > 0.01, ...size, ...look(i) },
     ];
   }).flat();
   // 从源头那一段连到收款那一摞的虚线
@@ -65,7 +65,7 @@ const solids = computed((): Solid[] => {
     const t = (k + 0.5) / 22;
     const top = Math.max(from[1], to[1]) + 0.4;
     const y = (1 - t) ** 2 * from[1] + 2 * t * (1 - t) * (2 * top - (from[1] + to[1]) / 2) + t * t * to[1];
-    return { key: "p" + k, x: from[0] + (to[0] - from[0]) * t, z: 0, y, w: 0.07, d: 0.07, h: 0.07, blue: 1 };
+    return { key: "p" + k, x: from[0] + (to[0] - from[0]) * t, z: 0, y, w: 0.07, d: 0.07, h: 0.07, blue: 1, loose: true };
   });
   return [...pieces, ...path];
 });

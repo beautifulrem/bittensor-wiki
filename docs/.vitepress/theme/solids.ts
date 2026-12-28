@@ -11,6 +11,7 @@ export interface Solid {
   y?: number; // 底面离地多高，用来叠放
   tone?: number; // 0 实心，0.5 灰，1 斜线
   blue?: number; // 1 是蓝色
+  loose?: boolean; // 同 Block
 }
 export interface Mark {
   key: string;
@@ -141,7 +142,7 @@ export function paintSolids(
       { uid: 0, share: 1, owned: tone, x: 0.5 - w / SIZE / 2, z: 0.5 - d / SIZE / 2, w: w / SIZE, d: d / SIZE },
     ]),
   );
-  const blocks = solids.map(({ x, z, h, y, blue = 0 }) => ({ x, z, height: h, base: y, spread: 0, tint: blue }));
+  const blocks = solids.map(({ x, z, h, y, blue = 0, loose }) => ({ x, z, height: h, base: y, spread: 0, tint: blue, loose }));
   board.draw(blocks, view, style, lit, lifted, 0, [width, height]);
   const page = target.getContext("2d")!;
   page.clearRect(0, 0, width, height);

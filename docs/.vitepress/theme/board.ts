@@ -56,6 +56,7 @@ export interface Block {
   base?: number; // 底面离地多高
   spread: number; // 0 合拢，1 切块散开
   tint: number; // 0 原色，1 选中的蓝
+  loose?: boolean; // 正在半空中移动，不投影子
 }
 export interface View {
   yaw: number;
@@ -97,7 +98,7 @@ void main() {
   int n = int(info.x);
   vec4 block = texelFetch(blocks, ivec2(n, 0), 0);
   float spread = block.w;
-  vec2 more = texelFetch(blocks, ivec2(n, 1), 0).xy;
+  vec3 more = texelFetch(blocks, ivec2(n, 1), 0).xyz;
   float on = info.z == hovered ? lifted : 0.0;
   vec2 size = rect.zw * ${SIZE};
   vec2 gap = min(vec2(0.009 + 0.012 * spread), size * 0.22);
@@ -111,7 +112,7 @@ void main() {
   gl_Position = above
     ? vec4(at.xz / board, 1.0 - 2.0 * at.y / ${TALLEST}.0, 1.0)
     : camera * vec4(at, 1.0);
-  if (full.y < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if (full.y < 0.004 || above && more.z > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 const heights = `${shared}
@@ -394,7 +395,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
       const state = new Float32Array(list.length * 8);
       list.forEach((block, n) => {
         state.set([block.x, block.z, block.height, block.spread], n * 4);
-        state.set([block.tint, block.base ?? 0], (list.length + n) * 4);
+        state.set([block.tint, block.base ?? 0, Number(block.loose ?? false)], (list.length + n) * 4);
       });
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, list.length, 2, 0, gl.RGBA, gl.FLOAT, state);
