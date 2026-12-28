@@ -45,21 +45,37 @@ export function useSpring(target: () => number[], stiffness = 190) {
   return value;
 }
 
-// 按住元素拖动，回报指针在元素内的相对位置（0 到 1）。
+// 按住元素拖动，回报指针在元素内的相对位置（0 到 1）。整组事件用 v-on 绑到元素上。
+// 触屏要横着滑出几像素才算拖动，免得上下翻页时误改；轻点则直接跳到那里。
 export function dragWithin(move: (x: number, y: number) => void) {
+  let from: number | undefined;
   function report(event: PointerEvent) {
     const box = (event.currentTarget as Element).getBoundingClientRect();
     const clamp = (n: number) => Math.min(1, Math.max(0, n));
     move(clamp((event.clientX - box.left) / box.width), clamp((event.clientY - box.top) / box.height));
   }
+  function hold(event: PointerEvent) {
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+    from = undefined;
+    report(event);
+  }
   return {
     pointerdown(event: PointerEvent) {
       if (event.button) return;
-      (event.currentTarget as Element).setPointerCapture(event.pointerId);
-      report(event);
+      if (event.pointerType === "touch") from = event.clientX;
+      else hold(event);
     },
     pointermove(event: PointerEvent) {
-      if ((event.currentTarget as Element).hasPointerCapture(event.pointerId)) report(event);
+      if (from !== undefined) {
+        if (Math.abs(event.clientX - from) > 6) hold(event);
+      } else if ((event.currentTarget as Element).hasPointerCapture(event.pointerId)) report(event);
+    },
+    pointerup(event: PointerEvent) {
+      if (from !== undefined) report(event);
+      from = undefined;
+    },
+    pointercancel() {
+      from = undefined;
     },
   };
 }

@@ -93,8 +93,7 @@ function reset() {
           y="-12"
           :width="W"
           :height="H + 12"
-          @pointerdown="drag.pointerdown"
-          @pointermove="drag.pointermove"
+          v-on="drag"
         />
       </svg>
       <p>

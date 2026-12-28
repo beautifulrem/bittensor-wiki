@@ -85,8 +85,7 @@ function reset() {
             width="380"
             height="130"
             fill="transparent"
-            @pointerdown="drag.pointerdown"
-            @pointermove="drag.pointermove"
+            v-on="drag"
           />
         </g>
       </svg>

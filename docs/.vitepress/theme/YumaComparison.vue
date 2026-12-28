@@ -61,8 +61,7 @@ const drag = dragWithin((at) => (stake.value = Math.round(1 + at * (samples.leng
           :width="W"
           :height="H"
           fill="transparent"
-          @pointerdown="drag.pointerdown"
-          @pointermove="drag.pointermove"
+          v-on="drag"
         />
       </svg>
       <label>
