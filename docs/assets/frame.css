@@ -1,4 +1,4 @@
-/* 正文以外的框架：顶栏、目录栏、阅读进度、开关、菜单、面包屑。 */
+/* 正文以外的框架：顶栏、目录栏、阅读进度、开关、菜单、面包屑、换页。 */
 
 /* 全站直角。默认主题的圆角分散在各组件的局部样式里，只能一次压过。 */
 *,
@@ -55,7 +55,7 @@ button:focus-visible {
   margin-left: 16px;
 }
 
-/* 当前栏目下面压一块蓝 */
+/* 当前栏目下面压一块蓝，换页时滑到新栏目 */
 .VPNavBarMenu .VPNavBarMenuLink {
   position: relative;
   transition: none;
@@ -327,6 +327,10 @@ button:focus-visible {
   background: var(--blue);
   color: var(--paper);
   text-decoration: none;
+}
+
+.vp-doc .here-now.here-now {
+  background: var(--wash);
 }
 
 .VPSkipLink.VPSkipLink {

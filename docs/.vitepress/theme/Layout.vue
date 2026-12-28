@@ -4,7 +4,7 @@ import { onMounted, watch } from "vue";
 import { sections } from "../sections";
 import { usePlace } from "./place";
 import PreviewCard from "./PreviewCard.vue";
-import { trackReading } from "./reading";
+import { loading, trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
 import { remember } from "./search";
 
@@ -22,7 +22,7 @@ onMounted(() => {
 <template>
   <DefaultTheme.Layout>
     <template #layout-top>
-      <ReadingBar v-if="hasSidebar" class="on-nav beside" />
+      <ReadingBar v-if="hasSidebar || loading" class="on-nav" :class="{ beside: hasSidebar }" />
     </template>
     <template #doc-before>
       <nav v-if="chapter" class="chapter" aria-label="当前位置">

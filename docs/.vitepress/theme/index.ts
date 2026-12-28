@@ -2,6 +2,7 @@ import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import Layout from "./Layout.vue";
+import { smoothTravel } from "./travel";
 import "../../assets/wiki.css";
 import "../../assets/frame.css";
 import "../../assets/diagrams.css";
@@ -16,7 +17,8 @@ function fill(el: HTMLInputElement) {
 export default {
   extends: DefaultTheme,
   Layout,
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
     app.directive("fill", { mounted: fill, updated: fill });
+    if (!import.meta.env.SSR) smoothTravel(router);
   },
 } satisfies Theme;

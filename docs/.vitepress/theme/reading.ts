@@ -5,6 +5,7 @@ import { onMounted, onUnmounted, ref, shallowRef } from "vue";
 export const headings = shallowRef<{ el: Element; link: string; title: string; deep: boolean }[]>([]);
 export const seen = shallowRef([-1, -1]); // 露出的第一节和最后一节，-1 是还没到第一节
 export const read = ref(0); // 0 到 36 格，一格 10 个区块，读完正好一个 tempo
+export const loading = ref(false);
 
 const words = (el: Element) => {
   const copy = el.cloneNode(true) as Element;
