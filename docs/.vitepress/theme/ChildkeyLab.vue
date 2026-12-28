@@ -23,15 +23,15 @@ const pools = computed(() => {
 });
 const f = (n: number) => (+n.toFixed(2)).toLocaleString();
 
-const UNIT = 0.0041; // 一枚 alpha 的长度
-const X = (n: number) => n * UNIT - 3;
+const UNIT = 0.0039; // 一枚 alpha 的长度
+const X = (n: number) => n * UNIT - 3.05;
 const LANE = [-1.9, 0, 1.9];
 const DEEP = 1.35;
 const size = useSpring(() => [lent.value], 800);
 const tall = useSpring(() => [parent.value, child.value].map((n) => (n >= GATE ? 0.8 : 0.26)), 420);
 const paid = useSpring(() => [passed.value ? 1 : 0, fee.value / GROSS], 380);
-function beam(key: string, lane: number, from: number, to: number, look: Partial<Solid>): Solid {
-  return { key, x: X((from + to) / 2), z: LANE[lane], w: Math.max(0.01, (to - from) * UNIT - 0.04), d: DEEP, h: to - from > 1 ? 1 : 0, ...look };
+function beam(key: string, lane: number, from: number, to: number, look: Partial<Solid> & { h: number }): Solid {
+  return { key, x: X((from + to) / 2), z: LANE[lane], w: Math.max(0.01, (to - from) * UNIT - 0.04), d: DEEP, ...look, h: to - from > 1 ? look.h : 0 };
 }
 const solids = computed((): Solid[] => {
   const [b] = size.value;
@@ -43,10 +43,10 @@ const solids = computed((): Solid[] => {
     beam("keep", 0, 0, OWN.老陈 - b, { h: tall.value[0] }),
     beam("gone", 0, OWN.老陈 - b, OWN.老陈, { h: 0.08, tone: 0.5 }),
     beam("own", 1, 0, OWN.小周, { h: tall.value[1] }),
-    beam("lent", 1, OWN.小周, OWN.小周 + b, { h: b > 1 ? tall.value[1] : 0 }),
+    beam("lent", 1, OWN.小周, OWN.小周 + b, { h: tall.value[1] }),
     beam("ownPay", 2, 0, OWN.小周, div),
-    beam("fee", 2, OWN.小周, cut, { h: take > 0.001 ? 0.8 * on : 0, y: 0.3 * on, tone: 1 }),
-    beam("lentPay", 2, on > 0.01 ? cut : OWN.小周, all, { ...div, h: b > 1 ? div.h : 0 }),
+    beam("fee", 2, OWN.小周, cut, { h: 0.8 * on, y: 0.3 * on, tone: 1 }),
+    beam("lentPay", 2, on > 0.01 ? cut : OWN.小周, all, div),
     // 门框横跨两根横梁
     ...[LANE[0] - 0.8, LANE[1] + 0.8].map((z) => ({ key: "leg" + z, x: X(GATE), z, w: 0.12, d: 0.12, h: 1.3 })),
     { key: "gate", x: X(GATE), z: (LANE[0] + LANE[1]) / 2, w: 0.12, d: 3.5, h: 0.12, y: 1.3 },
@@ -66,8 +66,9 @@ const marks = computed((): Mark[] => {
   return [
     { key: "parent", at: [X(-70), 0.3, LANE[0]], text: "老陈", note: f(parent.value), side: "left" },
     { key: "child", at: [X(-70), 0.3, LANE[1]], text: "小周", note: f(child.value), side: "left" },
+    { key: "pay", at: [X(-70), 0.3, LANE[2]], text: "分红", note: passed.value ? f(GROSS) : "0", side: "left" },
     { key: "gate", at: [X(GATE), 1.42, LANE[0] - 0.8], text: "门槛 1,000" },
-    ...(passed.value ? split : [under("none", child.value / 2, { text: "没到门槛，没有分红" })]),
+    ...(passed.value ? split : [under("none", child.value / 2, { text: "没到门槛" })]),
   ];
 });
 const handles = computed((): Handle[] => [
@@ -86,7 +87,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab">
+  <figure class="lab childkey">
     <strong>老陈借出多少，小周才够门槛？</strong>
     <p class="result">
       借出 {{ f(lent) }}，小周有 <b>{{ f(child) }}</b>
@@ -132,3 +133,9 @@ const handles = computed((): Handle[] => [
     <figcaption>代币一直在老陈名下，浅灰是借出权重后留下的位置。毛分红假设为 110 枚 alpha，不计根网质押和其他委托。</figcaption>
   </figure>
 </template>
+
+<style scoped>
+figure.lab.childkey {
+  --tall-phone: 260px;
+}
+</style>
