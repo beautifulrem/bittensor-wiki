@@ -32,20 +32,22 @@ function drag(key: string, value: number) {
 }
 
 const TALL = 4.9; // 占比 100% 的高度
-const X = (i: number) => (i - 1) * 2.45;
-const EDGE = 3.95; // 栏杆两端
+const WIDE = 0.94;
+const X = (i: number) => (i - 1) * 2.15;
+const EDGE = 3.3; // 栏杆两端
+const BACK = -0.68;
 const asked = useSpring(() => [...rows.value.map((row) => row.share), cut.value, third.value.bar], 800);
 const paid = useSpring(() => rows.value.map((row) => row.finalShare), 380);
 const solids = computed((): Solid[] => {
   const [, , c, lost, bar] = asked.value;
-  const rod = { z: 0, d: 0.16 };
+  const rod = { z: BACK, d: 0.16 };
   return [
     ...names.flatMap((name, i) => [
-      { key: name + "价", x: X(i) - 0.57, z: 0, w: 1.08, d: 1.1, h: asked.value[i] * TALL },
-      { key: name + "得", x: X(i) + 0.57, z: 0.1, w: 1.08, d: 1.3, h: paid.value[i] * TALL, blue: 1 },
+      { key: name + "价", x: X(i) - 0.5, z: 0, w: WIDE, d: 1.1, h: asked.value[i] * TALL },
+      { key: name + "得", x: X(i) + 0.5, z: 0.1, w: WIDE, d: 1.3, h: paid.value[i] * TALL, blue: 1 },
     ]),
-    { key: "丙折", x: X(2) - 0.57, z: 0, w: 1.08, d: 1.1, y: c * TALL + 0.05, h: lost * TALL - 0.05, tone: 1 },
-    // 价格门槛是一道栏杆，从柱子中间穿过，高过门槛的柱子把它挡住
+    { key: "丙折", x: X(2) - 0.5, z: 0, w: WIDE, d: 1.1, y: c * TALL + 0.05, h: lost * TALL - 0.05, tone: 1 },
+    // 价格门槛是一道栏杆，立在柱子背后，高过门槛的柱子把它挡住
     { ...rod, key: "bar", x: 0, w: EDGE * 2, y: bar * TALL, h: 0.1 },
     ...[-EDGE, EDGE].map((x) => ({ ...rod, key: "leg" + x, x, w: 0.16, h: bar * TALL })),
   ];
@@ -62,21 +64,23 @@ const told = computed(() => {
   return `${names[i]}：${show(share)} × 通过 ${show(passed)}${flow} ÷ 三家合计 ${show(sum)} = ${show(finalShare)}`;
 });
 const marks = computed((): Mark[] => [
-  ...names.flatMap((name, i): Mark[] => [
-    { key: name, at: [X(i), 0, 0.75], text: name, side: "bottom" },
-    ...(i < 2 ? [{ key: name + "价", at: [X(i) - 0.7, asked.value[i] * TALL, 0] as Mark["at"], text: show(rows.value[i].share, 1) }] : []),
-    { key: name + "得", at: [X(i) + 0.72, paid.value[i] * TALL, 0], text: show(rows.value[i].finalShare, 1), blue: true },
-  ]),
-  { key: "bar", at: [-EDGE, 0, 0.1], text: "门槛", note: show(third.value.bar, 1), side: "bottom" },
+  ...rows.value.map(({ share, finalShare }, i): Mark => ({
+    key: names[i],
+    at: [X(i), 0, 0.75],
+    text: `${names[i]} ${show(share, 1)}`,
+    note: `分到 ${show(finalShare, 1)}`,
+    side: "bottom",
+  })),
+  { key: "bar", at: [EDGE + 0.2, third.value.bar * TALL + 0.1, BACK], text: `门槛 ${show(third.value.bar, 1)}` },
 ]);
 const handles = computed((): Handle[] => {
   const [, , c, lost] = asked.value;
-  const x = X(2) - 0.57;
+  const x = X(2) - 0.5;
   const slope = (0.12 / total.value ** 2 / 100) * TALL; // 有效价格每加 0.01，柱子升多少
   return [
     {
       key: "price",
-      at: [x, (c + lost) * TALL + 0.85, 0],
+      at: [x - 0.25, Math.max(c + lost, c + 0.1) * TALL + 0.1, 0], // 斜线太薄时也不压住另一个把手
       along: [0, slope, 0],
       value: price.value,
       min: 1,
@@ -87,7 +91,7 @@ const handles = computed((): Handle[] => {
     },
     {
       key: "immature",
-      at: [x - 0.3, c * TALL, 0.55],
+      at: [x + 0.25, Math.max(0.2, c * TALL), 0.55],
       along: [0, (-slope * price.value) / 100, 0],
       value: immature.value,
       min: 0,
@@ -116,21 +120,21 @@ const handles = computed((): Handle[] => {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[7.8, 3.8, 1.5]"
+      :stage="[6.7, 3.8, 1.5]"
       :yaw="-0.26"
       :pitch="0.36"
-      :pad="[14, 14, 42]"
+      :pad="[14, 14, 46]"
       alt="三个子网各有两根柱子。黑柱是折扣后的价格占比，蓝柱是最终份额，横杆是价格门槛。"
       @drag="drag"
     />
     <label class="dial">
       <span>丙的慢线价格</span>
-      <input v-model.number="price" v-fill type="range" min="1" max="8" step="0.1" />
+      <input v-model.number="price" v-fill type="range" min="1" max="8" step="0.1" :aria-valuetext="handles[0].text" />
       <output>{{ (price / 100).toFixed(3) }} TAO</output>
     </label>
     <label class="dial">
       <span>丙的未成熟比例</span>
-      <input v-model.number="immature" v-fill type="range" min="0" max="100" />
+      <input v-model.number="immature" v-fill type="range" min="0" max="100" :aria-valuetext="handles[1].text" />
       <output>{{ immature }}%</output>
     </label>
     <div class="choices">
@@ -150,7 +154,7 @@ const handles = computed((): Handle[] => {
 </template>
 
 <style scoped>
-.allocation {
-  --tall-phone: 260px;
+figure.lab.allocation {
+  --tall-phone: 250px;
 }
 </style>
