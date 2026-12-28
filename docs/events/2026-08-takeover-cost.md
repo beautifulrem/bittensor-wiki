@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import TakeoverLab from "../.vitepress/theme/TakeoverLab.vue";
+</script>
+
 # 2026-08 接管成本下降与当天补救
 
 > **证据**：官方发布页及其测算  
@@ -13,13 +17,7 @@ v446 修正了易主门槛的分母，不再计入协议持有和已销毁的 al
 
 样本为 88 个子网，区块 8,844,344。
 
-<figure class="diagram bars">
-  <strong>同一批 88 个子网的接管成本中位数 · TAO</strong>
-  <div><span>修改前</span><i style="--size: 55.734%" aria-hidden="true"></i><b>2,182</b></div>
-  <div><span>v446</span><i style="--size: 45.083%" aria-hidden="true"></i><b>1,765</b></div>
-  <div><span>v447</span><i style="--size: 100%" aria-hidden="true"></i><b>3,915</b></div>
-  <figcaption>官方按区块 8,844,344 测算。只改分母时成本下降，改成单个 hotkey 过线后又上升。</figcaption>
-</figure>
+<TakeoverLab />
 
 ## 旧规则的另一个问题
 
