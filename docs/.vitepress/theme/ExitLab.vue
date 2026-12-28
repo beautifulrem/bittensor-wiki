@@ -1,130 +1,153 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { withdraw } from "./economy";
-import { dragWithin, useSpring } from "./motion";
+import Blocks from "./Blocks.vue";
+import { swap, withdraw } from "./economy";
+import { useSpring } from "./motion";
+import type { Handle, Mark, Solid } from "./solids";
 
-const depth = ref(100);
+const LEAST = 10;
+const MOST = 100;
+const chosen = ref(20);
 const take = ref(10);
 const fee = ref(false);
 const exactSharePool = ref(false);
 
-function atDepth(tao: number) {
-  return withdraw(tao, take.value / 100, fee.value, {
-    entryFee: fee.value,
-    exactSharePool: exactSharePool.value,
-  });
-}
-const position = computed(() => atDepth(depth.value));
-// 显示 0.93 到 1.06 TAO，纵向每 10 个绘图单位对应 0.01 TAO。
-const level = (tao: number) => (1.06 - tao) * 1000;
-const curve = computed(() =>
-  Array.from({ length: 191 }, (_, i) => i * 2 + "," + level(atDepth(10 + i).tao)).join(" "),
-);
-const dot = useSpring(() => [depth.value, position.value.tao]);
-const drag = dragWithin((x) => (depth.value = Math.round(1 + x * 19) * 10));
-const baseline = withdraw(100, 0.1, false);
+const settle = (tao: number) =>
+  withdraw(tao, take.value / 100, fee.value, { entryFee: fee.value, exactSharePool: exactSharePool.value });
+const sold = computed(() => settle(MOST).alpha - settle(MOST).fee);
+// 换回正好 1 TAO 的池深。拖到最近的整数时停在这里。
+const even = computed(() => sold.value / (sold.value - 10));
+const depth = computed(() => (Math.abs(chosen.value - even.value) < 0.5 ? even.value : chosen.value));
+const position = computed(() => settle(depth.value));
+const gain = computed(() => position.value.tao - 1);
+const size = computed(() => `${+depth.value.toFixed(1)} TAO`);
 
-function reset() {
-  depth.value = 100;
-  take.value = 10;
-  fee.value = false;
-  exactSharePool.value = false;
-}
+// 后排一根柱子是卖出的一枚 alpha，高是它的成交价。前排长条是池子。
+const LEFT = -3.2;
+const ONE = 0.37; // 一枚 alpha 的宽
+const PRICE = 20; // 0.1 TAO 画成 2
+const FOOT = 0.14;
+const BACK = -0.55;
+const FRONT = 0.95;
+const along = 0.064; // 池里 1 TAO 的长度
+const drawn = useSpring(() => [depth.value, sold.value], 420);
+const scene = computed(() => {
+  const [tao, alpha] = drawn.value;
+  const got = (n: number) => swap(n, tao * 10, tao, 0.5);
+  const prices = Array.from({ length: 11 }, (_, i) => {
+    const to = Math.min(alpha, i + 1);
+    return { from: i, wide: to - i, price: (got(to) - got(i)) / (to - i) };
+  });
+  return { tao, alpha, prices, won: alpha * 0.1 - 1, lost: alpha * 0.1 - got(alpha) };
+});
+const solids = computed(() => {
+  const { tao, alpha, prices, won, lost } = scene.value;
+  const list: Solid[] = [];
+  prices.forEach(({ from, wide, price }, i) => {
+    const place = { x: LEFT + (from + wide / 2) * ONE, z: BACK, w: wide * ONE - 0.03, d: 0.9 };
+    list.push({ key: i + " foot", ...place, h: FOOT });
+    list.push({ key: i + " got", ...place, y: FOOT, h: price * PRICE, blue: 1 });
+    list.push({ key: i + " cut", ...place, y: FOOT + price * PRICE, h: (0.1 - price) * PRICE, tone: 1 });
+  });
+  const bar = { z: BACK, w: 0.72, d: 0.9 };
+  list.push({ key: "won", x: 1.6, ...bar, h: won * PRICE, blue: 1 }, { key: "lost", x: 2.76, ...bar, h: lost * PRICE, tone: 1 });
+  const trade = alpha * 0.1 * along;
+  const lane = { z: FRONT, d: 0.5 };
+  list.push(
+    { key: "lane", x: LEFT + (MOST * along + trade) / 2, ...lane, w: MOST * along + trade, h: 0.02, tone: 0.5 },
+    { key: "pool", x: LEFT + (tao * along) / 2, ...lane, w: tao * along - 0.02, h: 0.4, tone: 0.5 },
+    { key: "sale", x: LEFT + tao * along + trade / 2, ...lane, w: trade, h: 0.4 },
+    { key: "even", x: LEFT + even.value * along, z: FRONT + 0.36, w: 0.05, d: 0.16, h: 0.4, blue: 1 },
+  );
+  return list;
+});
+const lit = ref<string>();
+const marks = computed((): Mark[] => {
+  const { prices, won, lost } = scene.value;
+  const pointed = parseInt(lit.value ?? ""); // 指着哪根柱子就念哪根，平时念第 10 枚
+  const nth = pointed < 10 ? pointed : 9;
+  const top = FOOT + 0.1 * PRICE;
+  return [
+    { key: "spot", at: [LEFT + ONE, top, BACK - 0.45], text: nth > 4 ? "现价 0.100" : "" },
+    { key: "nth", at: [LEFT + Math.min(nth + 0.5, 7.6) * ONE, top, BACK - 0.45], text: `第 ${nth + 1} 枚 ${prices[nth].price.toFixed(3)}`, blue: true },
+    { key: "won", at: [1.6, won * PRICE, BACK - 0.45], text: "分红", note: (position.value.spot - 1).toFixed(3) },
+    { key: "lost", at: [2.76, lost * PRICE, BACK - 0.45], text: "滑点", note: (position.value.spot - position.value.tao).toFixed(3) },
+    { key: "even", at: [LEFT + even.value * along, 0, FRONT + 0.45], text: "刚好回本", note: even.value.toFixed(1) + " TAO", side: "bottom", blue: true },
+    { key: "pool", at: [LEFT + 72 * along, 0, FRONT + 0.3], text: "池子", note: `${size.value}，${Math.round(depth.value * 10)} alpha`, side: "bottom" },
+  ];
+});
+const handles = computed((): Handle[] => [
+  {
+    key: "depth",
+    at: [LEFT + (scene.value.tao + 0.5) * along, 0.42, FRONT],
+    along: [along, 0, 0],
+    value: depth.value,
+    min: LEAST,
+    max: MOST,
+    step: 1,
+    name: "池里的 TAO 储备",
+    text: `${size.value}，换回 ${position.value.tao.toFixed(3)} TAO`,
+  },
+]);
 </script>
 
 <template>
-  <figure class="diagram economy-lab">
-    <strong>同样的现价，能换回多少 TAO？</strong>
-    <label
-      >退出池储备　{{ depth }} TAO，{{ depth * 10 }} alpha（现价恒为 0.10 TAO / alpha）
-      <input v-model.number="depth" v-fill type="range" min="10" max="200" step="10" />
+  <figure class="lab">
+    <strong>卖出 {{ position.alpha.toFixed(2) }} 枚，能拿回投入的 1 TAO 吗？</strong>
+    <p class="result">
+      换回 <b>{{ position.tao.toFixed(3) }} TAO</b>，<template v-if="Math.abs(gain) < 1e-9">刚好回本</template
+      ><template v-else>{{ gain > 0 ? "赚" : "亏" }} {{ Math.abs(gain).toFixed(3) }}</template>
+      <small>
+        按现价值 {{ position.spot.toFixed(3) }}。越往后卖的越便宜，斜线是差的
+        {{ (position.spot - position.tao).toFixed(3) }}，{{ gain < -1e-9 ? "比分红还多" : gain < 1e-9 ? "和分红一样多" : "比分红少" }}。
+      </small>
+    </p>
+    <Blocks
+      v-model:lit="lit"
+      :solids="solids"
+      :marks="marks"
+      :handles="handles"
+      :stage="[6.5, 2.2, 2.4]"
+      :yaw="-0.3"
+      :pitch="0.5"
+      :pad="[20, 34, 48]"
+      alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
+      @drag="(_, value) => (chosen = value)"
+    />
+    <label class="dial">
+      <span>池里的 TAO</span>
+      <input v-model.number="chosen" v-fill type="range" :min="LEAST" :max="MOST" step="1" :aria-valuetext="size" />
+      <output>{{ size }}</output>
     </label>
-    <div class="presets">
-      <button type="button" :aria-pressed="depth === 100" @click="depth = 100">
-        深池（100 TAO）
-      </button>
-      <button type="button" :aria-pressed="depth === 20" @click="depth = 20">浅池（20 TAO）</button>
-    </div>
-    <label
-      >验证者抽成　{{ take }}%
-      <input v-model.number="take" v-fill type="range" min="0" max="18" />
+    <label class="dial">
+      <span>验证者抽成</span>
+      <input v-model.number="take" v-fill type="range" min="0" max="18" :aria-valuetext="`${take}%`" />
+      <output>{{ take }}%</output>
     </label>
-    <label>
-      <input v-model="exactSharePool" type="checkbox" />
-      按 v602 份额池顺序结算（先给验证者铸抽成新份额，再把余下分红摊进总池）
-    </label>
-    <label><input v-model="fee" type="checkbox" /> 进出两步都扣兑换费（33 / 65,535）</label>
-    <button type="button" @click="reset">恢复小林的例子</button>
-    <div aria-live="polite">
-      <strong>同样卖出 {{ position.alpha.toFixed(3) }} 枚 alpha，池子多深才能回本？</strong>
-      <svg viewBox="0 0 438 176" aria-hidden="true">
-        <g transform="translate(46 12)">
-          <rect width="380" height="60" fill="var(--gray)" opacity=".08" />
-          <rect y="60" width="380" height="70" fill="var(--sky)" opacity=".08" />
-          <path d="M0 60H380" stroke="currentColor" stroke-dasharray="5 3" />
-          <polyline :points="curve" fill="none" stroke="var(--blue)" stroke-width="3" />
-          <path :d="`M${(dot[0] - 10) * 2} 130V${level(dot[1])}`" stroke="var(--blue)" />
-          <circle
-            :cx="(dot[0] - 10) * 2"
-            :cy="level(dot[1])"
-            r="8"
-            fill="var(--blue)"
-            stroke="var(--vp-c-bg)"
-            stroke-width="2"
-          />
-          <g fill="currentColor" font-size="15">
-            <text x="-5" y="6" text-anchor="end">1.06</text>
-            <text x="-5" y="65" text-anchor="end">1.00</text>
-            <text x="-5" y="130" text-anchor="end">0.93</text>
-            <text y="152">10</text>
-            <text x="380" y="152" text-anchor="end">200</text>
-            <text x="190" y="152" text-anchor="middle">退出池的 TAO 储备</text>
-          </g>
-          <rect
-            class="surface"
-            width="380"
-            height="130"
-            fill="transparent"
-            v-on="drag"
-          />
-        </g>
-      </svg>
-      <div>
-        拖动圆点换一个池深。现在是 {{ depth }} TAO 下的换出量 {{ position.tao.toFixed(5) }} TAO。虚线是投入的 1
-        TAO。
-      </div>
+    <details>
+      <summary>逐步算一遍，或加上费用</summary>
+      <label><input v-model="exactSharePool" type="checkbox" /> 按 v602 份额池顺序结算：先给验证者铸抽成的新份额，再摊余下分红</label>
+      <label><input v-model="fee" type="checkbox" /> 进出两步都扣兑换费（33 / 65,535）</label>
       <p>
-        入场换得 <code>{{ position.initial.toFixed(5) }}</code> alpha；本轮验证者毛分红 50
-        枚中扣抽成 <code>{{ position.validatorTakeAlpha.toFixed(2) }}</code> 枚，余下
-        <code>{{ position.nominatorAlpha.toFixed(2) }}</code> 枚按分母
-        <code>{{ position.shareDenominator.toFixed(2) }}</code> 分摊，小林分得
-        <code>+{{ position.reward.toFixed(5) }}</code> alpha，合计
-        <code>{{ position.alpha.toFixed(5) }}</code> alpha。
+        入场换得 {{ position.initial.toFixed(5) }} 枚。验证者毛分红 50 枚，抽走
+        {{ position.validatorTakeAlpha.toFixed(2) }}，余下 {{ position.nominatorAlpha.toFixed(2) }} 按
+        {{ position.shareDenominator.toFixed(2) }} 份分摊，小林得 {{ position.reward.toFixed(5) }}，合计
+        {{ position.alpha.toFixed(5) }} 枚。
       </p>
       <p>
-        退出扣费 <code>{{ position.fee.toFixed(5) }}</code> alpha 后，送入池中兑换的数量为
-        <code>{{ (position.alpha - position.fee).toFixed(5) }}</code> alpha。
+        退出扣费 {{ position.fee.toFixed(5) }} 枚，送入池中 {{ sold.toFixed(5) }} 枚。换回
+        {{ +depth.toFixed(2) }} × {{ sold.toFixed(3) }} ÷（{{ +(depth * 10).toFixed(1) }} + {{ sold.toFixed(3) }}）=
+        {{ position.tao.toFixed(5) }} TAO。
       </p>
-      <p>
-        账面估值 <code>{{ position.spot.toFixed(5) }}</code> TAO，实际换出
-        <code>{{ position.tao.toFixed(5) }}</code> TAO（原例基准为
-        <code>{{ baseline.tao.toFixed(5) }}</code> TAO）。
-      </p>
-      <b
-        >与投入的 1 TAO 相比，{{ position.tao >= 1 ? "多" : "少" }}
-        {{ Math.abs(position.tao - 1).toFixed(5) }} TAO。</b
-      >
-    </div>
+    </details>
     <figcaption>
-      验证者池结算前总量为 1,000 alpha。固定等权与 0.10
-      退出前现价，只模拟单轮完整退出，不含链上交易网络费和整数 rao 舍入。
+      验证者的份额池结算前有 1,000 枚 alpha。两边等权，退出前现价固定为 0.1，只算一次完整退出，不含网络费和取整。
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
-.surface {
-  cursor: ew-resize;
-  touch-action: pan-y;
+.lab {
+  --tall-phone: 270px;
 }
 </style>
