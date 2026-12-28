@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultTheme, { useSidebar } from "vitepress/theme-without-fonts";
-import { onMounted, watch } from "vue";
+import { defineAsyncComponent, onMounted, watch } from "vue";
 import { sections } from "../sections";
 import { usePlace } from "./place";
 import PreviewCard from "./PreviewCard.vue";
@@ -8,6 +8,7 @@ import { loading, trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
 import { remember } from "./search";
 
+const MissingPage = defineAsyncComponent(() => import("./MissingPage.vue"));
 const { path, chapter, at } = usePlace();
 const { hasSidebar } = useSidebar();
 trackReading();
@@ -39,6 +40,7 @@ onMounted(() => {
         </a>
       </nav>
     </template>
+    <template #not-found><MissingPage /></template>
     <template #layout-bottom>
       <PreviewCard />
     </template>
