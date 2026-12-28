@@ -3,17 +3,30 @@ export interface Bar {
   height: number; // 0 到 1，同一组里按比例
   text: string; // 写在柱顶
   look?: "result" | "lost" | "same"; // 蓝、斜线、灰，不写是黑
+  count?: [number, number]; // 不画柱子，改画一格一格的积木：共有几格，其中几格立起来
+}
+interface Case {
+  name: string;
+  result: string; // *…* 之间用蓝字
+  note: string;
+  bars: Bar[];
 }
 export interface Comparison {
   ask: string;
   bars: [name: string, note?: string][]; // 各柱的名字，每种情形都一样
-  cases: { name: string; result: string; note: string; bars: Bar[] }[]; // result 里 *…* 之间用蓝字
+  cases: Case[] | ((value: number) => Case[]); // 有 dial 时随它变
   caption?: string;
+  dial?: { name: string; unit: string; bar: number; min: number; max: number; step: number; start: number }; // 第几根柱子能拖，拖到 max 是满高
 }
 
 const same = (text: string, height = 1): Bar => ({ height, text, look: "same" });
 const settled = (text: string, height: number): Bar => ({ height, text, look: "result" });
 const waiting: Bar = { height: 0, text: "" };
+const takeover = (cost: string, cheap: number, short: number): Bar[] => [
+  settled(cost, +cost.replace(",", "") / 3915),
+  { height: 0, text: cheap + " 个", count: [88, cheap] },
+  { height: 0, text: short + " 个", count: [88, short] },
+];
 
 export const comparisons: Record<string, Comparison> = {
   "sn28-weights": {
@@ -55,22 +68,38 @@ export const comparisons: Record<string, Comparison> = {
   },
   "takeover-cost": {
     ask: "两次改动，让接管变便宜还是变贵？",
-    bars: [["成本中位数", "TAO"], ["低于 1,000 TAO", "子网数"], ["买不到足够 alpha", "子网数"]],
+    bars: [["成本中位数", "TAO"], ["不到 1,000", "TAO"], ["买不到", "足够 alpha"]],
     cases: [
-      { name: "修改前", result: "接管成本的中位数是 *2,182 TAO*", note: "88 个子网里，13 个不到 1,000 TAO 就能接管。", bars: [settled("2,182", 2182 / 3915), { height: 13 / 23, text: "13" }, { height: 2 / 23, text: "2" }] },
-      { name: "v446", result: "只改分母，中位数降到 *1,765 TAO*", note: "不到 1,000 TAO 就能接管的增加到 23 个。", bars: [settled("1,765", 1765 / 3915), { height: 1, text: "23" }, { height: 1 / 23, text: "1" }] },
-      { name: "v447", result: "改看单个 hotkey，中位数升到 *3,915 TAO*", note: "21 个子网在市场上已经买不到足够的 alpha。", bars: [settled("3,915", 1), { height: 5 / 23, text: "5" }, { height: 21 / 23, text: "21" }] },
+      { name: "修改前", result: "接管成本的中位数是 *2,182 TAO*", note: "88 个子网里，13 个不到 1,000 TAO 就能接管。", bars: takeover("2,182", 13, 2) },
+      { name: "v446", result: "只改分母，中位数降到 *1,765 TAO*", note: "不到 1,000 TAO 就能接管的增加到 23 个。", bars: takeover("1,765", 23, 1) },
+      { name: "v447", result: "改看单个 hotkey，中位数升到 *3,915 TAO*", note: "21 个子网在市场上已经买不到足够的 alpha。", bars: takeover("3,915", 5, 21) },
     ],
-    caption: "官方按区块 8,844,344 测算。后两根用同一把尺子，与第一根无关。",
+    caption: "一小块是一个子网，两边各 88 块，只表示个数，不对应具体子网。",
   },
   "limit-gate": {
-    ask: "占 1% 的子网，两次改动各影响了什么？",
-    bars: [["名额"], ["门槛占比"], ["通过系数"]],
-    cases: [
-      { name: "改动之前", result: "通过系数 *11.1%*", note: "第 32 名占 2%，1 ÷ (1 + 2³)。", bars: [{ height: 0.8, text: "128" }, { height: 1, text: "2%" }, settled("11.1%", 1 / 9)] },
-      { name: "名额加到 160", result: "通过系数不变，仍是 *11.1%*", note: "多出 32 个空位，现有各网的份额不会乘上 128/160。", bars: [{ height: 1, text: "160" }, { height: 1, text: "2%" }, settled("11.1%", 1 / 9)] },
-      { name: "门槛移到第 48 名", result: "通过系数升到 *50%*", note: "第 48 名占 1%，与它相同，1 ÷ (1 + 1³)。", bars: [{ height: 1, text: "160" }, { height: 0.5, text: "1%" }, settled("50%", 0.5)] },
-    ],
-    caption: "各柱单位不同。通过系数还要经全网归一化，才是最终份额。",
+    ask: "两次改动，各影响了什么？",
+    bars: [["名额", "一块一个"], ["门槛", "占比"], ["本子网", "占比"], ["通过系数"]],
+    dial: { name: "本子网占全网", unit: "%", bar: 2, min: 0.2, max: 4, step: 0.1, start: 1 },
+    cases: (own) =>
+      [
+        { name: "改动之前", seats: 128, gate: 2, note: "第 32 名占 2%" },
+        { name: "名额加到 160", seats: 160, gate: 2, note: "多出 32 个空位，门槛没动" },
+        { name: "门槛移到第 48 名", seats: 160, gate: 1, note: "第 48 名占 1%" },
+      ].map(({ name, seats, gate, note }) => {
+        const pass = 1 / (1 + (gate / own) ** 3);
+        const text = (pass * 100).toFixed(1) + "%";
+        return {
+          name,
+          result: `占 ${own}% 的子网，通过系数 *${text}*`,
+          note: `${note}。1 ÷ (1 + (${gate} ÷ ${own})³) = ${text}`,
+          bars: [
+            { height: 0, text: String(seats), count: [seats, 128] },
+            { height: gate / 4, text: gate + "%", look: "same" },
+            { height: own / 4, text: own + "%" },
+            settled(text, pass),
+          ],
+        };
+      }),
+    caption: "两个名次的占比是假设。通过系数还要经全网归一化，才是最终份额。",
   },
 };
