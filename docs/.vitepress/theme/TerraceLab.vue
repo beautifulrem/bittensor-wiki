@@ -49,9 +49,9 @@ const all: Placed[] = [];
   }
 })(budget, 0, 0);
 const find = (key: string) => all.find((part) => part.key === key)!;
-const cuts = all.filter((part) => part.parts && part.up); // 能再切一刀的
+const cuts = all.filter((part) => part.parts && part.up); // 能再切一刀的，开始时全部切开
 
-const open = ref(new Set(["all", "validator"]));
+const open = ref(new Set(["all", ...cuts.map((part) => part.key)]));
 const visible = (part: Placed): boolean => !part.up || (open.value.has(part.up.key) && visible(part.up));
 const shown = computed(() => all.filter(visible));
 function toggle(key?: string) {
@@ -73,9 +73,13 @@ const LONG = 8.6;
 const STEP = 0.52;
 const risen = useSpring(() => all.map((part) => Number(visible(part))), 260);
 const X = (amount: number) => (amount / 360 - 0.5) * LONG;
-const solids = computed(() =>
-  all.map(({ key, amount, from, level, owner }, i): Solid => {
+const solids = computed(() => {
+  const tops = new Map<Placed | undefined, number>([[undefined, 0]]); // 下面一层收起时，上面的跟着落下去
+  return all.map((part, i): Solid => {
+    const { key, amount, from, level, owner } = part;
     const up = Math.max(0, risen.value[i]);
+    const y = tops.get(part.up)!;
+    tops.set(part, y + STEP * up);
     const blue = Number(chosen.value.key === key);
     return {
       key,
@@ -84,12 +88,12 @@ const solids = computed(() =>
       w: (amount / 360) * LONG - 0.05,
       d: 3 - 0.48 * level,
       h: up > 0.02 ? STEP * up : 0,
-      y: STEP * level + (lit.value === key ? 0.1 : 0),
+      y: y + (lit.value === key ? 0.1 : 0),
       ...(blue ? { blue } : { tone: owner ? 1 : 0.5 }),
     };
-  }),
-);
-const shift: Record<string, number> = { take: 0.2, owner: 0.3, root: -0.1 }; // 窄块的名字让开一点
+  });
+});
+const shift: Record<string, number> = { take: 0.2, owner: 0.3, root: 0.12, rest: -0.2 }; // 窄块的名字让开一点
 const marks = computed((): Mark[] => [
   ...shown.value
     .filter((part) => !(part.parts && open.value.has(part.key)))
@@ -117,13 +121,13 @@ function tap(event: MouseEvent) {
     <p class="result">
       {{ chosen.name }} <b>{{ chosen.amount }} 枚</b>
       <small v-if="chosen.up && chosen.up.up">
-        占「{{ chosen.up.name }}」那 {{ chosen.up.amount }} 枚的 {{ of(chosen, chosen.up) }}，占全部 360 枚的 {{ of(chosen, all[0]) }}。
-        <template v-if="chosen.key === 'stakers'">小林占其中 1%，是 0.45 枚。</template>
+        占「{{ chosen.up.name }}」那 {{ chosen.up.amount }} 枚的 {{ of(chosen, chosen.up) }}，占全部 360 枚的 {{ of(chosen, all[0]) }}。<template v-if="chosen.key === 'stakers'">小林占其中 1%，是 0.45 枚。</template>
       </small>
       <small v-else-if="chosen.up">占全部 360 枚的 {{ of(chosen, all[0]) }}。</small>
       <small v-else>先切成三份。点任何一块，看它还能怎么切。</small>
     </p>
     <Blocks
+      :class="{ dense: open.has('hers') }"
       @update:lit="lit = $event"
       :solids="solids"
       :marks="marks"
@@ -143,3 +147,12 @@ function tap(event: MouseEvent) {
     <figcaption>每层都按同一比例画，根网的 19.44 枚已经含在验证者的 41% 里，不能再加一遍。</figcaption>
   </figure>
 </template>
+
+<style scoped>
+/* 手机上切到最细时，名字排不下，只留点中那块的 */
+@media (max-width: 720px) {
+  .dense :deep(.mark:not(.blue) small) {
+    display: none;
+  }
+}
+</style>
