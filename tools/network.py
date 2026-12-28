@@ -21,8 +21,11 @@ async def main():
                 )
 
         async def read(netuid):
-            incentive, coldkey = await asyncio.gather(
-                query("Incentive", netuid), query("SubnetOwner", netuid)
+            incentive, coldkey, *minted = await asyncio.gather(
+                query("Incentive", netuid),
+                query("SubnetOwner", netuid),
+                query("SubnetTaoInEmission", netuid),
+                query("SubnetExcessTao", netuid),
             )
             total = sum(incentive)
             if not total:
@@ -31,13 +34,14 @@ async def main():
             uids = await asyncio.gather(
                 *(query("Uids", netuid, key) for key in hotkeys)
             )
-            owned = sum(incentive[uid] for uid in uids if uid is not None)
             return {
                 "netuid": netuid,
                 "name": names.get(netuid, ""),
                 "uids": len(incentive),
-                # 归子网主名下的份额，会被销毁或回收
-                "owner": round(owned / total, 4),
+                # 每天分到的 TAO，按这个区块的速度折算
+                "tao": round(sum(map(int, minted)) * 7200 / 1e9, 2),
+                # 归子网主名下的 UID，它们拿到的激励会被销毁或回收
+                "owned": sorted(uid for uid in uids if uid is not None),
                 # 只存非零项：[UID, 占本子网激励的万分比]
                 "paid": [
                     [uid, round(value / total * 10000, 1)]
