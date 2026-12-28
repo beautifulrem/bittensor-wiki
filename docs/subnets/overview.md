@@ -26,14 +26,16 @@
 | 46 | SN62 Ridges | 智能体代码竞赛 | 14.1 | 0.0060 | 38K |
 | 52 | SN1 Apex | 算法竞赛 | 8.4 | 0.0049 | 33K |
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>发放排名前五的子网 · TAO／天</strong>
-  <div><span>Lium</span><i style="--size: 100%" aria-hidden="true"></i><b>458.4</b></div>
-  <div><span>Chutes</span><i style="--size: 56.48%" aria-hidden="true"></i><b>258.9</b></div>
-  <div><span>Targon</span><i style="--size: 48.26%" aria-hidden="true"></i><b>221.2</b></div>
-  <div><span>Affine</span><i style="--size: 42.65%" aria-hidden="true"></i><b>195.5</b></div>
-  <div><span>Vanta</span><i style="--size: 38.56%" aria-hidden="true"></i><b>176.8</b></div>
-  <figcaption>区块 9,786,638 的发放快照。柱长表示子网获得的发放量，不代表客户收入。</figcaption>
+  <div class="bars">
+    <div style="--end: 100"><span>Lium</span><i class="paid" style="--size: 100"></i><b>458.4</b></div>
+    <div style="--end: 56.48"><span>Chutes</span><i class="paid" style="--size: 56.48"></i><b>258.9</b></div>
+    <div style="--end: 48.26"><span>Targon</span><i class="paid" style="--size: 48.26"></i><b>221.2</b></div>
+    <div style="--end: 42.65"><span>Affine</span><i class="paid" style="--size: 42.65"></i><b>195.5</b></div>
+    <div style="--end: 38.56"><span>Vanta</span><i class="paid" style="--size: 38.56"></i><b>176.8</b></div>
+  </div>
+  <figcaption>区块 9,786,638 的发放快照。条长表示子网获得的发放量，不代表客户收入。</figcaption>
 </figure>
 
 ## 矿工奖励到了谁手里

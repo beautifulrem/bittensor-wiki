@@ -37,15 +37,16 @@
 
 至于“把链下真实客户账单直接接入协议排放”的讨论，截至 v602 仍停留在社区与研究提案层面，没有任何已合并进主网运行时的链外收入预言机；链上的 [Gamma](../mechanisms/gamma.md) 消费只销毁 alpha 并记入买盘资金流，同样不区分付款方是外部客户还是子网团队自己。
 
-<figure class="diagram timeline">
+<figure class="diagram">
   <strong>子网之间分配 TAO 的主要依据</strong>
-  <div class="moments">
-    <span><b>2023-10</b>根网投票</span>
-    <span><b>2025-02</b>平滑价格</span>
-    <span><b>2025-11</b>净流入均值</span>
-    <span><b>2026-06</b>回到价格</span>
+  <div class="slabs" style="--tall: 60px">
+    <span class="said" style="flex-grow: 500"><i>根网投票<b>500 天</b></i></span>
+    <span class="said" style="flex-grow: 264"><i>平滑价格<b>264 天</b></i></span>
+    <span class="said" style="flex-grow: 231"><i>净流入均值<b>231 天</b></i></span>
+    <span class="paid" style="flex-grow: 186"><i>回到价格<b>至今</b></i></span>
   </div>
-  <figcaption>这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>
+  <div class="axis dense"><span style="--at: 0">2023-10</span><span style="--at: 42.34">2025-02</span><span style="--at: 64.7">2025-11</span><span style="--at: 84.25">2026-06</span></div>
+  <figcaption>宽度按天数，画到 2026-12-26。这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>
 </figure>
 
 ## 同一组子网，换三套规则
@@ -76,21 +77,27 @@ v421 恢复价格信号时，根比例和烧毁惩罚都曾影响结果。后续
 
 回到 v602 快照，假设只有丙有一半资金还未成熟。折扣后价格变成 0.08、0.04、0.02。在[三网手算](../mechanisms/subnet-share.md#从三张报价算到-05-tao)的教学门槛下，最后约为 76.19%、21.43%、2.38%。丙的折扣和门槛连续生效。**主网取样时已在计算信用流量，流量排名门槛仍关闭**。设计文档里的可选步骤需要查当时开关才能用于历史对账。
 
-<figure class="diagram measures">
+<figure class="diagram">
   <strong>同样三个子网，领先者随分配规则改变</strong>
-  <div><b>早期按价格</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 50"></i><i style="flex: 25"></i><i style="flex: 25"></i></div>
-    <div class="legend"><span>甲 50%</span><span>乙 25%</span><span>丙 25%</span></div>
+  <b>早期按价格</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 50" data-k="1"><i>甲<b>50%</b></i></span>
+    <span class="rest" style="flex-grow: 25" data-k="2"><i>乙<b>25%</b></i></span>
+    <span class="rest" style="flex-grow: 25" data-k="3"><i>丙<b>25%</b></i></span>
   </div>
-  <div><b>TaoFlow 按流量</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 25"></i><i style="flex: 50"></i><i style="flex: 25"></i></div>
-    <div class="legend"><span>甲 25%</span><span>乙 50%</span><span>丙 25%</span></div>
+  <b>TaoFlow 按流量</b>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 25" data-k="1"><i>甲<b>25%</b></i></span>
+    <span class="paid" style="flex-grow: 50" data-k="2"><i>乙<b>50%</b></i></span>
+    <span class="rest" style="flex-grow: 25" data-k="3"><i>丙<b>25%</b></i></span>
   </div>
-  <div><b>v602 教学门槛</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 76.19"></i><i style="flex: 21.43"></i><i style="flex: 2.38"></i></div>
-    <div class="legend"><span>甲 76.19%</span><span>乙 21.43%</span><span>丙 2.38%</span></div>
+  <b>v602 教学门槛</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 76.19" data-k="1"><i>甲<b>76.19%</b></i></span>
+    <span class="rest" style="flex-grow: 21.43" data-k="2"><i>乙<b>21.43%</b></i></span>
+    <span class="rest thin" style="flex-grow: 2.38" data-k="3"><i></i>丙 2.38%</span>
   </div>
-  <figcaption>每行共 100 份。乙靠流量反超甲。价格重新参与分配后，丙有一半资金未成熟，折扣和门槛一起压低了它的份额。</figcaption>
+  <figcaption>每行共 100 份，蓝色是领先者。乙靠流量反超甲。价格重新参与分配后，丙有一半资金未成熟，折扣和门槛一起压低了它的份额。</figcaption>
 </figure>
 
 <details>

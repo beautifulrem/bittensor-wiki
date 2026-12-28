@@ -35,11 +35,15 @@
 | 假设整笔换到 6 alpha | 6 × 2/6 | 新增押金 2 alpha |
 | 新旧合计 | 4 + 2 | 锁定 6 alpha |
 
-<figure class="diagram measures">
+<figure class="diagram">
   <strong>报价 10 TAO，为什么只需再付 6 TAO？</strong>
-  <div class="segments" aria-hidden="true"><i style="flex:4"></i><i style="flex:2"></i><i style="flex:4"></i></div>
-  <div class="legend"><span>旧押金抵 4</span><span>补押金 2</span><span>不退 4</span></div>
-  <div class="brackets"><b>目标押金 6</b><b>本次付款 6</b></div>
+  <div class="brace" style="--from: 0; --size: 60"><b>目标押金 6</b></div>
+  <div class="slabs loose">
+    <span class="rest" style="flex-grow: 4"><i>旧押金抵 4</i></span>
+    <span class="said" style="flex-grow: 2"><i>补 2</i></span>
+    <span class="cut" style="flex-grow: 4"><i><span>不退 4</span></i></span>
+  </div>
+  <div class="brace under" style="--from: 40; --size: 60"><b>本次付款 6</b></div>
   <figcaption>两个括号都包含中间的 2 TAO。左侧的 4 已经锁着，右侧的 4 这次要付，但不变成押金。</figcaption>
 </figure>
 

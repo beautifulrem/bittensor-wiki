@@ -3,6 +3,7 @@ import { useData, type Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import { sections } from "../sections";
+import { figures } from "./figures";
 import "../../assets/wiki.css";
 import "../../assets/diagrams.css";
 import "../../assets/labs.css";
@@ -15,6 +16,7 @@ function fill(el: HTMLInputElement) {
 
 export default {
   extends: DefaultTheme,
+  setup: figures,
   enhanceApp({ app }) {
     app.directive("fill", { mounted: fill, updated: fill });
   },

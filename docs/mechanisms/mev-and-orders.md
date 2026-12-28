@@ -120,8 +120,12 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 <figure class="diagram">
   <strong>前两笔成交后，订单只剩最后一段</strong>
-  <div class="time-edge"><span>0 TAO</span><span>累计输入</span><span>100 TAO</span></div>
-  <div class="grouping"><b style="flex:3">第一笔 30</b><b style="flex:5">第二笔 50</b><span style="flex:2">余 20</span></div>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 3"><i>第一笔 30</i></span>
+    <span class="said" style="flex-grow: 5"><i>第二笔 50</i></span>
+    <span class="empty" style="flex-grow: 2"><i>余 20</i></span>
+  </div>
+  <div class="axis"><span style="--at: 0">0 TAO</span><span style="--at: 30">30</span><span style="--at: 80">80</span><span style="--at: 100">100 TAO</span></div>
   <figcaption>左边两段已经用掉 80%。最后一笔填 21 会多用 1 TAO，省略数量又会按原单的 100 TAO 请求。要恰好完成，需明确填 20。</figcaption>
 </figure>
 

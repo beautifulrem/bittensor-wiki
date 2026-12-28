@@ -56,12 +56,20 @@
 
 假设整个篮子有 100 β，你有 30 β，打算赎回 10 β。你用掉了自己份额的三分之一，但只取出整个篮子的十分之一。买来的 β 和分红得到的 β 合并算。直接赎回不动原来的根网本金，也不顺带领取单独记账的递延分红。
 
-<figure class="diagram basket">
+<figure class="diagram">
   <strong>赎回 10 β，是三分之一还是十分之一？</strong>
-  <div class="grouping"><b style="flex:3">你的 30 β</b><span style="flex:7">其他人持有 70 β</span></div>
-  <div class="units" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="time-edge"><b>赎回 10</b><span>全篮子剩 90 β</span></div>
-  <figcaption>一格代表 10 β。你原来有左边三格，赎回第一格后还剩两格。卖出篮中资产时，分母是全部十格。</figcaption>
+  <b>赎回前，全篮子 100 β</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>你的 30 β</span>
+    <span class="rest" style="flex-grow: 7; --n: 7"><i v-for="n in 7"></i>其他人的 70 β</span>
+  </div>
+  <b>赎回后，全篮子剩 90 β</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 1; --n: 1"><i v-for="n in 1"></i>赎回</span>
+    <span class="said" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>还剩 20 β</span>
+    <span class="rest" style="flex-grow: 7; --n: 7"><i v-for="n in 7"></i>其他人的 70 β</span>
+  </div>
+  <figcaption>一格代表 10 β。你用掉自己三格里的一格，是三分之一。卖出篮中资产时，分母是全部十格，只有十分之一。</figcaption>
 </figure>
 
 | 篮子中的项目 | 整项估值 | 赎回 10 β 对应的权益 | 例中实际处理 |

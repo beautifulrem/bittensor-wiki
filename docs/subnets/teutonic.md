@@ -59,14 +59,20 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
 | 写入模型的系数 | 0.066667 | 0.075189 |
 | 单轮奖励权重 | 0.083317 | 0.084334 |
 
-<figure class="diagram selection">
-  <strong>两轮都合并了 11 份更新，中途淘汰了多少？</strong>
-  <b>第 58 轮 · 收到 18 份</b>
-  <div class="units" aria-hidden="true"><i></i><i></i><i></i></div>
-  <b>第 59 轮 · 收到 11 份</b>
-  <div class="units" aria-hidden="true"><i></i></div>
-  <div class="legend"><span>合并 11</span><span>单测过关但未合并 4</span><span>单测未过 3</span></div>
-  <figcaption>每格一份文件，按结果分组。第 58 轮有 7 份没进入模型，第 59 轮全部进入。图中不比较两轮的损失值。</figcaption>
+<figure class="diagram">
+  <strong>两轮都合并了 11&nbsp;份更新，中途淘汰了多少？</strong>
+  <b>第 58 轮，收到 18 份</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 11; --n: 11"><i v-for="n in 11"></i>合并 11</span>
+    <span class="said" style="flex-grow: 4; --n: 4"><i v-for="n in 4"></i>未合并 4</span>
+    <span class="cut" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>未过 3</span>
+  </div>
+  <b>第 59 轮，收到 11 份</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 11; --n: 11"><i v-for="n in 11"></i>合并 11</span>
+    <span style="flex-grow: 7"></span>
+  </div>
+  <figcaption>每格一份文件，按结果分组。第 58 轮有 4 份单测过关但没合并，3 份单测没过，共 7 份没进入模型。第 59 轮全部进入。图中不比较两轮的损失值。</figcaption>
 </figure>
 
 **第 58 轮**用固定系数做比较。15 份通过单测，去掉一份后其余仍各乘 `1/15`。计分先减去两倍标准误，负值按零计。用文件中未四舍五入的数字算，`(0.00445578 − 2 × 0.00014496) / 0.05 ≈ 0.083317`。[^old]

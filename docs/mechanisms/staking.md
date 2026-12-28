@@ -116,9 +116,14 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 <figure class="diagram">
   <strong>想转 1,200 枚，上限只有 1,000 枚</strong>
   <b>不接受部分成交</b>
-  <div class="time-band"><span>1,200 枚全部留在甲网</span></div>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 6"><i>1,200 枚全部留在甲网</i></span>
+  </div>
   <b>接受部分成交</b>
-  <div class="time-band"><b style="flex:5">送入兑换的 1,000 枚</b><span>200</span></div>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 5"><i>送入兑换 1,000 枚</i></span>
+    <span class="rest" style="flex-grow: 1"><i>留下 200</i></span>
+  </div>
   <figcaption>两条都按甲网 alpha 计。下行右边的 200 枚没有卖出。左边的输入先换成约 90.91 TAO，再换成乙网的 1,000 枚 alpha，恰好同数。</figcaption>
 </figure>
 

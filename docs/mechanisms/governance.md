@@ -56,9 +56,17 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 
 <figure class="diagram">
   <strong>写入新版的区块仍在运行旧版</strong>
-  <div class="time-band"><span>区块 9,781,144</span><span>区块 9,781,145</span></div>
-  <div class="grouping"><b style="flex:1">执行 v601</b><b style="flex:1">执行 v602</b></div>
-  <div class="time-band"><b class="written">写入 v602</b><b class="written">保留 v602</b></div>
+  <b>区块执行的版本</b>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 1" data-k="1"><i>v601</i></span>
+    <span class="paid" style="flex-grow: 1" data-k="2"><i>v602</i></span>
+  </div>
+  <b>链上保存的代码</b>
+  <div class="slabs">
+    <span class="said" style="flex-grow: 1" data-k="1"><i>写入 v602</i></span>
+    <span class="said" style="flex-grow: 1" data-k="2"><i>保留 v602</i></span>
+  </div>
+  <div class="axis"><span style="--at: 0">区块 9,781,144</span><span style="--at: 50">区块 9,781,145</span></div>
   <figcaption>沿左列读，代码已经更新，执行版本仍为 601。到右列才看到 LastRuntimeUpgrade 变成 602。一次升级要对照相邻两块。</figcaption>
 </figure>
 

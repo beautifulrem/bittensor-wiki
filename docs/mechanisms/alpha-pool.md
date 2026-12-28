@@ -125,12 +125,27 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 | 0.030 | 0.30 | 0.25 | 0.025 | 0.005 |
 | 0.020 | 0.20 | 0.20 | 0.020 | 0 |
 
-<figure class="diagram funding">
+<figure class="diagram">
   <strong>总预算减半，先缩的是买入部分</strong>
-  <div><b>0.060</b><span><i style="width:41.6667%"></i><i style="width:58.3333%"></i></span></div>
-  <div><b>0.030</b><span><i style="width:41.6667%"></i><i style="width:8.3333%"></i></span></div>
-  <div><b>0.020</b><span><i style="width:33.3333%"></i></span></div>
-  <div class="legend"><span>配池</span><span>协议买入</span></div>
+  <b>预算 0.060</b>
+  <div class="slabs loose">
+    <span class="rest" style="flex-grow: 25" data-k="1"><i>配池 0.025</i></span>
+    <span class="paid" style="flex-grow: 35" data-k="2"><i>协议买入 0.035</i></span>
+    <u style="--at: 41.667"></u>
+  </div>
+  <b>预算 0.030</b>
+  <div class="slabs loose">
+    <span class="rest" style="flex-grow: 25" data-k="1"><i>配池 0.025</i></span>
+    <span class="paid thin" style="flex-grow: 5" data-k="2"><i></i>买入 0.005</span>
+    <span style="flex-grow: 30"></span>
+    <u style="--at: 41.667"></u>
+  </div>
+  <b>预算 0.020</b>
+  <div class="slabs loose">
+    <span class="rest" style="flex-grow: 20" data-k="1"><i>配池 0.020</i></span>
+    <span style="flex-grow: 40"></span>
+    <u style="--at: 41.667"></u>
+  </div>
   <figcaption>同一刻度，单位为 TAO。虚线是配池上限 0.025。前两行都能配满，买入从 0.035 降到 0.005。第三行连配池都不够，买入为零。</figcaption>
 </figure>
 

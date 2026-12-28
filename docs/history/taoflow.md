@@ -79,12 +79,15 @@ v411 的注册流程已把注册费中实际买入的 TAO 记为流入。到 v41
 | 乙 | 中等 | 正常付给外部矿工 | 正值（与 `+6` 成正比） | `6` 份 | **60%** |
 | 丙 | 极浅 | 烧毁 100% 矿工份额，零卖压 | 正值（与 `+4` 成正比） | `4` 份 | **40%** |
 
-<figure class="diagram net-flow">
+<figure class="diagram">
   <strong>三个子网的净流量相加为零，为什么还能分 TAO？</strong>
-  <div><b>甲</b><span><i style="width:100%">−10</i></span><span></span><b>0%</b></div>
-  <div><b>乙</b><span></span><span><i style="width:60%">+6</i></span><b>60%</b></div>
-  <div><b>丙</b><span></span><span><i style="width:40%">+4</i></span><b>40%</b></div>
-  <figcaption>竖线左边是净流出，右边是净流入（TAO/天）。旧规则先把左边的负数截为零，分母只剩 6 + 4。末列是分配结果。</figcaption>
+  <div class="bars signed">
+    <div style="--end: 60"><span>甲</span><i class="cut" style="--from: 0; --size: 60"></i><b>−10 → 0%</b></div>
+    <div style="--end: 96"><span>乙</span><i class="paid" style="--from: 60; --size: 36"></i><b>+6 → 60%</b></div>
+    <div style="--end: 84"><span>丙</span><i class="paid" style="--from: 60; --size: 24"></i><b>+4 → 40%</b></div>
+    <u style="--at: 60"></u>
+  </div>
+  <figcaption>虚线左边是净流出，右边是净流入（TAO/天）。旧规则先把左边的负数截为零，分母只剩 6 + 4。箭头后面是分配结果。</figcaption>
 </figure>
 
 全网每天发 `3,600 TAO` 时，在这个三网简化盘里丙每天花 `4 TAO` 回购就能撬走大笔协议排放注资；而正常向外部矿工发工资的甲只要遭遇阶段性获利了结或矿工套现大于新买盘，就会触发零下限断崖。这解释了随后在主网出现的两项极端统计。
@@ -100,14 +103,13 @@ v411 的注册流程已把注册费中实际买入的 TAO 记为流入。到 v41
 
 以上统计来自第三方报道和链上读数。[^src]
 
-<figure class="diagram proportion">
+<figure class="diagram">
   <strong>TaoFlow 时期的一次全网快照 · 子网数</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 77"></i><i style="flex: 51"></i></div>
-  <div class="legend">
-    <span>排放为零 <b>77</b></span>
-    <span>有排放 <b>51</b></span>
+  <div class="slabs seats">
+    <span class="paid"><i v-for="n in 51"></i></span>
+    <span class="empty"><i v-for="n in 77"></i></span>
   </div>
-  <figcaption>2026-05-31，区块 8,305,598。128 个子网中，约六成当时分不到 TAO。</figcaption>
+  <figcaption>2026-05-31，区块 8,305,598。一格一个子网，蓝色 51 个有排放，空格 77 个为零。128 个子网中，约六成当时分不到 TAO。</figcaption>
 </figure>
 
 ## 替代者

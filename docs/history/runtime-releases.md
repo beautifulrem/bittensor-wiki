@@ -64,23 +64,23 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 
 ## 全部版本
 
-<figure class="diagram months">
+<figure class="diagram">
   <strong>2026 年每月正式发布数</strong>
-  <div>
-    <span style="--n: 5"><b>5</b>1月</span>
-    <span style="--n: 4"><b>4</b>2月</span>
-    <span style="--n: 3"><b>3</b>3月</span>
-    <span style="--n: 1"><b>1</b>4月</span>
-    <span style="--n: 2"><b>2</b>5月</span>
-    <span style="--n: 9"><b>9</b>6月</span>
-    <span style="--n: 7"><b>7</b>7月</span>
-    <span style="--n: 9"><b>9</b>8月</span>
-    <span style="--n: 10"><b>10</b>9月</span>
-    <span style="--n: 11"><b>11</b>10月</span>
-    <span style="--n: 10"><b>10</b>11月</span>
-    <span style="--n: 12"><b>12</b>12月</span>
+  <div class="columns piled" style="--unit: 13px">
+    <span class="said" style="--n: 5"><b>5</b><i></i><small>1<span> 月</span></small></span>
+    <span class="said" style="--n: 4"><b>4</b><i></i><small>2<span> 月</span></small></span>
+    <span class="said" style="--n: 3"><b>3</b><i></i><small>3<span> 月</span></small></span>
+    <span class="said" style="--n: 1"><b>1</b><i></i><small>4<span> 月</span></small></span>
+    <span class="said" style="--n: 2"><b>2</b><i></i><small>5<span> 月</span></small></span>
+    <span class="said" style="--n: 9"><b>9</b><i></i><small>6<span> 月</span></small></span>
+    <span class="paid" style="--n: 7"><b>7</b><i></i><small>7<span> 月</span></small></span>
+    <span class="paid" style="--n: 9"><b>9</b><i></i><small>8<span> 月</span></small></span>
+    <span class="paid" style="--n: 10"><b>10</b><i></i><small>9<span> 月</span></small></span>
+    <span class="paid" style="--n: 11"><b>11</b><i></i><small>10<span> 月</span></small></span>
+    <span class="paid" style="--n: 10"><b>10</b><i></i><small>11<span> 月</span></small></span>
+    <span class="paid" style="--n: 12"><b>12</b><i></i><small>12<span> 月</span></small></span>
   </div>
-  <figcaption>截至 12 月 22 日共 83 个。上半年 24 个，下半年截至该日 59 个。只计 GitHub 发布条目。</figcaption>
+  <figcaption>一块是一次发布，蓝色是下半年。上半年共 24 个，下半年截至 12 月 22 日已有 59 个。只计 GitHub 发布条目。</figcaption>
 </figure>
 
 | 月份 | 数量 | 版本（日） |

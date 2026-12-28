@@ -37,11 +37,13 @@
 
 基金会公告没有给出损失总数。法院文件转述诉方主张，三波合计 61,793.90 TAO，约 3,030 万美元。其中已经包括 7 月 2 日的 32,395 TAO。没有逐笔追回和赔付资料，无法据此确定净损失。[^court]
 
-<figure class="diagram bars">
+<figure class="diagram">
   <strong>起诉状所列三波盗取量 · TAO</strong>
-  <div><span>05-30</span><i style="--size: 3.183%" aria-hidden="true"></i><b>1,031</b></div>
-  <div><span>06-01</span><i style="--size: 87.569%" aria-hidden="true"></i><b>28,368</b></div>
-  <div><span>07-02</span><i style="--size: 100%" aria-hidden="true"></i><b>32,395</b></div>
+  <div class="bars">
+    <div style="--end: 3.183"><span>05-30</span><i class="said" style="--size: 3.183"></i><b>1,031</b></div>
+    <div style="--end: 87.569"><span>06-01</span><i class="said" style="--size: 87.569"></i><b>28,368</b></div>
+    <div style="--end: 100"><span>07-02</span><i class="said" style="--size: 100"></i><b>32,395</b></div>
+  </div>
   <figcaption>2024 年，金额为起诉状中的约数。只看 7 月 2 日会漏掉前两波。法院未认定损失总额。</figcaption>
 </figure>
 

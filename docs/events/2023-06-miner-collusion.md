@@ -18,20 +18,16 @@
 
 第一次变化与恢复相隔 130 块。若只在下午三点前后各取一个样本，就可能把短暂的零值当成随后约 19 天的排放水平。
 
-<figure class="diagram trend steps">
+<figure class="diagram">
   <strong>三个网络的排放合计 · TAO/块</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0H120V100H240V0H360V90H480V0H600V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 0H120V100H240V0H360V90H480V0H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 10%; --level: 0%"><b>1</b>调整前</span>
-    <span style="left: 30%; --level: 100%"><b>0</b>14:45</span>
-    <span style="left: 50%; --level: 0%"><b>1</b>15:11</span>
-    <span style="left: 70%; --level: 90%"><b>0.1</b>16:43</span>
-    <span style="left: 90%; --level: 0%"><b>1</b>07-04</span>
+  <div class="columns" style="--unit: 120px">
+    <span class="said" style="--n: 1"><b>1</b><i></i>调整前<small>06-15</small></span>
+    <span class="empty" style="--n: 0"><b>0</b><i></i>14:45<small>26 分钟</small></span>
+    <span class="said" style="--n: 1"><b>1</b><i></i>15:11<small>92 分钟</small></span>
+    <span class="said" style="--n: 0.1"><b>0.1</b><i></i>16:43<small>19 天</small></span>
+    <span class="paid" style="--n: 1"><b>1</b><i></i>07-04<small>恢复</small></span>
   </div>
-  <figcaption>前三个时刻都是 6 月 15 日，最后一次恢复在 7 月 4 日。横向按阶段等距排列，不表示持续时长。</figcaption>
+  <figcaption>14:45、15:11 和 16:43 都在 6 月 15 日，最后一次恢复在 7 月 4 日。柱子等宽，持续多久写在下面。</figcaption>
 </figure>
 
 ## 影响

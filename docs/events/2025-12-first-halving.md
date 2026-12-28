@@ -5,11 +5,14 @@
 
 2025 年 12 月 15 日 13:31:24 UTC，发行量越过 1,050 万，区块 7,103,975 是最后一个发 1 TAO 的块，下一块起每块 0.5。每天按 7,200 块估算，发行预算从 7,200 降到 3,600 TAO。
 
-<figure class="diagram bars">
-  <strong>首次减半前后 · TAO／天</strong>
-  <div><span>减半前</span><i style="--size: 100%" aria-hidden="true"></i><b>7,200</b></div>
-  <div><span>减半后</span><i style="--size: 50%" aria-hidden="true"></i><b>3,600</b></div>
-  <figcaption>2025-12-15，区块 7,103,976 起每块发 0.5 TAO。参与者的 alpha 发放量不随这次减半。</figcaption>
+<figure class="diagram">
+  <strong>越线的那一块，为什么仍发 1 TAO？</strong>
+  <div class="columns" style="--unit: 110px">
+    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,974</span>
+    <span class="said" style="--n: 1"><b>1</b><i></i>7,103,975</span>
+    <span class="paid" style="--n: 0.5"><b>0.5</b><i></i>7,103,976</span>
+  </div>
+  <figcaption>2025-12-15。每块开始时先读发行计数。第 7,103,975 块开始时还没到 1,050 万，下一块才按 0.5 TAO 发。参与者的 alpha 发放量不随这次减半。</figcaption>
 </figure>
 
 ## 哪一个块开始减半

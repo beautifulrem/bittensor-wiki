@@ -33,12 +33,15 @@ Affine 的重放指南记录了一次项目方自测。去掉单独检查退步�
 | 波动 | 样本标准差 0.01，标准误约 0.00577 | 三条记录之间的差异 |
 | 计分 | `max(0, 0.02 − 2 × 0.01 / √3) ≈ 0.00845` | 按当时公式能得到的中间分数 |
 
-<figure class="diagram uncertainty">
+<figure class="diagram">
   <strong>平均改善 0.02，扣掉不确定性还剩多少？</strong>
-  <div class="time-edge"><span>0</span><span>0.01</span><span>0.02</span><span>0.03</span></div>
-  <div class="range" aria-hidden="true"><i></i></div>
-  <div class="time-edge"><b>下界约 0.00845</b><b>均值 0.02</b></div>
-  <figcaption>三个点是三条样本的损失差。蓝条是保留下来的改善，斜纹是从均值里扣掉的两倍标准误。这里只画第 58 轮的算法。</figcaption>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 0.845"><i><span>留下 0.00845</span></i></span>
+    <span class="cut" style="flex-grow: 1.155"><i><span>扣掉两倍标准误</span></i></span>
+    <span></span>
+  </div>
+  <div class="axis"><span style="--at: 0">0</span><span style="--at: 33.33">样本 0.01</span><span style="--at: 66.67">均值 0.02</span><span style="--at: 100">样本 0.03</span></div>
+  <figcaption>三条样本的损失差是 0.01、0.02、0.03。从均值往回扣两倍标准误，剩下的蓝块约 0.00845。这里只画第 58 轮的算法。</figcaption>
 </figure>
 
 如果只有三条损失差，复算到这里就用完了证据。要验证原始损失，须取得同一基础模型、提交文件、评测文本和运行设置。要核对发放，还要看跨轮汇总与链上提交。第 59 轮开始，项目的计分路径又变了。

@@ -19,13 +19,19 @@
 | 卖回 5,000 枚 | 49,005 | 500,000 | 得到 `49,500 × 5,000 / 500,000 = 495` TAO |
 | 补足担保 | 49,005 | 500,000 | 开仓者再交 1,505 TAO，合计锁住 2,000 TAO |
 
-<figure class="diagram short-money">
+<figure class="diagram">
   <strong>2,000 TAO 的担保里，自己要出多少？</strong>
-  <div class="grouping">
-    <b style="flex:495">卖出所得<br>495</b><b style="flex:1505">自己另付<br>1,505</b>
+  <b>锁住的担保 2,000</b>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 495"><i>卖出所得<b>495</b></i></span>
+    <span class="said" style="flex-grow: 1505"><i>自己另付<b>1,505</b></i></span>
   </div>
-  <div class="separate">另存 500</div>
-  <figcaption>两行同一刻度。第一行凑足担保，第二行是从池子配套取出的 500 TAO，平仓时归还，不能用它再抵一次保证金。</figcaption>
+  <b>另存 500</b>
+  <div class="slabs loose">
+    <span class="rest" style="flex-grow: 500"><i>配套取出<b>500</b></i></span>
+    <span style="flex-grow: 1500"></span>
+  </div>
+  <figcaption>两行同一刻度。下面的 500 TAO 平仓时归还池子，不能用它再抵一次保证金。</figcaption>
 </figure>
 
 ### 同一个仓位为什么有三个数

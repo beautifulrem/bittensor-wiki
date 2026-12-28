@@ -38,19 +38,16 @@ alpha 做空于 2026 年 12 月 15 日 18:49 UTC 在主网开放，杠杆做多�
 
 还需另加利息预留量，池中随借款配出的 alpha 也算担保。个人要另交多少，单凭 25% 这个系数算不出。见 [v508 公式](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L181-L198)和[两次检查](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L299-L311)。
 
-<figure class="diagram trend steps">
+<figure class="diagram">
   <strong>单个子网的可做空比例上限 · 主网</strong>
-  <div class="plot">
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 95H150V75H300V50H450V0H600V100H0Z" fill="currentColor" opacity=".09"/>
-      <path d="M0 95H150V75H300V50H450V0H600" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span style="left: 12.5%; --level: 95%"><b>1%</b>12-15</span>
-    <span style="left: 37.5%; --level: 75%"><b>5%</b>12-16</span>
-    <span style="left: 62.5%; --level: 50%"><b>10%</b>12-18</span>
-    <span style="left: 87.5%; --level: 0%"><b>20%</b>12-21</span>
+  <div class="columns" style="--unit: 8px">
+    <span class="said" style="flex-grow: 5708; --n: 1"><b>1%</b><i></i></span>
+    <span class="said" style="flex-grow: 15004; --n: 5"><b>5%</b><i></i></span>
+    <span class="said" style="flex-grow: 23802; --n: 10"><b>10%</b><i></i></span>
+    <span class="paid" style="flex-grow: 14700; --n: 20"><b>20%</b><i></i></span>
   </div>
-  <figcaption>2026 年 12 月主网。横向按调参次序排列，间隔不代表持续时间。</figcaption>
+  <div class="axis"><span style="--at: 0">15</span><span style="--at: 9.6">16</span><span style="--at: 35">18</span><span style="--at: 75.2">21</span><span style="--at: 100">24 日</span></div>
+  <figcaption>2026 年 12 月主网，画到 12 月 24 日取样时。横向按时间，每格宽度就是这个上限用了多久。</figcaption>
 </figure>
 
 ## 支持与反对
