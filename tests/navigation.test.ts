@@ -30,14 +30,20 @@ test("匿名脚注与同名数字标签各有独立的往返链接", async () =>
   }
 });
 
-test("文章导语先于资料栏，保留换行、内部链接和普通引文", async () => {
+test("文章导语先于资料栏，逐项列出，保留内部链接和普通引文", async () => {
   const md = await createMarkdownRenderer("docs", config.markdown);
   const html = md.render(
     "# 标题\n\n> **状态**：现行<br>\n> **核对**：v602\n> **相关**：[角色](roles.md)\n\n导语。\n\n> 引文",
   );
   assert.match(html, /<p class="article-lead">导语。<\/p>\s*<aside class="article-meta"/);
-  assert.equal(html.match(/<br\s*\/?>/g)?.length, 2);
-  assert.ok(html.includes('href="./roles/"'));
+  assert.deepEqual(
+    [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map(([, name, value]) => [name, value]),
+    [
+      ["状态", "现行"],
+      ["核对", "v602"],
+      ["相关", '<a href="./roles/">角色</a>'],
+    ],
+  );
   assert.match(html, /<blockquote>\s*<p>引文<\/p>/);
   assert.doesNotMatch(md.render("# 标题\n\n> 普通引文\n\n正文"), /article-meta|article-lead/);
   assert.doesNotMatch(md.render("# 标题\n\n> **核对**：v602\n\n## 标签"), /article-lead/);

@@ -191,11 +191,23 @@
   }
 }
 
-/* 正文 */
+/* 正文：17/30，一行 40 个汉字。表格 14/22，一行 40px。 */
+.VPDoc.VPDoc {
+  padding-block: 32px 56px;
+}
+
+.VPDoc .content.content {
+  padding-bottom: 0;
+}
+
+.VPDoc.has-aside .content-container.content-container {
+  max-width: 680px;
+}
+
 .chapter {
   display: flex;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
   font-size: 14px;
   color: var(--muted);
 }
@@ -206,43 +218,52 @@
   text-underline-offset: 4px;
 }
 
-.VPDoc .content-container {
-  max-width: 740px;
-}
-
 .VPDoc .vp-doc h1 {
-  font: 650 clamp(34px, 3.9vw, 54px) / 1.2 var(--vp-font-family-base);
+  font: 650 clamp(32px, 3.2vw, 44px) / 1.2 var(--vp-font-family-base);
   letter-spacing: 0;
   text-wrap: balance;
 }
 
 .VPDoc .vp-doc h2 {
-  margin: 3.4rem 0 1rem;
+  margin: 48px 0 12px;
   padding-top: 0;
   border: none;
-  font-size: clamp(23px, 2vw, 27px);
+  font-size: 26px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 36px;
   letter-spacing: 0;
   text-wrap: balance;
 }
 
 .VPDoc .vp-doc h3 {
-  margin: 2.2rem 0 .7rem;
-  font-size: 19px;
+  margin: 32px 0 8px;
+  font-size: 20px;
   font-weight: 650;
-  line-height: 1.5;
+  line-height: 30px;
   letter-spacing: 0;
 }
 
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+
+.vp-doc :is(h2, h3) + * {
+  margin-top: 0 !important;
+}
+
+.VPDoc .vp-doc :is(p, li, summary):not(figure *) {
+  font-size: 17px;
+  line-height: 30px;
+}
+
 .VPDoc .vp-doc :is(p, li) {
-  line-height: 1.85;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
-.vp-doc :is(h2, h3) + p {
-  margin-top: 0;
+/* 行首的全角括号不空半格。 */
+.VPDoc .vp-doc {
+  text-spacing-trim: trim-start;
 }
 
 .vp-doc a {
@@ -250,108 +271,62 @@
   text-underline-offset: .24em;
 }
 
-.vp-doc :is(p, li, td) a {
+.vp-doc :is(p, li, td, dd) a {
   text-decoration-color: color-mix(in srgb, var(--blue) 40%, transparent);
   transition: text-decoration-color .15s ease;
 }
 
-.vp-doc :is(p, li, td) a:hover {
+.vp-doc :is(p, li, td, dd) a:hover {
   text-decoration-color: currentColor;
 }
 
 .vp-doc blockquote p {
-  line-height: 1.85;
   white-space: pre-line;
 }
 
-.VPDoc .vp-doc .article-lead {
-  font-size: clamp(18px, 1.5vw, 20px);
-  line-height: 1.75;
-  margin: 20px 0 26px;
+.VPDoc .vp-doc p.article-lead:not(figure *) {
+  margin: 14px 0;
+  font-size: 20px;
+  line-height: 34px;
 }
 
-/* 资料栏：版本、核对日期和相关条目 */
+/* 资料条：版本、核对日期和相关条目。放得下就并排，折行时对齐自己的内容。 */
 .article-meta {
-  margin-block: 24px 34px;
-  padding: 12px 18px;
-  background: var(--ground);
+  margin: 0 0 28px;
+  padding: 9px 0;
+  border-block: 1px solid var(--line);
 }
 
-.VPDoc .vp-doc .article-meta p {
+.article-meta dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 32px;
   margin: 0;
-  font-size: 14px;
-  line-height: 2;
+  font-size: 13px;
+  line-height: 22px;
 }
 
-.article-meta strong {
+.article-meta div {
+  display: flex;
+  gap: 10px;
+}
+
+.article-meta dt {
+  flex: none;
   font-weight: 650;
+}
+
+.article-meta dd {
+  margin: 0;
+  color: var(--muted);
 }
 
 .vp-doc .article-meta a {
   color: var(--ink);
 }
 
-.vp-doc .article-meta + h2 {
-  margin-top: 28px;
-}
-
-.VPDoc .vp-doc details:not(.custom-block) {
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-
-.VPDoc .vp-doc details:not(.custom-block):last-of-type {
-  border-bottom: 1px solid var(--line);
-}
-
-.VPDoc .vp-doc details:not(.custom-block) > summary {
-  cursor: pointer;
-  position: relative;
-  margin: 0;
-  padding: 14px 40px 14px 0;
-  font-weight: 600;
-  line-height: 1.65;
-  list-style: none;
-}
-
-.VPDoc .vp-doc details > summary + * {
-  margin-top: 0;
-}
-
-.VPDoc .vp-doc details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.VPDoc .vp-doc details > summary::before,
-.VPDoc .vp-doc details > summary::after {
-  content: "";
-  position: absolute;
-  right: 6px;
-  top: 27px;
-  width: 14px;
-  height: 2px;
-  background: currentColor;
-  transition: rotate .22s var(--ease-out);
-}
-
-.VPDoc .vp-doc details > summary::after {
-  rotate: 90deg;
-}
-
-.VPDoc .vp-doc details[open] > summary::after {
-  rotate: 0deg;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .vp-doc details::details-content {
-    height: 0;
-    overflow: clip;
-    transition: height .28s var(--ease-out), content-visibility .28s allow-discrete;
-  }
-
-  .vp-doc details[open]::details-content {
-    height: auto;
-  }
+.VPDoc .vp-doc .article-meta + h2 {
+  margin-top: 32px;
 }
 
 /* 行内代码和算式 */
@@ -412,6 +387,71 @@
 .vp-doc [class*="language-"] > .lang,
 .vp-doc .language-text > button.copy {
   display: none;
+}
+
+/* 自测和补充说明 */
+.VPDoc .vp-doc details:not(.custom-block) {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.VPDoc .vp-doc details:not(.custom-block):last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.VPDoc .vp-doc details:not(.custom-block) > summary {
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  padding: 10px 40px 10px 0;
+  font-weight: 600;
+  list-style: none;
+}
+
+.VPDoc .vp-doc details > summary + * {
+  margin-top: 0;
+}
+
+.VPDoc .vp-doc details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.VPDoc .vp-doc details > summary::before,
+.VPDoc .vp-doc details > summary::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 24px;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transition: rotate .22s var(--ease-out);
+}
+
+.VPDoc .vp-doc details > summary::after {
+  rotate: 90deg;
+}
+
+.VPDoc .vp-doc details[open] > summary::after {
+  rotate: 0deg;
+}
+
+@media (hover: hover) {
+  .VPDoc .vp-doc details > summary:hover {
+    color: var(--blue);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-doc details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height .28s var(--ease-out), content-visibility .28s allow-discrete;
+  }
+
+  .vp-doc details[open]::details-content {
+    height: auto;
+  }
 }
 
 /* 表格 */
@@ -487,6 +527,22 @@
 }
 
 @media (max-width: 720px) {
+  .VPDoc .vp-doc :is(p, li, summary):not(figure *) {
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  .VPDoc .vp-doc p.article-lead:not(figure *) {
+    font-size: 18px;
+    line-height: 30px;
+  }
+
+  .VPDoc .vp-doc h2 {
+    margin-top: 40px;
+    font-size: 23px;
+    line-height: 32px;
+  }
+
   .vp-doc table :is(th, td) {
     padding-right: 12px;
   }
@@ -604,25 +660,72 @@
   overflow-wrap: anywhere;
 }
 
-.vp-doc .footnotes {
-  margin-top: 1.5rem;
+/* 脚注号是一小块，不撑高所在的行。 */
+.vp-doc .footnote-ref {
+  margin-inline: 2px;
+  vertical-align: 5px;
+  line-height: 0;
+}
+
+.vp-doc .footnote-ref a {
+  position: relative;
+  display: inline-block;
+  min-width: 16px;
+  padding-inline: 4px;
+  background: var(--ground);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 16px;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.vp-doc .footnote-ref a::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
+}
+
+@media (hover: hover) {
+  .vp-doc .footnote-ref a:hover {
+    background: var(--blue);
+    color: var(--paper);
+    transition-duration: 0s;
+  }
+}
+
+.vp-doc .footnotes-sep {
+  margin: 32px 0 12px;
+}
+
+.vp-doc :is(h2, h3, details, .table) + .footnotes-sep {
+  margin-block: 0 12px;
+  border: 0;
 }
 
 .vp-doc .footnotes ol {
   margin: 0;
+  padding-left: 1.75em;
 }
 
-.vp-doc .footnotes li {
+.VPDoc .vp-doc .footnotes :is(li, p):not(figure *) {
   margin: 0;
-  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 22px;
 }
 
-.VPDoc .vp-doc .footnotes p {
-  margin: 0;
-  line-height: 1.7;
+.VPDoc .vp-doc .footnotes li:not(figure *) {
+  padding: 3px 0;
 }
 
-.vp-doc .footnote-ref a, .vp-doc .footnote-backref {
+.vp-doc .footnotes li::marker {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc .footnote-backref {
   text-decoration: none;
 }
 
@@ -630,21 +733,63 @@
   background: var(--wash);
 }
 
-.VPDocFooter .pager-link {
+/* 上一篇和下一篇是两块厚板，按下去会沉。 */
+.VPDocFooter.VPDocFooter {
+  margin-top: 40px;
+}
+
+.VPDocFooter .prev-next.prev-next {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 0 6px;
   border: 0;
-  border-top: 1.5px solid var(--ink);
+}
+
+.VPDocFooter .pager-link.pager-link {
+  --side: color-mix(in srgb, var(--ink) 34%, var(--paper));
+  padding: 12px 16px;
+  border: 0;
   border-radius: 0;
-  padding: 14px 0;
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: 0 6px var(--side);
+  transition: background-color .15s ease, color .15s ease, translate .12s var(--ease-out), box-shadow .12s var(--ease-out);
+}
+
+.VPDocFooter .pager-link.next {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.VPDocFooter .pager-link :is(.desc, .title) {
+  color: inherit;
+}
+
+.VPDocFooter .pager-link .desc {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
 }
 
 .VPDocFooter .pager-link .title {
   font-size: 18px;
   font-weight: 650;
-  color: var(--ink);
+  line-height: 26px;
+  transition: none;
 }
 
-.VPDocFooter .pager-link:hover .title {
-  color: var(--blue);
+@media (hover: hover) {
+  .VPDocFooter .pager-link:hover {
+    --side: color-mix(in srgb, var(--blue) 60%, #000);
+    background: var(--blue);
+    color: var(--paper);
+    transition-duration: 0s, 0s, .12s, .12s;
+  }
+}
+
+.VPDocFooter .pager-link:active {
+  translate: 0 5px;
+  box-shadow: 0 1px var(--side);
 }
 
 /* 滑杆 */

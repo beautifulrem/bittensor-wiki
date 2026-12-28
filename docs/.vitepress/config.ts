@@ -27,7 +27,7 @@ export default defineConfig({
       md.use(footnote);
       prose(md);
       // 仅处理文章标题后的资料栏。保留原 Markdown 的引用和链接解析。
-      md.core.ruler.before("inline", "wiki-intro", ({ tokens }) => {
+      md.core.ruler.before("inline", "wiki-intro", ({ tokens, Token }) => {
         const start =
           tokens.findIndex((t) => t.type === "heading_close" && t.tag === "h1" && t.level === 0) +
           1;
@@ -38,22 +38,30 @@ export default defineConfig({
         const fields = tokens.slice(start + 1, end).filter((t) => t.type === "inline");
         if (!/^\*\*(状态|类型|证据|核对|适用)\*\*：/.test(fields[0]?.content ?? "")) return;
 
-        tokens[start].tag = tokens[end].tag = "aside";
-        tokens[start].attrSet("class", "article-meta");
-        tokens[start].attrSet("aria-label", "本文资料");
-        for (const field of fields) {
-          field.content = field.content.replace(/(?:<br\s*\/?>)?\n/g, "  \n");
-        }
-        if (tokens[end + 1]?.type === "paragraph_open") {
-          const lead = tokens.splice(end + 1, 3);
-          lead[0].attrSet("class", "article-lead");
-          tokens.splice(start, 0, ...lead);
-        }
+        const html = (content: string) => Object.assign(new Token("html_block", "", 0), { content });
+        const facts = fields
+          .flatMap((field) => field.content.split("\n"))
+          .flatMap((line) => {
+            const [, name, content] = line.match(/^\*\*(.+?)\*\*：(.*?)\s*(?:<br\s*\/?>)?\s*$/)!;
+            const value = Object.assign(new Token("inline", "", 0), { content, children: [] });
+            return [html(`<div><dt>${name}</dt><dd>`), value, html("</dd></div>")];
+          });
+        const lead = tokens[end + 1]?.type === "paragraph_open" ? tokens.slice(end + 1, end + 4) : [];
+        lead[0]?.attrSet("class", "article-lead");
+        tokens.splice(
+          start,
+          end + 1 - start + lead.length,
+          ...lead,
+          html('<aside class="article-meta" aria-label="本文资料"><dl>'),
+          ...facts,
+          html("</dl></aside>\n"),
+        );
       });
       md.renderer.rules.footnote_anchor_name = (tokens, i) => {
         const { label, id } = tokens[i].meta;
         return label == null ? String(id + 1) : ":" + md.utils.escapeHtml(label);
       };
+      md.renderer.rules.footnote_caption = (tokens, i) => String(tokens[i].meta.id + 1);
 
       // 源文件仍按相对路径互链。非 index 页面发布后多了一层目录。
       const renderLink = md.renderer.rules.link_open!;
