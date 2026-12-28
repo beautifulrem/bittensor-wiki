@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import HalvingLab from "../.vitepress/theme/HalvingLab.vue";
+</script>
+
 # 2025-12 首次减半
 
 > **证据**：链上区块、第三方逐块核对  
@@ -5,12 +9,6 @@
 
 2025 年 12 月 15 日 13:31:24 UTC，发行量越过 1,050 万，区块 7,103,975 是最后一个发 1 TAO 的块，下一块起每块 0.5。每天按 7,200 块估算，发行预算从 7,200 降到 3,600 TAO。
 
-<figure class="diagram bars">
-  <strong>首次减半前后 · TAO／天</strong>
-  <div><span>减半前</span><i style="--size: 100%" aria-hidden="true"></i><b>7,200</b></div>
-  <div><span>减半后</span><i style="--size: 50%" aria-hidden="true"></i><b>3,600</b></div>
-  <figcaption>2025-12-15，区块 7,103,976 起每块发 0.5 TAO。参与者的 alpha 发放量不随这次减半。</figcaption>
-</figure>
 
 ## 哪一个块开始减半
 
@@ -23,6 +21,8 @@
 | 7,103,976 | 13:31:36 | 10,500,001.186311010 | 0.5 |
 
 第 7,103,975 块开始时尚未跨线，按 1 TAO 计算。下一块读到越线后的计数，才切到 0.5 TAO。两块的计数净增分别是 0.998622871 和 0.498554267 TAO。净增还受回收等操作影响，不能直接当成毛发行预算。
+
+<HalvingLab />
 
 ## 影响
 
