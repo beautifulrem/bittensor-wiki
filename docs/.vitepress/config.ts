@@ -17,6 +17,7 @@ export default defineConfig({
     resolve: {
       alias: Object.entries({
         VPLocalNav: "LocalNav",
+        VPLocalSearchBox: "SearchBox",
         VPDocAsideOutline: "Outline",
         VPSidebarGroup: "SidebarTree",
       }).map(([stock, own]) => ({
@@ -121,27 +122,8 @@ export default defineConfig({
     lightModeSwitchTitle: "切换到浅色",
     skipToContentLabel: "跳到正文",
     search: {
-      provider: "local",
-      options: {
-        miniSearch: {
-          options: {
-            tokenize: (text) =>
-              Array.from(new Intl.Segmenter("zh", { granularity: "word" }).segment(text))
-                .filter((part) => part.isWordLike)
-                .map((part) => part.segment),
-          },
-        },
-        translations: {
-          button: { buttonText: "搜索文档", buttonAriaLabel: "搜索文档" },
-          modal: {
-            displayDetails: "显示正文",
-            resetButtonTitle: "清空搜索",
-            backButtonTitle: "关闭搜索",
-            noResultsText: "没有找到相关页面",
-            footer: { selectText: "打开", navigateText: "切换", closeText: "关闭" },
-          },
-        },
-      },
+      provider: "local", // 按钮和快捷键用自带的，对话框与索引由 SearchBox.vue 接手
+      options: { translations: { button: { buttonText: "搜索", buttonAriaLabel: "搜索" } } },
     },
   },
 });
