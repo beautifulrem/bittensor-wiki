@@ -1,4 +1,4 @@
-"""读取全网各子网的矿工激励，写成首页用的快照。只读，不需要钱包。"""
+"""读取全网各子网机制 0 的矿工激励，写成首页用的快照。只读，不需要钱包。"""
 
 import asyncio
 import json
@@ -16,7 +16,9 @@ async def main():
 
         async def query(item, *keys):
             async with limit:
-                return await client.query(getattr(STORAGE, item), list(keys))
+                return await client.query(
+                    getattr(STORAGE, item), list(keys), block=block
+                )
 
         async def read(netuid):
             incentive, coldkey = await asyncio.gather(
@@ -44,9 +46,10 @@ async def main():
                 ],
             }
 
-        block, added, names = await asyncio.gather(
-            client.block(),
-            client.query_map(STORAGE.NetworksAdded),
+        # 所有读数取自同一个区块，否则激励和席位归属可能对不上。
+        block = await client.block()
+        added, names = await asyncio.gather(
+            client.query_map(STORAGE.NetworksAdded, block=block),
             client.subnets.subnet_names(),
         )
         netuids = sorted(netuid for netuid, exists in added if exists and netuid)
