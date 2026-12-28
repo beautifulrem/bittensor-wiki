@@ -62,7 +62,7 @@ SN56 Gradients 在 2026 年 12 月公布了一次门槛复核。团队用不同�
   <svg viewBox="0 0 340 156" aria-hidden="true">
     <path d="M26 109H316" stroke="var(--muted)"/>
     <path d="M52 19L170 119L288 114" stroke="var(--blue)" stroke-width="2" fill="none"/>
-    <path d="M52 84H288" stroke="var(--teal)" stroke-width="3" stroke-dasharray="5 2"/>
+    <path d="M52 84H288" stroke="var(--gray)" stroke-width="3" stroke-dasharray="5 2"/>
     <g fill="var(--blue)"><circle cx="52" cy="19" r="4"/><circle cx="170" cy="119" r="4"/><circle cx="288" cy="114" r="4"/></g>
     <g fill="currentColor" font-size="13" text-anchor="middle">
       <text x="12" y="113">0</text><text x="86" y="15">+3.6%</text><text x="173" y="75">乙 · 每次 +1%</text>

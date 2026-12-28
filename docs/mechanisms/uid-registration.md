@@ -69,7 +69,7 @@ v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 
   <strong>第一次评分前，已有 7.3 小时不受免疫期保护</strong>
   <div class="time-edge"><span>注册</span><span>首次评分 · 第 24 小时</span></div>
   <div class="time-band"><b style="flex:16.7">免疫期 16.7 h</b><b class="risk" style="flex:7.3">7.3 h</b></div>
-  <figcaption>按一天评一次、刚好错过上次评分举例。橙色区间里，免疫期已结束，新人还没拿到分数，可能被替换。</figcaption>
+  <figcaption>按一天评一次、刚好错过上次评分举例。浅蓝区间里，免疫期已结束，新人还没拿到分数，可能被替换。</figcaption>
 </figure>
 
 ### 根网席位

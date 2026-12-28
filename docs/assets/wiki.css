@@ -1,32 +1,59 @@
+/* 黑是各人自己说的，蓝是链上结算出来的或当前选中的。其余只用灰。 */
 :root {
-  --ink: #101117;
-  --muted: #535b6d;
-  --blue: #1748ed;
-  --wash: #edf2ff;
-  --line: #e0e4ec;
-  --vp-c-bg-soft: #f5f7fa;
+  --paper: #fff;
+  --ground: #f2f4f8;
+  --wash: #e8ecf3;
+  --line: #d9dee7;
+  --ink: #0b0d12;
+  --muted: #555d6c;
+  --gray: #626b7b;
+  --blue: #0a3cff;
+  --sky: #9db4ff;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  interpolate-size: allow-keywords;
+
+  --vp-c-bg: var(--paper);
+  --vp-c-bg-alt: var(--paper);
+  --vp-c-bg-elv: var(--paper);
+  --vp-c-bg-soft: var(--wash);
   --vp-c-brand-1: var(--blue);
-  --vp-c-brand-2: #1235a0;
+  --vp-c-brand-2: var(--ink);
   --vp-c-brand-3: var(--blue);
+  --vp-c-brand-soft: color-mix(in srgb, var(--blue) 16%, transparent);
   --vp-c-text-1: var(--ink);
   --vp-c-text-2: var(--muted);
   --vp-c-divider: var(--line);
-  --vp-nav-height: 72px;
-  --vp-nav-logo-height: 32px;
-  --vp-sidebar-width: 264px;
-  --vp-sidebar-bg-color: var(--vp-c-bg);
-  --vp-font-family-base: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --vp-c-gutter: var(--line);
+  --vp-c-default-soft: var(--wash);
+  --vp-code-color: var(--ink);
+  --vp-nav-height: 68px;
+  --vp-nav-bg-color: var(--paper);
+  --vp-nav-logo-height: 30px;
+  --vp-sidebar-width: 268px;
+  --vp-sidebar-bg-color: var(--paper);
+  --vp-font-family-base: "Hanken Grotesk Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 :root.dark {
-  --ink: #eff1fa;
-  --muted: #aab3c7;
-  --line: #303445;
-  --wash: #1a2644;
-  --blue: #8cacff;
-  --vp-c-bg: #10121a;
-  --vp-c-bg-soft: #181c28;
-  --vp-c-brand-2: #b5ceff;
+  --paper: #0a0c10;
+  --ground: #14171e;
+  --wash: #1d212b;
+  --line: #2a303c;
+  --ink: #eef1f6;
+  --muted: #a3abba;
+  --gray: #8d96a6;
+  --blue: #7f9dff;
+  --sky: #3d59c4;
+}
+
+::selection {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 
 .dark .VPNavBar .logo {
@@ -34,13 +61,16 @@
 }
 
 .VPNavBarTitle .title span {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -.045em;
+  font: 650 18px var(--vp-font-family-base);
 }
 
-.VPNavBar .divider .divider-line {
-  background: var(--line);
+.VPNav .VPNavBar.VPNavBar,
+.VPNav .VPNavBar .content-body.content-body {
+  background: var(--paper);
+}
+
+.VPNavBar .divider {
+  display: none;
 }
 
 @media (min-width: 768px) {
@@ -66,70 +96,104 @@
   }
 }
 
-.vp-doc blockquote p {
-  line-height: 1.85;
-  white-space: pre-line;
+@media (min-width: 768px) {
+  .VPNavBar .DocSearch-Button {
+    background: var(--ground);
+  }
 }
 
-.vp-doc :is(td, th, .footnotes, figcaption) {
-  overflow-wrap: anywhere;
-  line-height: 1.75;
+/* 目录栏 */
+.VPSidebar {
+  border-right: 1px solid var(--line);
 }
 
-.vp-doc figure {
-  margin: 1rem auto;
+.VPSidebar .nav .group {
+  border: 0;
+  padding: 2px 0;
 }
 
-.vp-doc figure img {
-  height: auto;
+.VPSidebar .nav {
+  padding-top: 12px;
 }
 
-.vp-doc figcaption, .vp-doc .footnotes {
-  color: var(--muted);
-  font-size: .9rem;
+.VPSidebar .group .level-0 > .item {
+  padding-block: 3px;
 }
 
-.vp-doc .footnote-ref a, .vp-doc .footnote-backref {
-  text-decoration: none;
+.VPSidebar .level-0 > .item > .text {
+  font-weight: 650;
 }
 
-.vp-doc .footnote-item:target {
+.VPSidebar .level-1 > .item {
+  margin-left: -10px;
+  padding-left: 10px;
+}
+
+.VPSidebar .level-1 .text {
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+}
+
+.VPSidebar .level-1.is-active > .item {
   background: var(--wash);
 }
 
-:is(#yuma-lab, .economy-lab) :is(fieldset, .lab-round) {
-  display: grid;
-  margin-top: 1rem;
-  gap: .6rem;
-  border: none;
-  min-width: 0;
+.VPSidebar .level-1.is-active .text {
+  color: var(--ink);
+  font-weight: 650;
 }
 
-:is(#yuma-lab, .economy-lab) legend {
-  margin-bottom: .5rem;
+.VPDocAside .outline-link {
+  white-space: normal;
+  line-height: 1.55;
+  padding-block: 5px;
+  font-size: 13.5px;
 }
 
-#yuma-lab input[type="range"] {
-  width: 100%;
-  cursor: pointer;
+.VPDocAside .outline-link.active {
+  color: var(--ink);
+  font-weight: 650;
 }
 
-/* 阅读页 */
+.VPDocAside .content {
+  border-color: var(--line);
+}
+
+.VPDocAside .outline-marker {
+  background: var(--blue);
+  transition: top .28s var(--ease-out), opacity .2s;
+}
+
+/* 阅读进度是一把 36 格的刻度尺，一格 10 个区块，读完正好一个 tempo。 */
+@supports (animation-timeline: scroll()) {
+  .VPNavBar.has-sidebar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+  background: var(--blue);
+    mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / 36) 100%;
+    animation: read linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes read {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+}
+
+/* 正文 */
 .chapter {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  color: var(--blue);
-}
-
-.chapter a, .chapter span {
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .chapter a:hover {
-  color: var(--blue);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .VPDoc .content-container {
@@ -137,77 +201,84 @@
 }
 
 .VPDoc .vp-doc h1 {
-  font-size: clamp(29px, 3vw, 42px);
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -.035em;
+  font: 650 clamp(34px, 3.9vw, 54px) / 1.2 var(--vp-font-family-base);
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
 .VPDoc .vp-doc h2 {
-  margin: 2.6rem 0 1rem;
+  margin: 3.4rem 0 1rem;
   padding-top: 0;
   border: none;
-  letter-spacing: -.02em;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.VPDoc .vp-doc :is(p, li) {
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
+  font-size: clamp(23px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 
 .VPDoc .vp-doc h3 {
-  margin: 1.9rem 0 .75rem;
+  margin: 2.2rem 0 .7rem;
+  font-size: 19px;
+  font-weight: 650;
   line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.VPDoc .vp-doc :is(p, li) {
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .vp-doc :is(h2, h3) + p {
   margin-top: 0;
 }
 
+.vp-doc a {
+  font-weight: inherit;
+  text-underline-offset: .24em;
+}
+
 .vp-doc :is(p, li, td) a {
-  text-underline-offset: .22em;
-  text-decoration-color: color-mix(in srgb, var(--blue) 35%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  transition: text-decoration-color .15s ease;
 }
 
 .vp-doc :is(p, li, td) a:hover {
   text-decoration-color: currentColor;
 }
 
-.VPDoc .vp-doc .article-lead {
-  font-size: clamp(17px, 1.45vw, 19px);
-  line-height: 1.7;
-  margin: 18px 0 22px;
-  letter-spacing: .005em;
+.vp-doc blockquote p {
+  line-height: 1.85;
+  white-space: pre-line;
 }
 
+.VPDoc .vp-doc .article-lead {
+  font-size: clamp(18px, 1.5vw, 20px);
+  line-height: 1.75;
+  margin: 20px 0 26px;
+}
+
+/* 铭牌：版本、核对日期和相关条目 */
 .article-meta {
-  margin-block: 20px 28px;
-  padding: 12px 0;
-  border-block: 1px solid var(--line);
-  color: var(--muted);
+  margin-block: 24px 34px;
+  padding: 12px 18px;
+  background: var(--ground);
 }
 
 .VPDoc .vp-doc .article-meta p {
   margin: 0;
-  font-size: clamp(13px, 1.2vw, 14px);
-  line-height: 1.95;
+  font-size: 14px;
+  line-height: 2;
 }
 
 .article-meta strong {
-  color: var(--ink);
-  font-weight: 550;
+  font-weight: 650;
 }
 
 .vp-doc .article-meta a {
-  text-decoration: none;
-}
-
-.vp-doc .article-meta a:hover {
-  text-decoration: underline;
+  color: var(--ink);
 }
 
 .vp-doc .article-meta + h2 {
@@ -215,53 +286,101 @@
 }
 
 .VPDoc .vp-doc details:not(.custom-block) {
-  margin: 14px 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding-inline: 18px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.VPDoc .vp-doc details:not(.custom-block):last-of-type {
+  border-bottom: 1px solid var(--line);
 }
 
 .VPDoc .vp-doc details:not(.custom-block) > summary {
   cursor: pointer;
-  font-weight: 550;
-  padding-block: 14px;
+  position: relative;
+  padding: 14px 40px 14px 0;
+  font-weight: 600;
   line-height: 1.65;
+  list-style: none;
 }
 
-.VPDoc .vp-doc details[open] > summary {
-  border-bottom: 1px solid var(--line);
-  color: var(--blue);
+.VPDoc .vp-doc details > summary::-webkit-details-marker {
+  display: none;
 }
 
-.VPDoc .vp-doc details > summary::marker {
-  color: var(--blue);
+.VPDoc .vp-doc details > summary::before,
+.VPDoc .vp-doc details > summary::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 27px;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transition: rotate .22s var(--ease-out);
+}
+
+.VPDoc .vp-doc details > summary::after {
+  rotate: 90deg;
+}
+
+.VPDoc .vp-doc details[open] > summary::after {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-doc details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height .28s var(--ease-out), content-visibility .28s allow-discrete;
+  }
+
+  .vp-doc details[open]::details-content {
+    height: auto;
+  }
 }
 
 .vp-doc table {
   display: block;
-  border: 1px solid var(--line);
-  border-radius: 12px;
   width: fit-content;
   max-width: 100%;
   overflow: auto;
+  border-top: 2px solid var(--ink);
   font-variant-numeric: tabular-nums;
   overscroll-behavior-x: contain;
 }
 
+.vp-doc table tr:nth-child(n) {
+  border: none;
+  background: none;
+}
+
 .vp-doc table :is(th, td) {
   border: 0;
-  padding: 12px 16px;
+  padding: 11px 16px 11px 0;
 }
 
 .vp-doc table th {
   text-align: left;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  background: none;
   text-wrap: balance;
 }
 
-.VPDoc .vp-doc table td {
-  line-height: 1.65;
+.vp-doc table tbody td {
+  border-top: 1px solid var(--line);
+}
+
+.vp-doc :is(td, th, .footnotes, figcaption) {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+@media (hover: hover) {
+  .vp-doc table tbody tr:nth-child(n):hover {
+    background: var(--wash);
+  }
 }
 
 @media (min-width: 721px) {
@@ -271,15 +390,11 @@
     border-spacing: 0;
     width: 100%;
   }
-
-  .VPDoc .vp-doc table:not(:has(th:nth-child(4))) td {
-    border-top: 1px solid var(--line);
-  }
 }
 
 @media (max-width: 720px) {
   .VPDoc .vp-doc table :is(td, th) {
-    padding: 10px 12px;
+    padding: 10px 12px 10px 0;
     min-width: 6em;
   }
 
@@ -290,107 +405,134 @@
   .VPDoc .vp-doc table:has(th:nth-child(4)) tr > :first-child {
     position: sticky;
     left: 0;
-    background: var(--vp-c-bg-soft);
+    background: var(--paper);
     max-width: 9em;
     white-space: normal;
     box-shadow: 1px 0 var(--line);
   }
 }
 
-.vp-doc table tr {
-  border: none;
+.vp-doc figure {
+  margin: 1rem auto;
 }
 
-.vp-doc table tr:nth-child(even) {
-  background: transparent;
+.vp-doc figure img {
+  height: auto;
 }
 
-.vp-doc table tbody tr {
-  border-top: 1px solid var(--line);
+/* 路线照片是白底，深色下取负片，蓝色仍是蓝色。 */
+.dark :is(.pictures, .story-cover) img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 
-.vp-doc table tbody tr:hover {
-  background: var(--vp-c-bg-soft);
+.dark .vp-doc img[src$=".svg"],
+.dark .vp-doc figure img {
+  background: #fff;
+}
+
+.vp-doc :is(figcaption, .footnotes) {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .vp-doc .footnotes {
   margin-top: 1.5rem;
-  font-size: 14px;
 }
 
 .vp-doc .footnotes li {
   padding: 4px 8px;
-  border-radius: 6px;
 }
 
-.VPSidebar .nav .group {
-  border: 0;
-  padding: 4px 0;
+.vp-doc .footnote-ref a, .vp-doc .footnote-backref {
+  text-decoration: none;
 }
 
-.VPSidebar .nav {
-  counter-reset: group;
-  padding-top: 12px;
-}
-
-.VPSidebar .group .level-0 > .item {
-  padding-block: 4px;
-  counter-increment: group;
-}
-
-.VPSidebar .level-0 > .item > .text::before {
-  content: counter(group, decimal-leading-zero);
-  font: 12px var(--vp-font-family-mono);
-  margin-right: 12px;
-  color: var(--muted);
-}
-
-.VPSidebar .level-1 > .item {
-  margin-left: 14px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-
-.VPSidebar .level-1.is-active > .item {
+.vp-doc .footnote-item:target {
   background: var(--wash);
-  border-color: var(--blue);
-  border-radius: 0 7px 7px 0;
 }
 
-.VPDocAside .outline-link {
-  white-space: normal;
-  line-height: 1.55;
-  padding-block: 5px;
-  font-size: 13px;
+.VPDocFooter .pager-link {
+  border: 0;
+  border-top: 1.5px solid var(--ink);
+  border-radius: 0;
+  padding: 14px 0;
 }
 
-.VPDocAside .outline-link.active {
+.VPDocFooter .pager-link .title {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.VPDocFooter .pager-link:hover .title {
   color: var(--blue);
-  font-weight: 600;
 }
 
-@media (min-width: 960px) {
-  .VPSidebar {
-    border-right: 1px solid var(--line);
-  }
+/* 滑杆 */
+input[type="range"] {
+  --at: .5;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .VPNavBar.has-sidebar::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      height: 2px;
-      background: var(--blue);
-      transform-origin: left;
-      animation: progress linear both;
-      animation-timeline: scroll(root);
-    }
+input[type="range"]:active {
+  cursor: grabbing;
+}
 
-    @keyframes progress {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-  }
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, var(--ink) calc(6px + (100% - 12px) * var(--at)), color-mix(in srgb, var(--ink) 24%, transparent) 0);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--ink);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 26px;
+  margin-top: -12px;
+  background: var(--ink);
+  transition: scale .16s var(--ease-out);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 12px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  scale: 1.15;
+  background: var(--blue);
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+input[type="search"] {
+  background: var(--paper);
 }

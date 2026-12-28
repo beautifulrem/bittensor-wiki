@@ -50,7 +50,7 @@ v602 的机制存储索引为 `netuid + 4,096 × 机制编号`。例如子网 7 
   <div><span style="flex: 7" class="slate">机制 0 · 7</span><span style="flex: 1" class="gold">1</span><span style="flex: 3" class="slate">机制 1 · 3</span></div>
   <b>第二层 · 前 8 格来自机制 0，后 3 格来自机制 1</b>
   <div><span style="flex: 6" class="blue">甲 6</span><span style="flex: 2" class="teal">乙 2</span><span style="flex: 3" class="teal">乙 3</span></div>
-  <figcaption>上下同一列指同一份预算。金色的第 8 格补给机制 0。乙在两场都得分，合计 2 + 3 = 5。</figcaption>
+  <figcaption>上下同一列指同一份预算。浅蓝的第 8 格补给机制 0。乙在两场都得分，合计 2 + 3 = 5。</figcaption>
 </figure>
 
 | 比赛 | 预算 | 甲、乙的矿工份额 | 甲得到 | 乙得到 |

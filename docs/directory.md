@@ -20,7 +20,7 @@ const directory = computed(() => {
 <header class="directory-head">
   <div>
     <h1 id="全部目录">全部目录</h1>
-    <a href="/mechanisms/parameters/">主网快照 · v602 · 2026.12.26</a>
+    <a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>
   </div>
   <div class="directory-search">
     <input v-model="filter" type="search" aria-label="筛选目录" placeholder="查找章节或文章" />

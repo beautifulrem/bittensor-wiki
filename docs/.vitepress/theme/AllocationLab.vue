@@ -25,14 +25,14 @@ function reset() {
 
 <template>
   <figure class="diagram economy-lab">
-    <strong>三个子网分 0.5 TAO · 逐级计算实验</strong>
+    <strong>三个子网分 0.5 TAO，每家拿多少？</strong>
     <label
       >丙的慢线价格　{{ (price / 100).toFixed(2) }} TAO / alpha
-      <input v-model.number="price" type="range" min="1" max="8" />
+      <input v-model.number="price" v-fill type="range" min="1" max="8" />
     </label>
     <label
       >丙的未成熟资金占比　{{ immature }}%
-      <input v-model.number="immature" type="range" min="0" max="100" step="5" />
+      <input v-model.number="immature" v-fill type="range" min="0" max="100" step="5" />
     </label>
     <div class="presets">
       <button
@@ -43,7 +43,7 @@ function reset() {
           immature = 50;
         "
       >
-        原例（0.04 · 50%）
+        原例（0.04，50%）
       </button>
       <button
         type="button"

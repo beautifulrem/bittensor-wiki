@@ -16,8 +16,8 @@ const result = computed(() => settle(percent.value, carry.value, rounds.value, p
 const baseline = settle(20, false, 1, 1);
 const rows = [
   { key: "incentive", title: "矿工奖励", names: "AB" },
-  { key: "classic", title: "Yuma 2 · 验证者分红", names: "甲乙丙" },
-  { key: "modern", title: "Yuma 3 · 验证者分红", names: "甲乙丙" },
+  { key: "classic", title: "Yuma 2 的验证者分红", names: "甲乙丙" },
+  { key: "modern", title: "Yuma 3 的验证者分红", names: "甲乙丙" },
 ] as const;
 </script>
 
@@ -26,7 +26,7 @@ const rows = [
     <label for="stake-c"
       >丙的有效质押占比　<output id="stake-value" for="stake-c">{{ percent }}%</output></label
     >
-    <input id="stake-c" v-model.number="percent" type="range" min="1" max="69" />
+    <input id="stake-c" v-model.number="percent" v-fill type="range" min="1" max="69" />
     <div class="presets compact">
       <button
         v-for="n in [20, 49, 50, 51]"
@@ -41,7 +41,7 @@ const rows = [
     <label><input v-model="carry" type="checkbox" /> 带入历史（原质押 50 / 30 / 20）</label>
     <label v-if="carry" class="lab-round">
       移动后第 {{ rounds }} 轮
-      <input v-model.number="rounds" type="range" min="1" max="50" />
+      <input v-model.number="rounds" v-fill type="range" min="1" max="50" />
     </label>
     <fieldset>
       <legend>超额评分的扣除比例 β</legend>

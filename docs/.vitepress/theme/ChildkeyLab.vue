@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useSpring } from "./motion";
 
 const percent = ref(50);
 const sameOwner = ref(false);
@@ -7,6 +8,7 @@ const borrowed = computed(() => (1600 * percent.value) / 100);
 const weight = computed(() => 300 + borrowed.value);
 // 只有 50% 的示例达到门槛。分红按 800 : 300 拆开，抽成只作用于前一份。
 const fee = computed(() => (sameOwner.value ? 0 : 80 * 0.1));
+const drawn = useSpring(() => [fee.value]);
 const pools = computed(() => [
   { name: "老陈", gross: 80 - fee.value, take: 10 },
   { name: "小周", gross: 30 + fee.value, take: 5 },
@@ -59,11 +61,14 @@ const pools = computed(() => [
       <svg viewBox="0 0 118 54" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 0H80V6H0Z" class="chen" />
         <path d="M88 0H118V6H88Z" class="zhou" />
-        <path :d="`M0 6H${80 - fee}V48H0Z`" fill="var(--parent)" opacity=".26" />
+        <path :d="`M0 6H${80 - drawn[0]}V48H0Z`" fill="var(--parent)" opacity=".26" />
         <path d="M88 6H118V48H88Z" fill="var(--child)" opacity=".26" />
-        <path v-if="fee" fill="var(--cut)" d="M72 6H80C80 27 88 27 88 48H80C80 27 72 27 72 6Z" />
-        <path :d="`M0 48H${80 - fee}V54H0Z`" class="chen" />
-        <path v-if="fee" d="M80 48H88V54H80Z" fill="var(--cut)" />
+        <path
+          fill="var(--cut)"
+          :d="`M${80 - drawn[0]} 6H80C80 27 88 27 88 48H${88 - drawn[0]}C${88 - drawn[0]} 27 ${80 - drawn[0]} 27 ${80 - drawn[0]} 6Z`"
+        />
+        <path :d="`M0 48H${80 - drawn[0]}V54H0Z`" class="chen" />
+        <path :d="`M${88 - drawn[0]} 48H88V54H${88 - drawn[0]}Z`" fill="var(--cut)" />
         <path d="M88 48H118V54H88Z" class="zhou" />
       </svg>
       <div class="shares">
@@ -71,7 +76,7 @@ const pools = computed(() => [
         <div><b>小周这边 {{ 30 + fee }} 枚</b>30 + {{ fee }}</div>
       </div>
       <div class="result" aria-live="polite">
-        <span v-if="fee" class="commission">橙色的 8 枚从老陈那 80 枚里扣，80 × 10% = 8。</span>
+        <span v-if="fee" class="commission">浅蓝的 8 枚从老陈那 80 枚里扣，80 × 10% = 8。</span>
         <span v-else>同一 coldkey 不扣这笔抽成，80 枚全部回到老陈这边。</span>
         <br />合计 {{ 80 - fee }} + {{ 30 + fee }} = 110 枚 alpha。
       </div>
@@ -81,7 +86,7 @@ const pools = computed(() => [
           再假设老陈的验证者抽成为 10%，小周为 5%，双方都不用补押金。两条等长的灰底都代表 80 枚。
         </p>
         <div v-for="pool in pools" :key="pool.name" class="payout">
-          <b>{{ pool.name }} · {{ pool.gross }} 枚</b>
+          <b>{{ pool.name }}，{{ pool.gross }} 枚</b>
           <div class="segments" aria-hidden="true">
             <i :style="{ width: (pool.gross * pool.take) / 80 + '%' }"></i>
             <i :style="{ width: (pool.gross * (100 - pool.take)) / 80 + '%' }"></i>
@@ -106,28 +111,14 @@ const pools = computed(() => [
 <style scoped>
 .delegation {
   --parent: var(--blue);
-  --child: #078477;
-  --cut: #ed9123;
-}
-.dark .delegation {
-  --child: #49cfb6;
+  --child: var(--gray);
+  --cut: var(--sky);
 }
 .options,
 .key,
 .shares {
   display: flex;
   gap: 0.75rem;
-}
-.options button {
-  flex: 1;
-  padding: 0.55rem 0.1rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.options [aria-pressed="true"] {
-  color: var(--blue);
-  background: var(--wash);
-  border-color: currentColor;
 }
 .stakes {
   margin: 2.6rem 0 1rem;
@@ -141,6 +132,7 @@ const pools = computed(() => [
   background: var(--vp-c-bg-soft);
 }
 .ruler i {
+  transition: width 0.3s var(--ease-out);
   text-align: center;
   color: var(--vp-c-bg);
   font: 600 13px/28px var(--vp-font-family-base);
@@ -192,7 +184,6 @@ const pools = computed(() => [
   padding: 0.8rem;
   margin-block: 1rem;
   background: var(--vp-c-bg-soft);
-  border-radius: 0.6rem;
 }
 .shares {
   justify-content: space-between;
@@ -206,10 +197,6 @@ const pools = computed(() => [
 label {
   display: block;
   margin-bottom: 1.2rem;
-}
-input {
-  appearance: auto;
-  accent-color: var(--blue);
 }
 svg {
   width: 100%;

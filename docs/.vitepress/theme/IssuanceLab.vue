@@ -1,11 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { issuanceSchedule } from "./economy";
+import { dragWithin, useSpring } from "./motion";
 
 const SNAPSHOT_ISSUANCE = 11_871_744;
 const issuance = ref(SNAPSHOT_ISSUANCE);
 const dailyRemoved = ref(400);
 const mode = ref<"burn" | "recycle">("burn");
+
+// 每发到剩余量的一半就降一级台阶。
+const CAP = 21_000_000;
+const W = 640;
+const H = 170;
+const stairs = Array.from({ length: 5 }, (_, n) => {
+  const from = W * (1 - 0.5 ** n);
+  return `${n ? "" : "M0 0"}V${H - H * 0.5 ** n}H${from + W * 0.5 ** (n + 1)}`;
+}).join("");
+const at = useSpring(() => [issuance.value]);
+const drag = dragWithin((x) => (issuance.value = Math.round((x * CAP) / 1000) * 1000));
 
 const presets = [
   { label: "首次减半前 1,049.9 万", value: 10_499_000 },
@@ -33,7 +45,7 @@ function reset() {
         (issuance / 10_000).toFixed(2)
       }}
       万 TAO
-      <input v-model.number="issuance" type="range" min="0" max="20800000" step="1000" />
+      <input v-model.number="issuance" v-fill type="range" min="0" max="20800000" step="1000" />
     </label>
     <div class="presets">
       <button
@@ -48,7 +60,7 @@ function reset() {
     </div>
     <label>
       每日移除量（池税、根网注册费等）　{{ dailyRemoved }} TAO / 天
-      <input v-model.number="dailyRemoved" type="range" min="0" max="3600" step="50" />
+      <input v-model.number="dailyRemoved" v-fill type="range" min="0" max="3600" step="50" />
     </label>
     <fieldset>
       <legend>移除记账模式 <code>RemovalMode</code></legend>
@@ -63,16 +75,33 @@ function reset() {
     </fieldset>
     <button type="button" @click="reset">恢复主网快照</button>
     <div aria-live="polite">
-      <div class="segments" aria-hidden="true">
-        <i :style="{ flex: issuance }" />
-        <i :style="{ flex: Math.max(state.gapToNext, 0) }" />
-        <i :style="{ flex: Math.max(state.cap - state.nextThreshold, 0) }" />
-      </div>
-      <div class="legend">
-        <span>已计入 {{ (issuance / 10_000).toFixed(2) }} 万 TAO</span>
-        <span>距下道线 {{ (state.gapToNext / 10_000).toFixed(2) }} 万 TAO</span>
-        <span>后续阶段 {{ ((state.cap - state.nextThreshold) / 10_000).toFixed(2) }} 万 TAO</span>
-      </div>
+      <svg :viewBox="`-4 -26 ${W + 8} ${H + 58}`" aria-hidden="true">
+        <defs>
+          <clipPath id="issued"><rect y="-12" :width="(at[0] / CAP) * W" :height="H + 12" /></clipPath>
+        </defs>
+        <path :d="`${stairs}V${H}H0Z`" class="ahead" />
+        <path :d="`${stairs}V${H}H0Z`" class="issued" clip-path="url(#issued)" />
+        <path :d="`M${(at[0] / CAP) * W} -10V${H}`" class="cursor" />
+        <text y="-8">每块 1 TAO</text>
+        <text :x="W / 2 + 6" :y="H / 2 - 8">0.5</text>
+        <text :x="W * 0.75 + 6" :y="H * 0.75 - 8">0.25</text>
+        <text :y="H + 26">0</text>
+        <text :x="W / 2" :y="H + 26" text-anchor="middle">1,050 万</text>
+        <text :x="W" :y="H + 26" text-anchor="end">2,100 万</text>
+        <rect
+          class="surface"
+          y="-12"
+          :width="W"
+          :height="H + 12"
+          @pointerdown="drag.pointerdown"
+          @pointermove="drag.pointermove"
+        />
+      </svg>
+      <p>
+        左右拖动竖线。深色部分已计入 {{ (issuance / 10_000).toFixed(2) }} 万 TAO，离下一级台阶
+        {{ (state.gapToNext / 10_000).toFixed(2) }} 万，再往后还有
+        {{ ((state.cap - state.nextThreshold) / 10_000).toFixed(2) }} 万。
+      </p>
       <p>
         中间过程：剩余未发比例
         <code>1 − S / 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%</code>，对数项
@@ -107,3 +136,28 @@ function reset() {
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+svg {
+  width: 100%;
+}
+.ahead {
+  fill: var(--line);
+}
+.issued {
+  fill: var(--blue);
+}
+.cursor {
+  stroke: var(--sky);
+  stroke-width: 3;
+}
+text {
+  font-size: 15px;
+  fill: var(--ink);
+}
+.surface {
+  fill: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+</style>

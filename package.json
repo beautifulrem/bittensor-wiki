@@ -10,6 +10,7 @@
     "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {
+    "@fontsource-variable/hanken-grotesk": "6.0.1",
     "@types/markdown-it-footnote": "3.0.4",
     "@types/node": "26.6.12",
     "markdown-it-footnote": "4.1.0",

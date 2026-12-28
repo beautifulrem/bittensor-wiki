@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { withdraw } from "./economy";
+import { dragWithin, useSpring } from "./motion";
 
 const depth = ref(100);
 const take = ref(10);
@@ -19,6 +20,8 @@ const level = (tao: number) => (1.06 - tao) * 1000;
 const curve = computed(() =>
   Array.from({ length: 191 }, (_, i) => i * 2 + "," + level(atDepth(10 + i).tao)).join(" "),
 );
+const dot = useSpring(() => [depth.value, position.value.tao]);
+const drag = dragWithin((x) => (depth.value = Math.round(1 + x * 19) * 10));
 const baseline = withdraw(100, 0.1, false);
 
 function reset() {
@@ -33,8 +36,8 @@ function reset() {
   <figure class="diagram economy-lab">
     <strong>同样的现价，能换回多少 TAO？</strong>
     <label
-      >退出池储备　{{ depth }} TAO · {{ depth * 10 }} alpha（现价恒为 0.10 TAO / alpha）
-      <input v-model.number="depth" type="range" min="10" max="200" step="10" />
+      >退出池储备　{{ depth }} TAO，{{ depth * 10 }} alpha（现价恒为 0.10 TAO / alpha）
+      <input v-model.number="depth" v-fill type="range" min="10" max="200" step="10" />
     </label>
     <div class="presets">
       <button type="button" :aria-pressed="depth === 100" @click="depth = 100">
@@ -44,7 +47,7 @@ function reset() {
     </div>
     <label
       >验证者抽成　{{ take }}%
-      <input v-model.number="take" type="range" min="0" max="18" />
+      <input v-model.number="take" v-fill type="range" min="0" max="18" />
     </label>
     <label>
       <input v-model="exactSharePool" type="checkbox" />
@@ -56,15 +59,15 @@ function reset() {
       <strong>同样卖出 {{ position.alpha.toFixed(3) }} 枚 alpha，池子多深才能回本？</strong>
       <svg viewBox="0 0 438 176" aria-hidden="true">
         <g transform="translate(46 12)">
-          <rect width="380" height="60" fill="var(--teal)" opacity=".08" />
-          <rect y="60" width="380" height="70" fill="var(--amber)" opacity=".08" />
+          <rect width="380" height="60" fill="var(--gray)" opacity=".08" />
+          <rect y="60" width="380" height="70" fill="var(--sky)" opacity=".08" />
           <path d="M0 60H380" stroke="currentColor" stroke-dasharray="5 3" />
           <polyline :points="curve" fill="none" stroke="var(--blue)" stroke-width="3" />
-          <path :d="`M${(depth - 10) * 2} 130V${level(position.tao)}`" stroke="var(--blue)" />
+          <path :d="`M${(dot[0] - 10) * 2} 130V${level(dot[1])}`" stroke="var(--blue)" />
           <circle
-            :cx="(depth - 10) * 2"
-            :cy="level(position.tao)"
-            r="6"
+            :cx="(dot[0] - 10) * 2"
+            :cy="level(dot[1])"
+            r="8"
             fill="var(--blue)"
             stroke="var(--vp-c-bg)"
             stroke-width="2"
@@ -77,10 +80,18 @@ function reset() {
             <text x="380" y="152" text-anchor="end">200</text>
             <text x="190" y="152" text-anchor="middle">退出池的 TAO 储备</text>
           </g>
+          <rect
+            class="surface"
+            width="380"
+            height="130"
+            fill="transparent"
+            @pointerdown="drag.pointerdown"
+            @pointermove="drag.pointermove"
+          />
         </g>
       </svg>
       <div>
-        蓝点是当前储备 {{ depth }} TAO 下的换出量 {{ position.tao.toFixed(5) }} TAO。虚线是投入的 1
+        拖动圆点换一个池深。现在是 {{ depth }} TAO 下的换出量 {{ position.tao.toFixed(5) }} TAO。虚线是投入的 1
         TAO。
       </div>
       <p>
@@ -96,7 +107,7 @@ function reset() {
         <code>{{ (position.alpha - position.fee).toFixed(5) }}</code> alpha。
       </p>
       <p>
-        账面估值 <code>{{ position.spot.toFixed(5) }}</code> TAO · 实际换出
+        账面估值 <code>{{ position.spot.toFixed(5) }}</code> TAO，实际换出
         <code>{{ position.tao.toFixed(5) }}</code> TAO（原例基准为
         <code>{{ baseline.tao.toFixed(5) }}</code> TAO）。
       </p>
@@ -111,3 +122,10 @@ function reset() {
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+.surface {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+</style>

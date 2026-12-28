@@ -4,18 +4,23 @@
   width: 100%;
   margin: 1.35rem auto;
   padding: 1rem clamp(.6rem, 2.5vw, 1.4rem);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  font-size: .91rem;
+  font-size: .95rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   line-height: 1.55;
   text-align: left;
-  background: var(--vp-c-bg);
 }
 
-.vp-doc figure:is(.economy-lab, #yuma-lab) {
-  padding: clamp(14px, 2.5vw, 24px);
+/* 可操作的试算台有底色，静态图直接画在纸面上。 */
+.vp-doc figure:is(.economy-lab, #yuma-lab, .delegation) {
+  --vp-c-bg-soft: var(--paper);
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  padding: clamp(16px, 3vw, 30px);
+  background: var(--ground);
+}
+
+.vp-doc figure:is(.economy-lab, #yuma-lab, .delegation) figcaption {
+  color: inherit;
 }
 
 .vp-doc figure.diagram:not(.economy-lab, #yuma-lab, .delegation) {
@@ -30,11 +35,6 @@
   padding: 0;
   border: 0;
   font-size: .85rem;
-}
-
-.vp-doc :is(.diagram, .spotlight, .atlas, .reader-map, .wiki-directory) :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
 }
 
 .economy-lab [aria-live], #yuma-lab [aria-live] {
@@ -60,7 +60,8 @@
 .diagram > strong {
   display: block;
   margin-bottom: .9rem;
-  font-size: 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
   text-wrap: balance;
 }
 
@@ -97,7 +98,6 @@
 
 .bars i {
   height: .7rem;
-  border-radius: .15rem;
   background: linear-gradient(to right, var(--blue) var(--size), var(--line) var(--size));
 }
 
@@ -108,7 +108,6 @@
 
 .segments {
   height: 1.35rem;
-  border-radius: .24rem;
   overflow: hidden;
 }
 
@@ -123,20 +122,12 @@
   display: inline-block;
   height: .52rem;
   width: .52rem;
-  border-radius: .14rem;
   margin-right: .25rem;
 }
 
 .economy-lab label {
   display: block;
   margin: .75rem 0;
-}
-
-.economy-lab input[type="range"] {
-  display: block;
-  width: 100%;
-  height: 2rem;
-  cursor: pointer;
 }
 
 .economy-lab > button, #yuma-lab > button {
@@ -146,15 +137,23 @@
   padding: .5rem 0;
 }
 
-#yuma-lab input, .economy-lab input {
-  accent-color: var(--blue);
-  appearance: auto;
-  vertical-align: middle;
+.diagram fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-#stake-c {
-  display: block;
-  height: 2.2rem;
+.diagram legend {
+  padding: 0 0 .5rem;
+}
+
+.diagram input[type="checkbox"] {
+  appearance: auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-right: .3rem;
+  accent-color: var(--ink);
+  vertical-align: -.2rem;
 }
 
 #stake-value {
@@ -177,24 +176,25 @@
   cursor: pointer;
 }
 
-.diagram .presets button {
+.diagram :is(.presets, .options) button {
   flex: 1;
   min-height: 2.75rem;
-  padding: .35rem;
-  background: var(--vp-c-bg-soft);
-  border-radius: 5px;
+  padding: .35rem .5rem;
+  border: 1px solid var(--ink);
   line-height: 1.45;
   text-wrap: balance;
+  transition: background-color .15s ease;
 }
 
-.diagram .presets button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  background: var(--wash);
-  color: var(--blue);
+.diagram :is(.presets, .options) button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.diagram .presets button[aria-pressed="true"] {
-  box-shadow: inset 0 -3px var(--blue);
-  font-weight: 600;
+@media (hover: hover) {
+  .diagram :is(.presets, .options) button:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
 }
 
 #yuma-lab .segments {
@@ -208,12 +208,12 @@
 
 .segments i:first-child, .legend span:first-child::before { background: var(--blue); }
 .segments i:nth-child(2), .legend span:nth-child(2)::before { background: var(--ink); }
-.segments i:nth-child(3), .legend span:nth-child(3)::before { background: #7790c6; }
-.segments i:nth-child(4), .legend span:nth-child(4)::before { background: #ad8ad6; }
+.segments i:nth-child(3), .legend span:nth-child(3)::before { background: var(--gray); }
+.segments i:nth-child(4), .legend span:nth-child(4)::before { background: var(--sky); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .segments i {
-    transition: flex-grow .25s ease-out;
+  .segments :is(i, span), .level i, .weights i i {
+    transition: flex-grow .3s var(--ease-out), width .3s var(--ease-out), left .3s var(--ease-out);
   }
 }
 
@@ -226,11 +226,10 @@
   margin: .4rem auto .7rem;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 4px var(--wash);
 }
 
 .timeline .moments {
-  background: linear-gradient(#c4d0f1, #c4d0f1) center .63rem / 100% 1px no-repeat;
+  background: linear-gradient(var(--line), var(--line)) center .63rem / 100% 1px no-repeat;
 }
 
 .timeline b {
@@ -250,9 +249,12 @@
   background: var(--blue);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* 往下读一段，就走过相应的区块。 */
+@supports (animation-timeline: view()) {
   .ticks::before {
-    animation: accrue 3.6s steps(36) both;
+    animation: accrue steps(36) both;
+    animation-timeline: view();
+    animation-range: entry 100% cover 60%;
   }
 
   @keyframes accrue {
@@ -280,7 +282,6 @@
 .months b {
   display: block;
   color: var(--blue);
-  font-family: var(--vp-font-family-mono);
 }
 
 .months b::after {
@@ -289,7 +290,6 @@
   margin: .2rem auto;
   width: 75%;
   height: calc(var(--n) * .45rem);
-  border-radius: .12rem .12rem 0 0;
   background: var(--blue);
 }
 
@@ -297,7 +297,7 @@
   position: relative;
   margin: 2.4rem 1.8rem 2.5rem;
   height: 6rem;
-  border-bottom: 1px solid #bbc5dc;
+  border-bottom: 1px solid var(--ink);
   background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
 }
 
@@ -331,14 +331,13 @@
   content: "";
   width: .42rem;
   height: .42rem;
-  box-shadow: 0 0 0 2px white;
+  box-shadow: 0 0 0 2px var(--vp-c-bg);
 }
 
 .plot b {
   margin-top: -1rem;
   color: var(--blue);
   background: var(--vp-c-bg);
-  border-radius: .2rem;
   padding-inline: .16rem;
 }
 
@@ -374,7 +373,7 @@
     left: .47rem;
     bottom: calc(50% + .4rem);
     height: .8rem;
-    border-left: 1px solid #bdcbee;
+    border-left: 1px solid var(--line);
   }
 
   .bars > div {
@@ -400,18 +399,6 @@
 }
 
 /* 同一尺度内拆分预算 */
-.diagram {
-  --teal: #08796d;
-  --amber: #ae5100;
-  --slate: #4c5c7a;
-}
-
-.dark .diagram {
-  --teal: #52d7c1;
-  --amber: #ffb473;
-  --slate: #b1bfdc;
-}
-
 .measures > div + div {
   margin-top: 1rem;
 }
@@ -424,11 +411,11 @@
 
 .measures .segments i:nth-child(2), .measures .legend span:nth-child(2)::before,
 .funding i + i, .funding .legend span:nth-child(2)::before {
-  background: var(--teal);
+  background: var(--gray);
 }
 
 .measures .segments i:nth-child(3), .measures .legend span:nth-child(3)::before {
-  background: var(--amber);
+  background: var(--sky);
 }
 
 .pieces > div {
@@ -436,7 +423,6 @@
   position: relative;
   margin: .45rem 0 1rem;
   color: var(--vp-c-bg);
-  border-radius: .4rem;
   overflow: hidden;
 }
 
@@ -453,20 +439,19 @@
   font-weight: 600;
   line-height: 2.5;
   min-width: 0;
-  background: var(--slate);
+  background: var(--ink);
   box-shadow: inset 1px 0 var(--vp-c-bg);
 }
 
 .pieces .blue { background: var(--blue); }
-.pieces .teal { background: var(--teal); }
-.pieces .gold { background: var(--amber); }
+.pieces .teal { background: var(--gray); }
+.pieces .gold { background: var(--sky); color: var(--ink); }
 
 .vote-tree .ancestor {
   margin: auto;
   width: fit-content;
   background: var(--wash);
   padding: .5rem 1rem;
-  border-radius: .5rem;
 }
 
 .vote-tree svg {
@@ -490,7 +475,7 @@
 
 .ballots i:first-child { background: var(--blue); }
 .ballots i:nth-child(2) { background: var(--ink); }
-.ballots i:last-child { background: #7790c6; }
+.ballots i:last-child { background: var(--gray); }
 
 .funding > div:not(.legend) {
   display: grid;
@@ -524,7 +509,6 @@
 }
 
 .slots i {
-  border-radius: 3px;
   background: var(--blue);
 }
 
@@ -534,7 +518,7 @@
 }
 
 .slots .gap {
-  border: 2px dashed var(--amber);
+  border: 2px dashed var(--sky);
   background: none;
 }
 
@@ -572,10 +556,10 @@
 }
 
 .grouping b + b, .clip-vote .for-b, .time-band .written {
-  background: var(--teal);
+  background: var(--gray);
 }
 
-.grouping b:nth-child(3) { background: var(--slate); }
+.grouping b:nth-child(3) { background: var(--ink); }
 .grouping span, .time-band span {
   background: var(--wash);
   color: var(--ink);
@@ -617,7 +601,7 @@
 }
 
 .time-band > * { flex: 1; }
-.time-band .risk { background: var(--amber); }
+.time-band .risk { background: var(--sky); color: var(--ink); }
 
 .distribution svg {
   display: block;
@@ -637,14 +621,14 @@
 }
 
 .basket .units { --cells: 10; }
-.basket .units i:first-child { flex: 1; background: var(--amber); }
+.basket .units i:first-child { flex: 1; background: var(--sky); }
 .basket .units i:nth-child(2) { flex: 2; background: var(--blue); }
 .basket .units i:last-child { flex: 7; background: var(--line); }
 
 .selection .units { --cells: 18; }
 .selection .units i:first-child { width: calc(1100% / 18); background: var(--blue); }
 .selection .units i:nth-child(2) { width: calc(400% / 18); background: var(--ink); }
-.selection .units i:nth-child(3) { width: calc(300% / 18); background: #7790c6; }
+.selection .units i:nth-child(3) { width: calc(300% / 18); background: var(--gray); }
 
 .matrix {
   width: min(100%, 340px);
@@ -668,11 +652,11 @@
   display: block;
   font-style: normal;
   line-height: 2;
-  background: var(--teal);
+  background: var(--gray);
   color: var(--vp-c-bg);
 }
 
-.net-flow span:first-of-type i { background: var(--amber); }
+.net-flow span:first-of-type i { background: var(--sky); color: var(--ink); }
 .net-flow span + span { border-left: 1px solid var(--ink); height: 100%; }
 
 .uncertainty :is(.time-edge, .range) {
@@ -711,5 +695,5 @@
 }
 
 .curves .legend span:nth-child(2)::before {
-  background: var(--teal);
+  background: var(--gray);
 }

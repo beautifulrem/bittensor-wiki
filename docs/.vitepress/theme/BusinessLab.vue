@@ -88,23 +88,23 @@ function reset() {
     </div>
     <label>
       每枚 alpha 价格　{{ (priceSteps / 10000).toFixed(4) }} TAO
-      <input v-model.number="priceSteps" type="range" min="10" max="200" step="1" />
+      <input v-model.number="priceSteps" v-fill type="range" min="10" max="200" step="1" />
     </label>
     <label>
       兑换池 TAO 储备　{{ poolTao }} TAO
-      <input v-model.number="poolTao" type="range" min="100" max="3000" step="100" />
+      <input v-model.number="poolTao" v-fill type="range" min="100" max="3000" step="100" />
     </label>
     <label>
       客户每月付款　${{ externalUsd.toLocaleString() }}
-      <input v-model.number="externalUsd" type="range" min="0" max="120000" step="5000" />
+      <input v-model.number="externalUsd" v-fill type="range" min="0" max="120000" step="5000" />
     </label>
     <label>
       团队每月研发与评测　${{ ownerCostUsd.toLocaleString() }}
-      <input v-model.number="ownerCostUsd" type="range" min="5000" max="80000" step="5000" />
+      <input v-model.number="ownerCostUsd" v-fill type="range" min="5000" max="80000" step="5000" />
     </label>
     <label>
       矿工每月硬件与电费　${{ minerCostUsd.toLocaleString() }}
-      <input v-model.number="minerCostUsd" type="range" min="5000" max="120000" step="5000" />
+      <input v-model.number="minerCostUsd" v-fill type="range" min="5000" max="120000" step="5000" />
     </label>
     <label>
       <input v-model="alphaHalved" type="checkbox" />

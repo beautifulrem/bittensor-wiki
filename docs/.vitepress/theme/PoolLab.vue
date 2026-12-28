@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { simulatePool } from "./economy";
+import { dragWithin, useSpring } from "./motion";
 
 const taoReserve = ref(100);
 const alphaReserve = ref(1000);
@@ -42,6 +43,37 @@ function setDirection(next: "buy" | "sell") {
   amountIn.value = next === "buy" ? 10 : 100;
 }
 
+// 兑换曲线：横轴是池中 TAO，纵轴是 alpha，两者按权重保持乘积不变。
+const W = 640;
+const H = 300;
+const span = computed(() => state.value.tao0 * 2.4);
+const top = computed(() => state.value.alpha0 * 2.4);
+const alphaAt = (tao: number) =>
+  state.value.alpha0 * (state.value.tao0 / tao) ** (state.value.wTao / state.value.wAlpha);
+const curve = computed(() =>
+  Array.from({ length: 97 }, (_, i) => {
+    const tao = (span.value * (i + 4)) / 100;
+    return `${(tao / span.value) * W},${H - (alphaAt(tao) / top.value) * H}`;
+  }).join(" "),
+);
+const dot = useSpring(() => [state.value.tao0, state.value.tao1]);
+const place = (tao: number) => [
+  (tao / span.value) * W,
+  Math.max(0, H - (alphaAt(tao) / top.value) * H),
+];
+const before = computed(() => place(dot.value[0]));
+const after = computed(() => place(dot.value[1]));
+// 往右拖是投入 TAO，往左拖是卖出 alpha。
+const drag = dragWithin((x) => {
+  const tao = Math.max(x * span.value, state.value.tao0 * 0.3);
+  const buy = tao >= state.value.tao0;
+  const [size, min, max, step] = buy
+    ? [tao - state.value.tao0, 1, 200, 1]
+    : [alphaAt(tao) - state.value.alpha0, 10, 2000, 10];
+  direction.value = buy ? "buy" : "sell";
+  amountIn.value = Math.min(max, Math.max(min, Math.round(size / step) * step));
+});
+
 const presets = [
   { name: "等权", ratio: "1 ∶ 1", weight: 0.5, reserve: 100 },
   { name: "偏权", ratio: "2 ∶ 3", weight: 0.4, reserve: 100 },
@@ -78,35 +110,35 @@ function applyPreset(preset: (typeof presets)[number]) {
     </div>
     <label>
       池中 TAO 储备　{{ taoReserve }} TAO
-      <input v-model.number="taoReserve" type="range" min="20" max="1000" step="10" />
+      <input v-model.number="taoReserve" v-fill type="range" min="20" max="1000" step="10" />
     </label>
     <label>
       池中 alpha 储备　{{ alphaReserve }} alpha
-      <input v-model.number="alphaReserve" type="range" min="200" max="10000" step="100" />
+      <input v-model.number="alphaReserve" v-fill type="range" min="200" max="10000" step="100" />
     </label>
     <label>
-      权重　TAO {{ (taoWeight * 100).toFixed(1) }}% · alpha
+      权重　TAO {{ (taoWeight * 100).toFixed(1) }}%，alpha
       {{ ((1 - taoWeight) * 100).toFixed(1) }}%
-      <input v-model.number="taoWeight" type="range" min="0.1" max="0.9" step="0.05" />
+      <input v-model.number="taoWeight" v-fill type="range" min="0.1" max="0.9" step="0.05" />
     </label>
     <fieldset>
       <legend>交易方向</legend>
       <div class="presets compact">
         <button type="button" :aria-pressed="direction === 'buy'" @click="setDirection('buy')">
-          质押 · 买 alpha
+          质押，买 alpha
         </button>
         <button type="button" :aria-pressed="direction === 'sell'" @click="setDirection('sell')">
-          撤出 · 卖 alpha
+          撤出，卖 alpha
         </button>
       </div>
     </fieldset>
     <label v-if="direction === 'buy'">
       投入数量　{{ amountIn }} TAO
-      <input v-model.number="amountIn" type="range" min="1" max="200" step="1" />
+      <input v-model.number="amountIn" v-fill type="range" min="1" max="200" step="1" />
     </label>
     <label v-else>
       卖出数量　{{ amountIn }} alpha
-      <input v-model.number="amountIn" type="range" min="10" max="2000" step="10" />
+      <input v-model.number="amountIn" v-fill type="range" min="10" max="2000" step="10" />
     </label>
     <label><input v-model="chargeFee" type="checkbox" /> 扣除输入侧兑换费（33 / 65,535）</label>
     <label>
@@ -116,9 +148,31 @@ function applyPreset(preset: (typeof presets)[number]) {
 
     <div aria-live="polite">
       <strong
-        >换出 {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }} ·
-        价格冲击 {{ (state.slippage * 100).toFixed(2) }}%</strong
+        >换出 {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}，价格冲击 {{ (state.slippage * 100).toFixed(2) }}%</strong
       >
+      <svg :viewBox="`-8 -8 ${W + 16} ${H + 40}`" aria-hidden="true">
+        <path :d="`M0 0V${H}H${W}`" class="axis" />
+        <rect
+          class="trade"
+          :x="Math.min(before[0], after[0])"
+          :y="Math.min(before[1], after[1])"
+          :width="Math.abs(after[0] - before[0])"
+          :height="Math.abs(after[1] - before[1])"
+        />
+        <polyline :points="curve" />
+        <circle :cx="before[0]" :cy="before[1]" r="6" class="start" />
+        <circle :cx="after[0]" :cy="after[1]" r="11" class="now" />
+        <text x="12" y="16">池中 alpha</text>
+        <text :x="W" :y="H + 24" text-anchor="end">池中 TAO</text>
+        <rect
+          class="surface"
+          :width="W"
+          :height="H"
+          @pointerdown="drag.pointerdown"
+          @pointermove="drag.pointermove"
+        />
+      </svg>
+      <small>左右拖动圆点。往右是投入 TAO，往左是卖出 alpha。色块的宽和高就是两边储备的变化。</small>
       <div class="reserves">
         <div
           v-for="[name, before, after] in [
@@ -177,10 +231,45 @@ function applyPreset(preset: (typeof presets)[number]) {
 </template>
 
 <style scoped>
+svg {
+  width: 100%;
+  margin-top: 0.8rem;
+}
+polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.axis {
+  fill: none;
+  stroke: var(--muted);
+}
+.trade {
+  fill: color-mix(in srgb, var(--gray) 34%, transparent);
+}
+.start {
+  fill: var(--vp-c-bg);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.now {
+  fill: var(--blue);
+  stroke: var(--vp-c-bg);
+  stroke-width: 3;
+}
+text {
+  fill: var(--muted);
+  font-size: 15px;
+}
+.surface {
+  fill: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
 .weights i {
   display: block;
   height: 6px;
-  background: var(--teal);
+  background: var(--gray);
 }
 .weights button > i {
   margin: 6px 8px;
@@ -209,7 +298,7 @@ function applyPreset(preset: (typeof presets)[number]) {
 .level i {
   display: block;
   height: 0.9rem;
-  background: var(--slate);
+  background: var(--ink);
 }
 .level:last-child i {
   background: var(--blue);

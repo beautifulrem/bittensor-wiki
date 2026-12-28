@@ -55,7 +55,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
   <strong>时隙走了三步，区块高度只走两步</strong>
   <div class="time-band"><span>2,000</span><span>2,001</span><span>2,002</span><span>2,003</span></div>
   <div class="time-band"><b>1,000</b><b class="risk">空位</b><b>1,001</b><b>1,002</b></div>
-  <figcaption>上行是时隙号，下行是这条分支的区块高度。橙色格没有对应区块，高度编号仍然连续。</figcaption>
+  <figcaption>上行是时隙号，下行是这条分支的区块高度。浅蓝格没有对应区块，高度编号仍然连续。</figcaption>
 </figure>
 
 甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。

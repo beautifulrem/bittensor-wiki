@@ -1,0 +1,67 @@
+import { onMounted, onUnmounted, shallowRef, watch } from "vue";
+
+const STIFFNESS = 190;
+const DAMPING = 25;
+
+// 弹簧跟随一组目标值。中途改目标时保留当前位置和速度，所以拖到一半可以随时反向。
+export function useSpring(target: () => number[]) {
+  const value = shallowRef(target());
+  let speed = value.value.map(() => 0);
+  let frame = 0;
+  let last = 0;
+
+  function step(now: number) {
+    const goal = target();
+    const dt = Math.min(now - last, 32) / 1000 / 4;
+    last = now;
+    const next = [...value.value];
+    let moving = false;
+    for (let i = 0; i < goal.length; i++) {
+      for (let n = 0; n < 4; n++) {
+        speed[i] += (STIFFNESS * (goal[i] - next[i]) - DAMPING * speed[i]) * dt;
+        next[i] += speed[i] * dt;
+      }
+      const scale = Math.max(1, Math.abs(goal[i])) * 1e-4;
+      if (Math.abs(goal[i] - next[i]) > scale || Math.abs(speed[i]) > scale * 10) moving = true;
+    }
+    value.value = moving ? next : goal;
+    if (!moving) speed = goal.map(() => 0);
+    frame = moving ? requestAnimationFrame(step) : 0;
+  }
+
+  onMounted(() => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    watch(target, (goal) => {
+      if (still.matches || goal.length !== value.value.length) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        speed = goal.map(() => 0);
+        value.value = goal;
+      } else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    });
+  });
+  onUnmounted(() => cancelAnimationFrame(frame));
+  return value;
+}
+
+// 按住元素拖动，回报指针在元素内的相对位置（0 到 1）。
+export function dragWithin(move: (x: number, y: number) => void) {
+  function report(event: PointerEvent) {
+    const box = (event.currentTarget as Element).getBoundingClientRect();
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    move(clamp((event.clientX - box.left) / box.width), clamp((event.clientY - box.top) / box.height));
+  }
+  return {
+    pointerdown(event: PointerEvent) {
+      if (event.button) return;
+      (event.currentTarget as Element).setPointerCapture(event.pointerId);
+      report(event);
+    },
+    pointermove(event: PointerEvent) {
+      if ((event.currentTarget as Element).hasPointerCapture(event.pointerId)) report(event);
+    },
+  };
+}

@@ -1,13 +1,22 @@
 import { h } from "vue";
 import { useData, type Theme } from "vitepress";
-import DefaultTheme from "vitepress/theme";
+import DefaultTheme from "vitepress/theme-without-fonts";
+import "@fontsource-variable/hanken-grotesk/wght.css";
 import { sections } from "../sections";
 import "../../assets/wiki.css";
 import "../../assets/diagrams.css";
 import "../../assets/home.css";
 
+// 滑杆已走过的一段要着色，按钮改值时也要跟上。
+function fill(el: HTMLInputElement) {
+  el.style.setProperty("--at", String((+el.value - +el.min) / (+el.max - +el.min)));
+}
+
 export default {
   extends: DefaultTheme,
+  enhanceApp({ app }) {
+    app.directive("fill", { mounted: fill, updated: fill });
+  },
   Layout() {
     const { page } = useData();
     return h(DefaultTheme.Layout, null, {
