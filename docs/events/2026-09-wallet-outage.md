@@ -1,3 +1,8 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2026-09 升级后钱包停摆
 
 > **证据**：社群日报、GitHub issue #3159、链上读数  
@@ -5,11 +10,24 @@
 
 2026 年 9 月 14 日约 14:35 至 16:27 UTC，运行时 456、457 让多数钱包和兑换平台无法发交易。受影响的包括 Talisman、Taostats、Crucible、Nova、tao.app、TAO.com 和 taoswap，用户在兑换、撤出、转账时看到：
 
+<Facts :of='[["开始", "约 14:35", "09-14，UTC"], ["恢复", "约 112 分钟后", "运行时 458"], ["点名受影响", "7 个", "钱包和兑换平台"], ["资产损失", "没有", "链照常出块"]]' />
+
 ```text
 1011: Unknown Transaction Validity: UnknownTransaction::CannotLookup
 ```
 
 458 修复了问题。这几个版本没有 GitHub 发布条目。链本身照常出块，资产没有损失。
+
+## 经过
+
+<Sequence>
+
+| 时间（UTC） | 事件 |
+|---|---|
+| 09-14 14:35 前后 | 运行时 456、457 让多数钱包和兑换平台发不出交易 |
+| 09-14 16:27 前后 | 458 修复，钱包恢复 |
+
+</Sequence>
 
 ## 原因
 

@@ -1,3 +1,9 @@
+<script setup>
+import CaseSwitch from "../.vitepress/theme/CaseSwitch.vue"
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2026-08 EVM 委托调用漏洞
 
 > **证据**：官方安全公告 GHSA-388j-gccq-8879，定级为严重  
@@ -5,16 +11,24 @@
 
 负责质押、转账、代理等操作的预编译合约接受 `DELEGATECALL` 和 `CALLCODE`。这两种调用保留原调用者身份，恶意合约因此能以用户名义执行链上操作。用户只要从 EVM 账户调用过这种合约，资产就可能被转走。
 
+<Facts :of='[["等级", "严重", "2026 年仅此一份"], ["修复", "08-29", "运行时 452"], ["公开", "48 天后", "10-16"], ["实际损失", "没有报告", "旧的恶意代理仍有效"]]' />
+
+<Sequence>
+
 | 日期 | 事件 |
 |---|---|
 | 2026-08-29 | 修复随运行时 452 上线（PR #3130） |
 | 2026-10-16 | 公开安全公告 |
+
+</Sequence>
 
 公告没有报告实际被利用的案例。受影响的是 EVM 账户和持有余额或质押的合约。用 ss58 钱包直接操作的人不受直接影响，但把 EVM 派生账户设成代理的除外；452 之前被恶意添加的代理关系至今有效，应当自查。
 
 ## 原理
 
 普通 `CALL` 里，预编译看到的调用者是合约本身，只能动合约的钱。`DELEGATECALL` 里，调用者仍是当前这一层的上级调用者，预编译误以为对方亲自下令。修复方式是让能代发签名交易的预编译拒绝这两类调用，只读和以太坊标准预编译照旧。
+
+<CaseSwitch id="evm-caller" />
 
 ## 同期的其他公告
 
@@ -31,18 +45,6 @@
 | 11-20 | 中 | 特定类别交易无论谁签名都排在最前 |
 
 其中两份是同一种错误：新增了调用，忘了更新禁止名单。另一份是例外清单漏掉了一个同义调用。
-
-<figure class="diagram proportion">
-  <strong>2026 年公开的十份安全公告</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 1"></i><i style="flex: 2"></i><i style="flex: 3"></i><i style="flex: 4"></i></div>
-  <div class="legend">
-    <span>严重 <b>1</b></span>
-    <span>高 <b>2</b></span>
-    <span>中 <b>3</b></span>
-    <span>低 <b>4</b></span>
-  </div>
-  <figcaption>按本页公告等级统计。每个数字代表公告份数，无法据此推算实际受损人数。</figcaption>
-</figure>
 
 ## 教训
 

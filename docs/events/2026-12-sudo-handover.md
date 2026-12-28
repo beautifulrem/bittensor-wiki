@@ -1,3 +1,8 @@
+<script setup>
+import Facts from "../.vitepress/theme/Facts.vue"
+import Sequence from "../.vitepress/theme/Sequence.vue"
+</script>
+
 # 2026-12 sudo 密钥移交
 
 > **证据**：链上读取、官方仓库 [PR #3537](https://github.com/RaoFoundation/subtensor/pull/3537)；没有正式公告  
@@ -5,14 +10,20 @@
 
 2026 年 12 月 21 日 21:02 UTC，区块 9,773,541，原来的 2-of-3 多签把 sudo 权限交给一个新账户。sudo 能改任何人的余额、任何参数和全部代码。新账户是一个新的 2-of-3 多签。多签账户本身不签名，它的签名人以抗量子签名批准了随后两次升级：601（区块 9,773,892）和 602（区块 9,781,144）。
 
-<figure class="diagram measures">
-  <strong>移交后的两次升级，间隔相差约 21 倍</strong>
-  <div><b>从区块 9,773,541 到 9,781,144</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 351"></i><i style="flex: 7252"></i></div>
-    <div class="legend"><span>移交至 v601 · 351 块</span><span>v601 至 v602 · 7,252 块</span></div>
-  </div>
-  <figcaption>v601 在移交后第 351 块写入（9,773,892）。条长按区块数绘制，与签名人是谁无关。</figcaption>
-</figure>
+<Facts :of='[["移交", "12-21 21:02", "UTC"], ["首次升级", "351 块后", "运行时 601"], ["正式公告", "没有", "链上和仓库可查"], ["新签名人", "未公开", "三人中两人同意"]]' />
+
+## 经过
+
+<Sequence>
+
+| 时间（UTC） | 事件 |
+|---|---|
+| 12-17 | 出块节点改用后量子签名 |
+| 12-21 21:02 | 旧多签把 sudo 移交给新多签，区块 9,773,541 |
+| 12-21 22:12 前后 | 升级到 601，区块 9,773,892，距移交 351 块 |
+| 12-22 22:22 前后 | 升级到 602，区块 9,781,144，又过 7,252 块 |
+
+</Sequence>
 
 在 9,773,541 的交易索引 10 能看到 `Sudo.KeyChanged`。9,773,892 的索引 16 和 9,781,144 的索引 25 都出现两次多签执行、一次管理调用成功和一次代码更新。两层签名怎样配合，见[部署多签与管理多签](../mechanisms/governance.md#两层多签分别需要谁同意)。
 
