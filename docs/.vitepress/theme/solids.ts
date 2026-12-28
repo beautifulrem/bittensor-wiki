@@ -25,6 +25,7 @@ export interface Handle {
   key: string;
   at: Vector;
   along: Vector; // 数值加 1 时，把手在图里移动多少
+  stops?: Vector[]; // 间隔不均匀时，从最小值起每个数值所在的位置
   value: number;
   min: number;
   max: number;

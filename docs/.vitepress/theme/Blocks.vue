@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 一张可以转动的积木图。数量由调用方算好，这里只管镜头、绘制、指认和把手。
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
 import { useSpring } from "./motion";
@@ -20,7 +20,7 @@ const props = withDefaults(
   }>(),
   { marks: () => [], handles: () => [], yaw: -0.42, pitch: 0.5, pad: () => [28, 36, 28] as Vector, lit: undefined },
 );
-const emit = defineEmits<{ "update:lit": [key?: string]; drag: [key: string, value: number] }>();
+const emit = defineEmits<{ "update:lit": [key?: string]; pick: [key?: string]; drag: [key: string, value: number] }>();
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const size = ref({ width: 688, height: 400 });
@@ -77,20 +77,32 @@ function set({ key, min, max, step }: Handle, value: number) {
   const next = clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
-let held: { x: number; y: number; value: number } | undefined;
+let held: { x: number; y: number; value: number; off: number[] } | undefined; // off 是按下的点离把手中心多远
 function grab(event: PointerEvent, handle: Handle) {
   if (event.button) return;
   (event.currentTarget as Element).setPointerCapture(event.pointerId);
-  held = { x: event.clientX, y: event.clientY, value: handle.value };
+  const { x, y } = project(view.value, wide.value, handle.at);
+  const box = canvas.value!.getBoundingClientRect();
+  const off = [event.clientX - box.left - x * box.width, event.clientY - box.top - y * box.height];
+  held = { x: event.clientX, y: event.clientY, value: handle.value, off };
 }
 function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
+  if (handle.stops) {
+    const box = canvas.value!.getBoundingClientRect();
+    const far = handle.stops.map((stop) => {
+      const { x, y } = project(view.value, wide.value, stop);
+      return Math.hypot(event.clientX - box.left - held!.off[0] - x * box.width, event.clientY - box.top - held!.off[1] - y * box.height);
+    });
+    set(handle, handle.min + far.indexOf(Math.min(...far)));
+    return;
+  }
   const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
   const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
   const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
   // held 只随把手前进，拖过头的部分留着，退回来时把手仍在指针下
   const moved = value - held.value;
-  held = { x: held.x + moved * dx, y: held.y + moved * dy, value };
+  held = { ...held, x: held.x + moved * dx, y: held.y + moved * dy, value };
   set(handle, value);
 }
 function key(event: KeyboardEvent, handle: Handle) {
@@ -109,6 +121,10 @@ function key(event: KeyboardEvent, handle: Handle) {
   event.preventDefault();
   set(handle, to);
 }
+
+// 没有显卡时只画三种：实心、灰、斜线
+const tone = (solid: Solid) => Math.round((solid.tone ?? 0) * 2) / 2;
+const hatch = useId();
 
 const canvas = ref<HTMLCanvasElement>();
 const drawn = ref(false);
@@ -148,7 +164,9 @@ function move(event: PointerEvent) {
   }
   const at = touch(view.value, wide.value, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, solids.value);
   lamp = [at.x, 2.4, at.z];
-  emit("update:lit", props.solids[at.found]?.key);
+  const key = props.solids[at.found]?.key;
+  emit("update:lit", key);
+  if (event.type === "pointerup") emit("pick", key); // 点一下，没有拖动
   refresh();
 }
 function release(event: PointerEvent) {
@@ -194,11 +212,16 @@ watch(isDark, () => nextTick(dress));
 <template>
   <div class="blocks">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
+      <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
+        <path d="M0 0h1.4v.4H0z" fill="var(--ink)" />
+      </pattern>
       <polygon
         v-for="({ solid, face, points }, i) in faces(view, wide, solids)"
         :key="i"
         :points="points"
-        :class="[face, { blue: solid.blue, gray: solid.tone === 0.5, cut: solid.tone === 1 }]"
+        :class="[face, { blue: solid.blue, gray: tone(solid) === 0.5, cut: tone(solid) === 1 }]"
+        :style="{ '--hatch': `url(#${hatch})` }"
       />
     </svg>
     <canvas
@@ -274,16 +297,16 @@ polygon {
 .gray {
   --face: color-mix(in srgb, var(--ink) 38%, var(--paper));
 }
-.cut {
-  --face: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 0.25;
-}
 .top {
   fill: color-mix(in srgb, var(--face) 74%, var(--paper));
 }
 .side {
   fill: var(--face);
+}
+.cut:not(.blue) {
+  fill: var(--hatch);
+  stroke: var(--ink);
+  stroke-width: 0.25;
 }
 .mark {
   position: absolute;
