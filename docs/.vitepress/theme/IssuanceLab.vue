@@ -1,162 +1,237 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import Blocks from "./Blocks.vue";
 import { issuanceSchedule } from "./economy";
-import { dragWithin, useSpring } from "./motion";
+import { useSpring } from "./motion";
+import type { Handle, Mark, Solid } from "./solids";
 
-const SNAPSHOT_ISSUANCE = 11_871_744;
-const issuance = ref(SNAPSHOT_ISSUANCE);
-const dailyRemoved = ref(400);
-const mode = ref<"burn" | "recycle">("burn");
-
-// 每发到剩余量的一半就降一级台阶。
+const DAY = 86_400_000;
+const NOW = Date.UTC(2026, 11, 26); // 第 0 天，主网区块 9,805,628
+const ISSUED = 11_871_744;
 const CAP = 21_000_000;
-const W = 640;
-const H = 170;
-const stairs = Array.from({ length: 5 }, (_, n) => {
-  const from = W * (1 - 0.5 ** n);
-  return `${n ? "" : "M0 0"}V${H - H * 0.5 ** n}H${from + W * 0.5 ** (n + 1)}`;
-}).join("");
-const at = useSpring(() => [issuance.value]);
-const drag = dragWithin((x) => (issuance.value = Math.round((x * CAP) / 1000) * 1000));
-
-const presets = [
-  { label: "首次减半前 1,049.9 万", value: 10_499_000 },
-  { label: "主网快照 1,187.17 万", value: SNAPSHOT_ISSUANCE },
-  { label: "二次减半线 1,575 万", value: 15_750_000 },
-  { label: "三次减半线 1,837.5 万", value: 18_375_000 },
+// 已经发生的两点：2021-11-02 Nakamoto 带入 546,113 枚，2025-12-15 第一次减半
+const PAST = [
+  [(Date.UTC(2021, 10, 2) - NOW) / DAY, 546_113],
+  [(Date.UTC(2025, 11, 15) - NOW) / DAY, CAP / 2],
+  [0, ISSUED],
 ];
+const END = 4700; // 图画到 2039 年底
+const TIMES = ["一", "二", "三", "四", "五"];
 
-const state = computed(() => issuanceSchedule(issuance.value, dailyRemoved.value, mode.value));
-const burnCompare = computed(() => issuanceSchedule(issuance.value, dailyRemoved.value, "burn"));
-const baseline = issuanceSchedule(SNAPSHOT_ISSUANCE, 400, "burn");
+const issued = ref(ISSUED);
+const removed = ref(400);
+const recycle = ref(false);
 
+// 每次减半在第几天。被回收的 TAO 要重新发一遍，所以只有回收会拖慢计数。
+function halvings(recycled: number) {
+  const days = [PAST[1][0]];
+  let [day, at] = [0, ISSUED];
+  while (days.length < 5) {
+    const { daysToNext, nextThreshold } = issuanceSchedule(at, recycled, "recycle");
+    day += daysToNext ?? Infinity;
+    days.push(day);
+    at = nextThreshold;
+  }
+  return days;
+}
+// 发到这个数量是第几天，以及某一天发到多少
+function dayOf(amount: number, recycled: number) {
+  const past = PAST.findIndex(([, n]) => amount <= n);
+  if (past >= 0) {
+    const [[a, from], [b, to]] = [PAST[Math.max(0, past - 1)], PAST[Math.max(1, past)]];
+    return a + ((b - a) * (amount - from)) / (to - from);
+  }
+  const { stage, dailyIssuanceAdvance } = issuanceSchedule(amount, recycled, "recycle");
+  const ran = amount - Math.max(ISSUED, CAP * (1 - 1 / 2 ** stage!)); // 这一级里走了多少
+  return (stage === 1 ? 0 : halvings(recycled)[stage! - 1]) + (ran && ran / dailyIssuanceAdvance);
+}
+function reach(recycled: number) {
+  let [day, at] = [0, ISSUED];
+  for (;;) {
+    const { daysToNext, nextThreshold, dailyIssuanceAdvance } = issuanceSchedule(at, recycled, "recycle");
+    if (daysToNext === null) return at; // 再也走不动
+    if (day + daysToNext > END) return at + (END - day) * dailyIssuanceAdvance;
+    [day, at] = [day + daysToNext, nextThreshold];
+  }
+}
+
+const recycled = computed(() => (recycle.value ? removed.value : 0));
+const most = computed(() => reach(recycled.value));
+const amount = computed(() => Math.min(issued.value, most.value));
+const state = computed(() => issuanceSchedule(amount.value, removed.value, recycle.value ? "recycle" : "burn"));
+const next = computed(() => state.value.stage!);
+const when = computed(() => halvings(recycled.value)[next.value]);
+const late = computed(() => when.value - halvings(0)[next.value]);
+const date = (day: number) => new Date(NOW + day * DAY).toISOString().slice(0, 10).split("-").map(Number);
+const spell = (day: number) => date(day).map((n, i) => n + " " + "年月日"[i]).join(" ");
+const wan = (n: number) => (n / 1e4).toLocaleString("en", { maximumFractionDigits: 1 }) + " 万";
+const signed = (n: number) => (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString();
+const long = (days: number) => (days < 730 ? Math.round(days).toLocaleString() + " 天" : (days / 365.25).toFixed(1) + " 年");
+
+// 左右是日期，高是每块发多少，所以正面的面积就是发出的 TAO。
+const WIDE = 6.4;
+const TALL = 2.4;
+const DEEP = 1.3;
+const X = (day: number) => ((day - PAST[0][0]) / (END - PAST[0][0]) - 0.5) * WIDE;
+const drawn = useSpring(() => [removed.value, recycled.value, amount.value], 380);
+const scene = computed(() => {
+  const [off, back, at] = drawn.value;
+  const slow = Math.max(0, back);
+  const limit = Math.min(at, reach(slow));
+  return {
+    off: Math.max(0, off),
+    ends: halvings(slow).map((day) => Math.min(day, END)),
+    burn: halvings(0),
+    front: dayOf(Math.max(PAST[0][1], limit), slow),
+  };
+});
+const solids = computed(() => {
+  const { off, ends, burn, front } = scene.value;
+  const list: Solid[] = [];
+  ends.forEach((end, n) => {
+    const start = n ? ends[n - 1] : PAST[0][0];
+    const [a, b] = [0, front].sort((p, q) => p - q).map((day) => Math.min(end, Math.max(start, day)));
+    const tall = TALL / 2 ** n;
+    [start, a, b, end].slice(1).forEach((to, i) => {
+      const from = [start, a, b][i];
+      const w = X(to) - X(from) - 0.02;
+      const cut = from >= 0 ? Math.min(tall, (off / 7200) * TALL) : 0;
+      const place = { x: X((from + to) / 2), z: 0, w: Math.max(0.01, w), d: DEEP };
+      const shown = w > 0 ? 1 : 0;
+      const ahead = from >= front - 1e-6;
+      list.push({ key: `${n} step ${i}`, ...place, h: (tall - cut) * shown, blue: ahead ? 0 : 1, tone: ahead ? 0.5 : 0 });
+      list.push({ key: `${n} off ${i}`, ...place, y: tall - cut, h: cut * shown, tone: 1 });
+    });
+  });
+  // 前面的窄条：下一次减半比销毁时晚多少
+  const [from, to] = [burn[next.value], ends[next.value]].map((day) => X(Math.min(day, END)));
+  list.push({ key: "late", x: (from + to) / 2, z: DEEP / 2 + 0.25, w: Math.max(0.01, to - from), d: 0.28, h: to - from > 0.02 ? 0.09 : 0, tone: 1 });
+  return list;
+});
+const lit = ref<string>();
+const pointed = computed(() => {
+  const n = parseInt(lit.value ?? "");
+  if (isNaN(n)) return;
+  const days = [PAST[0][0], ...halvings(recycled.value)];
+  const end = days[n + 1] === Infinity ? "，此后不再减半" : `到 ${spell(days[n + 1])}`;
+  return `第${TIMES[n]}级从 ${spell(days[n])}${end}，每块发 ${1 / 2 ** n} TAO。`;
+});
+const marks = computed((): Mark[] => {
+  const { ends } = scene.value;
+  const list: Mark[] = [];
+  ends.forEach((end, n) => {
+    const start = n ? ends[n - 1] : PAST[0][0];
+    if (X(end) - X(start) < 0.7) return; // 太窄，写不下
+    list.push({ key: "rate" + n, at: [X((start + end) / 2), TALL / 2 ** n, -DEEP / 2], text: n ? String(1 / 2 ** n) : "每块 1 TAO" });
+    if (end < END)
+      list.push({
+        key: "end" + n,
+        at: [X(end), 0, DEEP / 2 + 0.4],
+        text: String(date(end)[0]),
+        note: n === next.value && late.value > 30 ? `晚 ${long(late.value)}` : date(end)[1] + " 月",
+        side: "bottom",
+        blue: n === next.value,
+      });
+  });
+  return list;
+});
+const handles = computed((): Handle[] => {
+  const { front } = scene.value;
+  const { stage } = issuanceSchedule(drawn.value[2], 0);
+  const perDay = issued.value < ISSUED ? 7200 / 2 ** stage! : state.value.dailyIssuanceAdvance;
+  return [
+    {
+      key: "front",
+      at: [X(front), TALL / 2 ** stage!, DEEP / 2],
+      along: [((X(1) - X(0)) * 1e4) / Math.max(perDay, 50), 0, 0],
+      value: amount.value / 1e4,
+      min: 55,
+      max: most.value / 1e4,
+      step: 1,
+      name: "已发出的 TAO",
+      text: `已发 ${wan(amount.value)}，约在 ${spell(dayOf(amount.value, recycled.value))}`,
+    },
+  ];
+});
 function reset() {
-  issuance.value = SNAPSHOT_ISSUANCE;
-  dailyRemoved.value = 400;
-  mode.value = "burn";
+  issued.value = ISSUED;
+  removed.value = 400;
+  recycle.value = false;
 }
 </script>
 
 <template>
-  <figure class="diagram economy-lab">
-    <strong>供应量触发的减半与两本账模拟</strong>
-    <label>
-      减半判定计数 <code>SubtensorModule.TotalIssuance</code>　{{
-        (issuance / 10_000).toFixed(2)
-      }}
-      万 TAO
-      <input v-model.number="issuance" v-fill type="range" min="0" max="20800000" step="1000" />
+  <figure class="lab">
+    <strong>下一次减半在哪一天？</strong>
+    <p class="result">
+      <template v-if="when === Infinity">第{{ TIMES[next] }}次减半<b>不会到来</b></template>
+      <template v-else>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }} <b>{{ spell(when) }}</b></template>
+      <small v-if="pointed">{{ pointed }}</small>
+      <small v-else-if="when === Infinity">
+        每天新发 {{ state.dailyGross.toLocaleString() }}，回收 {{ removed.toLocaleString() }}，已发数量停在 {{ wan(amount) }}。
+      </small>
+      <small v-else>
+        {{ amount === ISSUED ? "" : "约 " }}{{ spell(dayOf(amount, recycled)) }}{{ amount === ISSUED ? "已发" : "发到" }}
+        {{ wan(amount) }}，离门槛还差 {{ wan(state.gapToNext) }}<template v-if="late > 1">。回收让减半晚了 {{ long(late) }}</template>。
+      </small>
+    </p>
+    <Blocks
+      v-model:lit="lit"
+      :solids="solids"
+      :marks="marks"
+      :handles="handles"
+      :stage="[WIDE, TALL, DEEP + 0.5]"
+      :yaw="-0.34"
+      :pitch="0.42"
+      :pad="[20, 34, 44]"
+      alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
+      @drag="(_, value) => (issued = value * 1e4)"
+    />
+    <label class="dial">
+      <span>每天移除</span>
+      <input v-model.number="removed" v-fill type="range" min="0" max="3600" step="50" :aria-valuetext="`${removed} TAO`" />
+      <output>{{ removed.toLocaleString() }} TAO</output>
     </label>
-    <div class="presets">
-      <button
-        v-for="item in presets"
-        :key="item.value"
-        type="button"
-        :aria-pressed="issuance === item.value"
-        @click="issuance = item.value"
-      >
-        {{ item.label }}
-      </button>
+    <div class="choices" role="group" aria-label="移除的 TAO 怎样记账">
+      <button type="button" :aria-pressed="!recycle" @click="recycle = false">销毁（现行）</button>
+      <button type="button" :aria-pressed="recycle" @click="recycle = true">回收（旧规则）</button>
+      <button type="button" class="back" @click="reset">复位</button>
     </div>
-    <label>
-      每日移除量（池税、根网注册费等）　{{ dailyRemoved }} TAO / 天
-      <input v-model.number="dailyRemoved" v-fill type="range" min="0" max="3600" step="50" />
-    </label>
-    <fieldset>
-      <legend>移除记账模式 <code>RemovalMode</code></legend>
-      <div class="presets">
-        <button type="button" :aria-pressed="mode === 'burn'" @click="mode = 'burn'">
-          Burn 销毁（现行）
-        </button>
-        <button type="button" :aria-pressed="mode === 'recycle'" @click="mode = 'recycle'">
-          Recycle 回收（历史对照）
-        </button>
-      </div>
-    </fieldset>
-    <button type="button" @click="reset">恢复主网快照</button>
-    <div aria-live="polite">
-      <svg :viewBox="`-4 -26 ${W + 8} ${H + 58}`" aria-hidden="true">
-        <defs>
-          <clipPath id="issued"><rect y="-12" :width="(at[0] / CAP) * W" :height="H + 12" /></clipPath>
-        </defs>
-        <path :d="`${stairs}V${H}H0Z`" class="ahead" />
-        <path :d="`${stairs}V${H}H0Z`" class="issued" clip-path="url(#issued)" />
-        <path :d="`M${(at[0] / CAP) * W} -10V${H}`" class="cursor" />
-        <text y="-8">每块 1 TAO</text>
-        <text :x="W / 2 + 6" :y="H / 2 - 8">0.5</text>
-        <text :x="W * 0.75 + 6" :y="H * 0.75 - 8">0.25</text>
-        <text :y="H + 26">0</text>
-        <text :x="W / 2" :y="H + 26" text-anchor="middle">1,050 万</text>
-        <text :x="W" :y="H + 26" text-anchor="end">2,100 万</text>
-        <rect
-          class="surface"
-          y="-12"
-          :width="W"
-          :height="H + 12"
-          v-on="drag"
-        />
-      </svg>
+    <details>
+      <summary>档位和两本账怎么算</summary>
       <p>
-        左右拖动竖线。深色部分已计入 {{ (issuance / 10_000).toFixed(2) }} 万 TAO，离下一级台阶
-        {{ (state.gapToNext / 10_000).toFixed(2) }} 万，再往后还有
-        {{ ((state.cap - state.nextThreshold) / 10_000).toFixed(2) }} 万。
+        档位：剩余比例 1 − {{ wan(amount) }} ÷ 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%，取倒数再求以 2 为底的对数，得
+        {{ state.residual.toFixed(4) }}，向下取整为 {{ state.stage }}。每块发 1 ÷ 2<sup>{{ state.stage }}</sup> =
+        {{ state.blockEmission }} TAO。
       </p>
       <p>
-        中间过程：剩余未发比例
-        <code>1 − S / 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%</code>，对数项
-        <code>log2(...) = {{ state.residual.toFixed(4) }}</code>，向下取整得档位
-        <code>n = {{ state.stage }}</code>，当前每块铸造
-        <code>{{ state.blockEmission }} TAO</code>（每天毛发 {{ state.dailyGross }} TAO）。
+        每天的变化：余额总量 <code>Balances.TotalIssuance</code> {{ signed(state.dailyCirculatingNet) }}，减半计数
+        <code>SubtensorModule.TotalIssuance</code> {{ signed(state.dailyIssuanceAdvance) }}。
       </p>
-      <p>
-        两本账每日变化：余额总量 <code>Balances.TotalIssuance</code> 净变
-        <code>{{ state.dailyCirculatingNet >= 0 ? "+" : "" }}{{ state.dailyCirculatingNet }}</code>
-        TAO / 天；减半计数 <code>SubtensorModule.TotalIssuance</code> 净变
-        <code>{{ state.dailyIssuanceAdvance >= 0 ? "+" : "" }}{{ state.dailyIssuanceAdvance }}</code>
-        TAO / 天。
-      </p>
-      <b v-if="state.daysToNext !== null">
-        距离下一道减半线（{{ (state.nextThreshold / 10_000).toFixed(1) }} 万 TAO）约需
-        {{ state.daysToNext.toFixed(1) }} 天（约 {{ (state.daysToNext / 365.25).toFixed(2) }} 年）；
-        <template v-if="mode === 'recycle' && burnCompare.daysToNext !== null">
-          与同样移除量下的 Burn 模式（{{ burnCompare.daysToNext.toFixed(1) }} 天）相比，推迟了
-          {{ (state.daysToNext - burnCompare.daysToNext).toFixed(1) }} 天。
-        </template>
-        <template v-else>
-          主网快照默认值为 {{ baseline.daysToNext?.toFixed(1) }} 天，Burn 模式下调整移除量不会改变该天数。
-        </template>
-      </b>
-      <b v-else>
-        每日回收量不少于每日新发量，减半计数不再上升，永远不会触达下一道减半门槛。
-      </b>
-    </div>
+    </details>
     <figcaption>
-      按每天 7,200 块（12 秒一块）连续推算，忽略出块抖动与 <code>I96F32</code> 定点舍入。档位公式与门槛（1,050 万、1,575 万等）同样适用于单个子网的 alpha，但上方的剩余天数仅针对 TAO（子网 alpha 除参与者槽位外还会额外新铸配池部分，触线更快）。
+      斜线是池税、根网注册费等移除的 TAO。销毁的仍算已发，回收的要重新发一遍。按每天 7,200 块连续推算，起点是 2021-11-02 的 Nakamoto。
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
-svg {
-  width: 100%;
+.lab {
+  --tall-phone: 240px;
 }
-.ahead {
-  fill: var(--line);
+.lab .choices .back {
+  margin: 0 -10px 0 auto;
+  padding-inline: 10px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.issued {
-  fill: var(--blue);
-}
-.cursor {
-  stroke: var(--sky);
-  stroke-width: 3;
-}
-text {
-  font-size: 15px;
-  fill: var(--ink);
-}
-.surface {
-  fill: transparent;
-  cursor: ew-resize;
-  touch-action: pan-y;
+@media (max-width: 720px) {
+  .result b {
+    display: block;
+  }
+  .lab .choices .back {
+    flex: none;
+  }
 }
 </style>
