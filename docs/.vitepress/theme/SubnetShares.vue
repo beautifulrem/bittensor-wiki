@@ -84,9 +84,15 @@ const marks = computed((): Mark[] => {
     return { key, at: [x, tall + 0.45 * raised.value[n], z - deep / 2], text: name || "SN" + netuid, note: String(tao), blue: n === chosen.value };
   };
   const near = (n: number) => [chosen.value, pointed.value].some((m) => m !== undefined && m !== n && Math.abs(m - n) < (n < 4 ? 1 : 3));
+  const from = end(chosen.value);
+  const rest: Mark[] =
+    narrow.value || pointed.value !== undefined || from > total * 0.8
+      ? []
+      : [{ key: "rest", at: [spot((from + total) / 2).x, tall, -deep / 2], text: `其余 ${subnets.length - chosen.value - 1} 个`, note: `${Math.round(total - from).toLocaleString("en-US")} TAO` }];
   return [
-    ...subnets.slice(0, narrow.value ? 3 : 6).flatMap((_, n) => (near(n) || n === chosen.value ? [] : [label(n, "s" + n)])),
+    ...subnets.slice(0, narrow.value ? 1 : 4).flatMap((_, n) => (near(n) || n === chosen.value ? [] : [label(n, "s" + n)])),
     label(chosen.value, "chosen"),
+    ...rest,
     ...(pointed.value === undefined || pointed.value === chosen.value ? [] : [label(pointed.value, "lit")]),
   ];
 });
