@@ -252,6 +252,10 @@ svg {
 canvas {
   cursor: grab;
   touch-action: pan-y;
+  /* 影子伸到画布边上时淡出，不留一条直边 */
+  mask:
+    linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000) intersect,
+    linear-gradient(#0000, #000 16px calc(100% - 16px), #0000);
 }
 canvas:active {
   cursor: grabbing;
