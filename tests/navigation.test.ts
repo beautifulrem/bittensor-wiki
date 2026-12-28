@@ -5,7 +5,7 @@ import { createMarkdownRenderer } from "vitepress";
 import config from "../docs/.vitepress/config.ts";
 import { readTerms } from "../docs/.vitepress/glossary.ts";
 import { sections } from "../docs/.vitepress/sections.ts";
-import { createSearch, findTerms } from "../docs/.vitepress/theme/search.ts";
+import { createSearch, findTerms, nearest } from "../docs/.vitepress/theme/search.ts";
 
 test("目录与侧栏恰好收录每篇文章一次", () => {
   const pages = readdirSync("docs", { recursive: true, encoding: "utf8" })
@@ -76,4 +76,5 @@ test("搜索先给术语释义，整句找不到时按词放宽", () => {
   assert.equal(search("分红给验证者").hits[0].section.link, "/a/");
   assert.equal(search("如何成为授权节点").hits[0].section.link, "/c/");
   assert.equal(search("量子").hits.length, 0);
+  assert.deepEqual(nearest("yumma", ["tempo", "yuma", "evm"], (name) => [name]), ["yuma"]);
 });

@@ -6,25 +6,14 @@ import { sections } from "../sections";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { articles } from "./place";
-import { query } from "./search";
+import { nearest, query } from "./search";
 import type { Mark, Solid } from "./solids";
 
 const route = useRoute();
 const asked = computed(() => decodeURIComponent(route.path).replace(/\.html$/, ""));
 const word = computed(() => asked.value.split("/").filter(Boolean).at(-1)?.replace(/[-_]+/g, " ") ?? "");
 
-const pairs = (text: string) => new Set(Array.from({ length: text.length - 1 }, (_, i) => text.slice(i, i + 2)));
-const near = computed(() => {
-  const mine = pairs(asked.value.toLowerCase());
-  return articles
-    .map((article) => {
-      const theirs = pairs(article.link);
-      return { ...article, alike: (2 * [...mine].filter((pair) => theirs.has(pair)).length) / (mine.size + theirs.size) };
-    })
-    .filter(({ alike }) => alike > 0.45)
-    .sort((a, b) => b.alike - a.alike)
-    .slice(0, 3);
-});
+const near = computed(() => nearest(asked.value, articles, ({ link }) => [link]));
 
 const chosen = ref("");
 watch(

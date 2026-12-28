@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import type { Library } from "../search.data";
 import type { Section } from "../articles.ts";
 import { articles, usePlace } from "./place";
-import { createSearch, cut, excerpt, findTerms, nearTerms, query, recent } from "./search";
+import { createSearch, cut, excerpt, findTerms, nearest, nearTerms, query, recent } from "./search";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -51,7 +51,8 @@ const rows = computed((): Row[] => {
   });
   if (missing.value) {
     const near = nearTerms(asked.value, library.value!.terms).map(word);
-    return [...near, { link: "/directory/", title: "全部目录", side: `${articles.length} 篇` }];
+    const pages = nearest(asked.value, articles, ({ link, text }) => [text, ...text.split(" "), ...link.split("/").at(-2)!.split("-")]);
+    return [...pages.map(({ link, text }) => ({ link, title: text })), ...near, { link: "/directory/", title: "全部目录", side: `${articles.length} 篇` }];
   }
   const { words, hits } = found.value;
   const hit = ({ link, title, page, text }: Section) => ({ link, title, side: page, text: excerpt(text, words) });
@@ -118,7 +119,7 @@ onUnmounted(() => (page!.style.overflow = page!.style.scrollbarGutter = ""));
         <button v-if="query" type="button" @click="(query = ''), input!.focus()">清空</button>
         <button type="button" @click="close">关闭</button>
       </form>
-      <p v-if="missing" class="none" role="status">没有找到“{{ asked }}”。{{ rows.length > 1 ? "有几个字面相近的术语：" : "" }}</p>
+      <p v-if="missing" class="none" role="status">没有找到“{{ asked }}”。{{ rows.length > 1 ? "字面相近的有：" : "" }}</p>
       <p v-else-if="!library && asked" class="none" role="status">正在载入索引</p>
       <ul id="search-rows" ref="list" role="listbox" aria-label="搜索结果">
         <li

@@ -21,6 +21,22 @@ export function findTerms(query: string, terms: Term[]) {
   return terms.filter((term) => names(term).some(asked)).slice(0, 2);
 }
 
+const pairs = (text: string) => new Set(Array.from({ length: text.length - 1 }, (_, i) => text.slice(i, i + 2)));
+// 两串字有多像，0 到 1，按相邻两字的重合算，打错一个字母也认得出
+function alike(a: string, b: string) {
+  const [mine, theirs] = [pairs(fold(a)), pairs(fold(b))];
+  return (2 * [...mine].filter((pair) => theirs.has(pair)).length) / (mine.size + theirs.size || 1);
+}
+// 最像的三篇，names 给出每篇拿来比较的几个名字
+export function nearest<T>(query: string, list: T[], names: (item: T) => string[]) {
+  return list
+    .map((item) => ({ item, score: Math.max(...names(item).map((name) => alike(query, name))) }))
+    .filter(({ score }) => score > 0.45)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ item }) => item);
+}
+
 // 没有结果时，找有相同字的术语。
 export function nearTerms(query: string, terms: Term[]) {
   const letters = new Set(fold(query).replace(/[\s\w]/g, ""));
