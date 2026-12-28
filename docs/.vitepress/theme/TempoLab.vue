@@ -25,8 +25,8 @@ const block = computed(() => Math.floor(at.value));
 const paid = computed(() => block.value >= TEMPO);
 const settled = useSpring(() => [Number(paid.value)], 150);
 
-const TALL = 0.0235; // 一枚 alpha 有多高
-const LAYERS = 12; // 一摞分成 12 层，一层是 30 块攒下的
+const TALL = 0.0215; // 一枚 alpha 有多高
+const LAYERS = 12; // 一层是 30 块攒下的，结算时压成一整块
 const LONG = 8.2;
 const TILE = LONG / 36;
 const APART = 0.825; // 甲乙分开后各离中线多远
@@ -35,26 +35,27 @@ const column = { z: -0.7, w: 1.4, d: 1.4 };
 
 const solids = computed((): Solid[] => {
   const s = Math.max(0, settled.value[0]);
-  const done = { tone: 0.5 * (1 - Math.min(1, s)), blue: Math.min(1, s) };
+  const done = paid.value ? { blue: 1 } : { tone: 0.5 };
   const track = Array.from({ length: 36 }, (_, i): Solid => {
     const passed = Math.min(1, Math.max(0, at.value / 10 - i));
     return { key: "t" + i, x: X(i * 10 + 5), z: 1.55, w: TILE - 0.05, d: 0.62, h: 0.06 + 0.24 * passed, ...(passed > 0 && passed < 1 ? { blue: 1 } : { tone: 0.5 }) };
   });
   const piles = accounts.flatMap(({ key, x, rate, tone }): Solid[] => {
-    const full = rate * TEMPO * TALL;
+    const tall = rate * at.value * TALL;
     if (s > 0.01) {
-      if (key !== "miner") return [{ key, x, ...column, h: full, ...(tone ? { tone } : done) }];
+      if (key !== "miner") return [{ key, x, ...column, h: tall, ...(tone ? { tone } : done) }];
       // 乙那一段从甲的上面挪到旁边，高度不变
-      const [low, high] = [MINERS.甲 * TALL, MINERS.乙 * TALL];
+      const low = (tall * MINERS.甲) / (MINERS.甲 + MINERS.乙);
+      const high = tall - low;
       return [
         { key: "甲", x: x - APART * s, ...column, h: low, ...done },
-        { key: "乙", x: x + APART * s, ...column, h: high, y: low * Math.max(0, 1 - s), ...done },
+        { key: "乙", x: x + APART * s, ...column, h: high, y: low * Math.max(0, 1 - s), loose: s < 0.99, ...done },
       ];
     }
     return Array.from({ length: LAYERS }, (_, k) => {
-      const p = Math.min(1, Math.max(0, (at.value * LAYERS) / TEMPO - k));
-      const h = full / LAYERS;
-      return { key: key + k, x, ...column, h: h * p, y: k * h, tone: tone ?? 0.5 };
+      const thick = (rate * TEMPO * TALL) / LAYERS;
+      const h = Math.min(thick - 0.02, tall - k * thick);
+      return { key: key + k, x, ...column, h: Math.max(0, h), y: k * thick, tone: tone ?? 0.5 };
     });
   });
   const ballots = BALLOTS.map((when, i): Solid => {
@@ -68,12 +69,13 @@ const solids = computed((): Solid[] => {
     return {
       key: "p" + key,
       x: X(at.value) + (x - X(at.value)) * p,
-      z: 1.55 + (column.z - 1.55) * p,
+      z: 1.55 + (column.z + 0.4 - 1.55) * p, // 落在前沿，不挡名字
       w: size,
       d: size,
       h: p && !paid.value ? size : 0,
-      y: 0.4 + (top - 0.4) * p + 3.2 * p * (1 - p),
+      y: 0.4 + (top - 0.4) * p + 3.4 * p * (1 - p),
       tone: tone ?? 0.5,
+      loose: true,
     };
   });
   return [...track, ...piles, ...ballots, ...parcels];
@@ -126,7 +128,7 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[LONG, 3, 3.8]"
+      :stage="[LONG, 3.2, 3.8]"
       :yaw="0.3"
       :pitch="0.42"
       :pad="[16, 40, 26]"
