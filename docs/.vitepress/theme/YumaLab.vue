@@ -14,11 +14,11 @@ const rows = [
 ] as { miner: string; votes: ["甲" | "乙" | "丙", number][] }[];
 
 // 宽是质押，高是评分，削下来的部分抬起来往后推。
-const WIDE = 3.1;
+const WIDE = 3.4;
 const TALL = 3.9;
 const DEEP = 1.5;
 const LIFT = 0.2;
-const left = [-3.4, 0.3];
+const left = [-3.75, 0.35];
 const edge = useSpring(() => [percent.value / 100], 800);
 const caps = useSpring(() => [result.value.capA, result.value.capB], 380);
 const blocks = computed(() =>
@@ -96,10 +96,10 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[6.9, TALL, DEEP]"
+      :stage="[7.5, TALL, DEEP]"
       :yaw="-0.3"
       :pitch="0.42"
-      :pad="[20, 30, 46]"
+      :pad="[20, 40, 46]"
       alt="两排积木，左边是矿工 A，右边是矿工 B。宽是验证者的质押，高是评分，蓝色计入奖励，斜线被削去。"
       @drag="(_, value) => (percent = value)"
     />
@@ -114,6 +114,6 @@ const handles = computed((): Handle[] => [
       </button>
     </div>
     <p class="formula">{{ said }}</p>
-    <figcaption>教学试算，忽略定点取整。名字下面是评分，黑柱立在质押一半处。乙固定占 30%，甲和丙合计 70%。蓝色正面的面积之比就是两名矿工的奖励之比。</figcaption>
+    <figcaption>教学试算，忽略定点取整。名字下面是评分。乙固定占 30%，甲和丙合计 70%。蓝色正面的面积之比就是两名矿工的奖励之比。</figcaption>
   </figure>
 </template>

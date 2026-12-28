@@ -47,8 +47,9 @@ onUnmounted(stop);
 
 // 一轮是一片，从下往上叠着丙、乙、甲的分红，总高 100%。
 const TALL = 3.8;
-const STEP = 0.135;
-const DEEP = 1.3;
+const STEP = 0.12;
+const DEEP = 1.1;
+const OUT = 0.7; // 丙的积木比甲乙多伸出来多少
 const X = (n: number) => (n - LAST / 2) * STEP;
 const parts = useSpring(() => [old.value, ...history.value.map((r) => r[version.value])].flat(), 380);
 const others = useSpring(
@@ -56,25 +57,26 @@ const others = useSpring(
   380,
 );
 const filled = useSpring(() => history.value.map((_, i) => Number(i < round.value)), 420);
+const face = (share: number, n: number) => DEEP / 2 + (share < parts.value[n * 3 + 2] ? OUT : 0);
 const solids = computed((): Solid[] => [
   ...Array.from({ length: LAST + 1 }, (_, n) => {
     const on = n ? filled.value[n - 1] : Number(carry.value);
     const [first, second, third] = parts.value.slice(n * 3, n * 3 + 3).map((share) => share * on * TALL);
-    const base = { x: X(n) - (n ? 0 : STEP * 1.6), z: 0, w: n ? STEP : STEP * 2.4, d: DEEP };
+    const base = { x: X(n) - (n ? 0 : STEP * 1.6), z: 0, w: n ? STEP - 0.02 : STEP * 2.4, d: DEEP };
     return [
-      { ...base, key: `丙${n}`, h: Math.max(0.04, third), tone: on > 0.5 ? 0 : 0.5, blue: on },
+      { ...base, key: `丙${n}`, z: OUT / 2, d: DEEP + OUT, h: Math.max(0.04, third), tone: on > 0.5 ? 0 : 0.5, blue: on },
       { ...base, key: `乙${n}`, h: second - 0.03, y: third + 0.03, tone: 0.5 },
       { ...base, key: `甲${n}`, h: first - 0.03, y: third + second + 0.03, tone: 0.5 },
     ];
   }).flat(),
   // 另一版里丙的分红，刻成正面的一道黑线
   ...others.value.map((share, i) => ({
-    key: `另`,
+    key: "另",
     x: X(i + 1),
-    z: DEEP / 2,
-    w: STEP,
-    d: 0.07,
-    h: 0.06 * filled.value[i],
+    z: face(share, i + 1),
+    w: STEP + 0.01,
+    d: 0.04,
+    h: 0.07 * filled.value[i],
     y: share * TALL,
   })),
 ]);
@@ -89,10 +91,10 @@ const told = computed(() => {
 const marks = computed((): Mark[] => {
   const [first, second, third] = parts.value;
   const x = X(0) - STEP * 2.8;
-  const spot = Math.ceil(round.value * 0.7);
+  const spot = Math.max(13, Math.ceil(round.value * 0.7));
   const other = versions.find(({ key }) => key !== version.value)!;
   return [
-    { key: "other", at: [X(spot), others.value[spot - 1] * TALL, DEEP / 2], text: `${other.name} 里的丙` },
+    { key: "other", at: [X(spot), others.value[spot - 1] * TALL + 0.07, face(others.value[spot - 1], spot)], text: `${other.name} 里的丙` },
     ...[
       { text: "甲", y: third + second + first / 2 },
       { text: "乙", y: third + second / 2 },
@@ -128,7 +130,7 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[LAST * STEP + 0.7, TALL, DEEP]"
+      :stage="[LAST * STEP + 0.8, TALL, DEEP + OUT * 2]"
       :yaw="-0.22"
       :pitch="0.36"
       :pad="[14, 24, 16]"
@@ -144,7 +146,7 @@ const handles = computed((): Handle[] => [
     </div>
     <label class="dial">
       <span>丙的质押占比</span>
-      <input v-model.number="percent" v-fill type="range" min="1" max="69" />
+      <input v-model.number="percent" v-fill type="range" min="1" max="69" :aria-valuetext="percent + '%'" />
       <output>{{ percent }}%</output>
     </label>
     <p class="formula">{{ told }}</p>
@@ -165,7 +167,7 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.bonds {
-  --tall-phone: 260px;
+figure.lab.bonds {
+  --tall-phone: 240px;
 }
 </style>
