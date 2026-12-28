@@ -588,10 +588,12 @@
 
   .vp-doc .stack thead {
     position: absolute;
+    width: 1px;
+    overflow: hidden;
     clip-path: inset(50%);
   }
 
-  .vp-doc .stack table {
+  .vp-doc :is(.stack, .lift) table {
     border-top: 2px solid var(--ink);
   }
 
@@ -628,6 +630,39 @@
     content: none;
   }
 
+  /* 首列提到各行上方，其余几列分整行的宽度。 */
+  .vp-doc .lift tr {
+    position: relative;
+  }
+
+  .vp-doc .lift tr > :first-child {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    background: none;
+    font-weight: 650;
+    text-align: left !important;
+    white-space: nowrap;
+  }
+
+  .vp-doc .lift tr > :not(:first-child) {
+    padding-top: 32px;
+  }
+
+  /* 两行表头要整块停住。 */
+  .vp-doc .lift thead {
+    position: sticky;
+    top: var(--stuck);
+    z-index: 1;
+    background: var(--paper);
+  }
+
+  .vp-doc .lift th {
+    position: static;
+    border-top: 0;
+  }
+
   /* 数字多的宽表横向滚动，首列固定，右边还有内容时露出一道黑边。 */
   .vp-doc .wide {
     overflow-x: auto;
@@ -638,7 +673,7 @@
   }
 
   .vp-doc .wide tr > :not(:last-child) {
-    padding-right: 9px;
+    padding-right: 7px;
   }
 
   .vp-doc .wide tr > :first-child {
@@ -647,6 +682,10 @@
     z-index: 2;
     background: var(--paper);
     box-shadow: 1px 0 var(--line);
+  }
+
+  .vp-doc .wide tr > :nth-child(2) {
+    padding-left: 8px;
   }
 
   .vp-doc .wide th {

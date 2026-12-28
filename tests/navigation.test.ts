@@ -52,18 +52,23 @@ test("文章导语先于资料栏，逐项列出，保留内部链接和普通�
 test("数量不当代码排，长标识符在词界断开，日期不折行", async () => {
   const md = await createMarkdownRenderer("docs", config.markdown);
   const html = md.render("`1 × 13.17% = 0.1317` `v602` `NetworkRegistrationAllowed` 2026-12-26");
-  assert.ok(html.includes('<span class="amount">1 × 13.17% = 0.1317</span>'));
+  assert.ok(html.includes('<span class="amount">1 × 13.17% =\u00a00.1317</span>'));
   assert.ok(html.includes('<code class="tight">v602</code>'));
+  assert.ok(
+    md.render("`btcli query subnets --netuid 1`").includes('<span class="tight">--netuid</span>'),
+  );
   assert.ok(html.includes("<code>Network<wbr>Registration<wbr>Allowed</code>"));
   assert.ok(html.includes('<span class="tight">2026-12-26</span>'));
 });
 
-test("宽表在手机上按内容堆叠或滚动", async () => {
+test("宽表在手机上按内容堆叠、提首列或滚动", async () => {
   const md = await createMarkdownRenderer("docs", config.markdown);
-  const long = "先乘质押再记份额再按列归一";
+  const long = "先乘质押再记份额，再按列归一，最后按列求和";
   const wordy = md.render(`|名|甲|乙|丙|\n|---|---|---|---|\n|一|${long}|${long}|1|`);
   assert.ok(wordy.includes('<div class="table stack">'));
   assert.ok(wordy.includes(`<td data-label="甲">${long}</td>`));
+  const named = md.render("|存储项|主网|测试网|\n|---|---|---|\n|EmissionGateExponent|10,499,999.689133872|10,499,999.689133872|");
+  assert.ok(named.includes('<div class="table lift">'));
   const numbers = md.render(
     `|名${"|未成熟比例".repeat(5)}|\n|---${"|---".repeat(5)}|\n|一${"|0.08".repeat(5)}|`,
   );
