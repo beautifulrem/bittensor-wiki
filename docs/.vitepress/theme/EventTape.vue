@@ -4,10 +4,11 @@ import { sections } from "../sections";
 import { dragWithin, useSpring } from "./motion";
 
 const START = 2021;
-const YEARS = 6;
-const events = sections
+const items = sections
   .find((group) => group.text === "事件")!
-  .items.filter((item) => /^\d{4}-\d{2}/.test(item.text))
+  .items.filter((item) => /^\d{4}-\d{2}/.test(item.text));
+const YEARS = parseInt(items.at(-1)!.text) - START + 1;
+const events = items
   .map(({ text, link }) => {
     const [year, month] = text.slice(0, 7).split("-").map(Number);
     return { title: text.slice(8), link, date: `${year} 年 ${month} 月`, month: (year - START) * 12 + month - 1 };

@@ -14,9 +14,9 @@ const examples = [
   { label: "人人有份", row: find((s) => s.paid.length === most) },
   { label: "一人全拿", row: find((s) => s.paid.length === 1 && !s.owner) },
   { label: "全部销毁", row: find((s) => s.owner === 1) },
-];
+].filter((example) => example.row >= 0);
 
-const row = ref(find((s) => s.netuid === 64));
+const row = ref(Math.max(0, find((s) => s.netuid === 64)));
 const across = ref<number>(); // 指针的横向位置，0 到 1
 const chosen = computed(() => subnets[row.value]);
 const title = computed(() => `SN${chosen.value.netuid} ${chosen.value.name}`);
