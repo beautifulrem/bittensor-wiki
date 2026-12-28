@@ -1,0 +1,278 @@
+<script setup lang="ts">
+import { useData } from "vitepress";
+import { defineAsyncComponent, onMounted, ref, watch, type Component } from "vue";
+import Blocks from "./Blocks.vue";
+import type { Solid } from "./solids";
+
+// 小图里的一块：左右、前后、宽、深、高，再加颜色和离地高度。整体缩小，斜线才看得清。
+const b = (x: number, z: number, w: number, d: number, h: number, look: Partial<Solid> = {}): Solid => ({
+  key: `${x},${z},${look.y}`, x: x * S, z: z * S, w: w * S, d: d * S, h: h * S, ...look, y: (look.y ?? 0) * S,
+});
+const S = 0.3;
+const gray = { tone: 0.5 };
+const cut = { tone: 1 };
+const blue = { blue: 1 };
+const load = {
+  pool: () => import("./PoolLab.vue"),
+  exit: () => import("./ExitLab.vue"),
+  issuance: () => import("./IssuanceLab.vue"),
+  allocation: () => import("./AllocationLab.vue"),
+  yuma: () => import("./YumaLab.vue"),
+  compare: () => import("./YumaComparison.vue"),
+  childkey: () => import("./ChildkeyLab.vue"),
+  business: () => import("./BusinessLab.vue"),
+};
+type Id = keyof typeof load;
+const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
+  {
+    id: "pool",
+    name: "兑换池",
+    ask: "一笔兑换能拿到多少？",
+    solids: [b(-0.6, 0.5, 2.6, 2, 0.7, gray), b(1.4, 0.5, 1.2, 2, 0.7), b(-0.6, -1.1, 2.6, 0.9, 0.7, { ...blue, y: 0.4 })],
+  },
+  {
+    id: "exit",
+    name: "退出",
+    ask: "池子变浅，还能收回本金吗？",
+    solids: [b(-1, 0, 1.8, 2.4, 2.2, gray), b(1.2, 0, 1.8, 2.4, 0.7, gray), b(1.2, 0, 1.8, 2.4, 0.5, { ...blue, y: 0.72 })],
+  },
+  {
+    id: "issuance",
+    name: "减半",
+    ask: "下一次减半还有多远？",
+    solids: [b(-1.5, 0, 1.4, 2, 2.4), b(0, 0, 1.4, 2, 1.2, blue), b(1.5, 0, 1.4, 2, 0.6, gray)],
+  },
+  {
+    id: "allocation",
+    name: "份额",
+    ask: "三个子网怎么分 0.5 TAO？",
+    solids: [
+      b(-1.4, 0, 1.2, 1.8, 2.3, blue),
+      b(0, 0, 1.2, 1.8, 0.9, blue),
+      b(0, 0, 1.2, 1.8, 0.8, { ...cut, y: 0.92 }),
+      b(1.4, 0, 1.2, 1.8, 0.35, blue),
+      b(1.4, 0, 1.2, 1.8, 1, { ...cut, y: 0.37 }),
+    ],
+  },
+  {
+    id: "yuma",
+    name: "Yuma",
+    ask: "一张高票能算多少分？",
+    solids: [
+      b(-1.3, 0, 1.6, 2, 0.7),
+      b(0.1, 0, 1, 2, 0.7),
+      b(1.2, 0, 1, 2, 0.7),
+      b(1.2, 0, 1, 2, 1.6, { ...cut, y: 0.72 }),
+    ],
+  },
+  {
+    id: "compare",
+    name: "过半",
+    ask: "质押过半，分红怎么变？",
+    solids: [b(-1.6, 0, 1, 2, 0.5, gray), b(-0.55, 0, 1, 2, 0.8, gray), b(0.55, 0, 1, 2, 2, blue), b(1.6, 0, 1, 2, 2.4, gray)],
+  },
+  {
+    id: "childkey",
+    name: "委托",
+    ask: "借出质押，两人够不够门槛？",
+    solids: [b(-1.1, 0, 1.7, 2, 1.2), b(1.1, 0, 1.7, 2, 0.6, gray), b(1.1, 0, 1.7, 2, 1.2, { y: 0.63 })],
+  },
+  {
+    id: "business",
+    name: "经营",
+    ask: "跌到第 80 名，还够付电费吗？",
+    solids: [b(-1.1, 0, 1.6, 2, 2.2), b(1.1, 0, 1.6, 2, 1.1, blue), b(1.1, 0, 1.6, 2, 1, { ...cut, y: 1.12 })],
+  },
+];
+const views = Object.fromEntries(
+  Object.entries(load).map(([id, get]) => [id, defineAsyncComponent(get as () => Promise<Component>)]),
+);
+
+const { hash } = useData();
+const wanted = ref<Id>("pool"); // 列表里选中的
+const shown = ref<Id>("pool"); // 已经载入、摆在台上的
+const near = ref<Id>();
+const list = ref<HTMLElement>();
+async function open() {
+  const id = hash.value.slice(1) as Id;
+  wanted.value = id in load ? id : "pool";
+  const link = list.value!.children[labs.findIndex((lab) => lab.id === wanted.value)] as HTMLElement;
+  list.value!.scrollTo({ left: link.offsetLeft - (list.value!.clientWidth - link.clientWidth) / 2 });
+  await load[wanted.value]();
+  shown.value = wanted.value;
+}
+onMounted(() => watch(hash, open, { immediate: true }));
+function step(event: KeyboardEvent) {
+  const at = labs.findIndex(({ id }) => id === wanted.value);
+  const to = {
+    ArrowDown: at + 1,
+    ArrowRight: at + 1,
+    ArrowUp: at - 1,
+    ArrowLeft: at - 1,
+    Home: 0,
+    End: labs.length - 1,
+  }[event.key];
+  if (to === undefined || !labs[to]) return;
+  event.preventDefault();
+  (list.value!.children[to] as HTMLElement).focus();
+  location.replace("#" + labs[to].id);
+}
+</script>
+
+<template>
+  <div class="bench VPDoc">
+    <div class="vp-doc">
+      <slot name="heading" />
+      <nav ref="list" aria-label="选择计算器" @keydown="step">
+        <a
+          v-for="lab in labs"
+          :key="lab.id"
+          :href="'#' + lab.id"
+          :aria-current="wanted === lab.id || undefined"
+          @pointerenter="near = lab.id"
+          @pointerleave="near = undefined"
+          @focus="load[lab.id]"
+        >
+          <Blocks
+            aria-hidden="true"
+            :solids="lab.solids"
+            :stage="[4.2 * S, 2 * S, 2.4 * S]"
+            :yaw="near === lab.id || wanted === lab.id ? -0.75 : -0.3"
+            :pitch="0.55"
+            :pad="[11, 6, 9]"
+            alt=""
+          />
+          <b>{{ lab.name }}</b>
+          <span>{{ lab.ask }}</span>
+        </a>
+      </nav>
+    </div>
+    <div class="vp-doc stage">
+      <component :is="views[shown]" :key="shown" />
+      <div class="try"><slot :name="shown" /></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.bench {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  margin-top: 32px;
+}
+.VPDoc.bench .vp-doc :deep(h1) {
+  margin: 0 0 16px;
+  font-size: 40px;
+}
+nav {
+  position: sticky;
+  top: calc(var(--vp-nav-height) + 16px);
+}
+.vp-doc nav a {
+  display: grid;
+  grid-template: auto auto / 88px 1fr;
+  align-content: center;
+  column-gap: 8px;
+  height: 70px;
+  padding: 0 16px 0 4px;
+  color: var(--ink);
+  line-height: 1.4;
+  text-decoration: none;
+}
+nav .blocks {
+  --tall: 70px;
+  --tall-phone: 48px;
+  grid-row: 1 / 3;
+  pointer-events: none;
+}
+nav b {
+  align-self: end;
+  font-size: 16px;
+  font-weight: 650;
+}
+nav span {
+  color: var(--muted);
+  font-size: 13px;
+}
+/* 选中的一格和右边的计算器连成一片 */
+.vp-doc nav a[aria-current] {
+  background: var(--ground);
+}
+nav a[aria-current] b {
+  color: var(--blue);
+}
+nav a:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .vp-doc nav a:not([aria-current]):hover b {
+    color: var(--blue);
+  }
+}
+.stage {
+  min-height: 800px;
+}
+.VPDoc .stage :deep(figure.lab) {
+  --tall: 440px;
+  margin: 0;
+}
+.try {
+  padding: 0 28px;
+}
+@media (max-width: 1100px) {
+  .bench {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+  .vp-doc nav a {
+    grid-template-columns: 72px 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .bench {
+    display: block;
+    margin-top: 20px;
+  }
+  .VPDoc.bench .vp-doc :deep(h1) {
+    margin-bottom: 8px;
+    font-size: 32px;
+  }
+  /* 窄屏上清单变成一条横向滑动的带子 */
+  nav {
+    z-index: 2;
+    top: 0;
+    display: flex;
+    overflow-x: auto;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    background: var(--paper);
+    scrollbar-width: none;
+  }
+  .vp-doc nav a {
+    flex: none;
+    display: block;
+    width: 78px;
+    height: auto;
+    padding: 0 0 8px;
+    font-size: 14px;
+    text-align: center;
+  }
+  nav b {
+    font-size: 14px;
+  }
+  nav span {
+    display: none;
+  }
+  .stage {
+    margin-inline: -24px;
+  }
+}
+@media (max-width: 720px) {
+  .VPDoc .stage :deep(figure.lab) {
+    --tall-phone: 320px;
+    padding-inline: 24px;
+  }
+  .try {
+    padding: 0 24px;
+  }
+}
+</style>

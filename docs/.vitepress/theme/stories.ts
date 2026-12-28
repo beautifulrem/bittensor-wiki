@@ -51,7 +51,7 @@ export const stories = [
     intro: "保留原来的评分，只移动一部分质押。两代 Yuma 从这里开始分歧。",
     steps: [
       ["一份好答案能证明模型好吗？", "评测难点", "/analysis/verification/"],
-      ["把丙的质押调到 50% 会怎样？", "交互试算", "/lab/"],
+      ["把丙的质押调到 50% 会怎样？", "交互试算", "/lab/#compare"],
       ["过去的质押怎样影响今天的分红？", "Yuma 2", "/mechanisms/yuma-2/"],
       ["先记评分再算质押，结果差多少？", "Yuma 3", "/mechanisms/yuma-3/"],
       ["按时提交的票怎么没赶上结算？", "提交揭示", "/mechanisms/commit-reveal/"],
