@@ -1,0 +1,372 @@
+/* 正文以外的框架：顶栏、目录栏、阅读进度、开关、菜单、面包屑、换页。 */
+
+/* 全站直角。默认主题的圆角分散在各组件的局部样式里，只能一次压过。 */
+*,
+::before,
+::after {
+  border-radius: 0 !important;
+}
+
+:root {
+  --vp-c-gutter: transparent; /* 顶栏的下边线由阅读进度条代替 */
+}
+
+button:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+/* 顶栏 */
+.dark .VPNavBar .logo {
+  filter: invert(1);
+}
+
+.VPNavBarTitle .title span {
+  font: 650 18px var(--vp-font-family-base);
+}
+
+.VPNavBar .title.title {
+  height: var(--vp-nav-height);
+  border: 0;
+}
+
+.VPNav .VPNavBar.VPNavBar,
+.VPNav .VPNavBar:not(.screen-open) .content-body.content-body {
+  background: var(--paper);
+}
+
+.VPNavBar::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.VPNavBar .divider {
+  display: none;
+}
+
+.VPNavBar :is(.appearance, .social-links)::before {
+  display: none;
+}
+
+.VPNavBar .appearance {
+  margin-left: 16px;
+}
+
+/* 当前栏目下面压一块蓝，换页时滑到新栏目 */
+.VPNavBarMenu .VPNavBarMenuLink {
+  position: relative;
+  transition: none;
+}
+
+.VPNavBarMenu .VPNavBarMenuLink.active {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.VPNavBarMenu .VPNavBarMenuLink.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 6px;
+  background: var(--blue);
+  transform-origin: 0;
+}
+
+.has-sidebar .VPNavBarMenuLink.active::after {
+  bottom: 6px;
+}
+
+.VPNavBarMenu .VPNavBarMenuLink:focus-visible {
+  outline-offset: -8px;
+}
+
+@media (min-width: 768px) {
+  .VPNavBar .content-body .menu {
+    margin-right: auto;
+    order: -1;
+  }
+
+  .VPNavBar .content-body .search {
+    flex-grow: 0;
+    padding: 0;
+  }
+}
+
+/* 有没有目录栏，栏目都从同一处开始 */
+@media (min-width: 960px) {
+  .VPNavBar:not(.has-sidebar) .container > .title {
+    width: calc(var(--vp-sidebar-width) - 32px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .content-body .menu {
+    margin-left: 16px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1170px) {
+  .VPNavBar .menu .VPNavBarMenuLink {
+    padding-inline: 7px;
+  }
+
+  .VPNavBar .VPNavBarMenuLink.active::after {
+    inset-inline: 7px;
+  }
+
+  .VPNavBar .DocSearch-Button :is(.DocSearch-Button-Keys, .DocSearch-Button-Placeholder) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .VPNavBar .DocSearch-Button.DocSearch-Button {
+    height: 40px;
+    background: var(--ground);
+    transition: background .15s;
+  }
+
+  .VPNavBar .DocSearch-Button.DocSearch-Button:focus-visible {
+    outline: 2px solid var(--blue);
+  }
+
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys {
+    margin-left: 28px;
+    border: 0;
+    color: var(--muted);
+  }
+}
+
+@media (hover: hover) {
+  .VPNavBar .DocSearch-Button.DocSearch-Button:hover {
+    background: var(--wash);
+    transition-duration: 0s;
+  }
+}
+
+/* 开关：方槽里一块实心的墨 */
+.VPSwitchAppearance.VPSwitchAppearance {
+  width: 44px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  background: none;
+}
+
+.VPSwitchAppearance .check.check {
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  box-shadow: none;
+  transition: transform .2s var(--ease-out) !important;
+}
+
+.VPSwitchAppearance .icon {
+  display: none;
+}
+
+.dark .VPSwitchAppearance .check.check {
+  transform: translateX(20px);
+}
+
+/* 触屏上开关和图标的可点范围补到 44px */
+.VPSwitchAppearance::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+/* 平板的更多菜单，从阅读进度下面开始 */
+.VPNavBarExtra.VPNavBarExtra .menu {
+  top: var(--vp-nav-height);
+}
+
+.VPFlyout .VPMenu.VPMenu {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.VPNavBarExtra.VPNavBarExtra .social-links-list {
+  margin-left: 8px; /* 与上一行的文字对齐 */
+}
+
+.VPNavBarExtra .item .label {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* 手机菜单 */
+.VPNavBar.VPNavBar.screen-open {
+  border: 0;
+}
+
+.VPNavScreen.VPNavScreen {
+  padding: 0 24px;
+}
+
+.VPNavScreen .container.container {
+  max-width: none;
+  padding: 8px 0 40px;
+}
+
+.VPNavScreen .VPNavScreenMenuLink.VPNavScreenMenuLink {
+  padding: 0;
+  border-bottom-color: var(--line);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 52px;
+}
+
+.screen-chapters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  margin-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+.screen-chapters a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+}
+
+.screen-chapters small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.VPNavScreen .VPNavScreenAppearance.VPNavScreenAppearance {
+  margin-top: 12px;
+  padding: 0;
+  background: none;
+  line-height: 44px;
+}
+
+.VPNavScreenAppearance .text.text {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.VPNavScreen .social-links {
+  display: none;
+}
+
+/* 阅读进度压在顶栏下沿 */
+.reading-bar.on-nav {
+  position: fixed;
+  z-index: 31;
+  inset: 0 0 auto;
+}
+
+@media (min-width: 960px) {
+  .reading-bar.on-nav {
+    top: calc(var(--vp-nav-height) - 6px);
+  }
+}
+
+@media (max-width: 959px) {
+  .reading-bar.on-nav.beside {
+    display: none; /* 窄屏的进度画在 LocalNav 上 */
+  }
+}
+
+/* 目录栏 */
+.VPSidebar.VPSidebar {
+  border-right: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.VPSidebar .nav {
+  padding-top: 12px;
+}
+
+@media (max-width: 959px) {
+  .VPSidebar.VPSidebar {
+    padding: 8px 24px 40px;
+    border-right: 2px solid var(--ink);
+    transition: transform .28s var(--ease-out), visibility 0s .28s;
+    opacity: 1;
+    visibility: hidden;
+  }
+
+  .VPSidebar.VPSidebar.open {
+    visibility: visible;
+    transition: transform .28s var(--ease-out);
+  }
+}
+
+/* 右侧目录 */
+.VPDoc .aside-curtain {
+  display: none;
+}
+
+/* 面包屑 */
+.chapter {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .chapter a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* 术语和脚注：点线提示可以就地看，打开卡片时整个词反白 */
+.vp-doc a.term {
+  color: inherit;
+  text-decoration: underline dotted 2px color-mix(in srgb, var(--ink) 40%, transparent);
+  text-underline-offset: .26em;
+}
+
+.vp-doc a[aria-describedby="preview"] {
+  background: var(--blue);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.vp-doc .here-now.here-now {
+  background: var(--wash);
+}
+
+/* 表格里指着的一行也是浅底，跳到的那一行再用蓝字区分 */
+.vp-doc .here-now > td:first-child {
+  color: var(--blue);
+  font-weight: 650;
+}
+
+/* 页尾已有全站页脚，正文下面不再留白 */
+.VPDoc.VPDoc {
+  padding-bottom: 40px;
+}
+
+.VPDoc .content.content {
+  padding-bottom: 0;
+}
+
+.VPSkipLink.VPSkipLink {
+  border: 2px solid var(--ink);
+  box-shadow: none;
+  font-size: 14px;
+}

@@ -57,165 +57,13 @@
   outline-offset: 3px;
 }
 
-.dark .VPNavBar .logo {
-  filter: invert(1);
-}
-
-.VPNavBarTitle .title span {
-  font: 650 18px var(--vp-font-family-base);
-}
-
-.VPNav .VPNavBar.VPNavBar,
-.VPNav .VPNavBar .content-body.content-body {
-  background: var(--paper);
-}
-
-.VPNavBar .divider {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .VPNavBar .content-body .menu {
-    margin-inline: auto;
-    order: -1;
-  }
-
-  .VPNavBar .content-body .search {
-    flex-grow: 0;
-    padding: 0;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1170px) {
-  .VPNavBar .menu .VPNavBarMenuLink {
-    padding-inline: 7px;
-  }
-
-  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys,
-  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder {
-    display: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .VPNavBar .DocSearch-Button {
-    background: var(--ground);
-  }
-}
-
-/* 目录栏 */
-.VPSidebar {
-  border-right: 1px solid var(--line);
-}
-
-.VPSidebar .nav .group {
-  border: 0;
-  padding: 2px 0;
-}
-
-.VPSidebar .nav {
-  padding-top: 12px;
-}
-
-.VPSidebar .group .level-0 > .item {
-  padding-block: 3px;
-}
-
-.VPSidebar .level-0 > .item > .text {
-  font-weight: 650;
-}
-
-.VPSidebar .level-1 > .item {
-  margin-left: -10px;
-  padding-left: 10px;
-}
-
-.VPSidebar .level-1 .text {
-  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
-}
-
-.VPSidebar .level-1.is-active > .item {
-  background: var(--wash);
-}
-
-.VPSidebar .level-1.is-active .text {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.VPDocAside .outline-link {
-  white-space: normal;
-  line-height: 1.55;
-  padding-block: 5px;
-  font-size: 13.5px;
-}
-
-.VPDocAside .outline-link.active {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.VPDocAside .content {
-  border-color: var(--line);
-}
-
-.VPDocAside .outline-marker {
-  background: var(--blue);
-  transition: top .28s var(--ease-out), opacity .2s;
-}
-
-/* 阅读进度是一把 36 格的刻度尺，一格 10 个区块，读完正好一个 tempo。 */
-@supports (animation-timeline: scroll()) {
-  .VPNavBar.has-sidebar::after {
-    content: "";
-    z-index: 1;
-    position: absolute;
-    inset: auto 0 0;
-    height: 3px;
-    background: var(--blue);
-    mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / 36) 100%;
-    animation: read linear both;
-    animation-timeline: scroll(root);
-  }
-
-  @keyframes read {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
-  }
-
-  /* 减少动态效果时动画会直接停在终点，满格的进度是错的，不如不显示。 */
-  @media (prefers-reduced-motion: reduce) {
-    .VPNavBar.has-sidebar::after {
-      display: none;
-    }
-  }
-}
-
 /* 正文：17/30，一行 40 个汉字。表格 14/22，一行 40px。 */
 .VPDoc.VPDoc {
-  padding-block: 32px 56px;
-}
-
-.VPDoc .content.content {
-  padding-bottom: 0;
+  padding-top: 32px;
 }
 
 .VPDoc.has-aside .content-container.content-container {
   max-width: 680px;
-}
-
-.chapter {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.chapter a:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .VPDoc .vp-doc h1 {
@@ -788,10 +636,6 @@
 
 .vp-doc .footnote-backref {
   text-decoration: none;
-}
-
-.vp-doc .footnote-item:target {
-  background: var(--wash);
 }
 
 /* 上一篇和下一篇是两块厚板，按下去会沉。 */
