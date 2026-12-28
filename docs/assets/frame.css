@@ -102,6 +102,12 @@ button:focus-visible {
   }
 }
 
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .content-body .menu {
+    margin-left: 16px;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1170px) {
   .VPNavBar .menu .VPNavBarMenuLink {
     padding-inline: 7px;
@@ -121,6 +127,10 @@ button:focus-visible {
     height: 40px;
     background: var(--ground);
     transition: background .15s;
+  }
+
+  .VPNavBar .DocSearch-Button.DocSearch-Button:focus-visible {
+    outline: 2px solid var(--blue);
   }
 
   .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder {
@@ -293,7 +303,6 @@ button:focus-visible {
 }
 
 /* 右侧目录 */
-.VPDocAside .aside-curtain,
 .VPDoc .aside-curtain {
   display: none;
 }
