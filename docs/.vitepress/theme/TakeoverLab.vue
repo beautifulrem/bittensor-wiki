@@ -64,7 +64,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab takeover">
+  <figure class="lab" style="--tall: 340px; --tall-phone: 270px">
     <strong>手里有这么多 TAO，能接管几个子网？</strong>
     <p class="result">
       按 {{ rule.name }}，<span>{{ tao(budget) }} 能接管 <b>{{ within(rule.costs) }} 个</b></span>
@@ -96,11 +96,15 @@ const handles = computed((): Handle[] => [
 .result span {
   display: inline-block;
 }
-.takeover {
-  --tall: 330px;
-  --tall-phone: 250px;
-}
 .formula {
   min-height: 1.6em;
+}
+@media (max-width: 720px) {
+  .result span {
+    display: block;
+  }
+  .formula {
+    min-height: 3.2em;
+  }
 }
 </style>

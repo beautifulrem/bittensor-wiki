@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { burnShares, pass } from "./rules";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const burned = ref(50); // 甲扣下的矿工奖励，百分比
@@ -24,7 +25,8 @@ const show = (n: number) => (100 * n).toFixed(1) + "%";
 const lit = ref<string>();
 const chosen = computed(() => versions.find(({ key }) => lit.value?.startsWith(key)) ?? versions[2]);
 
-const TALL = 3.5;
+const narrow = useNarrow();
+const TALL = computed(() => (narrow.value ? 4.6 : 3.5));
 const X = (i: number) => -1.2 + i * 1.6;
 const LEFT = -3.55; // 甲的矿工奖励
 const cut = useSpring(() => [burned.value / 100], 800);
@@ -33,23 +35,23 @@ const solids = computed((): Solid[] => {
   const b = cut.value[0];
   const pile = { x: LEFT, z: 0, w: 1.4, d: 1.4 };
   return [
-    { ...pile, key: "kept", h: (1 - b) * TALL },
-    { ...pile, key: "burned", y: (1 - b) * TALL + 0.05, h: b * TALL - 0.05, tone: 1 },
+    { ...pile, key: "kept", h: (1 - b) * TALL.value },
+    { ...pile, key: "burned", y: (1 - b) * TALL.value + 0.05, h: b * TALL.value - 0.05, tone: 1 },
     ...versions.flatMap(({ key }, i): Solid[] => {
-      const h = Math.max(0.02, drawn.value[i] * TALL);
+      const h = Math.max(0.02, drawn.value[i] * TALL.value);
       const slab = { x: X(i), z: 0, w: 1.25, d: 1.4 };
       return [
         { ...slab, key: key + "甲", h, blue: 1 },
-        { ...slab, key: key + "乙", y: h + 0.05, h: TALL - h - 0.05, tone: 0.5 },
+        { ...slab, key: key + "乙", y: h + 0.05, h: TALL.value - h - 0.05, tone: 0.5 },
       ];
     }),
   ];
 });
 const marks = computed((): Mark[] => [
-  { key: "pile", at: [LEFT, 0, 0.8], text: "矿工奖励", note: `扣下 ${burned.value}%`, side: "bottom" },
+  { key: "pile", at: [LEFT, 0, 1.3], text: "矿工奖励", note: `扣下 ${burned.value}%`, side: "bottom" },
   ...versions.map(({ key, text }, i): Mark => ({
     key,
-    at: [X(i), 0, 0.8],
+    at: [X(i), 0, 1.3],
     text: show(shares.value[key]),
     note: text,
     side: "bottom",
@@ -59,8 +61,8 @@ const marks = computed((): Mark[] => [
 const handles = computed((): Handle[] => [
   {
     key: "burned",
-    at: [LEFT, (1 - cut.value[0]) * TALL, 0.78],
-    along: [0, -TALL / 100, 0],
+    at: [LEFT, (1 - cut.value[0]) * TALL.value, 0.78],
+    along: [0, -TALL.value / 100, 0],
     value: burned.value,
     min: 0,
     max: 100,
@@ -72,10 +74,10 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab burn">
+  <figure class="lab" style="--tall: 370px; --tall-phone: 250px">
     <strong>扣下矿工奖励，分到的 TAO 会少多少？</strong>
     <p class="result">
-      扣下 {{ burned }}%，按 {{ chosen.key }}，甲分到 <b>{{ show(shares[chosen.key]) }}</b>
+      扣下 {{ burned }}%，按 {{ chosen.key }}，<span>甲分到 <b>{{ show(shares[chosen.key]) }}</b></span>
       <small>{{ chosen.how(burned / 100) }}。</small>
     </p>
     <Blocks
@@ -86,7 +88,7 @@ const handles = computed((): Handle[] => [
       :stage="[8.7, TALL, 1.5]"
       :yaw="-0.2"
       :pitch="0.3"
-      :pad="[10, 12, 46]"
+      :pad="[10, 12, 60]"
       alt="左边是甲的矿工奖励，斜线是被扣下的部分。右边四根柱子是四个版本的分配结果，蓝色是甲，灰色是乙。"
       @drag="(_, value) => (burned = value)"
     />
@@ -103,8 +105,12 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.burn {
-  --tall: 350px;
-  --tall-phone: 236px;
+.result span {
+  display: inline-block;
+}
+@media (max-width: 720px) {
+  .result span {
+    display: block;
+  }
 }
 </style>
