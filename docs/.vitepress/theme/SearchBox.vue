@@ -55,7 +55,8 @@ const rows = computed((): Row[] => {
   }
   const { words, hits } = found.value;
   const hit = ({ link, title, page, text }: Section) => ({ link, title, side: page, text: excerpt(text, words) });
-  const known = new Set(definitions.value.map(({ link }) => link));
+  // 已经给出释义时，不再列出术语表里的同一行
+  const known = new Set(definitions.value.flatMap(({ link }) => [link, link.split("#")[0]]));
   return [...definitions.value.map(word), ...hits.filter(({ section }) => !known.has(section.link)).map(({ section }) => hit(section))];
 });
 

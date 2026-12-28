@@ -59,11 +59,12 @@ test("术语只在正文第一次出现时连到术语表，标题、链接和�
 test("搜索先给术语释义，整句找不到时按词放宽", () => {
   const terms = readTerms("docs");
   const first = (query: string) => findTerms(query, terms)[0]?.names[0];
-  assert.deepEqual(["许可", "coldkey", "Validator Permit", "免疫", "验证者"].map(first), [
+  assert.deepEqual(["许可", "coldkey", "Validator Permit", "免疫", "什么是 epoch", "验证者"].map(first), [
     "许可",
     "coldkey",
     "许可",
     "免疫期",
+    "epoch",
     undefined,
   ]);
   const search = createSearch([
@@ -73,5 +74,6 @@ test("搜索先给术语释义，整句找不到时按词放宽", () => {
   ]);
   assert.deepEqual(search("分红").hits.map(({ section }) => section.link), ["/a/", "/a/#b"]);
   assert.equal(search("分红给验证者").hits[0].section.link, "/a/");
+  assert.equal(search("如何成为授权节点").hits[0].section.link, "/c/");
   assert.equal(search("量子").hits.length, 0);
 });

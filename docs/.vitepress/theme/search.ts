@@ -6,13 +6,19 @@ export const query = shallowRef(""); // 关掉再打开时还在，404 页也会
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 
-// 查的词正好是术语，或只差一两个字时，先给释义。
+const ASKING = /^(怎么|怎样|如何|什么|为什么|哪些|多少|没有|可以|这种|这个)$/; // 问句里的虚词不参与查找
+
+// 查的词正好是术语、只差一两个字，或问句里提到术语时，先给释义。
 export function findTerms(query: string, terms: Term[]) {
   const word = fold(query.trim());
   const names = ({ names, english }: Term) => [...names, ...english.split(" / ").filter(Boolean)].map(fold);
   const exact = terms.filter((term) => names(term).includes(word));
   if (exact.length || !word) return exact;
-  return terms.filter((term) => names(term).some((name) => name.startsWith(word) && word.length * 2 > name.length)).slice(0, 2);
+  const close = terms.filter((term) => names(term).some((name) => name.startsWith(word) && word.length * 2 > name.length));
+  if (close.length) return close.slice(0, 2);
+  const said = ` ${word.replace(/[^\w-]+/g, " ")} `;
+  const asked = (name: string) => (/^[\w -]+$/.test(name) ? said.includes(` ${name} `) : name.length > 1 && word.includes(name));
+  return terms.filter((term) => names(term).some(asked)).slice(0, 2);
 }
 
 // 没有结果时，找有相同字的术语。
@@ -20,6 +26,18 @@ export function nearTerms(query: string, terms: Term[]) {
   const letters = new Set(fold(query).replace(/[\s\w]/g, ""));
   const shared = ({ names }: Term) => new Set([...names.join("")].filter((letter) => letters.has(letter))).size;
   return terms.filter(shared).sort((a, b) => shared(b) - shared(a)).slice(0, 4);
+}
+
+// 把整句拆成词。分词器不认识“子网”这类词，会拆成单字，相邻的单字就两两相连。
+function split(text: string) {
+  const words = new Set<string>();
+  let single = "";
+  for (const { segment, isWordLike } of new Intl.Segmenter("zh", { granularity: "word" }).segment(text)) {
+    const whole = segment.length > 1 || /\w/.test(segment);
+    if (isWordLike && (whole || single)) words.add(whole ? segment : single + segment);
+    single = whole || !isWordLike ? "" : segment;
+  }
+  return [...words].filter((word) => !ASKING.test(word));
 }
 
 export interface Hit {
@@ -64,12 +82,10 @@ export function createSearch(sections: Section[]) {
     if (!typed.length) return { words: typed, hits: [] };
     const hits = rank(typed, typed.length);
     if (hits.length) return { words: typed, hits };
-    // 整句找不到时拆成词，再放宽到多半的词。
-    const words = [...new Intl.Segmenter("zh", { granularity: "word" }).segment(typed.join(" "))]
-      .filter(({ isWordLike, segment }) => isWordLike && (segment.length > 1 || /\w/.test(segment)))
-      .map(({ segment }) => segment);
-    if (words.length < 2) return { words, hits: words.length ? rank(words, 1) : [] };
-    return { words, hits: rank(words, Math.ceil(words.length * 0.6)) };
+    // 整句找不到时拆成词，先要多半的词，再放宽到一个。
+    const words = split(typed.join(" "));
+    const most = rank(words, Math.ceil(words.length * 0.6) || 1);
+    return { words, hits: most.length ? most : rank(words, 1) };
   };
 }
 
@@ -83,7 +99,9 @@ export function cut(text: string, words: string[]) {
 // 命中处前后的一行字
 export function excerpt(text: string, words: string[]) {
   const spots = words.map((word) => fold(text).indexOf(word)).filter((at) => at >= 0);
-  const from = Math.max(0, Math.min(...spots, text.length) - 14);
+  const at = Math.min(...spots, text.length);
+  let from = Math.max(0, at - 14);
+  while (from && from < at && /^\w\w/.test(text.slice(from - 1, from + 1))) from++; // 不从英文单词中间断开
   return spots.length && from ? "……" + text.slice(from, from + 90) : text.slice(0, 90);
 }
 
