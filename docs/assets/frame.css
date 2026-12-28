@@ -185,11 +185,19 @@ button:focus-visible {
   inset: -12px -6px;
 }
 
-/* 平板的更多菜单 */
+/* 平板的更多菜单，从阅读进度下面开始 */
+.VPNavBarExtra.VPNavBarExtra .menu {
+  top: var(--vp-nav-height);
+}
+
 .VPFlyout .VPMenu.VPMenu {
   border: 2px solid var(--ink);
   background: var(--paper);
   box-shadow: none;
+}
+
+.VPNavBarExtra.VPNavBarExtra .social-links-list {
+  margin-left: 8px; /* 与上一行的文字对齐 */
 }
 
 .VPNavBarExtra .item .label {
