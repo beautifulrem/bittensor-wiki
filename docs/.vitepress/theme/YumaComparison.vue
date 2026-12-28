@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 import { settle } from "./yuma";
 
@@ -26,46 +27,55 @@ const why = computed(() =>
 );
 
 // 左右是丙的质押，高度是丙的分红。前排 Yuma 2，后排 Yuma 3，最前面一条是质押本身。
-const long = ref(13);
-const TALL = 4.9;
-const ROWS = [0.5, -1.4];
-const FRONT = 2.2;
-const X = (n: number) => (n / (MOST + 1) - 0.5) * long.value;
-onMounted(() => innerWidth < 720 && (long.value = 7.4)); // 窄屏把墙收短，图才占得满
+const narrow = useNarrow(); // 窄屏把墙收短，图才占得满
+const long = computed(() => (narrow.value ? 5.6 : 13));
+const TALL = 4.6;
+const ROWS = [0.45, -1.75];
+const FRONT = 2.4;
+const FULL = MOST + 1; // 甲和丙合计
+const bin = computed(() => (narrow.value ? 5 : 2.5)); // 墙上每块管这么多质押，50 正好落在两块的缝上
+const HALF = 2; // 当前这根柱子左右各占多少质押
+const X = (n: number) => (n / FULL - 0.5) * long.value;
 const drawn = useSpring(() => [stake.value, ...now.value.shares], 800);
-const walls = Array.from({ length: MOST }, (_, i) => pay(i + 1));
+const walls = computed(() =>
+  Array.from({ length: FULL / bin.value }, (_, i) => ({ from: i * bin.value, ...pay((i + 0.5) * bin.value) })),
+);
 const solids = computed((): Solid[] => {
   const [at, ...heights] = drawn.value;
-  const one = long.value / (MOST + 1);
-  const wide = 1.1; // 当前这一根加粗，盖住左右几根
-  const strip = (key: string, from: number, to: number, look: Partial<Solid>): Solid => ({
-    key, x: X((from + to) / 2), z: FRONT, w: (to - from) * one, d: 1, h: 0.42, ...look,
+  const block = (key: string, from: number, to: number, look: Pick<Solid, "z" | "d" | "h"> & Partial<Solid>): Solid => ({
+    key, x: X((from + to) / 2), w: X(to) - X(from) - 0.03, ...look,
   });
+  const strip = { z: FRONT, d: 1, h: 0.42 };
   return [
-    strip("mine", 0, at, {}),
-    strip("other", at, MOST + 1, { tone: 0.5 }),
-    { key: "half", x: X(50), z: FRONT, w: 0.06, d: 1.3, h: 0.7 },
+    block("mine", 0, at, strip),
+    block("other", at, FULL, { ...strip, tone: 0.5 }),
+    { key: "half", x: X(50), z: FRONT, w: 0.08, d: 1.3, h: 0.75 },
     ...ROWS.flatMap((z, row) => [
-      ...walls
-        .filter((wall) => Math.abs(wall.stake - at) * one > wide / 2)
-        .map((wall) => ({
-          key: `${row}-${wall.stake}`, x: X(wall.stake), z, w: one, d: 1.4, h: wall.shares[row] * TALL, tone: 0.5,
-        })),
-      { key: "now" + row, x: X(at), z: z + 0.1, w: wide, d: 1.6, h: heights[row] * TALL, blue: 1 },
+      // 柱子站到哪里，墙就在哪里让开
+      ...walls.value.flatMap(({ from, shares }) => {
+        const look = { z, d: 1.5, h: shares[row] * TALL, tone: 0.5 };
+        return [
+          block(`${row}-${from}`, from, Math.min(from + bin.value, at - HALF), look),
+          block(`${row}+${from}`, Math.max(from, at + HALF), from + bin.value, look),
+        ].filter(({ w }) => w > 0.02);
+      }),
+      block("now" + row, at - HALF, at + HALF, { z: z + 0.05, d: 1.7, h: heights[row] * TALL, blue: 1 }),
     ]),
   ];
 });
 const marks = computed((): Mark[] => {
   const [at, ...heights] = drawn.value;
+  const apart = stake.value < (narrow.value ? 38 : 47) || stake.value > 58; // 柱子走近时，崖边的字让开
   return [
-    ...ROWS.map((z, row) => ({
-      key: "pay" + row,
-      at: [X(at) - 0.55, heights[row] * TALL + 0.2, z + 0.4] as Mark["at"],
-      text: `Yuma ${row + 2}　${percent(now.value.shares[row])}`,
-      side: "left" as const,
-    })),
+    ...ROWS.flatMap((z, row): Mark[] => [
+      { key: "name" + row, at: [X(0), walls.value[0].shares[row] * TALL, z], text: `Yuma ${row + 2}`, side: "left" },
+      { key: "pay" + row, at: [X(at), heights[row] * TALL, z], text: percent(now.value.shares[row]), blue: true },
+    ]),
+    ...(apart
+      ? [{ key: "cliff", at: [X(50), around[2].shares[1] * TALL + 0.1, ROWS[1]] as Mark["at"], text: "跨过一半", note: `多 ${jump(1)} 个百分点`, side: "left" as const }]
+      : []),
     { key: "mine", at: [X(0), 0.2, FRONT], text: "丙", side: "left" },
-    { key: "rest", at: [X(MOST + 1), 0.2, FRONT], text: "甲", side: "right" },
+    { key: "rest", at: [X(FULL), 0.2, FRONT], text: narrow.value ? "甲" : `甲 ${(FULL - stake.value).toFixed(1)}%`, side: "right" },
     { key: "half", at: [X(50), 0, FRONT + 0.5], text: "50%", side: "bottom" },
   ];
 });
@@ -73,7 +83,7 @@ const handles = computed((): Handle[] => [
   {
     key: "stake",
     at: [X(drawn.value[0]), 0.5, FRONT],
-    along: [long.value / (MOST + 1), 0, 0],
+    along: [long.value / FULL, 0, 0],
     value: stake.value,
     min: 1,
     max: MOST,
@@ -83,14 +93,19 @@ const handles = computed((): Handle[] => [
   },
 ]);
 const lit = ref<string>();
+// 点墙上的一块，柱子就走到那里
+function walk(key = "") {
+  const from = key.match(/^\d[-+](.+)/)?.[1];
+  if (from) stake.value = +(+from + bin.value / 2).toFixed(1);
+}
 </script>
 
 <template>
   <figure class="lab">
     <strong>质押过半，分红怎么变？</strong>
     <p class="result">
-      <span>丙占 {{ stake }}% 质押，</span><span>Yuma 2 分给 <b>{{ percent(now.shares[0]) }}</b>，</span
-      ><span>Yuma 3 分给 <b>{{ percent(now.shares[1]) }}</b></span>
+      <span>丙占 {{ stake }}% 质押，</span><span @pointerenter="lit = 'now0'" @pointerleave="lit = undefined">Yuma 2 分给 <b>{{ percent(now.shares[0]) }}</b>，</span
+      ><span @pointerenter="lit = 'now1'" @pointerleave="lit = undefined">Yuma 3 分给 <b>{{ percent(now.shares[1]) }}</b></span>
       <small>{{ why }}</small>
     </p>
     <Blocks
@@ -98,12 +113,13 @@ const lit = ref<string>();
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[long, 3, 5.6]"
-      :yaw="-0.3"
+      :stage="[long, 3.1, 6]"
+      :yaw="-0.55"
       :pitch="0.42"
-      :pad="[22, 0, 26]"
+      :pad="[narrow ? 34 : 60, 0, 24]"
       alt="两道由积木组成的墙，左右是丙的质押，高度是丙的分红。两道墙都在 50% 处突然升高。"
       @drag="(_, value) => (stake = value)"
+      @pick="walk"
     />
     <label class="dial">
       <span>丙的质押</span>
