@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const LINE = 10_500_000;
@@ -23,9 +24,10 @@ const told = computed(() => {
     : `开始时读到 ${show(before.value)}，已经越线，从这一块起减半。`;
 });
 
-const UNIT = 1.15; // 1 TAO 的高度
+const narrow = useNarrow();
+const unit = computed(() => (narrow.value ? 1.45 : 1.15)); // 1 TAO 的高度
 const FLOOR = LINE - 2.1; // 图从这里画起
-const Y = (n: number) => (n - FLOOR) * UNIT;
+const Y = (n: number) => (n - FLOOR) * unit.value;
 const X = (i: number) => (i - 1) * 2.7;
 const drawn = useSpring(() => [at.value, ...blocks.map((_, i) => Number(i <= at.value))], 260);
 const solids = computed((): Solid[] => [
@@ -35,7 +37,7 @@ const solids = computed((): Solid[] => [
     const base = Y(after - budget);
     return [
       { ...slab, key: "base" + i, h: Math.max(0.04, base * shown), tone: 0.5 },
-      { ...slab, key: "new" + i, y: base * shown + 0.04, h: (budget * UNIT - 0.04) * shown, blue: 1 },
+      { ...slab, key: "new" + i, y: base * shown + 0.04, h: (budget * unit.value - 0.04) * shown, blue: 1 },
     ];
   }),
   { key: "line", x: 0, z: 0, w: 8.6, d: 0.12, y: Y(LINE) - 0.05, h: 0.1 },
@@ -66,7 +68,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab halving">
+  <figure class="lab" style="--tall: 350px; --tall-phone: 240px">
     <strong>越过 1,050 万的那一块，发 1 还是 0.5？</strong>
     <p class="result">
       第 {{ now.id }} 块，发 <b>{{ now.budget }} TAO</b>
@@ -76,10 +78,10 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[8.7, 3.6, 2.6]"
+      :stage="[8.7, unit * 3.15, 2.6]"
       :yaw="-0.26"
       :pitch="0.3"
-      :pad="[8, 22, 8]"
+      :pad="[8, 36, 8]"
       alt="三根柱子是相邻三个区块的发行计数，顶上蓝色的一段是这一块新发的 TAO。横杆是 1,050 万。"
       @drag="(_, value) => (at = value)"
     />
@@ -92,10 +94,3 @@ const handles = computed((): Handle[] => [
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.halving {
-  --tall: 340px;
-  --tall-phone: 215px;
-}
-</style>

@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { pass } from "./rules";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const wider = ref(false); // 第一笔，名额 128 改到 160
@@ -15,8 +16,9 @@ const told = computed(() => {
   return wider.value ? "两笔都生效。改变它的是门槛，空位没有起作用。" : "只移门槛，名额还是 128。它自己的占比没变，通过得更多。";
 });
 
+const narrow = useNarrow();
 const CELL = 0.56;
-const TALL = 2.8;
+const TALL = 2.6;
 const EDGE = 8 * CELL + 0.4;
 const X = (n: number) => ((n % 16) - 7.5) * CELL;
 const Z = (n: number) => (Math.floor(n / 16) - 4.5) * CELL;
@@ -29,7 +31,8 @@ const solids = computed((): Solid[] => {
     ...Array.from({ length: 128 }, (_, n): Solid => {
       const seat = { x: X(n), z: Z(n), w: size, d: size };
       if (n === EXAMPLE) return { ...seat, key: "share", h: share * TALL, blue: 1 };
-      return { ...seat, key: "s" + n, h: 0.2, tone: n < rank.value ? 0 : 0.5 };
+      const above = Math.min(1, Math.max(0, row - Math.floor(n / 16)));
+      return { ...seat, key: "s" + n, h: 0.22 + 0.3 * above, tone: n < rank.value ? 0 : 0.5 };
     }),
     { key: "cut", x: X(EXAMPLE), z: Z(EXAMPLE), w: size, d: size, y: share * TALL + 0.04, h: (1 - share) * TALL - 0.04, tone: 1 },
     // 空席位只有一圈边框
@@ -44,7 +47,7 @@ const solids = computed((): Solid[] => {
 });
 const marks = computed((): Mark[] => [
   { key: "share", at: [X(EXAMPLE), TALL, Z(EXAMPLE)], text: `通过 ${show(passed.value)}`, blue: true },
-  { key: "rank", at: [-EDGE, 1.05, (drawn.value[1] - 5) * CELL], text: `第 ${rank.value} 名` },
+  { key: "rank", at: [-EDGE - 0.1, narrow.value ? 1.7 : 1.2, (drawn.value[1] - 5) * CELL], text: `第 ${rank.value} 名` },
   ...(wider.value ? [{ key: "empty", at: [0, 0, 5 * CELL] as Mark["at"], text: "32 个空位", side: "bottom" as const }] : []),
 ]);
 const handles = computed((): Handle[] => [
@@ -63,7 +66,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab limit">
+  <figure class="lab" style="--tall: 380px; --tall-phone: 250px">
     <strong>两笔改动，哪一笔影响占 1% 的子网？</strong>
     <p class="result">
       过门槛后，它留下 <b>{{ show(passed) }}</b>
@@ -73,10 +76,10 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[EDGE * 2, 1.8, CELL * 10]"
-      :yaw="-0.42"
-      :pitch="0.62"
-      :pad="[10, 22, 22]"
+      :stage="[EDGE * 2, 1.7, CELL * 10]"
+      :yaw="-0.26"
+      :pitch="narrow ? 1 : 0.78"
+      :pad="[14, 22, 8]"
       alt="每排 16 个席位，从后往前按占比排名。竖板是价格门槛，板后的黑色席位在门槛之上，前面的灰色席位在门槛之下。蓝柱是示例子网留下的部分。"
       @drag="(_, value) => (rank = value)"
     />
@@ -90,10 +93,3 @@ const handles = computed((): Handle[] => [
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.limit {
-  --tall: 370px;
-  --tall-phone: 230px;
-}
-</style>
