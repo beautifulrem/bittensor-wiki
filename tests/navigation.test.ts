@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import test from "node:test";
 import { createMarkdownRenderer } from "vitepress";
 import config from "../docs/.vitepress/config.ts";
+import { readTerms } from "../docs/.vitepress/glossary.ts";
 import { sections } from "../docs/.vitepress/sections.ts";
 
 test("目录与侧栏恰好收录每篇文章一次", () => {
@@ -41,4 +42,15 @@ test("文章导语先于资料栏，保留换行、内部链接和普通引文",
   assert.match(html, /<blockquote>\s*<p>引文<\/p>/);
   assert.doesNotMatch(md.render("# 标题\n\n> 普通引文\n\n正文"), /article-meta|article-lead/);
   assert.doesNotMatch(md.render("# 标题\n\n> **核对**：v602\n\n## 标签"), /article-lead/);
+});
+
+test("术语只在正文第一次出现时连到术语表，标题、链接和表格里不标", async () => {
+  const md = await createMarkdownRenderer("docs", config.markdown);
+  const html = md.render("# 许可\n\n[许可](x.md) 与许可，许可。质押权重高于权重。\n\n| 抽成 |\n|---|\n| 抽成 |");
+  assert.deepEqual(
+    [...html.matchAll(/class="term"[^>]*>(.+?)</g)].map(([, word]) => word),
+    ["许可", "质押权重"],
+  );
+  const table = md.render("| 用词 |\n|---|\n| 慢线、快线 |", { relativePath: "reference/glossary/index.md" });
+  assert.ok(table.includes('<tr id="慢线">'));
 });

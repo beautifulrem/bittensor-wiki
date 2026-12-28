@@ -2,6 +2,7 @@
 import DefaultTheme, { useSidebar } from "vitepress/theme-without-fonts";
 import { sections } from "../sections";
 import { usePlace } from "./place";
+import PreviewCard from "./PreviewCard.vue";
 import { trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
 
@@ -29,6 +30,9 @@ trackReading();
           {{ text }}<small>{{ items.length }}</small>
         </a>
       </nav>
+    </template>
+    <template #layout-bottom>
+      <PreviewCard />
     </template>
   </DefaultTheme.Layout>
 </template>

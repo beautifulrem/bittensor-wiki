@@ -1,11 +1,11 @@
 import { join } from "node:path";
 import { defineConfig } from "vitepress";
 import footnote from "markdown-it-footnote";
+import { directory } from "./articles.ts";
+import { markTerms, readTerms } from "./glossary.ts";
 import { sections } from "./sections.ts";
 
-function directory(path: string) {
-  return path.replace(/(^|\/)index\.md(?=#|$)/, "$1").replace(/\.md(?=#|$)/, "/");
-}
+const terms = readTerms(join(import.meta.dirname, ".."));
 
 export default defineConfig({
   lang: "zh-CN",
@@ -53,6 +53,7 @@ export default defineConfig({
     },
     config(md) {
       md.use(footnote);
+      markTerms(md, terms);
       // 仅处理文章标题后的资料栏。保留原 Markdown 的引用和链接解析。
       md.core.ruler.before("inline", "wiki-intro", ({ tokens }) => {
         const start =

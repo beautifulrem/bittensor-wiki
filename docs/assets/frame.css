@@ -316,6 +316,19 @@ button:focus-visible {
   }
 }
 
+/* 术语和脚注：点线提示可以就地看，打开卡片时整个词反白 */
+.vp-doc a.term {
+  color: inherit;
+  text-decoration: underline dotted 2px color-mix(in srgb, var(--ink) 40%, transparent);
+  text-underline-offset: .26em;
+}
+
+.vp-doc a[aria-describedby="preview"] {
+  background: var(--blue);
+  color: var(--paper);
+  text-decoration: none;
+}
+
 .VPSkipLink.VPSkipLink {
   border: 2px solid var(--ink);
   box-shadow: none;
