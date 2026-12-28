@@ -39,32 +39,32 @@ const nearest = computed(() => plots.value.filter((plot) => !plot.paid).at(-1));
 const usd = (n: number) => (n < -0.5 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 
 // 四块地用同一把美元尺子。每块地后排是矿工，前排是团队，左边是收入，右边是成本。
-const TALL = 0.92 / 1e5; // 每美元的高度
-const X = (i: number) => -1.38 + i * 1.28;
+const TALL = 1.08 / 1e5; // 每美元的高度
+const X = (i: number) => -1.46 + i * 1.34;
 const ROWS = [
   { key: "miner", name: "矿工", z: -0.44, share: 0.8 },
   { key: "owner", name: "团队", z: 0.44, share: 0.2 },
 ];
-const SOURCE = -2.66;
+const SOURCE = -2.78;
+const paying = useSpring(() => [customers.value], 800);
 const drawn = useSpring(() => [
-  customers.value,
   minerCost.value,
   ownerCost.value,
   ...plots.value.flatMap((plot) => [plot.minerSubsidyUsd, plot.ownerSubsidyUsd]),
 ], 420);
 const solids = computed(() => {
-  const [pay, ...rest] = drawn.value.map((n) => Math.max(0, n) * TALL);
+  const [pay, ...rest] = [...paying.value, ...drawn.value].map((n) => Math.max(0, n) * TALL);
   const [costs, subsidies] = [rest.slice(0, 2), rest.slice(2)];
-  const list: Solid[] = [{ key: "pay", x: SOURCE, z: 0.44, w: 0.57, d: 0.71, h: Math.max(0.02, pay) }];
+  const list: Solid[] = [{ key: "pay", x: SOURCE, z: 0.44, w: 0.62, d: 0.76, h: Math.max(0.02, pay) }];
   RANKS.forEach((_, i) =>
     ROWS.forEach(({ key, z, share }, j) => {
       const [subsidy, sales, cost] = [subsidies[i * 2 + j], pay * share, costs[j]];
-      const place = { z, w: 0.51, d: 0.71 };
-      const left = { ...place, x: X(i) - 0.27 };
+      const place = { z, w: 0.58, d: 0.76 };
+      const left = { ...place, x: X(i) - 0.3 };
       list.push({ key: `${i} ${key} subsidy`, ...left, h: subsidy, blue: 1 });
-      list.push({ key: `${i} ${key} sales`, ...left, y: subsidy, h: sales, blue: 1, tone: 0.25 });
+      list.push({ key: `${i} ${key} sales`, ...left, y: subsidy, h: sales });
       list.push({ key: `${i} ${key} gap`, ...left, y: subsidy + sales, h: Math.max(0, cost - subsidy - sales), tone: 1 });
-      list.push({ key: `${i} ${key} cost`, ...place, x: X(i) + 0.27, h: cost });
+      list.push({ key: `${i} ${key} cost`, ...place, x: X(i) + 0.3, h: cost, tone: 0.5 });
     }),
   );
   return list;
@@ -86,16 +86,16 @@ const marks = computed((): Mark[] => [
     key: plot.name,
     at: [X(i), 0, 0.85],
     text: plot.name,
-    note: plot.paid ? "都够" : plot.ownerNetUsd >= 0 ? "矿工不够" : plot.minerNetUsd >= 0 ? "团队不够" : "都不够",
+    note: plot.paid ? "都够" : plot.ownerNetUsd >= 0 ? "矿工缺" : plot.minerNetUsd >= 0 ? "团队缺" : "都缺",
     side: "bottom",
     blue: plot.paid,
   })),
-  ...ROWS.map(({ key, name, z }): Mark => ({ key, at: [X(3) + 0.54, z < 0 ? 0.42 : 0.12, z], text: name, side: "right" })),
+  ...ROWS.map(({ key, name, z }): Mark => ({ key, at: [X(3) + (z < 0 ? 0.8 : 0.6), z < 0 ? 0.3 : 0.12, z], text: name, side: "right" })),
 ]);
 const handles = computed((): Handle[] => [
   {
     key: "source",
-    at: [SOURCE, drawn.value[0] * TALL + 0.06, 0.44],
+    at: [SOURCE, paying.value[0] * TALL + 0.06, 0.44],
     along: [0, TALL, 0],
     value: customers.value,
     min: 0,
@@ -122,11 +122,11 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[6, 2.42, 1.7]"
+      :stage="[6.2, 2.84, 1.76]"
       :yaw="-0.3"
-      :pitch="0.5"
-      :pad="[12, 4, 50]"
-      alt="四块地，每块后排是矿工、前排是团队。每对积木左边是收入，右边是成本，斜线是每月的缺口。"
+      :pitch="0.36"
+      :pad="[24, 4, 46]"
+      alt="四块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
       @drag="(_, value) => (customers = value)"
     />
     <label class="dial">
@@ -172,8 +172,8 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.lab {
-  --tall-phone: 285px;
+.vp-doc figure.lab {
+  --tall-phone: 216px;
 }
 .VPDoc .vp-doc .lab table {
   display: table;
