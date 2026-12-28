@@ -38,9 +38,9 @@
     <span class="said" style="flex-grow: 1; --n: 1"><i v-for="n in 1"></i>严重</span>
     <span class="mid" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>高</span>
     <span class="rest" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>中</span>
-    <span class="empty" style="flex-grow: 4; --n: 4"><i v-for="n in 4"></i>低</span>
+    <span class="faint" style="flex-grow: 4; --n: 4"><i v-for="n in 4"></i>低</span>
   </div>
-  <figcaption>一格一份公告，按本页的等级统计，严重 1 份，高 2 份，中 3 份，低 4 份。无法据此推算实际受损人数。</figcaption>
+  <figcaption>一格一份公告，按本页的等级统计。无法据此推算实际受损人数。</figcaption>
 </figure>
 
 ## 教训

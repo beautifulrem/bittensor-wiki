@@ -27,34 +27,43 @@
 }
 
 /* 颜色按角色给，曲线图也用这几个类：黑是各人交的，蓝是链上算出来的，斜线是归子网主、削掉或烧掉的，灰是其余，虚线是空着或还没到。 */
-.said, .mid, .paid, .rest, .cut, .empty {
-  --face: var(--ink);
+.said, .mid, .paid, .rest, .faint, .cut, .empty {
+  --tone: var(--ink);
+  --face: var(--tone);
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
   --side: color-mix(in srgb, var(--face) 84%, #fff);
 }
 
 .paid {
-  --face: var(--blue);
+  --tone: var(--blue);
   --side: color-mix(in srgb, var(--face) 74%, #000);
 }
 
-.rest {
-  --face: color-mix(in srgb, var(--ink) 26%, var(--paper));
+.rest, .faint {
+  --tone: color-mix(in srgb, var(--ink) 26%, var(--paper));
   --lid: color-mix(in srgb, var(--face) 55%, #fff);
   --side: color-mix(in srgb, var(--face) 76%, #000);
 }
 
+.faint {
+  --tone: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+
 .mid {
-  --face: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  --tone: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+
+.empty {
+  --tone: var(--muted);
 }
 
 .dark .said {
-  --face: color-mix(in srgb, var(--ink) 90%, #000);
+  --tone: color-mix(in srgb, var(--ink) 90%, #000);
   --lid: #fff;
   --side: color-mix(in srgb, var(--face) 62%, #000);
 }
 
-.dark .rest {
+.dark :is(.rest, .faint) {
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
 }
 
@@ -94,22 +103,22 @@
   transform-origin: 0 0;
 }
 
-.diagram i:is(.rest, .cut, .empty), .diagram :is(.rest, .cut, .empty) i {
+.diagram i:is(.rest, .cut, .empty), .diagram :is(.rest, .faint, .cut, .empty) i {
   color: var(--ink);
 }
 
 .diagram i.cut, .diagram .cut i {
-  background: repeating-linear-gradient(-60deg, var(--ink) 0 1.5px, transparent 1.5px 7px) var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: repeating-linear-gradient(-60deg, var(--face) 0 1.5px, transparent 1.5px 7px) var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
 .diagram i.cut::before, .diagram .cut i::before {
   background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
 .diagram i.cut::after, .diagram .cut i::after {
-  background: var(--ink);
+  background: var(--face);
 }
 
 /* 斜线上的字要垫一块底 */
@@ -120,20 +129,20 @@
 
 .diagram i.empty, .diagram .empty i {
   background: none;
-  border: 1.5px dashed var(--muted);
+  border: 1.5px dashed var(--face);
 }
 
 .diagram i.empty::before, .diagram .empty i::before {
   inset-inline: -1.5px;
   background: none;
-  border: 1.5px dashed var(--muted);
+  border: 1.5px dashed var(--face);
   border-bottom: 0;
 }
 
 .diagram i.empty::after, .diagram .empty i::after {
   inset-block: -1.5px;
   background: none;
-  border: 1.5px dashed var(--muted);
+  border: 1.5px dashed var(--face);
   border-left: 0;
 }
 
@@ -204,7 +213,7 @@
 }
 
 .diagram .seats .empty i {
-  border: 1px solid color-mix(in srgb, var(--muted) 60%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--face) 60%, var(--paper));
 }
 
 .diagram .seats .empty i::before, .diagram .seats .empty i::after {
@@ -313,6 +322,7 @@
 
 .diagram .bars b {
   position: relative;
+  z-index: 2;
   justify-self: start;
   background: var(--paper);
   margin-left: calc((100% - var(--room)) * var(--end) / 100 + var(--z) + 7px);
@@ -328,6 +338,7 @@
 /* 指到一条，从它的末端垂下一根线，别的条报出是它的几倍。 */
 .diagram .bars::before {
   position: absolute;
+  z-index: 1;
   border-left: 2px solid var(--blue);
   pointer-events: none;
 }
@@ -409,15 +420,31 @@
   font-size: 15px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .diagram :is(.slabs, .bars, .columns) i {
-    transition: opacity .15s, translate .2s var(--ease-out);
-  }
+/* 退后的块混进底色，不用透明度，免得叠住的侧面和字都看不清 */
+.diagram[data-lit] :is(.slabs > span, .bars > div, .columns > span):not(.lit) i {
+  --face: color-mix(in srgb, var(--tone) 18%, var(--paper));
+  --lid: color-mix(in srgb, var(--face) 74%, #fff);
+  --side: color-mix(in srgb, var(--face) 84%, var(--ink));
+  color: var(--ink);
 }
 
-.diagram[data-lit] :is(.slabs > span, .bars > div, .columns > span):not(.lit) i {
-  opacity: .35;
-  transition-duration: 0s;
+@media (prefers-reduced-motion: no-preference) {
+  .diagram :is(.slabs, .bars, .columns) i {
+    transition: translate .2s var(--ease-out), background-color .15s;
+  }
+
+  .diagram :is(.slabs, .bars, .columns) i::before, .diagram :is(.slabs, .bars, .columns) i::after {
+    transition: background-color .15s;
+  }
+
+  /* 指到时颜色立刻变，移开才慢慢退回 */
+  .diagram[data-lit] :is(.slabs, .bars, .columns) i {
+    transition-duration: .2s, 0s;
+  }
+
+  .diagram[data-lit] :is(.slabs, .bars, .columns) i::before, .diagram[data-lit] :is(.slabs, .bars, .columns) i::after {
+    transition-duration: 0s;
+  }
 }
 
 .diagram .slabs > .lit i {
