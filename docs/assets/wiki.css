@@ -551,7 +551,6 @@
 }
 
 /* 照片和插图是白底，深色下取负片，蓝色仍是蓝色。 */
-.dark :is(.pictures, .story-cover) img,
 .dark .vp-doc img.negative {
   filter: invert(1) hue-rotate(180deg);
   mix-blend-mode: screen;

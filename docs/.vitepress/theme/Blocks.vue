@@ -54,18 +54,12 @@ const solids = computed(() =>
   }),
 );
 
-const spots = computed(() =>
-  [...props.marks, ...props.handles].map((item) => {
-    const { x, y } = project(view.value, wide.value, item.at);
-    // 印在积木上的字顺着左右方向的棱倾斜
-    const rotate = "side" in item && item.side === "on" ? slope({ at: item.at, along: [1, 0, 0] }) : undefined;
-    return { key: item.key, left: x * 100 + "%", top: y * 100 + "%", rotate };
-  }),
-);
-const spot = (key: string) => {
-  const { left, top, rotate } = spots.value.find((s) => s.key === key)!;
-  return { left, top, rotate };
+const spot = (at: Vector) => {
+  const { x, y } = project(view.value, wide.value, at);
+  return { left: x * 100 + "%", top: y * 100 + "%" };
 };
+// 印在积木上的字顺着左右方向的棱倾斜
+const lean = ({ at, side }: Mark) => (side === "on" ? { rotate: slope({ at, along: [1, 0, 0] }) } : undefined);
 // 把手的数值加 1 时在屏幕上走过的像素
 function travel({ at, along }: Pick<Handle, "at" | "along">) {
   const [a, b] = [at, at.map((n, i) => n + along[i]) as Vector].map((p) => project(view.value, wide.value, p));
@@ -144,6 +138,12 @@ function paint() {
 function refresh() {
   if (seen) frame ||= requestAnimationFrame(paint);
 }
+// 还没滚到的图，打印时也要长好
+function finish() {
+  shown.value = true;
+  grown.value = [1];
+  paint();
+}
 function dress() {
   colors = palette(canvas.value!, isDark.value);
   refresh();
@@ -200,10 +200,12 @@ onMounted(() => {
     refresh();
   }, { threshold: [0, 0.35] });
   sight.observe(canvas.value!);
+  addEventListener("beforeprint", finish);
 });
 onUnmounted(() => {
   resize?.disconnect();
   sight?.disconnect();
+  removeEventListener("beforeprint", finish);
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
@@ -212,7 +214,7 @@ watch(isDark, () => nextTick(dress));
 </script>
 
 <template>
-  <div class="blocks">
+  <div class="blocks" :class="{ rising: grown[0] < 0.8 }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
@@ -241,7 +243,7 @@ watch(isDark, () => nextTick(dress));
       :key="mark.key"
       class="mark"
       :class="[mark.side ?? 'top', { blue: mark.blue, pale: mark.pale }]"
-      :style="spot(mark.key)"
+      :style="[spot(mark.at), lean(mark)]"
     >
       {{ mark.text }}<small v-if="mark.note">{{ mark.note }}</small>
     </span>
@@ -251,7 +253,7 @@ watch(isDark, () => nextTick(dress));
       class="handle"
       role="slider"
       tabindex="0"
-      :style="{ ...spot(handle.key), '--slope': slope(handle) }"
+      :style="{ ...spot(handle.at), '--slope': slope(handle) }"
       :aria-label="handle.name"
       :aria-valuemin="handle.min"
       :aria-valuemax="handle.max"
@@ -326,6 +328,10 @@ polygon {
   paint-order: stroke;
   -webkit-text-stroke: 4px var(--behind, var(--paper));
   translate: -50% calc(-100% - 8px);
+  transition: opacity 0.2s;
+}
+.rising .mark {
+  opacity: 0;
 }
 .mark small {
   display: block;
@@ -400,6 +406,12 @@ polygon {
 @media (max-width: 720px) {
   .blocks {
     height: var(--tall-phone, 300px);
+  }
+  .handle::before {
+    inset: 10px;
+  }
+  .handle::after {
+    inset: 16px 14px;
   }
 }
 </style>

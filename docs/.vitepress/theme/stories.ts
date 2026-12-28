@@ -1,10 +1,3 @@
-const art = import.meta.glob<string>("../../assets/manual/*.webp", {
-  eager: true,
-  import: "default",
-});
-
-export const picture = (id: string) => art[`../../assets/manual/${id}.webp`];
-
 export const stories = [
   {
     id: "network",

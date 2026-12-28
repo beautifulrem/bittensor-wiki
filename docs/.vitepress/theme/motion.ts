@@ -39,7 +39,7 @@ export function useSpring(target: () => number[], stiffness = 190) {
         last = performance.now();
         frame = requestAnimationFrame(step);
       }
-    });
+    }, { immediate: true }); // 挂载之前目标可能已经变了
   });
   onUnmounted(() => cancelAnimationFrame(frame));
   return value;

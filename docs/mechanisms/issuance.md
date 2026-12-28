@@ -20,18 +20,6 @@ TAO 没有预挖，也没有代币销售。每发完剩余额度的一半，每�
 | 第三次减半 | 18,375,000 | 0.125 | 900 | 约再过四年 |
 | 第四次减半 | 19,687,500 | 0.0625 | 450 | 约再过四年 |
 
-<figure class="diagram">
-  <strong>发行量到达门槛后的每块产量 · TAO</strong>
-  <div class="columns" style="--unit: 150px">
-    <span class="said" style="flex-grow: 1050; --n: 1"><b>1</b><i></i></span>
-    <span class="paid" style="flex-grow: 525; --n: 0.5"><b>0.5</b><i></i></span>
-    <span class="empty" style="flex-grow: 262.5; --n: 0.25"><b>0.25</b><i></i></span>
-    <span class="empty thin" style="flex-grow: 131.25; --n: 0.125"><b>0.125</b><i></i></span>
-  </div>
-  <div class="axis dense"><span style="--at: 0">0</span><span style="--at: 53.33">1,050</span><span style="--at: 80">1,575</span><span style="--at: 93.33">1,837.5</span></div>
-  <figcaption>横轴是累计发行量，单位为万 TAO。蓝色是现在，虚线还没到。每发完剩余额度的一半，单块产量就减半。</figcaption>
-</figure>
-
 ## 为什么按发行量触发减半，不按区块高度
 
 比特币固定每 210,000 个区块减半一次，只要知道平均出块间隔就能推算大致年份。Bittensor 早期把席位注册费直接退回未发行额度（`Recycle`）：有人注册席位，已发总量就倒退一截，相当于把这些代币留给未来的区块重新铸出。为了让“重新铸出的代币”不挤占后续阶段的额度，协议把减半触发条件绑在累计发行计数 `SubtensorModule.TotalIssuance` 上，只有净发出的总量真正跨过 1,050 万、1,575 万等门槛时才减半。

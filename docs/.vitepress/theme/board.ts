@@ -184,7 +184,7 @@ void main() {
   vec3 v = normalize(eye - at);
   vec3 from = at + normal * 0.012;
   float lit = sunlight(from) * max(dot(n, sun), 0.0);
-  float open = sky(from, normal);
+  float open = max(sky(from, normal), 0.14); // 被压在下面的积木也看得出颜色
   float bounce = (1.0 - n.y) * 0.5 * open;
 
   vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), look.y); // 白积木略暗，才能和白底分开
@@ -192,10 +192,10 @@ void main() {
     float line = (at.x + at.y + at.z) * stripes;
     float soft = fwidth(line);
     float stripe = smoothstep(0.5 - soft, 0.5, abs(fract(line) - 0.5) + 0.12);
-    base = mix(base, ink, stripe * 0.55 * clamp(1.2 - soft, 0.0, 1.0));
+    base = mix(base, ink, 0.75 * mix(stripe, 0.35, clamp(soft - 0.2, 0.0, 1.0))); // 细到分不清时取平均的灰
   }
   base = mix(base, mix(blue, paper, 0.4 * look.y), look.x);
-  base = mix(base, vec3(1.0), 0.3 * look.z);
+  base = mix(base, vec3(1.0), 0.14 * look.z);
 
   vec3 r = reflect(-v, n);
   float rim = pow(1.0 - max(dot(n, v), 0.0), 5.0);
