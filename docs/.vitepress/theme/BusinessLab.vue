@@ -31,6 +31,24 @@ const baseline = simulateSubnetBusiness({
   alphaHalved: false,
 });
 
+const accounts = computed(() => [
+  {
+    name: "团队",
+    subsidy: state.value.ownerSubsidyUsd,
+    sales: state.value.ownerExternalUsd,
+    cost: ownerCostUsd.value,
+  },
+  {
+    name: "矿工",
+    subsidy: state.value.minerSubsidyUsd,
+    sales: state.value.minerExternalUsd,
+    cost: minerCostUsd.value,
+  },
+]);
+const scale = computed(() =>
+  Math.max(...accounts.value.map((a) => Math.max(a.subsidy + a.sales, a.cost))),
+);
+
 function applyRank(kind: "r20" | "r48" | "r60" | "r80") {
   if (kind === "r20") {
     priceSteps.value = 140;
@@ -98,9 +116,7 @@ function reset() {
       <input v-model.number="poolTao" type="range" min="100" max="3000" step="100" />
     </label>
     <label>
-      外部客户月实付总额（假设 80% 结给矿工机主、20% 归团队）　${{
-        externalUsd.toLocaleString()
-      }}
+      外部客户月实付总额（假设 80% 结给矿工机主、20% 归团队）　${{ externalUsd.toLocaleString() }}
       / 月
       <input v-model.number="externalUsd" type="range" min="0" max="120000" step="5000" />
     </label>
@@ -119,15 +135,32 @@ function reset() {
     <button type="button" @click="reset">恢复第 48 名基准</button>
 
     <div aria-live="polite">
+      <div class="measures">
+        <strong>谁的月收入还没越过成本线？</strong>
+        <div v-for="a in accounts" :key="a.name">
+          <b>{{ a.name }} · {{ a.subsidy + a.sales >= a.cost ? "已覆盖成本" : "尚有缺口" }}</b>
+          <div class="segments" aria-hidden="true">
+            <i :style="{ width: (a.subsidy / scale) * 100 + '%' }"></i>
+            <i :style="{ width: (a.sales / scale) * 100 + '%' }"></i>
+            <span :style="{ left: (a.cost / scale) * 100 + '%' }"></span>
+          </div>
+          <div class="legend">
+            <span>补贴变现 ${{ Math.round(a.subsidy).toLocaleString() }}</span>
+            <span>客户付款分成 ${{ Math.round(a.sales).toLocaleString() }}</span>
+          </div>
+        </div>
+        <small>两条用同一美元刻度。竖线是各自的月成本，收入超过竖线的部分才是结余。</small>
+      </div>
       <p>
-        中间过程（30 天共 {{ state.monthlyGrossAlpha.toLocaleString() }} 枚 alpha，按默认 18 / 41 / 41 拆分）：团队每天分得
-        <code>{{ state.ownerDailyAlpha }}</code> 枚、矿工每天共分得
+        中间过程（30 天共 {{ state.monthlyGrossAlpha.toLocaleString() }} 枚 alpha，按默认 18 / 41 /
+        41 拆分）：团队每天分得 <code>{{ state.ownerDailyAlpha }}</code> 枚、矿工每天共分得
         <code>{{ state.minerDailyAlpha }}</code> 枚；每日合并卖盘按现价账面折合
         <code>{{ state.paperDailyTao.toFixed(2) }} TAO</code>，计入当日池深滑点后变现
         <code>{{ state.realizedDailyTao.toFixed(2) }} TAO</code>。
       </p>
       <p>
-        子网团队月账：协议补贴变现 <code>${{ Math.round(state.ownerSubsidyUsd).toLocaleString() }}</code>（账面
+        子网团队月账：协议补贴变现
+        <code>${{ Math.round(state.ownerSubsidyUsd).toLocaleString() }}</code>（账面
         <code>${{ Math.round(state.ownerPaperUsd).toLocaleString() }}</code>）+ 外部留成
         <code>${{ Math.round(state.ownerExternalUsd).toLocaleString() }}</code> − 固定开支
         <code>${{ ownerCostUsd.toLocaleString() }}</code> =
@@ -138,7 +171,8 @@ function reset() {
         >。
       </p>
       <p>
-        全体矿工月账：协议补贴变现 <code>${{ Math.round(state.minerSubsidyUsd).toLocaleString() }}</code>（账面
+        全体矿工月账：协议补贴变现
+        <code>${{ Math.round(state.minerSubsidyUsd).toLocaleString() }}</code>（账面
         <code>${{ Math.round(state.minerPaperUsd).toLocaleString() }}</code>）+ 外部结算
         <code>${{ Math.round(state.minerExternalUsd).toLocaleString() }}</code> − 硬件总成本
         <code>${{ minerCostUsd.toLocaleString() }}</code> =
@@ -163,3 +197,19 @@ function reset() {
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+.measures .segments {
+  position: relative;
+  overflow: visible;
+  background: var(--line);
+  margin: 0.65rem 0;
+}
+.segments span {
+  position: absolute;
+  inset-block: -0.32rem;
+  border-left: 2px solid var(--ink);
+  box-shadow: -1px 0 var(--vp-c-bg);
+  transform: translateX(-1px);
+}
+</style>

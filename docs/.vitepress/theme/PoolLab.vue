@@ -135,6 +135,27 @@ function reset() {
     <button type="button" @click="reset">恢复等权示例</button>
 
     <div aria-live="polite">
+      <div class="reserves">
+        <strong>这笔交易怎样改变池子？</strong>
+        <div
+          v-for="[name, before, after] in [
+            ['TAO', state.tao0, state.tao1] as const,
+            ['alpha', state.alpha0, state.alpha1] as const,
+          ]"
+          :key="name"
+        >
+          <b
+            >{{ name }}　{{ after > before ? "增加" : "减少" }}
+            {{ Math.abs(after - before).toFixed(2) }}</b
+          >
+          <div class="level" v-for="(value, i) in [before, after]" :key="i">
+            {{ i ? "成交后" : "成交前" }}
+            <span><i :style="{ width: (value / Math.max(before, after)) * 100 + '%' }"></i></span>
+            {{ value.toFixed(2) }}
+          </div>
+        </div>
+        <small>每种资产各用一把尺，只比较同一组的上下两条。</small>
+      </div>
       <p>
         交易前池状态：有效储备 <code>{{ state.tao0.toFixed(2) }} TAO</code> 与
         <code>{{ state.alpha0.toFixed(2) }} alpha</code>，边际现价
@@ -148,16 +169,15 @@ function reset() {
       </p>
       <p>
         成交结果：换出
-        <code
-          >{{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}</code
+        <code>{{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}</code
         >，整笔均价 <code>{{ state.effectivePrice.toFixed(5) }} TAO / alpha</code>（相对买前现价冲击
         <code>{{ (state.slippage * 100).toFixed(2) }}%</code>），成交后新现价变为
         <code>{{ state.spotAfter.toFixed(5) }} TAO / alpha</code>。
       </p>
       <b v-if="afterYearTax">
-        池税前后对照：边际现价保持 {{ preTaxCompare.spotBefore.toFixed(5) }} TAO / alpha 不变，但同笔交易换出量从
-        {{ preTaxCompare.amountOut.toFixed(4) }} 降至 {{ state.amountOut.toFixed(4) }}
-        {{ direction === "buy" ? "alpha" : "TAO" }}。
+        池税前后对照：边际现价保持 {{ preTaxCompare.spotBefore.toFixed(5) }} TAO / alpha
+        不变，但同笔交易换出量从 {{ preTaxCompare.amountOut.toFixed(4) }} 降至
+        {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}。
       </b>
       <b v-else>
         市值兑现对照：假定池外流通 2,000 枚 alpha，按现价算账面市值为
@@ -166,7 +186,34 @@ function reset() {
       </b>
     </div>
     <figcaption>
-      单笔固定权重实数模拟，忽略 <code>Q96</code> 幂函数 1 rao 向上保护舍入与单笔输入上限（1,000 倍输入侧储备）。协议逐块注资会另调权重，见正文。
+      单笔固定权重实数模拟，忽略 <code>Q96</code> 幂函数 1 rao 向上保护舍入与单笔输入上限（1,000
+      倍输入侧储备）。协议逐块注资会另调权重，见正文。
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+.level {
+  display: grid;
+  grid-template-columns: auto 1fr 9ch;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: right;
+  margin-top: 0.35rem;
+}
+.reserves b {
+  display: block;
+  margin-top: 1rem;
+}
+.level span {
+  background: var(--line);
+}
+.level i {
+  display: block;
+  height: 0.9rem;
+  background: var(--slate);
+}
+.level:last-child i {
+  background: var(--blue);
+}
+</style>
