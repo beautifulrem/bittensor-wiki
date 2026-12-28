@@ -22,7 +22,7 @@ const percent = (top: number) => (top === 100 ? "100%" : top.toFixed(1) + "%");
 const share = ({ cuts }: Row) => (cuts.length > 1 ? "两机制" : cuts.length ? percent(cuts[0].top) : "无");
 const told = ({ cuts }: Row) =>
   cuts.length > 1
-    ? cuts.map(({ keys, top }, i) => `机制 ${i} 有 ${keys} 个外部收款者，头名拿 ${percent(top)}`).join("；")
+    ? `两个机制各有 ${cuts.map(({ keys }) => keys).join("、")} 个外部收款者，头名各拿 ${cuts.map(({ top }) => percent(top)).join("、")}`
     : cuts.length
       ? `${cuts[0].keys} 个外部收款者，头名拿走外部激励的 ${percent(cuts[0].top)}`
       : "没有外部收款者";
@@ -74,7 +74,7 @@ const told = ({ cuts }: Row) =>
 
 <style scoped>
 .board {
-  --columns: 5.6em minmax(0, 1fr) 3.4em minmax(0, 1fr) 3.6em;
+  --columns: 78px minmax(0, 1fr) 48px minmax(0, 1fr) 50px;
 }
 .result small {
   min-height: 3.2em;
@@ -184,7 +184,7 @@ button[aria-pressed="true"] .track:not(.whole) .bar {
     min-height: 6.4em;
   }
   .board {
-    --columns: 5em minmax(0, 1fr) 2.9em minmax(0, 1fr) 3.2em;
+    --columns: 65px minmax(0, 1fr) 38px minmax(0, 1fr) 42px;
   }
   .head,
   .rows button {
