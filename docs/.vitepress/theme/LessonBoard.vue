@@ -22,8 +22,9 @@ const total = computed(() => shown.value.filter(Boolean).length);
 
 // 一格一条教训，每排最多十条，高度是同一来源一共教了几条
 const ROW = 10;
-const CELL = 0.74;
-const LEFT = -2.9;
+const narrow = useNarrow();
+const cell = computed(() => (narrow.value ? [0.66, 0.9] : [0.84, 0.74])); // 一格的宽和深
+const left = computed(() => (narrow.value ? -2.3 : -3.4)); // 左边留给角色名
 const places: number[][] = [];
 const starts: number[] = [];
 let row = 0;
@@ -33,7 +34,7 @@ for (const name of roles) {
   row = places[places.length - 1][1] + 1;
 }
 const ROWS = row;
-const Z = (n: number) => (n - (ROWS - 1) / 2) * CELL;
+const Z = (n: number) => (n - (ROWS - 1) / 2) * cell.value[1];
 const drawn = useSpring(() => shown.value.map(Number), 300);
 const solids = computed(() =>
   lessons.map(({ from }, i): Solid => {
@@ -41,15 +42,13 @@ const solids = computed(() =>
     const near = pointed.value ? from.some((name) => pointed.value!.from.includes(name)) : !!event.value && shown.value[i];
     const tall = 0.26 * Math.max(...from.map((name) => count.get(name)!));
     const on = Math.max(0, drawn.value[i]);
-    const size = CELL - 0.08;
-    return { key: String(i), x: LEFT + (x + 0.5) * CELL, z: Z(z), w: size, d: size, h: 0.06 + tall * on, tone: 0.5 * (1 - on), blue: Number(near) };
+    return { key: String(i), x: left.value + (x + 0.5) * cell.value[0], z: Z(z), w: cell.value[0] - 0.08, d: cell.value[1] - 0.08, h: 0.06 + tall * on, tone: 0.5 * (1 - on), blue: Number(near) };
   }),
 );
 const marks = computed((): Mark[] =>
-  roles.map((name, i) => ({ key: name, at: [LEFT, 0, Z(starts[i])], text: name, side: "left", blue: chosen.value === name })),
+  roles.map((name, i) => ({ key: name, at: [left.value, 0, Z(starts[i])], text: name, side: "left", blue: chosen.value === name })),
 );
 
-const narrow = useNarrow();
 const body = ref<HTMLElement>();
 const items = () => [...body.value!.querySelectorAll<HTMLElement>("li")];
 // 没有剩下教训的标题一起收起
@@ -89,22 +88,22 @@ function open(key?: string) {
 </script>
 
 <template>
-  <figure class="lab lessons">
+  <figure class="lab lessons" style="--tall: 370px; --tall-phone: 270px">
     <strong>哪次事件教得最多，教给了谁？</strong>
     <p class="result">
       <template v-if="event">{{ event }} 留下 <b>{{ total }} 条教训</b></template>
       <template v-else-if="chosen">写给{{ chosen }}的有 <b>{{ total }} 条</b></template>
-      <template v-else>{{ lessons.length }} 条教训，<b>{{ events[0][0] }} 一件事占了 {{ events[0][1] }} 条</b></template>
+      <template v-else>{{ events[0][0] }} 教得最多，<b>{{ events[0][1] }} 条</b></template>
       <small v-if="pointed">{{ pointed.text }}（{{ pointed.from.join("、") }}）</small>
-      <small v-else>一格一条教训，越高表示同一来源教得越多。点一格跳到原文。</small>
+      <small v-else>共 {{ lessons.length }} 条，一格一条，越高表示同一来源教得越多。点一格跳到原文。</small>
     </p>
     <Blocks
       v-model:lit="lit"
       :solids="solids"
       :marks="marks"
-      :stage="[narrow ? 9.4 : 8.7, 1.2, ROWS * CELL]"
-      :yaw="-0.2"
-      :pitch="narrow ? 0.98 : 0.72"
+      :stage="[narrow ? 8.6 : 9.6, 1.1, ROWS * cell[1]]"
+      :yaw="-0.13"
+      :pitch="narrow ? 0.98 : 0.82"
       :pad="[4, 4, 4]"
       alt="每排是一类读者，每块积木是一条教训，高度是同一来源一共有几条。指着一块，同一来源的都变蓝。"
       @pick="open"
@@ -125,8 +124,6 @@ function open(key?: string) {
 
 <style scoped>
 .lessons {
-  --tall: 350px;
-  --tall-phone: 250px;
   padding-bottom: 12px;
 }
 .lessons .result small {
