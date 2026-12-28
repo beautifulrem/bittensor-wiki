@@ -18,7 +18,7 @@ const PAST = [
 const END = 4700; // 图画到 2039 年底
 const TIMES = ["一", "二", "三", "四", "五"];
 
-const issued = ref(ISSUED);
+const day = ref(0); // 手柄停在第几天
 const removed = ref(400);
 const recycle = ref(false);
 
@@ -34,30 +34,24 @@ function halvings(recycled: number) {
   }
   return days;
 }
-// 发到这个数量是第几天，以及某一天发到多少
-function dayOf(amount: number, recycled: number) {
-  const past = PAST.findIndex(([, n]) => amount <= n);
+// 到这一天为止发了多少
+function issuedOn(day: number, recycled: number) {
+  const past = PAST.findIndex(([end]) => day <= end);
   if (past >= 0) {
     const [[a, from], [b, to]] = [PAST[Math.max(0, past - 1)], PAST[Math.max(1, past)]];
-    return a + ((b - a) * (amount - from)) / (to - from);
+    return from + ((to - from) * (day - a)) / (b - a);
   }
-  const { stage, dailyIssuanceAdvance } = issuanceSchedule(amount, recycled, "recycle");
-  const ran = amount - Math.max(ISSUED, CAP * (1 - 1 / 2 ** stage!)); // 这一级里走了多少
-  return (stage === 1 ? 0 : halvings(recycled)[stage! - 1]) + (ran && ran / dailyIssuanceAdvance);
-}
-function reach(recycled: number) {
-  let [day, at] = [0, ISSUED];
+  let [at, left] = [ISSUED, day];
   for (;;) {
     const { daysToNext, nextThreshold, dailyIssuanceAdvance } = issuanceSchedule(at, recycled, "recycle");
     if (daysToNext === null) return at; // 再也走不动
-    if (day + daysToNext > END) return at + (END - day) * dailyIssuanceAdvance;
-    [day, at] = [day + daysToNext, nextThreshold];
+    if (daysToNext > left) return at + left * dailyIssuanceAdvance;
+    [at, left] = [nextThreshold, left - daysToNext];
   }
 }
 
 const recycled = computed(() => (recycle.value ? removed.value : 0));
-const most = computed(() => reach(recycled.value));
-const amount = computed(() => Math.min(issued.value, most.value));
+const amount = computed(() => issuedOn(day.value, recycled.value));
 const state = computed(() => issuanceSchedule(amount.value, removed.value, recycle.value ? "recycle" : "burn"));
 const next = computed(() => state.value.stage!);
 const when = computed(() => halvings(recycled.value)[next.value]);
@@ -73,17 +67,11 @@ const WIDE = 6.4;
 const TALL = 2.4;
 const DEEP = 1.3;
 const X = (day: number) => ((day - PAST[0][0]) / (END - PAST[0][0]) - 0.5) * WIDE;
-const drawn = useSpring(() => [removed.value, recycled.value, amount.value], 380);
+const front = useSpring(() => [day.value], 800);
+const drawn = useSpring(() => [removed.value, recycled.value, TALL / 2 ** state.value.stage!], 380);
 const scene = computed(() => {
-  const [off, back, at] = drawn.value;
-  const slow = Math.max(0, back);
-  const limit = Math.min(at, reach(slow));
-  return {
-    off: Math.max(0, off),
-    ends: halvings(slow).map((day) => Math.min(day, END)),
-    burn: halvings(0),
-    front: dayOf(Math.max(PAST[0][1], limit), slow),
-  };
+  const [off, back] = drawn.value.map((n) => Math.max(0, n));
+  return { off, ends: halvings(back).map((day) => Math.min(day, END)), burn: halvings(0), front: front.value[0] };
 });
 const solids = computed(() => {
   const { off, ends, burn, front } = scene.value;
@@ -135,26 +123,21 @@ const marks = computed((): Mark[] => {
   });
   return list;
 });
-const handles = computed((): Handle[] => {
-  const { front } = scene.value;
-  const { stage } = issuanceSchedule(drawn.value[2], 0);
-  const perDay = issued.value < ISSUED ? 7200 / 2 ** stage! : state.value.dailyIssuanceAdvance;
-  return [
-    {
-      key: "front",
-      at: [X(front), TALL / 2 ** stage!, DEEP / 2],
-      along: [((X(1) - X(0)) * 1e4) / Math.max(perDay, 50), 0, 0],
-      value: amount.value / 1e4,
-      min: 55,
-      max: most.value / 1e4,
-      step: 1,
-      name: "已发出的 TAO",
-      text: `已发 ${wan(amount.value)}，约在 ${spell(dayOf(amount.value, recycled.value))}`,
-    },
-  ];
-});
+const handles = computed((): Handle[] => [
+  {
+    key: "front",
+    at: [X(front.value[0]), drawn.value[2], DEEP / 2],
+    along: [X(1) - X(0), 0, 0],
+    value: day.value,
+    min: PAST[0][0],
+    max: END,
+    step: 10,
+    name: "发到哪一天",
+    text: `${spell(day.value)}，已发 ${wan(amount.value)}`,
+  },
+]);
 function reset() {
-  issued.value = ISSUED;
+  day.value = 0;
   removed.value = 400;
   recycle.value = false;
 }
@@ -171,8 +154,7 @@ function reset() {
         每天新发 {{ state.dailyGross.toLocaleString() }}，回收 {{ removed.toLocaleString() }}，已发数量停在 {{ wan(amount) }}。
       </small>
       <small v-else>
-        {{ amount === ISSUED ? "" : "约 " }}{{ spell(dayOf(amount, recycled)) }}{{ amount === ISSUED ? "已发" : "发到" }}
-        {{ wan(amount) }}，离门槛还差 {{ wan(state.gapToNext) }}<template v-if="late > 1">。回收让减半晚了 {{ long(late) }}</template>。
+        {{ spell(day) }}{{ day ? "约发到" : "已发" }} {{ wan(amount) }}，离门槛还差 {{ wan(state.gapToNext) }}<template v-if="late > 1">。回收让减半晚了 {{ long(late) }}</template>。
       </small>
     </p>
     <Blocks
@@ -183,9 +165,9 @@ function reset() {
       :stage="[WIDE, TALL, DEEP + 0.5]"
       :yaw="-0.34"
       :pitch="0.42"
-      :pad="[20, 34, 44]"
+      :pad="[16, 0, 46]"
       alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
-      @drag="(_, value) => (issued = value * 1e4)"
+      @drag="(_, value) => (day = value)"
     />
     <label class="dial">
       <span>每天移除</span>
@@ -216,7 +198,7 @@ function reset() {
 </template>
 
 <style scoped>
-.lab {
+.vp-doc figure.lab {
   --tall-phone: 240px;
 }
 .lab .choices .back {
