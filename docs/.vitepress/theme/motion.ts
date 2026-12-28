@@ -1,10 +1,8 @@
 import { onMounted, onUnmounted, shallowRef, watch } from "vue";
 
-const STIFFNESS = 190;
-const DAMPING = 25;
-
 // 弹簧跟随一组目标值。中途改目标时保留当前位置和速度，所以拖到一半可以随时反向。
-export function useSpring(target: () => number[]) {
+export function useSpring(target: () => number[], stiffness = 190) {
+  const damping = 1.81 * Math.sqrt(stiffness); // 略低于临界阻尼，收尾时轻微过冲
   const value = shallowRef(target());
   let speed = value.value.map(() => 0);
   let frame = 0;
@@ -18,7 +16,7 @@ export function useSpring(target: () => number[]) {
     let moving = false;
     for (let i = 0; i < goal.length; i++) {
       for (let n = 0; n < 4; n++) {
-        speed[i] += (STIFFNESS * (goal[i] - next[i]) - DAMPING * speed[i]) * dt;
+        speed[i] += (stiffness * (goal[i] - next[i]) - damping * speed[i]) * dt;
         next[i] += speed[i] * dt;
       }
       const scale = Math.max(1, Math.abs(goal[i])) * 1e-4;
