@@ -158,7 +158,7 @@ function step(event: KeyboardEvent) {
 .bench {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
-  margin-top: 32px;
+  margin-top: 28px;
 }
 .VPDoc.bench .vp-doc :deep(h1) {
   margin: 0 0 16px;
@@ -170,17 +170,17 @@ nav {
 }
 .vp-doc nav a {
   display: grid;
-  grid-template: auto auto / 88px 1fr;
+  grid-template: auto auto / 96px 1fr;
   align-content: center;
   column-gap: 8px;
-  height: 70px;
-  padding: 0 16px 0 4px;
+  height: 84px;
+  padding: 0 8px 0 4px;
   color: var(--ink);
   line-height: 1.4;
   text-decoration: none;
 }
 nav .blocks {
-  --tall: 70px;
+  --tall: 84px;
   --tall-phone: 48px;
   grid-row: 1 / 3;
   pointer-events: none;
@@ -211,6 +211,8 @@ nav a:focus-visible {
 }
 .stage {
   min-height: 800px;
+  padding-bottom: 12px;
+  background: var(--ground);
 }
 .VPDoc .stage :deep(figure.lab) {
   --tall: 440px;
@@ -265,10 +267,13 @@ nav a:focus-visible {
   .stage {
     margin-inline: -24px;
   }
+  .VPDoc .stage :deep(figure.lab) {
+    --tall: 360px;
+  }
 }
 @media (max-width: 720px) {
   .VPDoc .stage :deep(figure.lab) {
-    --tall-phone: 320px;
+    --tall-phone: 300px;
     padding-inline: 24px;
   }
   .try {
