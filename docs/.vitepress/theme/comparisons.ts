@@ -9,7 +9,6 @@ export interface Comparison {
   bars: [name: string, note?: string][]; // 各柱的名字，每种情形都一样
   cases: { name: string; result: string; note: string; bars: Bar[] }[]; // result 里 *…* 之间用蓝字
   caption?: string;
-  start?: number; // 先显示哪一种情形，不写是最后一种
 }
 
 const same = (text: string, height = 1): Bar => ({ height, text, look: "same" });
@@ -53,17 +52,6 @@ export const comparisons: Record<string, Comparison> = {
       { name: "归零的一块", result: "入池的 TAO 停了，参与者侧仍是 *每块 1 枚 alpha*", note: "三个子网都一样，个人到账另看结算。", bars: [{ height: 0, text: "0" }, settled("1", 1), { height: 0, text: "0" }, settled("1", 1), { height: 0, text: "0" }, settled("1", 1)] },
     ],
     caption: "每根柱以自己前一块的数为满高，三个子网的 TAO 不能互相比高低。",
-  },
-  "evm-caller": {
-    ask: "恶意合约调用预编译，能动谁的钱？",
-    bars: [["用户的资产"], ["合约自己的资产"]],
-    cases: [
-      { name: "CALL", result: "预编译看到的是合约，只能动 *合约自己的钱*", note: "用户的资产碰不到。", bars: [same("动不了"), { height: 1, text: "能动" }] },
-      { name: "DELEGATECALL", result: "预编译把合约当成用户，*用户的钱* 能被转走", note: "这种调用保留上级调用者的身份。", bars: [{ height: 1, text: "能被转走", look: "lost" }, same("不涉及")] },
-      { name: "452 之后", result: "这类调用 *直接被拒绝*", note: "只读和以太坊标准预编译照旧。", bars: [same("动不了"), same("动不了")] },
-    ],
-    caption: "只表示能不能动，高低没有含义。",
-    start: 1,
   },
   "takeover-cost": {
     ask: "两次改动，让接管变便宜还是变贵？",

@@ -8,8 +8,8 @@ import type { Mark, Solid } from "./solids";
 
 // 一排柱子，按钮切换情形，柱子从旧高度走到新高度。
 const { id } = defineProps<{ id: string }>();
-const { ask, bars, cases, caption, start = cases.length - 1 } = comparisons[id];
-const picked = ref(start);
+const { ask, bars, cases, caption } = comparisons[id];
+const picked = ref(cases.length - 1);
 const now = computed(() => cases[picked.value]);
 const words = computed(() => now.value.result.split("*"));
 const drawn = useSpring(() => now.value.bars.map((bar) => bar.height), 380);

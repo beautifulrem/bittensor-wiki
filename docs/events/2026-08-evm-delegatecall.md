@@ -1,5 +1,5 @@
 <script setup>
-import CaseSwitch from "../.vitepress/theme/CaseSwitch.vue"
+import CallerPath from "../.vitepress/theme/CallerPath.vue"
 import Facts from "../.vitepress/theme/Facts.vue"
 import Sequence from "../.vitepress/theme/Sequence.vue"
 </script>
@@ -28,7 +28,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 普通 `CALL` 里，预编译看到的调用者是合约本身，只能动合约的钱。`DELEGATECALL` 里，调用者仍是当前这一层的上级调用者，预编译误以为对方亲自下令。修复方式是让能代发签名交易的预编译拒绝这两类调用，只读和以太坊标准预编译照旧。
 
-<CaseSwitch id="evm-caller" />
+<CallerPath />
 
 ## 同期的其他公告
 
