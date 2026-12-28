@@ -16,15 +16,28 @@ const curves = versions.map(({ key }) =>
 <template>
   <section class="spotlight" aria-label="Yuma 专题">
     <div>
-      <span class="number">YUMA　/　交互试算</span>
-      <h2>同一张评分表，分红为什么不同？</h2>
-      <p>
-        把验证者丙的质押从 49% 调到 51%，观察分红在哪一步跳升。Yuma 2 先乘质押再记录份额，Yuma 3
-        先记录评分再乘质押。
-      </p>
-      <p class="assumptions">教学示例 · 原质押 50 / 30 / 20，乙不变，调整后第一轮，β = 100%。</p>
-      <a href="/mechanisms/yuma/#试算一轮">完整试算 →</a>
-      <a href="/history/yuma-1/">早期设计 ↗</a>
+      <h2>质押过半，分红怎么变？</h2>
+      <p>评分不变，只调整验证者丙的质押。Yuma 2 先乘质押再记份额，Yuma 3 先记评分再乘质押。</p>
+      <div class="threshold" role="group" aria-label="比较过半前后的质押占比">
+        <button
+          v-for="n in [49, 50, 51]"
+          :key="n"
+          type="button"
+          :aria-pressed="stake === n"
+          @click="stake = n"
+        >
+          {{ n }}%
+        </button>
+      </div>
+      <label for="compare-stake">丙的质押占比　{{ stake }}%</label>
+      <input
+        id="compare-stake"
+        v-model.number="stake"
+        type="range"
+        min="1"
+        :max="samples.length"
+        :aria-valuetext="stake + '%'"
+      />
     </div>
     <div class="comparison">
       <div class="readings">
@@ -60,15 +73,11 @@ const curves = versions.map(({ key }) =>
           />
         </g>
       </svg>
-      <label for="compare-stake">丙的质押占比　{{ stake }}%</label>
-      <input
-        id="compare-stake"
-        v-model.number="stake"
-        type="range"
-        min="1"
-        :max="samples.length"
-        :aria-valuetext="stake + '%'"
-      />
     </div>
+    <footer>
+      <span>教学示例 · 原质押比 50 / 30 / 20，乙不变。调整后第一轮，β = 100%。</span>
+      <a href="/mechanisms/yuma/#试算一轮">调整更多条件 →</a>
+      <a href="/history/yuma-1/">早期规则</a>
+    </footer>
   </section>
 </template>

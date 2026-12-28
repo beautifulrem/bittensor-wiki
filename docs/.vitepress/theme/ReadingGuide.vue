@@ -120,12 +120,12 @@ onMounted(() => {
       <h1>阅读指南</h1>
       <nav aria-label="选择阅读主题">
         <a
-          v-for="(story, i) in stories"
+          v-for="story in stories"
           :key="story.id"
           :href="'#' + story.id"
           :aria-current="selected === story ? 'location' : undefined"
         >
-          <small>0{{ i + 1 }}</small>{{ story.label }}
+          {{ story.label }}
         </a>
       </nav>
     </header>
@@ -149,7 +149,6 @@ onMounted(() => {
               :transform="`rotate(${n * (4.6 + i * 0.9)}) skewX(${n - 22})`"
             />
           </svg>
-          <small>{{ story.label }}　/　{{ story.steps.length }} 篇</small>
           <h2>{{ story.title }}</h2>
           <p>{{ story.intro }}</p>
         </div>
@@ -191,14 +190,20 @@ onMounted(() => {
   font: 13px var(--vp-font-family-mono);
 }
 
-nav a {
-  border-radius: 12px;
+.reader-map nav a {
+  border-left: 2px solid var(--line);
+  padding-block: 12px;
+}
+
+.reader-map nav a[aria-current] {
+  font-weight: 600;
+  border-color: currentColor;
+  color: var(--blue);
 }
 
 .reader-map a:hover,
-nav a[aria-current] {
+.reading a:hover strong {
   color: var(--blue);
-  background: var(--wash);
 }
 
 .reading > span {
@@ -214,7 +219,7 @@ nav a[aria-current] {
   padding: clamp(26px, 3.4vw, 48px);
   padding-right: 36%;
   background: var(--accent);
-  border-radius: 22px;
+  border-radius: 8px;
   color: white;
 }
 
@@ -244,7 +249,7 @@ nav a[aria-current] {
 }
 
 .story-cover h2 {
-  margin: 30px 0 16px;
+  margin: 0 0 16px;
   padding: 0;
   border: 0;
   font-size: clamp(26px, 2.85vw, 42px);
@@ -268,7 +273,7 @@ nav a[aria-current] {
 }
 
 .reading a::after {
-  content: "↗";
+  content: "→";
 }
 
 .reading strong {
@@ -295,13 +300,10 @@ nav a[aria-current] {
   }
 
   .reader-map nav a {
-    padding: 8px 12px;
-    background: var(--vp-c-bg-soft);
+    padding: 9px;
+    border: 0;
+    border-bottom: 2px solid transparent;
     font-size: 14px;
-  }
-
-  nav small {
-    display: none;
   }
 }
 
@@ -321,7 +323,7 @@ nav a[aria-current] {
   }
 
   .story-cover h2 {
-    margin-top: 52px;
+    margin-top: 64px;
   }
 
   .story-cover p {

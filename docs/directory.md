@@ -17,12 +17,16 @@ const directory = computed(() => {
 })
 </script>
 
-# 全部目录
-
-<div class="directory-search">
-  <input v-model="filter" type="search" aria-label="筛选目录" placeholder="按章节或标题筛选" />
-  <span role="status">{{ directory.reduce((n, group) => n + group.items.length, 0) }} 篇</span>
-</div>
+<header class="directory-head">
+  <div>
+    <h1 id="全部目录">全部目录</h1>
+    <a href="/mechanisms/parameters/">主网快照 · v602 · 2026.12.26</a>
+  </div>
+  <div class="directory-search">
+    <input v-model="filter" type="search" aria-label="筛选目录" placeholder="查找章节或文章" />
+    <span role="status">{{ directory.reduce((n, group) => n + group.items.length, 0) }} 篇</span>
+  </div>
+</header>
 <nav class="wiki-directory" aria-label="全部目录">
   <section v-for="group in directory" :key="group.text">
     <h3>{{ group.text }} <small>{{ group.items.length }}</small></h3>

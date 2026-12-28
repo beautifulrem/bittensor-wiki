@@ -22,35 +22,6 @@
   padding-left: 1vw;
 }
 
-.edition, .number {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 500 12px/1.5 var(--vp-font-family-mono);
-  letter-spacing: .035em;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.cover .edition {
-  width: fit-content;
-  color: var(--muted);
-}
-
-.edition span {
-  width: 7px;
-  height: 7px;
-  background: var(--blue);
-  box-shadow: 0 0 0 4px var(--wash);
-  border-radius: 50%;
-}
-
-.edition i {
-  height: 11px;
-  border-left: 1px solid var(--vp-c-text-3);
-  transform: skew(-18deg);
-}
-
 .vp-doc .cover h1 {
   margin: 24px 0;
   font-size: clamp(65px, 7.25vw, 104px);
@@ -65,15 +36,6 @@
   letter-spacing: -.025em;
 }
 
-.cover h1 span::after {
-  content: "";
-  display: inline-block;
-  width: .14em;
-  height: .14em;
-  background: var(--blue);
-  margin-left: .1em;
-}
-
 .vp-doc .cover-copy p {
   margin: 0;
   color: var(--muted);
@@ -83,46 +45,36 @@
 }
 
 .actions {
-  margin-top: 32px;
   display: flex;
-  gap: 14px;
-}
-
-.actions a, .network-field button {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  transition: background .2s, transform .2s;
+  gap: 28px;
+  margin-top: 32px;
 }
 
-.actions a {
-  gap: 12px;
-  padding: 12px 24px;
-  font-size: 15px;
+.VPHome .vp-doc .actions a {
+  padding: 12px 0;
+  font-size: 16px;
   font-weight: 550;
 }
 
-.atlas :is(.actions svg, .jump) {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  width: 17px;
-  height: 17px;
-}
-
 .VPHome .vp-doc .actions a:first-child {
+  padding-inline: 22px;
+  border-radius: 7px;
   background: var(--ink);
   color: var(--vp-c-bg);
-  border-color: transparent;
 }
 
-.VPHome .vp-doc .actions a:hover {
+.actions span {
+  margin-left: 12px;
+}
+
+.VPHome .vp-doc .actions a:first-child:hover {
   background: var(--blue);
-  border-color: transparent;
-  color: var(--vp-c-bg);
-  transform: translateY(-2px);
+}
+
+.VPHome .vp-doc .actions a + a:hover {
+  color: var(--blue);
+  text-decoration: underline;
 }
 
 .network-field {
@@ -151,6 +103,10 @@
 }
 
 .network-field button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
   position: absolute;
   right: 5%;
   bottom: 7%;
@@ -167,80 +123,81 @@
 
 .atlas nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: 1.4fr 1fr;
+  column-gap: 5%;
+  border-block: 1px solid var(--line);
 }
 
 .VPHome .vp-doc .atlas nav a {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 26px 28px 30px;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
   color: var(--muted);
-  background: var(--vp-c-bg-soft);
-  border-radius: 18px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
-  text-wrap: pretty;
-  transition: background .25s;
+  padding: 18px 0;
+}
+
+.atlas nav a::after {
+  content: "→";
+  color: var(--ink);
+  margin-left: auto;
 }
 
 .atlas nav strong {
-  display: block;
+  font-size: 17px;
   color: var(--ink);
+}
+
+.atlas nav a:first-child {
+  grid-row: span 2;
+}
+
+.atlas nav img {
+  width: 36%;
+  height: auto;
+}
+
+.dark .atlas nav img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+
+.atlas nav div strong {
+  display: block;
   font-size: 23px;
-  letter-spacing: -.025em;
-  margin: 36px 0 10px;
+  margin-bottom: 10px;
 }
 
-.atlas .jump {
-  position: absolute;
-  top: 26px;
-  right: 26px;
+.atlas nav a:last-child {
+  border-top: 1px solid var(--line);
 }
 
-.atlas .model {
-  position: absolute;
-  width: clamp(76px, 8vw, 115px);
-  right: 13%;
-  top: 8px;
+.atlas nav a:is(:hover, :focus-visible) strong,
+.atlas nav a:is(:hover, :focus-visible)::after {
   color: var(--blue);
-  z-index: -1;
-  transition: transform .55s;
-}
-
-.VPHome .vp-doc .atlas nav a:hover {
-  background: var(--wash);
-}
-
-.atlas nav a:hover .model {
-  transform: translateY(5px) rotate(12deg);
 }
 
 .spotlight {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1fr 1.1fr;
   align-items: center;
-  gap: 6%;
+  gap: 24px 8%;
   margin-top: 28px;
-  border-radius: 20px;
-  padding: clamp(28px, 4vw, 60px);
+  border-radius: 8px;
+  padding: clamp(24px, 3.5vw, 50px);
   background: #111624;
   color: white;
 }
 
-.number {
-  color: var(--blue);
-}
-
-.spotlight .number, .comparison {
+.comparison {
   color: #89aaff;
 }
 
 .vp-doc .spotlight h2 {
   border: none;
   font-size: clamp(23px, 2.2vw, 32px);
-  margin: 18px 0 12px;
+  margin: 0 0 12px;
   padding: 0;
   line-height: 1.35;
   text-wrap: balance;
@@ -251,16 +208,40 @@
   max-width: 30em;
 }
 
-.spotlight .assumptions {
-  font-size: 13px;
-  max-width: none;
-  text-wrap: pretty;
-  color: #aebad4;
-  margin-bottom: 26px;
+.spotlight footer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 18px;
+  border-top: 1px solid #35415b;
+  font-size: 14px;
 }
 
-.spotlight a + a {
-  margin-left: 24px;
+.spotlight footer span {
+  margin-right: auto;
+  color: #c0c9db;
+}
+
+.threshold {
+  display: flex;
+  margin: 24px 0 14px;
+  border-block: 1px solid #50607d;
+}
+
+.threshold button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.threshold button[aria-pressed="true"] {
+  color: #111624;
+  background: #a9c0ff;
+  font-weight: 600;
+}
+
+.threshold button:hover, .spotlight footer a:focus-visible {
+  text-decoration: underline;
 }
 
 .VPHome .vp-doc .spotlight a:hover {
@@ -287,12 +268,12 @@
   margin: 12px 0;
 }
 
-.comparison label {
+.spotlight label {
   color: white;
   font-size: 14px;
 }
 
-.comparison input {
+.spotlight input {
   width: 100%;
   display: block;
   height: 32px;
@@ -311,18 +292,12 @@
     left: 46%;
   }
 
-  .VPHome .vp-doc .atlas nav a {
-    padding: 20px;
+  .atlas nav {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .atlas .model {
-    right: 19%;
-    top: 13px;
-  }
-
-  .atlas .jump {
-    top: 16px;
-    right: 16px;
+  .atlas nav img {
+    display: none;
   }
 }
 
@@ -351,13 +326,6 @@
 
   .actions {
     margin-top: 22px;
-    gap: 9px;
-  }
-
-  .actions a {
-    gap: 8px;
-    padding: 10px 18px;
-    font-size: 14px;
   }
 
   .network-field {
@@ -367,40 +335,41 @@
     margin: 0 -18px;
   }
 
-  .atlas nav {
-    gap: 8px;
+  .atlas nav a:first-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .atlas nav div {
+    display: contents;
+  }
+
+  .atlas nav strong, .atlas nav div strong {
+    font-size: 15px;
+    margin: 0;
+    white-space: nowrap;
   }
 
   .VPHome .vp-doc .atlas nav a {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 8px 18px;
-    border-radius: 12px;
-  }
-
-  .atlas nav :is(.number, .teaser) {
-    display: none;
-  }
-
-  .atlas nav strong {
-    margin: 0;
-    font-size: 17px;
-  }
-
-  .atlas .model {
-    position: static;
-    width: 42px;
-  }
-
-  .atlas .jump {
-    top: calc(50% - 8px);
+    font-size: 13px;
+    padding: 14px 0;
   }
 
   .spotlight {
-    gap: 32px;
-    padding: 24px 20px;
-    margin-block: 30px;
+    gap: 16px;
+    padding: 22px 18px;
+    margin-block: 18px;
+  }
+
+  .spotlight p, .spotlight footer {
+    font-size: 14px;
+  }
+
+  .threshold {
+    margin: 12px 0;
+  }
+
+  .spotlight .comparison svg {
+    margin: 6px 0 0;
   }
 }
 
@@ -437,11 +406,29 @@
   padding-block: 16px;
 }
 
+.directory-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 42px 0 28px;
+}
+
+.VPHome .vp-doc .directory-head h1 {
+  margin: 0 0 6px;
+}
+
+.VPHome .vp-doc .directory-head a {
+  color: var(--muted);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+
 .directory-search {
+  width: min(100%, 410px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 24px 0;
   gap: 16px;
 }
 
@@ -450,7 +437,7 @@
   min-width: 0;
   max-width: 360px;
   font-size: 15px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--vp-c-bg-soft);
   border: 1px solid var(--line);
   padding: 11px 16px;
@@ -485,22 +472,23 @@
 }
 
 .wiki-directory section div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 2px 20px;
 }
 
 .VPHome .vp-doc .wiki-directory a {
   color: var(--muted);
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 6px 0;
+  text-wrap: pretty;
   font-size: 15px;
   font-weight: 400;
 }
 
 .VPHome .vp-doc .wiki-directory a:hover {
   color: var(--blue);
-  background: var(--wash);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (max-width: 760px) {
@@ -509,7 +497,16 @@
   }
 
   .wiki-directory section div {
-    margin-left: -10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+
+  .VPHome .vp-doc .wiki-directory a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
   }
 
   .VPHome .vp-doc table :is(tbody, tr, td) {
@@ -529,15 +526,5 @@
 
   .VPHome .vp-doc table td {
     padding-block: 4px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .atlas * {
-    transition: none !important;
-  }
-
-  .atlas nav a:hover .model, .VPHome .vp-doc .actions a:hover {
-    transform: none;
   }
 }
