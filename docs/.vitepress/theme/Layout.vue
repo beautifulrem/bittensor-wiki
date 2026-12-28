@@ -7,6 +7,7 @@ import PreviewCard from "./PreviewCard.vue";
 import { loading, trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
 import { remember } from "./search";
+import SiteFooter from "./SiteFooter.vue";
 
 const MissingPage = defineAsyncComponent(() => import("./MissingPage.vue"));
 const { path, chapter, at } = usePlace();
@@ -42,6 +43,7 @@ onMounted(() => {
     </template>
     <template #not-found><MissingPage /></template>
     <template #layout-bottom>
+      <SiteFooter />
       <PreviewCard />
     </template>
   </DefaultTheme.Layout>
