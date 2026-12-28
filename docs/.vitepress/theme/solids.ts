@@ -122,7 +122,7 @@ export function paintSolids(
   target: HTMLCanvasElement,
   solids: Solid[],
   view: View,
-  style: ReturnType<typeof palette> & { lamp: Vector },
+  style: ReturnType<typeof palette> & { lamp: Vector; stripes: number },
   lit: number,
   lifted: number,
 ) {

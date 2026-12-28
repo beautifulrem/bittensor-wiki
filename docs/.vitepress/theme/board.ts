@@ -122,7 +122,7 @@ void main() { color = vec4(at.y / ${TALLEST}.0); }`;
 const lighting = `
 uniform sampler2D relief;
 uniform vec3 eye, sun, lamp, ink, paper, blue;
-uniform float dark, texels, reach;
+uniform float dark, texels, reach, stripes;
 uniform vec2 focus;
 float fade(vec2 p) { return 1.0 - smoothstep(reach * 0.62, reach, distance(p, focus)); }
 float heightAt(vec2 p, float wide) {
@@ -188,7 +188,7 @@ void main() {
 
   vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), look.y); // 白积木略暗，才能和白底分开
   if (look.y > 0.5) {
-    float line = (at.x + at.y + at.z) * 16.0;
+    float line = (at.x + at.y + at.z) * stripes;
     float soft = fwidth(line);
     float stripe = smoothstep(0.5 - soft, 0.5, abs(fract(line) - 0.5) + 0.12);
     base = mix(base, ink, stripe * 0.55 * clamp(1.2 - soft, 0.0, 1.0));
@@ -385,7 +385,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
     draw(
       list: Block[],
       view: View,
-      style: { ink: Vector; paper: Vector; blue: Vector; dark: boolean; lamp: Vector },
+      style: { ink: Vector; paper: Vector; blue: Vector; dark: boolean; lamp: Vector; stripes?: number },
       hovered: number,
       lifted: number,
       raise = 0.16,
@@ -430,6 +430,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
           gl.uniform1f(pass.at("texels"), texels);
           gl.uniform1f(pass.at("dark"), Number(style.dark));
           gl.uniform1f(pass.at("reach"), view.reach);
+          gl.uniform1f(pass.at("stripes"), style.stripes ?? 16); // 每单位长度几条斜线
           gl.uniform2f(pass.at("focus"), view.x, view.z);
           gl.uniform3fv(pass.at("eye"), eye);
           gl.uniform3fv(pass.at("sun"), unit([-0.62, 0.95, 0.28]));
