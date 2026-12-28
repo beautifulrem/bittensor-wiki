@@ -46,16 +46,22 @@ function setDirection(next: "buy" | "sell") {
 // 兑换曲线：横轴是池中 TAO，纵轴是 alpha，两者按权重保持乘积不变。
 const W = 640;
 const H = 300;
-const span = computed(() => state.value.tao0 * 2.4);
-const top = computed(() => state.value.alpha0 * 2.4);
+const MOST = { buy: 200, sell: 2000 }; // 滑杆允许的最大一笔，图要装得下
+const span = computed(() => Math.max(state.value.tao0 * 2.4, (state.value.tao0 + MOST.buy) * 1.05));
+const top = computed(() =>
+  Math.max(state.value.alpha0 * 2.4, (state.value.alpha0 + MOST.sell) * 1.05),
+);
 const alphaAt = (tao: number) =>
   state.value.alpha0 * (state.value.tao0 / tao) ** (state.value.wTao / state.value.wAlpha);
-const curve = computed(() =>
-  Array.from({ length: 97 }, (_, i) => {
-    const tao = (span.value * (i + 4)) / 100;
+// 从曲线碰到图顶的地方画起，取点按比例加密，陡的一段才不会折。
+const curve = computed(() => {
+  const { tao0, alpha0, wTao, wAlpha } = state.value;
+  const from = tao0 * (alpha0 / top.value) ** (wAlpha / wTao);
+  return Array.from({ length: 97 }, (_, i) => {
+    const tao = from * (span.value / from) ** (i / 96);
     return `${(tao / span.value) * W},${H - (alphaAt(tao) / top.value) * H}`;
-  }).join(" "),
-);
+  }).join(" ");
+});
 const dot = useSpring(() => [state.value.tao0, state.value.tao1]);
 const place = (tao: number) => [
   (tao / span.value) * W,
@@ -65,11 +71,11 @@ const before = computed(() => place(dot.value[0]));
 const after = computed(() => place(dot.value[1]));
 // 往右拖是投入 TAO，往左拖是卖出 alpha。
 const drag = dragWithin((x) => {
-  const tao = Math.max(x * span.value, state.value.tao0 * 0.3);
+  const tao = Math.max(x * span.value, 1e-6);
   const buy = tao >= state.value.tao0;
   const [size, min, max, step] = buy
-    ? [tao - state.value.tao0, 1, 200, 1]
-    : [alphaAt(tao) - state.value.alpha0, 10, 2000, 10];
+    ? [tao - state.value.tao0, 1, MOST.buy, 1]
+    : [alphaAt(tao) - state.value.alpha0, 10, MOST.sell, 10];
   direction.value = buy ? "buy" : "sell";
   amountIn.value = Math.min(max, Math.max(min, Math.round(size / step) * step));
 });
@@ -134,11 +140,11 @@ function applyPreset(preset: (typeof presets)[number]) {
     </fieldset>
     <label v-if="direction === 'buy'">
       投入数量　{{ amountIn }} TAO
-      <input v-model.number="amountIn" v-fill type="range" min="1" max="200" step="1" />
+      <input v-model.number="amountIn" v-fill type="range" min="1" :max="MOST.buy" step="1" />
     </label>
     <label v-else>
       卖出数量　{{ amountIn }} alpha
-      <input v-model.number="amountIn" v-fill type="range" min="10" max="2000" step="10" />
+      <input v-model.number="amountIn" v-fill type="range" min="10" :max="MOST.sell" step="10" />
     </label>
     <label><input v-model="chargeFee" type="checkbox" /> 扣除输入侧兑换费（33 / 65,535）</label>
     <label>
@@ -150,7 +156,7 @@ function applyPreset(preset: (typeof presets)[number]) {
       <strong
         >换出 {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}，价格冲击 {{ (state.slippage * 100).toFixed(2) }}%</strong
       >
-      <svg :viewBox="`-8 -8 ${W + 16} ${H + 40}`" aria-hidden="true">
+      <svg :viewBox="`-8 -26 ${W + 16} ${H + 58}`" aria-hidden="true">
         <path :d="`M0 0V${H}H${W}`" class="axis" />
         <rect
           class="trade"
@@ -162,7 +168,7 @@ function applyPreset(preset: (typeof presets)[number]) {
         <polyline :points="curve" />
         <circle :cx="before[0]" :cy="before[1]" r="6" class="start" />
         <circle :cx="after[0]" :cy="after[1]" r="11" class="now" />
-        <text x="12" y="16">池中 alpha</text>
+        <text y="-12">池中 alpha</text>
         <text :x="W" :y="H + 24" text-anchor="end">池中 TAO</text>
         <rect
           class="surface"
