@@ -2,7 +2,7 @@
   max-width: 1376px;
 }
 
-.VPHome .vp-doc :is(.atlas, .wiki-directory) a {
+.VPHome .vp-doc :is(.atlas, .spotlight, .wiki-directory) a {
   text-decoration: none;
   color: inherit;
 }
@@ -12,7 +12,7 @@
   display: grid;
   align-items: center;
   grid-template-columns: 43% 57%;
-  min-height: clamp(520px, 43vw, 660px);
+  min-height: clamp(465px, min(42vw, 66vh), 650px);
   padding-block: 42px;
 }
 
@@ -190,7 +190,7 @@
   color: var(--ink);
   font-size: 23px;
   letter-spacing: -.025em;
-  margin: 49px 0 10px;
+  margin: 36px 0 10px;
 }
 
 .atlas .jump {
@@ -222,7 +222,7 @@
   grid-template-columns: 1.25fr 1fr;
   align-items: center;
   gap: 6%;
-  margin-block: 52px;
+  margin-top: 28px;
   border-radius: 20px;
   padding: clamp(28px, 4vw, 60px);
   background: #111624;
@@ -332,7 +332,8 @@
   }
 
   .cover {
-    padding: 40px 0 18px;
+    padding: 30px 0 12px;
+    min-height: auto;
   }
 
   .cover-copy {
@@ -362,26 +363,38 @@
   .network-field {
     position: relative;
     inset: auto;
-    height: min(76vw, 365px);
+    height: min(65vw, 35vh, 335px);
     margin: 0 -18px;
   }
 
   .atlas nav {
-    gap: 10px;
+    gap: 8px;
   }
 
   .VPHome .vp-doc .atlas nav a {
-    padding-right: 102px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 8px 18px;
+    border-radius: 12px;
+  }
+
+  .atlas nav :is(.number, .teaser) {
+    display: none;
   }
 
   .atlas nav strong {
-    margin: 10px 0 6px;
-    font-size: 20px;
+    margin: 0;
+    font-size: 17px;
   }
 
   .atlas .model {
-    top: calc(50% - 38px);
-    right: 18px;
+    position: static;
+    width: 42px;
+  }
+
+  .atlas .jump {
+    top: calc(50% - 8px);
   }
 
   .spotlight {
@@ -392,7 +405,17 @@
 }
 
 /* 章节索引与练习 */
-.VPHome .vp-doc h2:not(.spotlight h2) {
+.VPHome .vp-doc :where(h1:not(.cover h1, .reader-map h1)) {
+  font-size: clamp(32px, 4vw, 50px);
+  line-height: 1.2;
+  margin: 48px 0 28px;
+  letter-spacing: -.04em;
+}
+
+.VPHome:has(.cover) {
+  margin-bottom: clamp(20px, 2.5vw, 36px);
+}
+.VPHome .vp-doc :where(h2:not(.spotlight h2, .story-cover h2)) {
   margin-top: 60px;
   border: none;
   padding: 0;
@@ -401,6 +424,7 @@
 }
 
 .VPHome .vp-doc table {
+  display: table;
   width: 100%;
 }
 
@@ -411,44 +435,6 @@
 
 .VPHome .vp-doc table td {
   padding-block: 16px;
-}
-
-.routes details {
-  border-bottom: 1px solid var(--line);
-  padding-block: 4px;
-}
-
-.routes summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  list-style: none;
-  font-size: 18px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 16px 0;
-}
-
-.routes summary::-webkit-details-marker {
-  display: none;
-}
-
-.routes summary::after {
-  content: "+";
-  font: 24px var(--vp-font-family-mono);
-}
-
-.routes details[open] summary, .routes summary:hover {
-  color: var(--blue);
-}
-
-.routes details[open] summary::after {
-  content: "−";
-}
-
-.routes details p {
-  margin: 0 0 16px;
-  color: var(--muted);
 }
 
 .directory-search {

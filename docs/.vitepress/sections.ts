@@ -2,10 +2,12 @@ export const sections = [
   {
     text: "入门",
     items: [
+      { text: "阅读指南", link: "/guide/" },
       { text: "概览", link: "/start/overview/" },
       { text: "角色", link: "/start/roles/" },
       { text: "一枚 TAO 如何流动", link: "/start/one-tao/" },
       { text: "一个 tempo 里发生了什么", link: "/start/one-tempo/" },
+      { text: "交互试算", link: "/lab/" },
     ],
   },
   {
@@ -122,6 +124,7 @@ export const sections = [
   {
     text: "参考",
     items: [
+      { text: "全部目录", link: "/directory/" },
       { text: "术语表", link: "/reference/glossary/" },
       { text: "用一个区块对账", link: "/reference/block-audit/" },
       { text: "已失效的说法", link: "/reference/outdated-claims/" },

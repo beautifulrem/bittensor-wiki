@@ -5,7 +5,7 @@ import { createMarkdownRenderer } from "vitepress";
 import config from "../docs/.vitepress/config.ts";
 import { sections } from "../docs/.vitepress/sections.ts";
 
-test("首页与侧栏恰好收录每篇文章一次", () => {
+test("目录与侧栏恰好收录每篇文章一次", () => {
   const pages = readdirSync("docs", { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".md") && path !== "index.md" && !path.startsWith("."))
     .map(

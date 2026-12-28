@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-站点使用 VitePress、Vue 和 TypeScript。正文保留相对 `.md` 链接，构建时生成目录式网址。新增页要登记在 [目录](docs/.vitepress/sections.ts)，首页和侧栏共用这份数据。中文搜索索引随站点构建，试算组件只在对应文章中加载。
+站点使用 VitePress、Vue 和 TypeScript。正文保留相对 `.md` 链接，构建时生成目录式网址。新增页要登记在 [目录](docs/.vitepress/sections.ts)，全部目录和侧栏共用这份数据。中文搜索索引随站点构建，试算组件只在对应文章中加载。
 
 ```bash
 npm test
