@@ -17,9 +17,13 @@ const at = ref(2);
 const era = computed(() => eras[at.value]);
 const history = computed(() => eras.map((era) => replay(era, subnets.value)));
 const now = computed(() => history.value[at.value]);
-const best = (paid: number[]) => paid.indexOf(Math.max(...paid));
-const winner = computed(() => best(now.value.paid));
 const show = (n: number, digits = 0) => (100 * n).toFixed(digits) + "%";
+const leads = (n: number, paid: number[]) => n > 0 && Math.max(...paid) - n < 1e-9; // 可能并列
+const winners = computed(() => names.filter((_, i) => leads(now.value.paid[i], now.value.paid)));
+const headline = computed(() => {
+  const best = show(Math.max(...now.value.paid), 1);
+  return ["没有子网分得到", `${winners.value[0]}领先，拿 ${best}`, `${winners.value.join("、")}并列，各拿 ${best}`, `三网一样多，各拿 ${best}`][winners.value.length];
+});
 
 const reads = {
   vote: { unit: (n: number) => `${n} 票`, min: 5, max: 70, step: 1, name: "得票" },
@@ -35,7 +39,7 @@ const shift = computed(() => {
   const moves = now.value.paid.map((n, i) => n - before[i]);
   const say = (i: number, verb: string) => `${names[i]}从 ${show(before[i], 1)} ${verb}到 ${show(now.value.paid[i], 1)}`;
   if (Math.max(...moves) < 0.0005) return "和上一条规则的结果一样。";
-  return `换规则后，${say(best(moves), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
+  return `换规则后，${say(moves.indexOf(Math.max(...moves)), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
 });
 
 const narrow = useNarrow();
@@ -64,7 +68,7 @@ const solids = computed((): Solid[] => {
 
 const lit = ref<string>();
 const told = computed(() => {
-  const i = lit.value && /^[说扣得]/.test(lit.value) ? +lit.value.slice(1) : winner.value;
+  const i = lit.value && /^[说扣得]/.test(lit.value) ? +lit.value.slice(1) : Math.max(0, names.indexOf(winners.value[0]));
   const { said, paid, bar } = now.value;
   const { cut, gated } = era.value;
   const kept = cut && subnets.value[i][cut] ? ` × (1 − ${show(subnets.value[i][cut])})` : "";
@@ -74,7 +78,8 @@ const told = computed(() => {
 const marks = computed((): Mark[] =>
   names.flatMap((name, i): Mark[] => [
     { key: name, at: [X(i), 0, 0.85], text: name, note: read.value.unit(subnets.value[i][era.value.read]), side: "bottom" },
-    { key: "得" + i, at: [X(i) + 0.62, paid.value[i] * tall.value + 0.1, -0.6], text: show(now.value.paid[i], 1), blue: true },
+    // 比横杆矮的，数字放到横杆上面
+    { key: "得" + i, at: [X(i) + 0.62, Math.max(paid.value[i], asked.value[6]) * tall.value + 0.1, -0.2], text: show(now.value.paid[i], 1), blue: true },
   ]),
 );
 const handles = computed((): Handle[] => {
@@ -111,10 +116,10 @@ const cursor = useSpring(() => [at.value], 420);
 </script>
 
 <template>
-  <figure class="lab replay">
+  <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
     <strong>还是这三个子网，换一条规则，谁领先？</strong>
     <p class="result">
-      <span>按「{{ era.name }}」，</span><b>{{ names[winner] }}领先，拿 {{ show(now.paid[winner], 1) }}</b>
+      <span>按「{{ era.name }}」，</span><b>{{ headline }}</b>
       <small>{{ shift }}</small>
     </p>
     <Blocks
@@ -145,7 +150,7 @@ const cursor = useSpring(() => [at.value], 420);
       <i class="cursor" :style="{ translate: cursor[0] * 100 + '%' }"></i>
       <span v-for="(rule, k) in eras" :key="rule.key" :class="{ on: k === at }">
         <span class="mini">
-          <i v-for="(n, i) in history[k].paid" :key="i" :class="{ best: i === best(history[k].paid) }" :style="{ height: n * 100 + '%' }"></i>
+          <i v-for="(n, i) in history[k].paid" :key="i" :class="{ best: leads(n, history[k].paid) }" :style="{ height: n * 100 + '%' }"></i>
         </span>
         <b>{{ rule.short }}</b>
         <small>{{ rule.from.slice(2, 7) }}</small>
@@ -172,10 +177,6 @@ const cursor = useSpring(() => [at.value], 420);
 </template>
 
 <style scoped>
-.replay {
-  --tall: 330px;
-  --tall-phone: 228px;
-}
 .result :is(span, b) {
   display: inline-block;
 }
@@ -235,6 +236,12 @@ const cursor = useSpring(() => [at.value], 420);
   background: var(--blue);
 }
 @media (max-width: 720px) {
+  .result :is(span, b) {
+    display: block;
+  }
+  .formula {
+    min-height: 3.2em;
+  }
   .rail {
     margin-inline: -8px;
   }

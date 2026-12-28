@@ -45,17 +45,6 @@ import RuleReplay from "../.vitepress/theme/RuleReplay.vue";
 
 至于“把链下真实客户账单直接接入协议排放”的讨论，截至 v602 仍停留在社区与研究提案层面，没有任何已合并进主网运行时的链外收入预言机；链上的 [Gamma](../mechanisms/gamma.md) 消费只销毁 alpha 并记入买盘资金流，同样不区分付款方是外部客户还是子网团队自己。
 
-<figure class="diagram timeline">
-  <strong>子网之间分配 TAO 的主要依据</strong>
-  <div class="moments">
-    <span><b>2023-10</b>根网投票</span>
-    <span><b>2025-02</b>平滑价格</span>
-    <span><b>2025-11</b>净流入均值</span>
-    <span><b>2026-06</b>回到价格</span>
-  </div>
-  <figcaption>这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>
-</figure>
-
 ## 同一组子网，换三套规则
 
 假设三家子网都已启动，甲有长期积累的高价，乙刚吸引最多新资金，还扣下了一半矿工奖励，丙和乙价格相同但资金更年轻。以下是[页首那张图](#排放规则变迁)的输入和算式，各时期的预算都换算成每 100 份的占比。它们并非三个真实历史区块。
