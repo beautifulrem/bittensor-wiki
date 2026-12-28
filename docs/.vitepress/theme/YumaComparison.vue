@@ -1,175 +1,150 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { dragWithin, useSpring } from "./motion";
+import { computed, onMounted, ref } from "vue";
+import Blocks from "./Blocks.vue";
+import { useSpring } from "./motion";
+import type { Handle, Mark, Solid } from "./solids";
 import { settle } from "./yuma";
 
-const stake = ref(50);
-const versions = [
-  { label: "Yuma 2", key: "classic", link: "/mechanisms/yuma-2/" },
-  { label: "Yuma 3", key: "modern", link: "/mechanisms/yuma-3/" },
-] as const;
 // 同一张评分表从历史质押 50 / 30 / 20 移到新分布后的第一轮。
-const samples = Array.from({ length: 69 }, (_, i) => settle(i + 1, true, 1, 1));
-const W = 680;
-const H = 320;
-const x = (n: number) => ((n - 1) / (samples.length - 1)) * W;
-const y = (share: number) => H - share * 400;
-const curves = versions.map(({ key }) =>
-  samples.map((result, i) => `${x(i + 1)},${y(result[key][2]).toFixed(1)}`).join(" "),
+const pay = (stake: number) => {
+  const { classic, modern, capA, capB } = settle(stake, true, 1, 1);
+  return { stake, shares: [classic[2], modern[2]], capA, capB };
+};
+const MOST = 69;
+const around = [49.9, 50, 50.1].map(pay);
+const stake = ref(45);
+const now = computed(() => pay(stake.value));
+const percent = (n: number) => (n * 100).toFixed(2) + "%";
+const spoken = computed(() => `质押 ${stake.value}%，Yuma 2 分 ${percent(now.value.shares[0])}，Yuma 3 分 ${percent(now.value.shares[1])}`);
+const jump = (row: number) => ((around[2].shares[row] - around[0].shares[row]) * 100).toFixed(2);
+const why = computed(() =>
+  stake.value < 50
+    ? "支持丙的质押不到一半，丙给矿工 A 的 0.9 分被削到 0.2。"
+    : stake.value > 50
+      ? "丙一人过半，0.9 分全数保留。甲乙给 B 的 0.8 分反被削到 0.1。"
+      : "刚好一半，丙的 0.9 分和甲乙的 0.8 分都保留。",
 );
-const now = computed(() => samples[stake.value - 1]);
-// 指针跟手，两个圆点再用弹簧赶到曲线上。过半时的断崖因此看得见。
-const dots = useSpring(() => [y(now.value.classic[2]), y(now.value.modern[2])]);
-const drag = dragWithin((at) => (stake.value = Math.round(1 + at * (samples.length - 1))));
+
+// 左右是丙的质押，高度是丙的分红。前排 Yuma 2，后排 Yuma 3，最前面一条是质押本身。
+const long = ref(13);
+const TALL = 4.9;
+const ROWS = [0.5, -1.4];
+const FRONT = 2.2;
+const X = (n: number) => (n / (MOST + 1) - 0.5) * long.value;
+onMounted(() => innerWidth < 720 && (long.value = 7.4)); // 窄屏把墙收短，图才占得满
+const drawn = useSpring(() => [stake.value, ...now.value.shares], 800);
+const walls = Array.from({ length: MOST }, (_, i) => pay(i + 1));
+const solids = computed((): Solid[] => {
+  const [at, ...heights] = drawn.value;
+  const one = long.value / (MOST + 1);
+  const wide = 1.1; // 当前这一根加粗，盖住左右几根
+  const strip = (key: string, from: number, to: number, look: Partial<Solid>): Solid => ({
+    key, x: X((from + to) / 2), z: FRONT, w: (to - from) * one, d: 1, h: 0.42, ...look,
+  });
+  return [
+    strip("mine", 0, at, {}),
+    strip("other", at, MOST + 1, { tone: 0.5 }),
+    { key: "half", x: X(50), z: FRONT, w: 0.06, d: 1.3, h: 0.7 },
+    ...ROWS.flatMap((z, row) => [
+      ...walls
+        .filter((wall) => Math.abs(wall.stake - at) * one > wide / 2)
+        .map((wall) => ({
+          key: `${row}-${wall.stake}`, x: X(wall.stake), z, w: one, d: 1.4, h: wall.shares[row] * TALL, tone: 0.5,
+        })),
+      { key: "now" + row, x: X(at), z: z + 0.1, w: wide, d: 1.6, h: heights[row] * TALL, blue: 1 },
+    ]),
+  ];
+});
+const marks = computed((): Mark[] => {
+  const [at, ...heights] = drawn.value;
+  return [
+    ...ROWS.map((z, row) => ({
+      key: "pay" + row,
+      at: [X(at) - 0.55, heights[row] * TALL + 0.2, z + 0.4] as Mark["at"],
+      text: `Yuma ${row + 2}　${percent(now.value.shares[row])}`,
+      side: "left" as const,
+    })),
+    { key: "mine", at: [X(0), 0.2, FRONT], text: "丙", side: "left" },
+    { key: "rest", at: [X(MOST + 1), 0.2, FRONT], text: "甲", side: "right" },
+    { key: "half", at: [X(50), 0, FRONT + 0.5], text: "50%", side: "bottom" },
+  ];
+});
+const handles = computed((): Handle[] => [
+  {
+    key: "stake",
+    at: [X(drawn.value[0]), 0.5, FRONT],
+    along: [long.value / (MOST + 1), 0, 0],
+    value: stake.value,
+    min: 1,
+    max: MOST,
+    step: 0.1,
+    name: "拖动丙的质押",
+    text: spoken.value,
+  },
+]);
+const lit = ref<string>();
 </script>
 
 <template>
-  <section class="compare" aria-label="Yuma 专题">
-    <div>
-      <h2>质押过半，分红怎么变？</h2>
-      <p>评分不变，只调整验证者丙的质押。Yuma 2 先乘质押再记份额，Yuma 3 先记评分再乘质押。</p>
-      <dl>
-        <div v-for="version in versions" :key="version.key" :class="version.key">
-          <dt>
-            <a :href="version.link">{{ version.label }}</a> 给丙的分红
-          </dt>
-          <dd>{{ (100 * now[version.key][2]).toFixed(2) }}%</dd>
-        </div>
-      </dl>
+  <figure class="lab">
+    <strong>质押过半，分红怎么变？</strong>
+    <p class="result">
+      <span>丙占 {{ stake }}% 质押，</span><span>Yuma 2 分给 <b>{{ percent(now.shares[0]) }}</b>，</span
+      ><span>Yuma 3 分给 <b>{{ percent(now.shares[1]) }}</b></span>
+      <small>{{ why }}</small>
+    </p>
+    <Blocks
+      v-model:lit="lit"
+      :solids="solids"
+      :marks="marks"
+      :handles="handles"
+      :stage="[long, 3, 5.6]"
+      :yaw="-0.3"
+      :pitch="0.42"
+      :pad="[22, 0, 26]"
+      alt="两道由积木组成的墙，左右是丙的质押，高度是丙的分红。两道墙都在 50% 处突然升高。"
+      @drag="(_, value) => (stake = value)"
+    />
+    <label class="dial">
+      <span>丙的质押</span>
+      <input v-model.number="stake" v-fill type="range" min="1" :max="MOST" step="0.1" :aria-valuetext="spoken" />
+      <output>{{ stake.toFixed(1) }}%</output>
+    </label>
+    <div class="choices" role="group" aria-label="半数前后">
+      <button v-for="edge in around" :key="edge.stake" type="button" :aria-pressed="stake === edge.stake" @click="stake = edge.stake">
+        {{ edge.stake }}%
+      </button>
     </div>
-    <div>
-      <svg
-        :viewBox="`-46 -14 ${W + 60} ${H + 46}`"
-        aria-hidden="true"
-      >
-        <g v-for="n in [0, 0.2, 0.4, 0.6, 0.8]" :key="n">
-          <path :d="`M0 ${y(n)}H${W}`" class="grid" />
-          <text x="-10" :y="y(n) + 5" text-anchor="end">{{ n * 100 }}%</text>
-        </g>
-        <text :y="H + 26">1%</text>
-        <text :x="x(50)" :y="H + 26" text-anchor="middle">50%</text>
-        <text :x="W" :y="H + 26" text-anchor="end">69%</text>
-        <path :d="`M${x(50)} 0V${H}`" class="half" />
-        <g v-for="(version, i) in versions" :key="version.key" :class="version.key">
-          <polyline :points="curves[i]" />
-        </g>
-        <path :d="`M${x(stake)} 0V${H}`" class="cursor" />
-        <g v-for="(version, i) in versions" :key="version.key" :class="version.key">
-          <circle :cx="x(stake)" :cy="dots[i]" r="8" />
-        </g>
-        <rect
-          :width="W"
-          :height="H"
-          fill="transparent"
-          v-on="drag"
-        />
-      </svg>
-      <label>
-        丙的质押 <output>{{ stake }}%</output>
-        <input v-model.number="stake" v-fill type="range" min="1" :max="samples.length" />
-      </label>
-    </div>
-    <footer>
-      教学示例。原质押比 50 / 30 / 20，乙不变，显示调整后的第一轮，β = 100%。<a
-        href="/mechanisms/yuma/#试算一轮"
-        >调整更多条件</a
-      >，或看<a href="/history/yuma-1/">早期规则</a>。
-    </footer>
-  </section>
+    <p class="formula">
+      从 49.9% 到 50.1%，Yuma 2 多分 {{ jump(0) }} 个百分点，Yuma 3 多分 {{ jump(1) }} 个。
+    </p>
+    <details>
+      <summary>半数前后逐项对照</summary>
+      <table>
+        <thead>
+          <tr><th>丙的质押</th><th>A 的上限</th><th>B 的上限</th><th>Yuma 2</th><th>Yuma 3</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="{ stake: n, capA, capB, shares } in around" :key="n">
+            <td>{{ n }}%</td><td>{{ capA }}</td><td>{{ capB }}</td><td>{{ percent(shares[0]) }}</td><td>{{ percent(shares[1]) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+    <figcaption>
+      评分不变，乙固定 30%，甲让出的质押全部归丙。原比例 50 / 30 / 20，这里是调整后的第一轮，β = 100%。<a
+        href="/mechanisms/yuma-2/">Yuma 2</a> 先乘质押再记份额，<a href="/mechanisms/yuma-3/">Yuma 3</a> 先记评分再乘质押。
+    </figcaption>
+  </figure>
 </template>
 
 <style scoped>
-.compare {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: 24px clamp(28px, 4vw, 64px);
-  margin-bottom: clamp(56px, 7vw, 96px);
-  padding: clamp(20px, 3vw, 44px);
-  background: var(--ground);
+.result span {
+  display: inline-block;
 }
-.vp-doc .compare h2 {
-  margin-bottom: 14px;
-  font: 650 clamp(24px, 2.4vw, 32px) / 1.35 var(--vp-font-family-base);
-}
-p {
-  margin: 0;
-  line-height: 1.75;
-}
-dl {
-  margin: 28px 0 0;
-  font-variant-numeric: tabular-nums;
-}
-dd {
-  margin: 0 0 14px;
-  font: 600 clamp(34px, 3.6vw, 52px) / 1.15 var(--vp-font-family-base);
-}
-.vp-doc .compare a {
-  color: inherit;
-}
-.classic {
-  color: var(--ink);
-  stroke: var(--ink);
-  fill: var(--ink);
-}
-.modern {
-  color: var(--blue);
-  stroke: var(--blue);
-  fill: var(--blue);
-}
-svg {
-  width: 100%;
-  overflow: visible;
-}
-polyline {
-  fill: none;
-  stroke-width: 3;
-}
-circle {
-  stroke: var(--ground);
-  stroke-width: 2.5;
-}
-text {
-  fill: var(--ink);
-  font-size: 14px;
-}
-.grid {
-  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
-}
-.half {
-  stroke: var(--ink);
-  stroke-dasharray: 2 5;
-}
-.cursor {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-rect {
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-label {
-  display: block;
-  padding: 0 calc(1.9% - 6px) 0 calc(6.2% - 6px);
-}
-output {
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-footer {
-  grid-column: 1 / -1;
-  font-size: 14px;
-}
-@media (max-width: 860px) {
-  .compare {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  dl {
-    display: flex;
-    gap: 24px;
-    margin-top: 18px;
-  }
-  text {
-    font-size: 22px;
+@media (max-width: 720px) {
+  .result span {
+    display: block;
   }
 }
 </style>
