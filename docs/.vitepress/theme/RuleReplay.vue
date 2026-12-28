@@ -38,6 +38,7 @@ const shift = computed(() => {
   const before = history.value[at.value - 1].paid;
   const moves = now.value.paid.map((n, i) => n - before[i]);
   const say = (i: number, verb: string) => `${names[i]}从 ${show(before[i], 1)} ${verb}到 ${show(now.value.paid[i], 1)}`;
+  if (!winners.value.length) return "三网的净流入都不是正数，没有可分的比例。";
   if (Math.max(...moves) < 0.0005) return "和上一条规则的结果一样。";
   return `换规则后，${say(moves.indexOf(Math.max(...moves)), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
 });
