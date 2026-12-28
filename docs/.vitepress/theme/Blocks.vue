@@ -87,7 +87,7 @@ function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
   const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
   const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
-  const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
+  const value = held.value + along / (dx * dx + dy * dy); // 拖过头不截断，指针回来时把手还在它下面
   held = { x: event.clientX, y: event.clientY, value };
   set(handle, value);
 }
