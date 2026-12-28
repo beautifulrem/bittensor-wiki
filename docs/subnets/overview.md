@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SubnetBoard from "../.vitepress/theme/SubnetBoard.vue";
+</script>
+
 # 头部子网一览
 
 > **状态**：快照  
@@ -6,7 +10,12 @@
 
 在区块 9,786,638，分到 TAO 最多的三个子网分别提供显卡出租、模型推理和机密计算。按这个区块的速度折算，排第一的 Lium 每天约分到 458.4 TAO。
 
-表中选取 15 个子网，保留它们在该区块的实际名次。**日额**用这一个区块的池内注资和协议买入之和乘以 7,200，实际每天的分配会变。**市值**用当时池价乘以池内和池外的 alpha 总数，未计卖出冲击。K 表示千。
+这里选取 15 个子网，保留它们在该区块的实际名次。**日额**用这一个区块的池内注资和协议买入之和乘以 7,200，实际每天的分配会变。**市值**用当时池价乘以池内和池外的 alpha 总数，未计卖出冲击。K 表示千。
+
+<SubnetBoard />
+
+<details>
+<summary>15 个子网的发放、价格和市值</summary>
 
 | 排名 | 子网 | 做什么 | TAO/天 | 价格 τ | 市值 τ |
 |---:|---|---|---:|---:|---:|
@@ -26,19 +35,14 @@
 | 46 | SN62 Ridges | 智能体代码竞赛 | 14.1 | 0.0060 | 38K |
 | 52 | SN1 Apex | 算法竞赛 | 8.4 | 0.0049 | 33K |
 
-<figure class="diagram bars">
-  <strong>发放排名前五的子网 · TAO／天</strong>
-  <div><span>Lium</span><i style="--size: 100%" aria-hidden="true"></i><b>458.4</b></div>
-  <div><span>Chutes</span><i style="--size: 56.48%" aria-hidden="true"></i><b>258.9</b></div>
-  <div><span>Targon</span><i style="--size: 48.26%" aria-hidden="true"></i><b>221.2</b></div>
-  <div><span>Affine</span><i style="--size: 42.65%" aria-hidden="true"></i><b>195.5</b></div>
-  <div><span>Vanta</span><i style="--size: 38.56%" aria-hidden="true"></i><b>176.8</b></div>
-  <figcaption>区块 9,786,638 的发放快照。柱长表示子网获得的发放量，不代表客户收入。</figcaption>
-</figure>
+</details>
 
 ## 矿工奖励到了谁手里
 
-下表读各机制最近写入的 `Incentive`，只取非零项。排除子网主 hotkey 及同一子网主 coldkey 名下的其他 UID，余下称为**外部**。每行先数外部 UID，再按 coldkey 合并。头名占比等于最大外部 coldkey 的激励除以外部激励之和。这里能看到评分分布，实际到账还受押金等因素影响。[^scope]
+上图右列和下表读各机制最近写入的 `Incentive`，只取非零项。排除子网主 hotkey 及同一子网主 coldkey 名下的其他 UID，余下称为**外部**。每行先数外部 UID，再按 coldkey 合并。头名占比等于最大外部 coldkey 的激励除以外部激励之和。这里能看到评分分布，实际到账还受押金等因素影响。[^scope]
+
+<details>
+<summary>15 个子网的外部矿工和头名占比</summary>
 
 | 子网 | 外部 UID / coldkey | 头名占比 | 说明 |
 |---|---:|---:|---|
@@ -57,6 +61,8 @@
 | ORO | 30 / 26 | 99.3% | |
 | Ridges | 0 / 0 | 无 | 全部指向子网主名下的 UID，配置为回收 |
 | Apex | 3 / 3 | 44.0% | 子网主名下约 54.8%，在矿工预算内截留并销毁 |
+
+</details>
 
 ### 三种分母
 
