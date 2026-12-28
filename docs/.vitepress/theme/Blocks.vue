@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 一张可以转动的积木图。数量由调用方算好，这里只管镜头、绘制、指认和把手。
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
 import { useSpring } from "./motion";
@@ -124,6 +124,10 @@ function key(event: KeyboardEvent, handle: Handle) {
   set(handle, to);
 }
 
+// 没有显卡时只画三种：实心、灰、斜线
+const tone = (solid: Solid) => Math.round((solid.tone ?? 0) * 2) / 2;
+const hatch = useId();
+
 const canvas = ref<HTMLCanvasElement>();
 const drawn = ref(false);
 const { isDark } = useData();
@@ -208,11 +212,16 @@ watch(isDark, () => nextTick(dress));
 <template>
   <div class="blocks">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
+      <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
+        <path d="M0 0h1.4v.4H0z" fill="var(--ink)" />
+      </pattern>
       <polygon
         v-for="({ solid, face, points }, i) in faces(view, wide, solids)"
         :key="i"
         :points="points"
-        :class="[face, { blue: solid.blue, gray: solid.tone === 0.5, cut: solid.tone === 1 }]"
+        :class="[face, { blue: solid.blue, gray: tone(solid) === 0.5, cut: tone(solid) === 1 }]"
+        :style="{ '--hatch': `url(#${hatch})` }"
       />
     </svg>
     <canvas
@@ -284,16 +293,16 @@ polygon {
 .gray {
   --face: color-mix(in srgb, var(--ink) 38%, var(--paper));
 }
-.cut {
-  --face: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 0.25;
-}
 .top {
   fill: color-mix(in srgb, var(--face) 74%, var(--paper));
 }
 .side {
   fill: var(--face);
+}
+.cut:not(.blue) {
+  fill: var(--hatch);
+  stroke: var(--ink);
+  stroke-width: 0.25;
 }
 .mark {
   position: absolute;
