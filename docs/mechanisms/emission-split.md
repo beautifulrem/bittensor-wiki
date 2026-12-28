@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SplitLab from "../.vitepress/theme/SplitLab.vue"
+</script>
+
 # 子网内部拆分
 
 > **状态**：现行（代号 Etao，v481 起，2026-10-19）  
@@ -8,16 +12,7 @@
 
 向量管的是 alpha 的内部分配，对子网能从全网分到多少 TAO 没有影响。
 
-<figure class="diagram proportion">
-  <strong>默认拆分下，每 100 枚 alpha 的去向</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 41"></i><i style="flex: 41"></i><i style="flex: 18"></i></div>
-  <div class="legend">
-    <span>矿工 <b>41%</b></span>
-    <span>验证者槽位 <b>41%</b></span>
-    <span>子网主 <b>18%</b></span>
-  </div>
-  <figcaption>根网部分先从验证者的 41% 里扣。子网主可改比例，实际分配要看该子网的向量。</figcaption>
-</figure>
+<SplitLab />
 
 ## 六个槽位
 
