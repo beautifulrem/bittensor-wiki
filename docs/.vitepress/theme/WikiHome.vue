@@ -27,6 +27,8 @@ const shown = ref(stories[0].id);
       </div>
     </NetworkField>
 
+    <SubnetShares />
+
     <ConsensusMachine />
 
     <section class="questions" id="阅读路线">
@@ -58,7 +60,6 @@ const shown = ref(stories[0].id);
       </div>
     </section>
 
-    <SubnetShares />
     <EventTape />
   </div>
 </template>

@@ -261,3 +261,18 @@
     font-weight: 650;
   }
 }
+
+/* 首页各段的结论，字号一致 */
+.VPHome .vp-doc .result {
+  margin: 0;
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.home .result b {
+  color: var(--blue);
+  font-weight: inherit;
+}
