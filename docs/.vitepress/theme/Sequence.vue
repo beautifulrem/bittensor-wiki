@@ -37,12 +37,15 @@ const lens = useSpring(() => {
 const cursor = useSpring(() => {
   const { from, to } = views[view.value];
   return [(at.value - from) / (to - from)];
-}, 500);
+}, 800);
 
-const covers = (span: { from: number; to: number; moment: boolean }) =>
-  span.from <= at.value + 0.01 && (at.value < span.to || (span.moment && at.value - span.from < (views[view.value].to - views[view.value].from) / 60));
-const under = computed(() => spans.filter(covers));
 const step = computed(() => Math.max(0, steps.filter((s) => s.at <= at.value + 0.01).length - 1));
+// 一个时间点没有长度，游标刚过去、还没碰到下一条时都算在它上面
+const under = computed(() => {
+  const { from, to } = views[view.value];
+  const near = (span: { from: number }) => at.value - span.from < (to - from) / 60 && steps[step.value].at <= span.from + 0.01;
+  return spans.filter((span) => span.from <= at.value + 0.01 && (at.value < span.to || (span.moment && near(span))));
+});
 function show(n: number) {
   at.value = steps[n].at;
   view.value = closest(at.value);
@@ -70,15 +73,15 @@ const now = computed(() => {
 });
 const said = computed(() => under.value.map((span) => span.say).filter(Boolean).join("，") || plan.calm);
 
-// 左右是时间，前后分道。
+// 左右是时间，前后分道。只有一道时字印在正面，多道时印在顶面，前面的积木挡不住。
 const narrow = useNarrow();
 const wide = computed(() => (narrow.value ? 5.6 : 10));
 const lanes = Math.max(...spans.map((span) => span.lane)) + 1;
-const LANE = 1.5;
-const DEEP = lanes > 1 ? 0.94 : 1.2; // 道与道之间留空，前面的不挡住后面的字
+const LANE = 1.36;
+const DEEP = lanes > 1 ? 1.12 : 1.2;
 const APRON = 1; // 场地前面留给刻度的地方
 const Z = (lane: number) => (lane - (lanes - 1) / 2) * LANE - APRON / 2;
-const TALL = [1.2, 0.68, 0.64, 0.56][lanes - 1];
+const TALL = [1.2, 0.78, 0.7, 0.6][lanes - 1];
 const PITCH = [0.36, 0.66, 0.74, 0.8][lanes - 1];
 const front = Z(lanes - 1) + DEEP / 2;
 const X = (part: number) => (part - 0.5) * wide.value;
@@ -90,7 +93,7 @@ const pieces = computed(() =>
     const thin = (span.moment ? 0.24 : 0.07) / wide.value; // 太短的事也留一条看得见的边
     const left = Math.max(0, a);
     const right = Math.min(1, Math.max(b, a + thin));
-    return right - left > 0.001 && a < 0.999 ? [{ ...span, x: X((left + right) / 2), w: (right - left) * wide.value, h: (span.size ?? 1) * TALL }] : [];
+    return right - left > 0.001 && a < 0.999 ? [{ ...span, x: X((left + right) / 2), w: (right - left) * wide.value, h: (span.size ?? 1) * TALL, clipped: a < 0 || b > 1 }] : [];
   }),
 );
 const solids = computed((): Solid[] => [
@@ -113,38 +116,48 @@ const solids = computed((): Solid[] => [
     .map(({ key, lane, h }) => ({ key: "cut" + key, x: X(cursor.value[0]), z: Z(lane), w: 0.07, d: DEEP + 0.05, h: h + 0.03, y: 0.06, blue: 1 })),
 ]);
 
-const EM = computed(() => (narrow.value ? 0.28 : 0.22)); // 一个汉字在图里约多宽
-const letters = (text: string) => [...text].reduce((sum, char) => sum + (char > "\u2e80" ? 1 : 0.58), 0);
-const span = (text: string) => letters(text) * EM.value;
-// 字印在块上；放不下就用短写法，再放不下就浮在上面，撞上别的字时再往上挪。
+const EM = (lane: number) => (narrow.value ? 0.29 : 0.235) * (1 + 0.08 * (lanes - 1 - lane)); // 一个汉字在图里约多宽，远处的道要宽些
+const letters = (text: string) => [...text].reduce((sum, char) => sum + (char > "\u2e80" ? 1 : 0.6), 0);
+// 字印在块上；放不下就写在旁边的空地上，再放不下就浮在上面，撞上别的字时往上挪。
 const labels = computed(() => {
   const taken: number[][] = [];
-  const named = new Set<number>(); // 每道最宽的一块写全名，其余可以只写数
+  const down = (y: number, z: number) => z * Math.sin(PITCH) - y * Math.cos(PITCH); // 在画面上的高低
+  const free = (left: number, right: number, row: number, line: number) =>
+    taken.every(([a, b, other]) => right < a || b < left || Math.abs(other - row) > 1.7 * line);
   return [...pieces.value]
-    .sort((a, b) => b.w - a.w)
+    .sort((a, b) => Math.round((b.w - a.w) * 100) || b.h - a.h)
     .flatMap((piece): Mark[] => {
-      const { key, x, w, h, lane, look, text, short = text } = piece;
+      const { key, x, w, h, lane, look, moment, clipped, text, short = text } = piece;
+      const em = EM(lane);
       const low = h <= 0.4 && lanes === 1; // 单道视角平，矮块上写不下字
-      const fits = !low && [text, short].find((t) => span(t) + 0.12 + 0.05 * lanes < w);
-      if (!fits && !piece.moment && w < 0.3) return []; // 太短的留到放大时再写
-      const down = (y: number, z: number) => z * Math.sin(PITCH) - y * Math.cos(PITCH); // 在画面上的高低
-      if (fits) {
-        named.add(lane);
-        const flat = h <= 0.4; // 太矮的印在顶面
-        const [y, z] = flat ? [0.06 + h, Z(lane)] : [0.06 + h * (lane < lanes - 1 ? 0.8 : 0.55), Z(lane) + DEEP / 2];
-        taken.push([x - span(fits) / 2, x + span(fits) / 2, down(y, z)]);
-        return [{ key, at: [x, y, z], text: fits, side: "on", pale: look !== "recover" && look !== "calm" }];
+      const inside = low ? undefined : [text, short].find((t) => letters(t) * em + 0.2 < w);
+      if (inside) {
+        const [y, z] = lanes > 1 ? [0.06 + h, Z(lane)] : [0.06 + h * 0.5, Z(lane) + DEEP / 2];
+        const half = (letters(inside) * em) / 2;
+        taken.push([x - half, x + half, down(y, z)]);
+        return [{ key, at: [x, y, z], text: inside, side: "on", pale: look !== "recover" && look !== "calm" }];
       }
-      if (look === "value" && lanes > 2 && named.has(lane)) return []; // 多道的参数图不浮字，数在结果行里
-      const shown = (narrow.value || look === "value") && named.has(lane) ? short : text;
-      named.add(lane);
-      const half = span(shown) / 2 + 0.05;
-      const edge = Math.max(0, wide.value / 2 - half);
-      const middle = Math.min(edge, Math.max(-edge, x));
+      if (!moment && w < 0.3) return []; // 太短的留到放大时再写
+      if (look === "value" && lanes > 2) return []; // 多道的参数图不浮字，数在结果行里
+      const shown = narrow.value || clipped ? short : text; // 只露出一截的不写全长
+      const long = letters(shown) * em + 0.25;
+      const edge = wide.value / 2;
+      const beside = down(0.4, Z(lane));
+      for (const side of lanes > 1 ? (["right", "left"] as const) : []) {
+        const from = side === "right" ? x + w / 2 : x - w / 2 - long;
+        // 同一道和前一道上有积木的地方不算空
+        const blocked = pieces.value.some(
+          (p) => (p.lane === lane || p.lane === lane + 1) && p.key !== key && p.x - p.w / 2 < from + long && from < p.x + p.w / 2,
+        );
+        if (blocked || from < -edge || from + long > edge || !free(from, from + long, beside, em)) continue;
+        taken.push([from, from + long, beside]);
+        return [{ key, at: [side === "right" ? from : from + long, 0.4, Z(lane)], text: shown, side }];
+      }
+      const middle = Math.min(edge - long / 2, Math.max(long / 2 - edge, x));
       for (let y = 0.06 + h; y < TALL + 1.2; y += 0.08) {
-        const row = down(y + EM.value, Z(lane));
-        if (taken.some(([a, b, other]) => a < middle + half && middle - half < b && Math.abs(other - row) < 1.5 * EM.value)) continue;
-        taken.push([middle - half, middle + half, row]);
+        const row = down(y + em, Z(lane));
+        if (!free(middle - long / 2, middle + long / 2, row, em)) continue;
+        taken.push([middle - long / 2, middle + long / 2, row]);
         return [{ key, at: [middle, y, Z(lane)], text: shown }];
       }
       return [];
@@ -153,7 +166,7 @@ const labels = computed(() => {
 const ticks = computed(() => {
   const [scale, shift] = lens.value;
   const [from, to] = [shift / scale, (shift + 1) / scale];
-  const most = narrow.value ? 4 : 8;
+  const most = narrow.value ? 5 : 8;
   if (to - from > 150 * DAY) {
     const start = new Date((from + zero) * 60000);
     const every = [1, 2, 3, 6, 12].find((n) => (to - from) / (n * 30.4 * DAY) <= most)!;
@@ -169,7 +182,9 @@ const ticks = computed(() => {
 });
 const marks = computed((): Mark[] => [
   ...labels.value,
-  ...ticks.value.map(({ t, text }, i): Mark => ({ key: "t" + i, at: [X(part(t)), 0, front + 0.8], text, side: "bottom" })),
+  ...ticks.value
+    .filter(({ t }) => Math.abs(X(part(t)) - X(cursor.value[0])) > 0.8) // 把手盖住的刻度不写
+    .map(({ t, text }): Mark => ({ key: "t" + t, at: [X(part(t)), 0, front + 0.8], text, side: "bottom" })),
 ]);
 const handles = computed((): Handle[] => {
   const { from, to } = views[view.value];
@@ -199,8 +214,8 @@ function jump(key?: string) {
 const longest = (texts: string[]) => Math.max(...texts.map(letters));
 const head = 8 + longest(steps.map((s) => spans.filter((p) => p.from === s.at || (p.from < s.at && s.at < p.to)).map((p) => p.say ?? "").join("，")));
 const room = {
-  "--tall": [220, 270, 310, 340][lanes - 1] + "px",
-  "--tall-phone": [175, 205, 235, 270][lanes - 1] + "px",
+  "--tall": [220, 255, 310, 340][lanes - 1] + "px",
+  "--tall-phone": [165, 188, 228, 262][lanes - 1] + "px",
   "--lines": Math.ceil(head / 27),
   "--lines-phone": 1 + Math.ceil((head - 8) / 13),
 };
@@ -213,7 +228,7 @@ const legend = (["harm", "recover", "fix", "calm"] as const).filter((look) => sp
     <strong>{{ plan.ask }}</strong>
     <p class="result">
       {{ now }}<template v-if="said">，<b>{{ said }}</b></template>
-      <small>{{ steps[step].time }}　{{ plan.lead }}{{ steps[step].text }}</small>
+      <small><template v-if="now !== steps[step].time">{{ steps[step].time }}　</template>{{ plan.lead }}{{ steps[step].text }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -245,7 +260,7 @@ const legend = (["harm", "recover", "fix", "calm"] as const).filter((look) => sp
       <button v-for="({ name }, i) in views" :key="name" type="button" :aria-pressed="view === i" @click="zoom(i)">{{ name }}</button>
     </div>
     <figcaption v-if="legend.length || plan.caption">
-      <template v-for="look in legend" :key="look"><i :class="look"></i>{{ plan.names?.[look] ?? NAMES[look] }}</template>
+      <span v-for="look in legend" :key="look" class="key"><i :class="look"></i>{{ plan.names?.[look] ?? NAMES[look] }}</span>
       <span v-if="plan.caption">{{ plan.caption }}</span>
     </figcaption>
   </figure>
@@ -288,8 +303,8 @@ figcaption i {
   background: var(--ink);
   vertical-align: -1px;
 }
-figcaption i:not(:first-child) {
-  margin-left: 14px;
+.key {
+  display: inline-block;
 }
 figcaption .fix {
   background: var(--blue);

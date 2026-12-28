@@ -35,7 +35,7 @@ export const sequences: Record<string, Sequence> = {
     calm: "还没有网络",
     spans: [
       { lane: 0, from: "2021-01-03", to: "2021-05 中旬", look: "calm", text: "Kusanagi", say: "Kusanagi 在运行" },
-      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "Kusanagi 停摆" },
+      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "没有网络在运行" },
       { lane: 1, from: "2021-11-02", to: "2023-03-20", look: "fix", text: "Nakamoto，从区块 0 重新数起", short: "Nakamoto", say: "Nakamoto 在运行" },
       { lane: 2, from: "2023-03-20", to: "2023-07-01", look: "fix", text: "Finney", say: "Finney 在运行，就是现在的主网" },
     ],
@@ -51,7 +51,7 @@ export const sequences: Record<string, Sequence> = {
     spans: [
       { lane: 0, from: "06-14", to: "06-15 14:45:12", look: "value", text: "1 TAO", say: "每块 1 TAO" },
       { lane: 0, from: "06-15 14:45:12", to: "06-15 15:11:36", look: "value", text: "0，26 分钟", short: "0", say: "每块 0 TAO", size: 0 },
-      { lane: 0, from: "06-15 15:11:36", to: "06-15 16:43:48", look: "value", text: "1 TAO，92 分钟", short: "1", say: "每块 1 TAO" },
+      { lane: 0, from: "06-15 15:11:36", to: "06-15 16:43:48", look: "value", text: "1 TAO，92 分钟", short: "1 TAO", say: "每块 1 TAO" },
       { lane: 0, from: "06-15 16:43:48", to: "07-04 22:11:36", look: "value", text: "0.1 TAO，19 天 5 小时", short: "0.1 TAO", say: "每块 0.1 TAO", size: 0.1 },
       { lane: 0, from: "07-04 22:11:36", to: "07-07", look: "value", text: "1 TAO", say: "每块 1 TAO" },
     ],
@@ -67,9 +67,9 @@ export const sequences: Record<string, Sequence> = {
     calm: "没有限制，转账照常",
     spans: [
       { lane: 0, from: "05-22 19:14", to: "05-29 18:47", look: "harm", text: "恶意包可下载 7 天", short: "可下载", say: "恶意包可以下载" },
-      { lane: 1, from: "05-30", look: "harm", text: "1,031 TAO", size: 1031 / 32395, say: "第一波盗取" },
-      { lane: 1, from: "06-01", look: "harm", text: "28,368 TAO", size: 28368 / 32395, say: "第二波盗取" },
-      { lane: 1, from: "07-02 19:06", look: "harm", text: "32,395 TAO", say: "第三波盗取" },
+      { lane: 1, from: "05-30", look: "harm", text: "1,031 TAO", short: "1,031", size: 1031 / 32395, say: "第一波盗取" },
+      { lane: 1, from: "06-01", look: "harm", text: "28,368 TAO", short: "28,368", size: 28368 / 32395, say: "第二波盗取" },
+      { lane: 1, from: "07-02 19:06", look: "harm", text: "32,395 TAO", short: "32,395", say: "第三波盗取" },
       { lane: 2, from: "07-02 19:41", to: "07-02 23:22:36", look: "harm", text: "限制访问 3 小时 41 分", short: "限制访问", say: "外面连不上出块节点" },
       { lane: 2, from: "07-02 23:22:36", to: "07-09 21:00", look: "harm", text: "安全模式近 7 天", short: "安全模式", say: "安全模式，不能转账" },
       { lane: 2, from: "07-09 21:00", to: "07-12 21:11:48", look: "recover", text: "有限开放 3 天", short: "有限开放", say: "能提交权重，不能转账和质押" },
