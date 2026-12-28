@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// 找不到页面时，把十二章画成十二摞积木，高度是篇数。指着一摞，下面换成那一章的文章。
-import { useRoute } from "vitepress";
+// 找不到页面时，把整个目录摆成十二摞，一块是一篇。指着一块，上面的就让开，点一下打开那一篇。
+import { useRoute, useRouter } from "vitepress";
 import { computed, ref, watch } from "vue";
 import { sections } from "../sections";
 import Blocks from "./Blocks.vue";
+import { useSpring } from "./motion";
 import { articles } from "./place";
 import { query } from "./search";
 import type { Mark, Solid } from "./solids";
@@ -36,23 +37,46 @@ watch(
 const chapter = computed(() => sections.find(({ text }) => text === chosen.value)!);
 
 const lit = ref<string>();
-const EMPTY = "这一页";
-function point(key?: string) {
-  lit.value = key;
-  if (key && key !== EMPTY) chosen.value = key;
+function point(link?: string) {
+  lit.value = link;
+  const group = sections.find(({ items }) => items.some((item) => item.link === link));
+  if (group) chosen.value = group.text;
 }
+// 鼠标点一下就打开。触屏先点一下看篇名，再点一下打开。
+const router = useRouter();
+let held = { x: 0, link: lit.value };
+function open(event: MouseEvent) {
+  if (lit.value && lit.value === held.link && Math.abs(event.clientX - held.x) < 6) router.go(lit.value);
+}
+
 const TALL = 0.24; // 每篇的高度
-const solids = computed((): Solid[] => [
-  ...sections.map(({ text, items }, i) => {
-    return { key: text, x: i - 6, z: 0, w: 0.84, d: 1.5, h: items.length * TALL, blue: Number(text === chosen.value) };
-  }),
-  { key: EMPTY, x: 6, z: 0, w: 0.84, d: 1.5, h: 0.06, tone: 1 },
-]);
+const GAP = 0.4; // 指着一块时，它上面的几块抬起这么高
+const opened = useSpring(() => articles.map(({ link }) => Number(link === lit.value)), 380);
+const solids = computed((): Solid[] => {
+  let n = 0;
+  const stacks = sections.flatMap(({ text, items }, i) => {
+    let y = 0;
+    return items.map(({ link }, j) => {
+      const blue = Number(lit.value ? link === lit.value : text === chosen.value);
+      const seat = { key: link, x: i - 6, z: -j * 0.022, y, w: 0.84, d: 1.5, h: TALL - 0.04, blue };
+      y += TALL + GAP * opened.value[n++];
+      return seat;
+    });
+  });
+  return [...stacks, { key: "", x: 6, z: 0, w: 0.84, d: 1.5, h: 0.06, tone: 1 }];
+});
 const marks = computed((): Mark[] => {
   const i = sections.indexOf(chapter.value);
   const { text, items } = chapter.value;
+  const title = items.find(({ link }) => link === lit.value)?.text;
   return [
-    { key: "chosen", at: [i - 6, items.length * TALL, -0.75], text, note: `${items.length} 篇`, blue: true },
+    {
+      key: "chosen",
+      at: [i - 6, items.length * TALL + (title ? GAP : 0), -0.75],
+      text: title ?? text,
+      note: title ? "点开阅读" : `${items.length} 篇`,
+      blue: true,
+    },
     { key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" },
   ];
 });
@@ -84,12 +108,14 @@ function search() {
       :solids="solids"
       :marks="marks"
       :stage="[13, 3.84, 1.6]"
-      :lit="lit"
       :yaw="0.24"
       :pitch="0.36"
-      :pad="[14, 30, 26]"
+      :pad="[14, 76, 30]"
       :alt="`十二章各有多少篇文章，当前选中${chosen}`"
+      :class="{ pointing: lit }"
       @update:lit="point"
+      @pointerdown="held = { x: $event.clientX, link: lit }"
+      @click="open"
     />
     <section>
       <div class="chapters" role="group" aria-label="选一章">
@@ -98,15 +124,23 @@ function search() {
           :key="text"
           type="button"
           :aria-pressed="text === chosen"
-          @click="chosen = text"
-          @pointerenter="lit = text"
-          @pointerleave="lit = undefined"
+          @click="(chosen = text), (lit = undefined)"
         >
           {{ text }}
         </button>
       </div>
       <ul class="articles">
-        <li v-for="{ link, text } in chapter.items" :key="link"><a :href="link">{{ text }}</a></li>
+        <li v-for="{ link, text } in chapter.items" :key="link">
+          <a
+            :href="link"
+            :class="{ lit: link === lit }"
+            @pointerenter="lit = link"
+            @pointerleave="lit = undefined"
+            @focus="lit = link"
+            @blur="lit = undefined"
+            >{{ text }}</a
+          >
+        </li>
       </ul>
     </section>
   </main>
@@ -114,8 +148,8 @@ function search() {
 
 <style scoped>
 .missing {
-  --tall: 380px;
-  --tall-phone: 230px;
+  --tall: clamp(340px, 100dvh - 436px, 640px); /* 一屏正好放下整页 */
+  --tall-phone: 270px;
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(0, 2.6fr);
   gap: 12px 40px;
@@ -159,10 +193,14 @@ header li a {
 }
 .ways button {
   min-height: 44px;
+  max-width: 100%;
+  overflow: hidden;
   padding: 0 16px;
   background: var(--ink);
   color: var(--paper);
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: scale 0.12s var(--ease-out);
 }
 .ways button:active {
@@ -175,6 +213,9 @@ header li a {
 }
 section {
   grid-column: 1 / -1;
+}
+.pointing :deep(canvas:not(:active)) {
+  cursor: pointer;
 }
 .chapters {
   display: grid;
@@ -207,6 +248,10 @@ section {
   font-size: 14px;
   line-height: 20px;
 }
+.articles .lit {
+  color: var(--blue);
+  font-weight: 600;
+}
 @media (hover: hover) {
   .ways button:hover {
     background: var(--blue);
@@ -227,6 +272,7 @@ section {
 }
 @media (max-width: 959px) {
   .missing {
+    --tall: 380px;
     display: block;
     padding: 24px 24px 32px;
   }
@@ -236,7 +282,7 @@ section {
   .articles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 16px;
-    min-height: 352px;
+    min-height: 0;
   }
   .articles a {
     min-height: 44px;
