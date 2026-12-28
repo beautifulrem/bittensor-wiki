@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import CallerLab from "../.vitepress/theme/CallerLab.vue";
+</script>
+
 # 2026-08 EVM 委托调用漏洞
 
 > **证据**：官方安全公告 GHSA-388j-gccq-8879，定级为严重  
@@ -16,6 +20,8 @@
 
 普通 `CALL` 里，预编译看到的调用者是合约本身，只能动合约的钱。`DELEGATECALL` 里，调用者仍是当前这一层的上级调用者，预编译误以为对方亲自下令。修复方式是让能代发签名交易的预编译拒绝这两类调用，只读和以太坊标准预编译照旧。
 
+<CallerLab />
+
 ## 同期的其他公告
 
 2026 年共公开十份。
@@ -32,17 +38,6 @@
 
 其中两份是同一种错误：新增了调用，忘了更新禁止名单。另一份是例外清单漏掉了一个同义调用。
 
-<figure class="diagram proportion">
-  <strong>2026 年公开的十份安全公告</strong>
-  <div class="segments" aria-hidden="true"><i style="flex: 1"></i><i style="flex: 2"></i><i style="flex: 3"></i><i style="flex: 4"></i></div>
-  <div class="legend">
-    <span>严重 <b>1</b></span>
-    <span>高 <b>2</b></span>
-    <span>中 <b>3</b></span>
-    <span>低 <b>4</b></span>
-  </div>
-  <figcaption>按本页公告等级统计。每个数字代表公告份数，无法据此推算实际受损人数。</figcaption>
-</figure>
 
 ## 教训
 

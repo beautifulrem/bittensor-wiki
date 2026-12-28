@@ -1,10 +1,18 @@
+<script setup lang="ts">
+import RuleReplay from "../.vitepress/theme/RuleReplay.vue";
+</script>
+
 # 排放规则变迁
 
 > **状态**：沿革页。现行规则见 [子网份额](../mechanisms/subnet-share.md)  
 > **核对**：版本标签、发布页与主网归档区块，2026-12-26
 > **相关**：[根网投票时代](root-voting.md)、[TaoFlow](taoflow.md)、[烧毁惩罚](burn-penalty.md)
 
-新发的 TAO 先在子网之间分配，子网内的参与者再分各自的奖励。第一张表追踪前者。先按日期找当时的主公式，再查该高度的开关。标签日期、主网更换运行时和参数生效可能不在同一天。
+新发的 TAO 先在子网之间分配，子网内的参与者再分各自的奖励。下图把同一组子网放进七个时期，拖动日期看领先者怎样换人。输入见[后面的算例](#同一组子网换三套规则)。
+
+<RuleReplay />
+
+第一张表追踪同一段历史。先按日期找当时的主公式，再查该高度的开关。标签日期、主网更换运行时和参数生效可能不在同一天。
 
 | 起始 | 版本 | 规则 | 当前状态 | 换掉或调整的理由 |
 |---|---|---|---|---|
@@ -37,20 +45,9 @@
 
 至于“把链下真实客户账单直接接入协议排放”的讨论，截至 v602 仍停留在社区与研究提案层面，没有任何已合并进主网运行时的链外收入预言机；链上的 [Gamma](../mechanisms/gamma.md) 消费只销毁 alpha 并记入买盘资金流，同样不区分付款方是外部客户还是子网团队自己。
 
-<figure class="diagram timeline">
-  <strong>子网之间分配 TAO 的主要依据</strong>
-  <div class="moments">
-    <span><b>2023-10</b>根网投票</span>
-    <span><b>2025-02</b>平滑价格</span>
-    <span><b>2025-11</b>净流入均值</span>
-    <span><b>2026-06</b>回到价格</span>
-  </div>
-  <figcaption>这里只标出主指标的切换，后续的门槛和折扣仍会改变实际份额。</figcaption>
-</figure>
-
 ## 同一组子网，换三套规则
 
-先遮住上面的日期。假设三家子网都已启动，甲有长期积累的高价，乙刚吸引最多新资金，丙和乙价格相同但资金更年轻。以下重放同一组教学输入，各时期的预算都换算成每 100 份的占比。它们并非三个真实历史区块。
+假设三家子网都已启动，甲有长期积累的高价，乙刚吸引最多新资金，还扣下了一半矿工奖励，丙和乙价格相同但资金更年轻。以下是[页首那张图](#排放规则变迁)的输入和算式，各时期的预算都换算成每 100 份的占比。它们并非三个真实历史区块。
 
 ### 谁投票，谁承担判断的成本
 
@@ -72,26 +69,9 @@
 
 ### 价格回归之后，钱进来多久也有影响
 
-v421 恢复价格信号时，根比例和烧毁惩罚都曾影响结果。后续版本先移除根比例，再引入价格门槛，之后才取消烧毁惩罚。读旧图时，不能把这几次变化算在同一天。[^return]
+v421 恢复价格信号时，根比例和烧毁惩罚都曾影响结果。后续版本先移除根比例，再引入价格门槛，之后才取消烧毁惩罚。假设三家根比例相同，乙因为扣款先降到 14.3%，v440 的门槛再把它压到 2.4%。读旧图时，不能把这几次变化算在同一天。[^return]
 
 回到 v602 快照，假设只有丙有一半资金还未成熟。折扣后价格变成 0.08、0.04、0.02。在[三网手算](../mechanisms/subnet-share.md#从三张报价算到-05-tao)的教学门槛下，最后约为 76.19%、21.43%、2.38%。丙的折扣和门槛连续生效。**主网取样时已在计算信用流量，流量排名门槛仍关闭**。设计文档里的可选步骤需要查当时开关才能用于历史对账。
-
-<figure class="diagram measures">
-  <strong>同样三个子网，领先者随分配规则改变</strong>
-  <div><b>早期按价格</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 50"></i><i style="flex: 25"></i><i style="flex: 25"></i></div>
-    <div class="legend"><span>甲 50%</span><span>乙 25%</span><span>丙 25%</span></div>
-  </div>
-  <div><b>TaoFlow 按流量</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 25"></i><i style="flex: 50"></i><i style="flex: 25"></i></div>
-    <div class="legend"><span>甲 25%</span><span>乙 50%</span><span>丙 25%</span></div>
-  </div>
-  <div><b>v602 教学门槛</b>
-    <div class="segments" aria-hidden="true"><i style="flex: 76.19"></i><i style="flex: 21.43"></i><i style="flex: 2.38"></i></div>
-    <div class="legend"><span>甲 76.19%</span><span>乙 21.43%</span><span>丙 2.38%</span></div>
-  </div>
-  <figcaption>每行共 100 份。乙靠流量反超甲。价格重新参与分配后，丙有一半资金未成熟，折扣和门槛一起压低了它的份额。</figcaption>
-</figure>
 
 <details>
 <summary>自测。只看到乙的份额变成甲的两倍，能确定正在运行 TaoFlow 吗？</summary>
