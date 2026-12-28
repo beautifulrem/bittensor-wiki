@@ -77,18 +77,34 @@ function set({ key, min, max, step }: Handle, value: number) {
   const next = clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
-let held: { x: number; y: number; value: number } | undefined;
+let held: { x: number; y: number; value: number; off: number[] } | undefined; // off 是按下的点离把手中心多远
 function grab(event: PointerEvent, handle: Handle) {
   if (event.button) return;
   (event.currentTarget as Element).setPointerCapture(event.pointerId);
-  held = { x: event.clientX, y: event.clientY, value: handle.value };
+  const { x, y } = project(view.value, wide.value, handle.at);
+  const box = canvas.value!.getBoundingClientRect();
+  const off = [event.clientX - box.left - x * box.width, event.clientY - box.top - y * box.height];
+  held = { x: event.clientX, y: event.clientY, value: handle.value, off };
 }
 function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
+  if (handle.stops) {
+    const box = canvas.value!.getBoundingClientRect();
+    const far = handle.stops.map((stop) => {
+      const { x, y } = project(view.value, wide.value, stop);
+      return Math.hypot(event.clientX - box.left - held!.off[0] - x * box.width, event.clientY - box.top - held!.off[1] - y * box.height);
+    });
+    set(handle, handle.min + far.indexOf(Math.min(...far)));
+    return;
+  }
   const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
   const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
-  const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
-  held = { x: event.clientX, y: event.clientY, value };
+  const want = held.value + along / (dx * dx + dy * dy);
+  const value = clamp(want, handle.min, handle.max);
+  const used = value - held.value;
+  // 拉过头时停在尽头的位置，等指针回到这里再动
+  const [x, y] = value === want ? [event.clientX, event.clientY] : [held.x + dx * used, held.y + dy * used];
+  held = { ...held, x, y, value };
   set(handle, value);
 }
 function key(event: KeyboardEvent, handle: Handle) {

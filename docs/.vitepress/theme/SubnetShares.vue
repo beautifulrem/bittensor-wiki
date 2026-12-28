@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import type { Vector } from "./board";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -90,14 +91,17 @@ const marks = computed((): Mark[] => {
   ];
 });
 const handles = computed((): Handle[] => {
-  const { start, tao } = current.value;
-  const { x, z } = spot(start + tao / 2);
-  const wide = (tao / total) * shape.value.rows * shape.value.long; // 走过这一块正好换到下一名
+  const stops = subnets.map(({ start, tao }): Vector => {
+    const { x, z } = spot(start + tao / 2);
+    return [x, 0, z + shape.value.deep / 2 + 0.3];
+  });
+  const { tao } = current.value;
   return [
     {
       key: "rank",
-      at: [x, 0, z + shape.value.deep / 2 + 0.3],
-      along: [Math.max(0.01, wide), 0, 0],
+      at: stops[chosen.value],
+      along: [1, 0, 0],
+      stops,
       value: chosen.value + 1,
       min: 1,
       max: subnets.length,
