@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { sections } from "../sections";
 import ConsensusMachine from "./ConsensusMachine.vue";
 import EventTape from "./EventTape.vue";
 import NetworkField from "./NetworkField.vue";
+import StoryPicker from "./StoryPicker.vue";
 import SubnetShares from "./SubnetShares.vue";
-import { picture, stories } from "./stories";
 
 const pages = sections.reduce((n, group) => n + group.items.length, 0);
-const shown = ref(stories[0].id);
 </script>
 
 <template>
@@ -28,38 +26,8 @@ const shown = ref(stories[0].id);
     </NetworkField>
 
     <SubnetShares />
-
     <ConsensusMachine />
-
-    <section class="questions" id="阅读路线">
-      <h2>先挑一个问题</h2>
-      <ol>
-        <li v-for="story in stories" :key="story.id">
-          <a
-            :href="'/guide/#' + story.id"
-            :class="{ shown: shown === story.id }"
-            @pointerenter="shown = story.id"
-            @focus="shown = story.id"
-          >
-            {{ story.title }}
-            <small>{{ story.label }}</small>
-          </a>
-        </li>
-      </ol>
-      <div class="pictures" aria-hidden="true">
-        <img
-          v-for="story in stories"
-          :key="story.id"
-          :src="picture(story.id)"
-          :class="{ shown: shown === story.id }"
-          width="1200"
-          height="800"
-          alt=""
-          loading="lazy"
-        />
-      </div>
-    </section>
-
     <EventTape />
+    <StoryPicker />
   </div>
 </template>
