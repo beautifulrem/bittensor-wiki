@@ -7,7 +7,7 @@ import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { opened } from "./opened";
-import { minutes } from "./reading";
+import { minutes } from "./minutes";
 import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
 

@@ -6,7 +6,7 @@ import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { opened } from "./opened";
-import { lengthOf } from "./reading";
+import { lengthOf } from "./minutes";
 import type { Handle, Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
