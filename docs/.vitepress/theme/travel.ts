@@ -3,7 +3,7 @@ import { nextTick } from "vue";
 import { articles } from "./place";
 import { loading } from "./reading";
 
-const EASE = "cubic-bezier(.23, 1, .32, 1)";
+export const EASE = "cubic-bezier(.23, 1, .32, 1)";
 const order = (path: string) => articles.findIndex(({ link }) => link === path);
 const mark = () => document.querySelector(".VPNavBarMenuLink.active");
 

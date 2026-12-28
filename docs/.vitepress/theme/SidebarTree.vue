@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
 import { usePlace } from "./place";
+import { EASE } from "./travel";
 
 const { items } = defineProps<{ items: { text: string; items: { text: string; link: string }[] }[] }>();
 const { path, chapter } = usePlace();
@@ -26,10 +27,7 @@ watch(path, async () => {
   reveal();
   const to = top();
   if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  bar()!.animate([{ translate: `0 ${from - to}px` }, { translate: 0 }], {
-    duration: 220,
-    easing: "cubic-bezier(.23, 1, .32, 1)",
-  });
+  bar()!.animate([{ translate: `0 ${from - to}px` }, { translate: 0 }], { duration: 220, easing: EASE });
 });
 onMounted(reveal);
 </script>
