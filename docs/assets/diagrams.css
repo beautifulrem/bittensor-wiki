@@ -1,6 +1,6 @@
 /* 文章里的静态图：正面不变形的实心块。长短、高低都按数值画。 */
 .vp-doc figure.diagram {
-  --z: 10px;
+  --z: 14px;
   width: 100%;
   margin: 28px 0;
   font-size: 15px;
@@ -146,6 +146,11 @@
   border-left: 0;
 }
 
+/* 前一块的侧面会伸进空格子，字往右让开 */
+.diagram .slabs > span + .empty i {
+  padding-left: calc(var(--z) - 3px);
+}
+
 /* 连着的空格子只留最后一格的侧面 */
 .diagram .empty i:not(:last-of-type)::after {
   content: none;
@@ -183,6 +188,8 @@
 .diagram .slabs i {
   margin-right: 3px;
   white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .diagram .slabs i > b {
@@ -207,6 +214,7 @@
 /* 一格一个的名额，分几行排 */
 .diagram .seats {
   --tall: 18px;
+  --z: 8px;
   display: grid;
   grid-template-columns: repeat(32, 1fr);
   gap: 13px 0;
@@ -300,8 +308,8 @@
   position: relative;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 18px 16px;
-  margin-top: calc(var(--z) + 16px);
+  gap: calc(var(--z) + 8px) 16px;
+  margin-top: calc(var(--z) + 14px);
 }
 
 .diagram .bars > div {
@@ -456,30 +464,51 @@
   touch-action: pan-y;
 }
 
-/* 进入画面时长出来一次。默认就是完整的图，脚本没跑也不缺。 */
+/* 进入画面时画一次：横条和曲线往右长，立柱往上长，写着字的积木不动正面，只推出厚度。默认就是完整的图，脚本没跑也不缺。 */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .diagram .enter :is(i:empty, .solid, .line) {
+  .diagram .enter:is(.bars, .columns) i, .diagram .enter :is(.solid, .line, .edge) {
     animation: grow-x .7s var(--ease-out) backwards;
   }
 
-  .diagram .columns.enter i:empty {
+  .diagram .enter.columns i {
     animation-name: grow-y;
   }
 
+  .diagram .enter .edge {
+    animation-duration: .2s;
+    animation-delay: .4s;
+  }
+
+  .diagram .enter.slabs i::before {
+    animation: rise .7s var(--ease-out) backwards;
+  }
+
+  .diagram .enter.slabs i::after {
+    animation: push .7s var(--ease-out) backwards;
+  }
+
+  @keyframes rise {
+    from { transform: skewX(-45deg) scaleY(0); }
+  }
+
+  @keyframes push {
+    from { transform: skewY(-45deg) scaleX(0); }
+  }
+
   @keyframes grow-x {
-    from { clip-path: inset(-12px 100% 0 0); }
-    to { clip-path: inset(-12px -12px 0 0); }
+    from { clip-path: inset(-16px 100% 0 0); }
+    to { clip-path: inset(-16px -16px 0 0); }
   }
 
   @keyframes grow-y {
-    from { clip-path: inset(100% -12px 0 0); }
-    to { clip-path: inset(-12px -12px 0 0); }
+    from { clip-path: inset(100% -16px 0 0); }
+    to { clip-path: inset(-16px -16px 0 0); }
   }
 }
 
 @media (max-width: 720px) {
   .vp-doc figure.diagram {
-    --z: 8px;
+    --z: 10px;
   }
 
   .diagram .slabs > span, .diagram .columns > span {
