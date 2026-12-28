@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SplitLab from "../.vitepress/theme/SplitLab.vue"
+import FlowLab from "../.vitepress/theme/FlowLab.vue"
 </script>
 
 # 子网内部拆分
@@ -92,19 +93,7 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 | A | 246 × 75% = 184.5 | 164 × 20% = 32.8 | 217.3 |
 | B | 246 × 25% = 61.5 | 164 × 80% = 131.2 | 192.7 |
 
-<figure class="diagram distribution">
-  <strong>把 410 枚矿工预算沿两场比赛分下去</strong>
-  <div class="grouping"><b style="flex:246">机制 0 · 246</b><b style="flex:164">机制 1 · 164</b></div>
-  <svg viewBox="0 0 410 102" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="var(--blue)" d="M0 0H184.5V102H0Z"/>
-    <path fill="var(--gray)" d="M278.8 0H410V102H278.8Z"/>
-    <path fill="var(--blue)" d="M184.5 0H246C246 55 278.8 47 278.8 102H217.3C217.3 47 184.5 55 184.5 0"/>
-    <path fill="var(--gray)" d="M246 0H278.8C278.8 55 217.3 47 217.3 102H184.5C184.5 47 246 55 246 0"/>
-  </svg>
-  <div class="grouping"><span style="flex:217.3">A　217.3</span><span style="flex:192.7">B　192.7</span></div>
-  <div class="time-edge"><span>184.5 + 32.8</span><span>61.5 + 131.2</span></div>
-  <figcaption>蓝色来自机制 0，灰色来自机制 1。A 拿到了蓝带的 75%，却只拿到灰带的 20%。两笔合起来占全部矿工预算的 53%。</figcaption>
-</figure>
+<FlowLab />
 
 A 占矿工预算的 53%，占毛额的 21.73%。若只看到机制 0 上的 75%，直接乘 410 会多算 90.2 枚。把五项合起来，`180 + 100 + 310 + 217.3 + 192.7 = 1,000`。
 
