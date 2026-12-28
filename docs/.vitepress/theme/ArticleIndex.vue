@@ -5,27 +5,33 @@ import { sections } from "../sections";
 import { data } from "./articles.data";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import { opened } from "./opened";
 import { minutes } from "./reading";
-import type { Solid } from "./solids";
+import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
 const asked = stories.flatMap(({ steps }) => steps);
 const ROW = 9; // 一排最多摆几块，多的换到下一排
 let deep = 0;
-const pages = sections.flatMap(({ text: group, items }, chapter) => {
+const shelves: { text: string; z: number }[] = [];
+const pages = sections.flatMap(({ text: group, items }) => {
   const top = deep;
+  shelves.push({ text: group, z: top });
   deep += Math.ceil(items.length / ROW);
   return items
     .filter(({ link }) => link !== "/directory/")
     .map(({ text, link }, i) => {
       const { size, lead, parts } = data[link];
       const asks = asked.filter(([, , href]) => href.split("#")[0] === link).map(([ask]) => ask);
-      const [x, z] = [(i % ROW) - (ROW - 1) / 2, top + Math.floor(i / ROW) + chapter * 0.3];
+      const [x, z] = [(i % ROW) - (ROW - 1) / 2, top + Math.floor(i / ROW)];
       return { link, text, group, x, z, size, lead, inside: [...asks, ...parts.map(([title]) => title)] };
     });
 });
-const middle = pages.at(-1)!.z / 2;
+const narrow = useNarrow();
+const label = computed(() => (narrow.value ? 0 : 2.4)); // 左边留给章名
+const X = (n: number) => n * 0.86 + label.value / 2;
+const Z = (n: number) => (n - (deep - 1) / 2) * 0.72;
 type Page = (typeof pages)[number];
 
 const query = ref("");
@@ -61,41 +67,43 @@ const lit = ref<string>();
 const shown = computed((): Page | undefined => pages.find(({ link }) => link === lit.value) ?? (words.value.length ? found.value[0] : undefined));
 const seen = ref<string[]>([]);
 
-// 一块是一篇，高度是字数。不匹配的压到底板上。
+// 一块是一篇，高度是字数。不匹配的压到底板上，选中的长高一截，露到前排上面。
 const tall = useSpring(() => {
   const kept = new Set(found.value.map(({ link }) => link));
   const up = shown.value?.link;
-  return [
-    ...pages.map(({ link, size }) => (kept.has(link) ? 0.12 + size / 1500 : 0.05)),
-    ...pages.map(({ link }) => (link === up ? 0.8 : 0)), // 选中的一块浮起来，不被前面的挡住
-  ];
+  return pages.map(({ link, size }) => (kept.has(link) ? 0.1 + size / 3000 : 0.05) + (link === up ? 0.4 : 0));
 });
 const solids = computed(() =>
   pages.map(({ link, x, z }, i): Solid => ({
     key: link,
-    x: x * 0.84,
-    z: (z - middle) * 0.48,
-    w: 0.8,
-    d: 0.45,
+    x: X(x),
+    z: Z(z),
+    w: 0.76,
+    d: 0.56,
     h: tall.value[i],
-    y: tall.value[pages.length + i],
     tone: found.value.some((page) => page.link === link) ? 0 : 0.5,
     blue: Number(link === shown.value?.link),
   })),
 );
 
+const marks = computed(() =>
+  shelves.map(({ text, z }): Mark => ({
+    key: text, at: [X(-ROW / 2), 0.05, Z(z)], text, side: "left", blue: text === shown.value?.group,
+  })),
+);
+
 const router = useRouter();
-let down = [0, 0];
-function enter(event: MouseEvent) {
-  const mouse = (event as PointerEvent).pointerType === "mouse"; // 触屏先点亮，再从下面的说明进文章
-  if (mouse && lit.value && Math.hypot(event.clientX - down[0], event.clientY - down[1]) < 6) router.go(lit.value);
+// 触屏先点亮，再从下面的说明进文章
+function enter(link?: string) {
+  if (link && matchMedia("(hover: hover)").matches) router.go(link);
 }
 const box = ref<HTMLInputElement>();
 const index = ref<HTMLElement>();
 function move(event: KeyboardEvent) {
   const links = [...index.value!.querySelectorAll("a")];
   const at = links.indexOf(document.activeElement as HTMLAnchorElement);
-  if (event.key === "Enter" && at < 0) links[0]?.click();
+  if (event.isComposing) return; // 输入法还在选字
+  if (event.key === "Enter" && event.target === box.value) links[0]?.click();
   if (event.key === "Escape") clear();
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
   event.preventDefault();
@@ -122,17 +130,18 @@ onMounted(() => (seen.value = opened()));
         <span role="status">{{ found.length }} 篇</span>
         <button v-if="query" type="button" @click="clear">清除</button>
       </div>
-      <div @pointerdown.capture="down = [$event.clientX, $event.clientY]" @click="enter">
-        <Blocks
-          :solids="solids"
-          :stage="[7.5, 1.9, 7.8]"
-          :yaw="-0.55"
-          :pitch="0.74"
-          :pad="[6, -8, 10]"
-          @update:lit="lit = $event"
-          alt="全部文章的积木图。一块是一篇，高度是字数。"
-        />
-      </div>
+      <Blocks
+        :solids="solids"
+        :marks="narrow ? [] : marks"
+        :stage="[ROW * 0.86 + label, 0.6, Z(deep) * 2]"
+        :yaw="-0.2"
+        :pitch="0.92"
+        :pad="[6, 6, 10]"
+        alt="全部文章的积木图。一排是一章，一块是一篇，高度是字数。"
+        @update:lit="lit = $event ?? lit"
+        @pointerleave="$event.pointerType === 'mouse' && (lit = undefined)"
+        @pick="enter"
+      />
       <section class="about">
         <template v-if="shown">
           <h2><a :href="shown.link">{{ shown.text }}</a></h2>
@@ -140,7 +149,7 @@ onMounted(() => (seen.value = opened()));
           <p>{{ shown.lead }}</p>
         </template>
         <p v-else>
-          一块是一篇，越高越长。全部文章<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>。
+          一排是一章，一块是一篇，越高越长。全部文章<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>。
         </p>
       </section>
     </div>
@@ -171,14 +180,14 @@ onMounted(() => (seen.value = opened()));
 <style scoped>
 .index {
   display: grid;
-  grid-template-columns: 460px minmax(0, 1fr);
+  grid-template-columns: 500px minmax(0, 1fr);
   align-items: start;
   gap: 48px;
   margin-top: 28px;
 }
 .desk {
-  --tall: 430px;
-  --tall-phone: 260px;
+  --tall: 500px;
+  --tall-phone: 330px;
   position: sticky;
   top: calc(var(--vp-nav-height) + 20px);
 }
@@ -330,11 +339,9 @@ nav p button {
     line-height: 40px;
   }
   .vp-doc nav a {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    min-height: 44px;
+    padding: 12px 0;
     line-height: 20px;
+    text-wrap: balance;
   }
 }
 </style>
