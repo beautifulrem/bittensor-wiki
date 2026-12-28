@@ -16,7 +16,7 @@ const drawn = useSpring(() => [subnet.value / 100, miner.value / 100], 420);
 // 两笔预算各是一条长台，分出去的那份在台上再垒一层
 const rows = computed(() => [
   { key: "subnet", z: 1.05, part: drawn.value[0], value: subnet, max: 40, name: "子网分到全网 TAO 的百分之几" },
-  { key: "miner", z: -1.05, part: drawn.value[1], value: miner, max: 80, name: "矿工分到 alpha 的百分之几" },
+  { key: "miner", z: -1.05, part: drawn.value[1], value: miner, max: 60, name: "矿工分到 alpha 的百分之几" },
 ]);
 const DEEP = 1.5;
 const STEP = 0.62;
@@ -31,7 +31,7 @@ const marks = computed((): Mark[] => {
   const end = (part: number) => (part - 0.5) * LONG;
   return [
     { key: "a", at: [end(a.part) + 0.35, STEP + 0.62, a.z], text: `${show((TAO * subnet.value) / 100)} TAO`, side: "right", blue: true },
-    { key: "b", at: [end(b.part) + 0.35, STEP + 0.62, b.z], text: `${show((ALPHA * miner.value) / 100)} 枚`, side: "right", blue: true },
+    { key: "b", at: [(b.part - 1) * LONG * 0.5, STEP + 0.95, b.z - 0.6], text: `${show((ALPHA * miner.value) / 100)} 枚`, blue: true },
     { key: "c", at: [LONG / 2 - 1.1, STEP, a.z], text: "全网 180 TAO" },
     { key: "d", at: [LONG / 2 - 1.1, STEP, b.z], text: "本网 360 枚 alpha" },
   ];
@@ -59,7 +59,7 @@ function set(key: string, value: number) {
   <figure class="lab" style="--tall: 350px; --tall-phone: 230px">
     <strong>2% 和 41%，分的是同一笔钱吗？</strong>
     <p class="result">
-      <span>子网分到 <b>{{ show((TAO * subnet) / 100) }} TAO</b>，</span><span>矿工分到 <b>{{ show((ALPHA * miner) / 100) }} 枚 alpha</b></span>
+      子网分到 <b>{{ show((TAO * subnet) / 100) }} TAO</b>，矿工分到 <b>{{ show((ALPHA * miner) / 100) }} 枚 alpha</b>
       <small v-if="moved === 'subnet'">子网份额变了，矿工的 {{ show((ALPHA * miner) / 100) }} 枚没动。TAO 用来配池和买入，不发给矿工。</small>
       <small v-else-if="moved === 'miner'">矿工比例变了，子网的 {{ show((TAO * subnet) / 100) }} TAO 没动。</small>
       <small v-else>两笔预算，两种代币。拖动蓝块的边，看另一条动不动。</small>
@@ -82,15 +82,9 @@ function set(key: string, value: number) {
     </label>
     <label class="dial">
       <span>矿工占本网 alpha</span>
-      <input :value="miner" v-fill type="range" min="0" max="80" @input="set('miner', +($event.target as HTMLInputElement).value)" />
+      <input :value="miner" v-fill type="range" min="0" max="60" @input="set('miner', +($event.target as HTMLInputElement).value)" />
       <output>{{ miner }}%</output>
     </label>
     <figcaption>都按 360 块合计，每块发 0.5 TAO、铸 1 枚 alpha。两条长台各是一整笔预算，单位不同，长度不能互相比较。</figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  display: inline-block;
-}
-</style>
