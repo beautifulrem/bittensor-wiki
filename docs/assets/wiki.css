@@ -307,10 +307,15 @@
 .VPDoc .vp-doc details:not(.custom-block) > summary {
   cursor: pointer;
   position: relative;
+  margin: 0;
   padding: 14px 40px 14px 0;
   font-weight: 600;
   line-height: 1.65;
   list-style: none;
+}
+
+.VPDoc .vp-doc details > summary + * {
+  margin-top: 0;
 }
 
 .VPDoc .vp-doc details > summary::-webkit-details-marker {
@@ -451,8 +456,18 @@
   margin-top: 1.5rem;
 }
 
+.vp-doc .footnotes ol {
+  margin: 0;
+}
+
 .vp-doc .footnotes li {
+  margin: 0;
   padding: 4px 8px;
+}
+
+.VPDoc .vp-doc .footnotes p {
+  margin: 0;
+  line-height: 1.7;
 }
 
 .vp-doc .footnote-ref a, .vp-doc .footnote-backref {
