@@ -88,7 +88,9 @@ function pull(event: PointerEvent, handle: Handle) {
   const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
   const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
   const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
-  held = { x: event.clientX, y: event.clientY, value };
+  // held 只随把手前进，拖过头的部分留着，退回来时把手仍在指针下
+  const moved = value - held.value;
+  held = { x: held.x + moved * dx, y: held.y + moved * dy, value };
   set(handle, value);
 }
 function key(event: KeyboardEvent, handle: Handle) {
@@ -252,6 +254,10 @@ svg {
 canvas {
   cursor: grab;
   touch-action: pan-y;
+  /* 影子伸到画布边上时淡出，不留一条直边 */
+  mask:
+    linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000) intersect,
+    linear-gradient(#0000, #000 16px calc(100% - 16px), #0000);
 }
 canvas:active {
   cursor: grabbing;
