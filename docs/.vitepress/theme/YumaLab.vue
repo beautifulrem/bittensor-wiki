@@ -27,7 +27,7 @@ const rows = [
       >丙的有效质押占比　<output id="stake-value" for="stake-c">{{ percent }}%</output></label
     >
     <input id="stake-c" v-model.number="percent" type="range" min="1" max="69" />
-    <div class="presets">
+    <div class="presets compact">
       <button
         v-for="n in [20, 49, 50, 51]"
         :key="n"
@@ -45,7 +45,7 @@ const rows = [
     </label>
     <fieldset>
       <legend>超额评分的扣除比例 β</legend>
-      <div class="presets">
+      <div class="presets compact">
         <button
           v-for="b in [0, 0.5, 1]"
           :key="b"
@@ -57,7 +57,6 @@ const rows = [
         </button>
       </div>
     </fieldset>
-    <button type="button" @click="reset">恢复三人示例</button>
     <div aria-live="polite" aria-atomic="true">
       <p>
         质押比 {{ 70 - percent }} / 30 / {{ percent }}　共识上限 A {{ result.capA }}、B
@@ -74,7 +73,11 @@ const rows = [
           >
         </div>
       </div>
-      <b>
+    </div>
+    <button type="button" @click="reset">恢复三人示例</button>
+    <details>
+      <summary>与最初的质押比例对比</summary>
+      <p>
         对照三人基准（50 / 30 / 20，无历史，β = 100%）：矿工 A 份额从
         {{ (100 * baseline.incentive[0]).toFixed(2) }}% 变为
         {{ (100 * result.incentive[0]).toFixed(2) }}%；丙的分红在 Yuma 2 下从
@@ -82,8 +85,8 @@ const rows = [
         {{ (100 * result.classic[2]).toFixed(2) }}%，在 Yuma 3 下从
         {{ (100 * baseline.modern[2]).toFixed(2) }}% 变为
         {{ (100 * result.modern[2]).toFixed(2) }}%。
-      </b>
-    </div>
+      </p>
+    </details>
     <figcaption>
       教学试算，固定更新率 10%，忽略定点取整。每行合计约 100%。β 同时用于旧记录与新票，只影响分红。
     </figcaption>

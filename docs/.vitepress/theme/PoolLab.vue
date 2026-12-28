@@ -42,57 +42,38 @@ function setDirection(next: "buy" | "sell") {
   amountIn.value = next === "buy" ? 10 : 100;
 }
 
-function applyPreset(kind: "equal" | "skew40" | "square") {
+const presets = [
+  { name: "等权", ratio: "1 ∶ 1", weight: 0.5, reserve: 100 },
+  { name: "偏权", ratio: "2 ∶ 3", weight: 0.4, reserve: 100 },
+  { name: "平方", ratio: "2 ∶ 1", weight: 2 / 3, reserve: 90 },
+];
+
+function applyPreset(preset: (typeof presets)[number]) {
   afterYearTax.value = false;
   chargeFee.value = false;
   direction.value = "buy";
   amountIn.value = 10;
-  if (kind === "equal") {
-    taoReserve.value = 100;
-    alphaReserve.value = 1000;
-    taoWeight.value = 0.5;
-  } else if (kind === "skew40") {
-    taoReserve.value = 100;
-    alphaReserve.value = 1000;
-    taoWeight.value = 0.4;
-  } else {
-    taoReserve.value = 90;
-    alphaReserve.value = 1000;
-    taoWeight.value = 2 / 3;
-  }
-}
-
-function reset() {
-  applyPreset("equal");
+  taoReserve.value = preset.reserve;
+  alphaReserve.value = 1000;
+  taoWeight.value = preset.weight;
 }
 </script>
 
 <template>
   <figure class="diagram economy-lab">
-    <strong>带权 AMM 兑换池 · 滑点、池税与市值兑现实验</strong>
-    <div class="presets">
+    <strong>这笔兑换能拿到多少？</strong>
+    <div class="presets compact weights" role="group" aria-label="切换 TAO 与 alpha 权重示例">
       <button
-        type="button"
-        :aria-pressed="taoReserve === 100 && alphaReserve === 1000 && taoWeight === 0.5"
-        @click="applyPreset('equal')"
-      >
-        等权基准（50% ∶ 50%）
-      </button>
-      <button
-        type="button"
-        :aria-pressed="taoReserve === 100 && alphaReserve === 1000 && taoWeight === 0.4"
-        @click="applyPreset('skew40')"
-      >
-        偏权现价例（40% ∶ 60%）
-      </button>
-      <button
+        v-for="preset in presets"
+        :key="preset.name"
         type="button"
         :aria-pressed="
-          taoReserve === 90 && alphaReserve === 1000 && Math.abs(taoWeight - 2 / 3) < 1e-6
+          taoReserve === preset.reserve && alphaReserve === 1000 && taoWeight === preset.weight
         "
-        @click="applyPreset('square')"
+        @click="applyPreset(preset)"
       >
-        平方手算例（2/3 ∶ 1/3）
+        {{ preset.name }} <span>{{ preset.ratio }}</span>
+        <i aria-hidden="true"><i :style="{ width: preset.weight * 100 + '%' }"></i></i>
       </button>
     </div>
     <label>
@@ -104,18 +85,18 @@ function reset() {
       <input v-model.number="alphaReserve" type="range" min="200" max="10000" step="100" />
     </label>
     <label>
-      TAO 侧权重 <code>w_TAO</code>　{{ (taoWeight * 100).toFixed(1) }}%（alpha 侧
-      {{ ((1 - taoWeight) * 100).toFixed(1) }}%）
+      权重　TAO {{ (taoWeight * 100).toFixed(1) }}% · alpha
+      {{ ((1 - taoWeight) * 100).toFixed(1) }}%
       <input v-model.number="taoWeight" type="range" min="0.1" max="0.9" step="0.05" />
     </label>
     <fieldset>
       <legend>交易方向</legend>
-      <div class="presets">
+      <div class="presets compact">
         <button type="button" :aria-pressed="direction === 'buy'" @click="setDirection('buy')">
-          用 TAO 买 alpha（质押）
+          质押 · 买 alpha
         </button>
         <button type="button" :aria-pressed="direction === 'sell'" @click="setDirection('sell')">
-          卖 alpha 换 TAO（撤出）
+          撤出 · 卖 alpha
         </button>
       </div>
     </fieldset>
@@ -132,11 +113,13 @@ function reset() {
       <input v-model="afterYearTax" type="checkbox" />
       先经历一年 18% 池税（双边储备同乘 0.82，现价不变、池深变浅）
     </label>
-    <button type="button" @click="reset">恢复等权示例</button>
 
     <div aria-live="polite">
+      <strong
+        >换出 {{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }} ·
+        价格冲击 {{ (state.slippage * 100).toFixed(2) }}%</strong
+      >
       <div class="reserves">
-        <strong>这笔交易怎样改变池子？</strong>
         <div
           v-for="[name, before, after] in [
             ['TAO', state.tao0, state.tao1] as const,
@@ -156,11 +139,11 @@ function reset() {
         </div>
         <small>每种资产各用一把尺，只比较同一组的上下两条。</small>
       </div>
-      <p>
-        交易前池状态：有效储备 <code>{{ state.tao0.toFixed(2) }} TAO</code> 与
-        <code>{{ state.alpha0.toFixed(2) }} alpha</code>，边际现价
-        <code>{{ state.spotBefore.toFixed(5) }} TAO / alpha</code>。
-      </p>
+    </div>
+    <button type="button" @click="applyPreset(presets[0])">恢复等权示例</button>
+    <details>
+      <summary>查看手续费、成交均价和估值</summary>
+      <p>交易前边际现价 <code>{{ state.spotBefore.toFixed(5) }} TAO / alpha</code>。</p>
       <p>
         中间过程：扣费 <code>{{ state.fee.toFixed(5) }}</code> 后净入池
         <code>d = {{ state.netIn.toFixed(5) }}</code>，幂指数
@@ -170,7 +153,8 @@ function reset() {
       <p>
         成交结果：换出
         <code>{{ state.amountOut.toFixed(4) }} {{ direction === "buy" ? "alpha" : "TAO" }}</code
-        >，整笔均价 <code>{{ state.effectivePrice.toFixed(5) }} TAO / alpha</code>（相对买前现价冲击
+        >，整笔均价
+        <code>{{ state.effectivePrice.toFixed(5) }} TAO / alpha</code>（相对交易前现价冲击
         <code>{{ (state.slippage * 100).toFixed(2) }}%</code>），成交后新现价变为
         <code>{{ state.spotAfter.toFixed(5) }} TAO / alpha</code>。
       </p>
@@ -184,7 +168,7 @@ function reset() {
         {{ state.paperMarketCap.toFixed(2) }} TAO；若一次性全部卖回池子，最多只能换出
         {{ state.extractableTao.toFixed(2) }} TAO（池中总共只有 {{ state.tao0.toFixed(2) }} TAO）。
       </b>
-    </div>
+    </details>
     <figcaption>
       单笔固定权重实数模拟，忽略 <code>Q96</code> 幂函数 1 rao 向上保护舍入与单笔输入上限（1,000
       倍输入侧储备）。协议逐块注资会另调权重，见正文。
@@ -193,6 +177,20 @@ function reset() {
 </template>
 
 <style scoped>
+.weights i {
+  display: block;
+  height: 6px;
+  background: var(--teal);
+}
+.weights button > i {
+  margin: 6px 8px;
+}
+.weights i i {
+  background: var(--blue);
+}
+.weights span {
+  white-space: nowrap;
+}
 .level {
   display: grid;
   grid-template-columns: auto 1fr 9ch;

@@ -37,36 +37,34 @@ const accounts = computed(() => [
     subsidy: state.value.ownerSubsidyUsd,
     sales: state.value.ownerExternalUsd,
     cost: ownerCostUsd.value,
+    net: state.value.ownerNetUsd,
   },
   {
     name: "矿工",
     subsidy: state.value.minerSubsidyUsd,
     sales: state.value.minerExternalUsd,
     cost: minerCostUsd.value,
+    net: state.value.minerNetUsd,
   },
 ]);
 const scale = computed(() =>
   Math.max(...accounts.value.map((a) => Math.max(a.subsidy + a.sales, a.cost))),
 );
 
-function applyRank(kind: "r20" | "r48" | "r60" | "r80") {
-  if (kind === "r20") {
-    priceSteps.value = 140;
-    poolTao.value = 2000;
-  } else if (kind === "r48") {
-    priceSteps.value = 56;
-    poolTao.value = 600;
-  } else if (kind === "r60") {
-    priceSteps.value = 39;
-    poolTao.value = 500;
-  } else {
-    priceSteps.value = 15;
-    poolTao.value = 200;
-  }
+const ranks = [
+  { label: "前 20 名", price: 140, pool: 2000 },
+  { label: "第 48 名", price: 56, pool: 600 },
+  { label: "第 60 名", price: 39, pool: 500 },
+  { label: "第 80 名", price: 15, pool: 200 },
+];
+
+function applyRank(rank: (typeof ranks)[number]) {
+  priceSteps.value = rank.price;
+  poolTao.value = rank.pool;
 }
 
 function reset() {
-  applyRank("r48");
+  applyRank(ranks[1]);
   externalUsd.value = 0;
   ownerCostUsd.value = 25000;
   minerCostUsd.value = 45000;
@@ -76,39 +74,20 @@ function reset() {
 
 <template>
   <figure class="diagram economy-lab">
-    <strong>子网 30 天经营收支模拟 · 协议补贴对比外部收入</strong>
-    <div class="presets">
+    <strong>子网跌到第 80 名，还够付电费吗？</strong>
+    <div class="presets rank" role="group" aria-label="按排名切换价格和池深示例">
       <button
+        v-for="rank in ranks"
+        :key="rank.label"
         type="button"
-        :aria-pressed="priceSteps === 140 && poolTao === 2000"
-        @click="applyRank('r20')"
+        :aria-pressed="priceSteps === rank.price && poolTao === rank.pool"
+        @click="applyRank(rank)"
       >
-        前 20 名（0.0140 · 2,000 TAO 池）
-      </button>
-      <button
-        type="button"
-        :aria-pressed="priceSteps === 56 && poolTao === 600"
-        @click="applyRank('r48')"
-      >
-        第 48 名基准（0.0056 · 600 TAO 池）
-      </button>
-      <button
-        type="button"
-        :aria-pressed="priceSteps === 39 && poolTao === 500"
-        @click="applyRank('r60')"
-      >
-        第 60 名（0.0039 · 500 TAO 池）
-      </button>
-      <button
-        type="button"
-        :aria-pressed="priceSteps === 15 && poolTao === 200"
-        @click="applyRank('r80')"
-      >
-        第 80 名（0.0015 · 200 TAO 池）
+        {{ rank.label }}
       </button>
     </div>
     <label>
-      子网 alpha 现价　{{ (priceSteps / 10000).toFixed(4) }} TAO / alpha（固定 1 TAO = 165 美元）
+      每枚 alpha 价格　{{ (priceSteps / 10000).toFixed(4) }} TAO
       <input v-model.number="priceSteps" type="range" min="10" max="200" step="1" />
     </label>
     <label>
@@ -116,29 +95,30 @@ function reset() {
       <input v-model.number="poolTao" type="range" min="100" max="3000" step="100" />
     </label>
     <label>
-      外部客户月实付总额（假设 80% 结给矿工机主、20% 归团队）　${{ externalUsd.toLocaleString() }}
-      / 月
+      客户每月付款　${{ externalUsd.toLocaleString() }}
       <input v-model.number="externalUsd" type="range" min="0" max="120000" step="5000" />
     </label>
     <label>
-      子网团队月研发与评测开支　${{ ownerCostUsd.toLocaleString() }} / 月
+      团队每月研发与评测　${{ ownerCostUsd.toLocaleString() }}
       <input v-model.number="ownerCostUsd" type="range" min="5000" max="80000" step="5000" />
     </label>
     <label>
-      全体活跃矿工月硬件与电费总成本　${{ minerCostUsd.toLocaleString() }} / 月
+      矿工每月硬件与电费　${{ minerCostUsd.toLocaleString() }}
       <input v-model.number="minerCostUsd" type="range" min="5000" max="120000" step="5000" />
     </label>
     <label>
       <input v-model="alphaHalved" type="checkbox" />
-      模拟该子网发生首次 alpha 减半（参与者毛发放从 1 枚 / 块降至 0.5 枚 / 块）
+      模拟 alpha 减半（每块从 1 枚降至 0.5 枚）
     </label>
-    <button type="button" @click="reset">恢复第 48 名基准</button>
 
     <div aria-live="polite">
       <div class="measures">
-        <strong>谁的月收入还没越过成本线？</strong>
         <div v-for="a in accounts" :key="a.name">
-          <b>{{ a.name }} · {{ a.subsidy + a.sales >= a.cost ? "已覆盖成本" : "尚有缺口" }}</b>
+          <b
+            >{{ a.name }}每月{{ a.net >= 0 ? "结余" : "还差" }} ${{
+              Math.abs(Math.round(a.net)).toLocaleString()
+            }}</b
+          >
           <div class="segments" aria-hidden="true">
             <i :style="{ width: (a.subsidy / scale) * 100 + '%' }"></i>
             <i :style="{ width: (a.sales / scale) * 100 + '%' }"></i>
@@ -149,8 +129,15 @@ function reset() {
             <span>客户付款分成 ${{ Math.round(a.sales).toLocaleString() }}</span>
           </div>
         </div>
-        <small>两条用同一美元刻度。竖线是各自的月成本，收入超过竖线的部分才是结余。</small>
+        <small
+          >竖线为各自的月成本。按 30 天、1 TAO = 165 美元，客户付款的 80% 给矿工，20%
+          归团队。</small
+        >
       </div>
+    </div>
+    <button type="button" @click="reset">恢复第 48 名基准</button>
+    <details>
+      <summary>查看变现、开支和基准对照</summary>
       <p>
         中间过程（30 天共 {{ state.monthlyGrossAlpha.toLocaleString() }} 枚 alpha，按默认 18 / 41 /
         41 拆分）：团队每天分得 <code>{{ state.ownerDailyAlpha }}</code> 枚、矿工每天共分得
@@ -191,7 +178,7 @@ function reset() {
             : "当前参数下至少一方入不敷出，若无外部订单补足，算力或评测将逐步流失。"
         }}
       </b>
-    </div>
+    </details>
     <figcaption>
       教学估算：假设每日卖盘后有协议买入或市场买盘把次日现价维持在同一水平；若无买盘承接，连续抛售会持续压低现价与池深，实际变现额会显著低于上值。
     </figcaption>
@@ -199,6 +186,14 @@ function reset() {
 </template>
 
 <style scoped>
+.diagram .presets.rank {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 420px) {
+  .diagram .presets.rank {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 .measures .segments {
   position: relative;
   overflow: visible;

@@ -5,7 +5,7 @@
   margin: 1.35rem auto;
   padding: 1rem clamp(.6rem, 2.5vw, 1.4rem);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: .91rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -15,9 +15,46 @@
 }
 
 .vp-doc figure:is(.economy-lab, #yuma-lab) {
-  background: linear-gradient(var(--wash), transparent 10rem), var(--vp-c-bg);
-  padding: clamp(16px, 3vw, 28px);
-  box-shadow: 0 8px 28px #122b6810;
+  padding: clamp(14px, 2.5vw, 24px);
+}
+
+.vp-doc figure.diagram:not(.economy-lab, #yuma-lab, .delegation) {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  margin-block: 1.6rem;
+}
+
+.vp-doc figure.diagram figcaption {
+  margin-top: .8rem;
+  padding: 0;
+  border: 0;
+  font-size: .85rem;
+}
+
+.vp-doc :is(.diagram, .spotlight, .atlas, .reader-map, .wiki-directory) :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.economy-lab [aria-live], #yuma-lab [aria-live] {
+  margin-top: 1rem;
+  border-block-start: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.VPDoc .vp-doc .diagram details:not(.custom-block) {
+  border: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--line);
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.VPDoc .vp-doc .diagram details:not(.custom-block) > summary {
+  padding: .7rem 0;
+  color: var(--blue);
+  border: 0;
 }
 
 .diagram > strong {
@@ -25,15 +62,6 @@
   margin-bottom: .9rem;
   font-size: 1rem;
   text-wrap: balance;
-}
-
-.vp-doc .diagram figcaption {
-  border-top: 1px solid var(--rule);
-  margin: .9rem 0 0;
-  padding-top: .62rem;
-  max-width: none;
-  text-align: left;
-  line-height: 1.65;
 }
 
 .moments {
@@ -112,8 +140,10 @@
 }
 
 .economy-lab > button, #yuma-lab > button {
-  padding: .45rem .9rem;
-  margin-bottom: 1rem;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: .5rem 0;
 }
 
 #yuma-lab input, .economy-lab input {
@@ -132,26 +162,39 @@
   font-weight: bold;
 }
 
-:is(#yuma-lab, .economy-lab) .presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
+.diagram .presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .4rem;
   margin-bottom: .8rem;
 }
 
+.diagram .presets.compact {
+  display: flex;
+}
+
 #yuma-lab button, .economy-lab button {
-  flex: 1;
-  min-height: 2.75rem;
-  background: var(--vp-c-bg);
-  border: 1px solid var(--rule);
-  border-radius: .6rem;
   cursor: pointer;
 }
 
-:is(#yuma-lab, .economy-lab) button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.diagram .presets button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: .35rem;
+  background: var(--vp-c-bg-soft);
+  border-radius: 5px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.diagram .presets button:is(:hover, :focus-visible, [aria-pressed="true"]) {
   background: var(--wash);
-  border-color: var(--blue);
   color: var(--blue);
+}
+
+.diagram .presets button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--blue);
+  font-weight: 600;
 }
 
 #yuma-lab .segments {
@@ -631,6 +674,10 @@
 
 .net-flow span:first-of-type i { background: var(--amber); }
 .net-flow span + span { border-left: 1px solid var(--ink); height: 100%; }
+
+.uncertainty :is(.time-edge, .range) {
+  margin-inline: 5px;
+}
 
 .range {
   position: relative;
