@@ -503,9 +503,20 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* 指着一格时，整行变灰，所在列的列名变蓝。 */
 @media (hover: hover) {
   .vp-doc table tbody tr:nth-child(n):hover {
     background: var(--ground);
+  }
+
+  .vp-doc table:has(td:nth-child(1):hover) th:nth-child(1),
+  .vp-doc table:has(td:nth-child(2):hover) th:nth-child(2),
+  .vp-doc table:has(td:nth-child(3):hover) th:nth-child(3),
+  .vp-doc table:has(td:nth-child(4):hover) th:nth-child(4),
+  .vp-doc table:has(td:nth-child(5):hover) th:nth-child(5),
+  .vp-doc table:has(td:nth-child(6):hover) th:nth-child(6),
+  .vp-doc table:has(td:nth-child(7):hover) th:nth-child(7) {
+    color: var(--blue);
   }
 }
 
@@ -523,6 +534,16 @@
 @media (min-width: 1280px) {
   .VPDoc {
     --stuck: var(--vp-nav-height);
+  }
+}
+
+@media (hover: hover) and (min-width: 721px) {
+  .vp-doc table tbody tr:hover > :first-child {
+    box-shadow: -10px 0 var(--ground);
+  }
+
+  .vp-doc table tbody tr:hover > :last-child {
+    box-shadow: 10px 0 var(--ground);
   }
 }
 
