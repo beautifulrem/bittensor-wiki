@@ -81,11 +81,11 @@ async function key(event: KeyboardEvent, id: number) {
 
 <template>
   <figure class="lab">
-    <strong>没有一支拿到 9 票，A 为什么能定下来？</strong>
+    <strong>票分在两支上，哪一块能定下来？</strong>
     <p class="result" aria-live="polite">
-      <template v-if="enough(sums.A)"><span>A 有 {{ sums.A }} 票，</span><b>{{ enough(sums.B) ? "A 和 B 都够了" : enough(sums.C) ? "A 和 C 都够了" : "只有 A 够了" }}</b></template>
-      <template v-else><span>A 只有 {{ sums.A }} 票，</span><span>还差 {{ 9 - sums.A }} 票，终局停住</span></template>
-      <small>投给 B 或 C 的票都算支持它们的父块 A，<span>{{ sums.B }} + {{ sums.C }} = {{ sums.A }}。</span>要严格超过 8 票。</small>
+      <template v-if="enough(sums.A)">A 有 {{ sums.A }} 票，<b>{{ enough(sums.B) ? "A 和 B 都够了" : enough(sums.C) ? "A 和 C 都够了" : "只有 A 够了" }}</b></template>
+      <template v-else>A 只有 {{ sums.A }} 票，还差 {{ 9 - sums.A }} 票</template>
+      <small>投给 B 或 C 的票都算支持它们的父块 A，{{ `${sums.B}\u00a0+\u00a0${sums.C}\u00a0=\u00a0${sums.A}` }}。{{ enough(sums.A) ? "要严格超过 8 票。" : "没超过 8 票，终局停住。" }}</small>
     </p>
     <div ref="field" class="field">
       <div class="row">
@@ -127,9 +127,6 @@ async function key(event: KeyboardEvent, id: number) {
 </template>
 
 <style scoped>
-.result span {
-  display: inline-block;
-}
 .field {
   --name: 118px;
   --unit: calc((100% - var(--name) - 10px) / 12);
@@ -238,7 +235,7 @@ span.cube.held {
   position: absolute;
   top: -26px;
   bottom: 66px;
-  left: calc(var(--name) + var(--unit) * 8 - 6px);
+  left: calc(var(--name) + var(--unit) * 8 - 2.5px);
   padding-left: 8px;
   border-left: 3px dashed var(--ink);
   color: var(--ink);
