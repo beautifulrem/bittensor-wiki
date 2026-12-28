@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import VoteLab from "../.vitepress/theme/VoteLab.vue"
+</script>
+
 # 出块与终局
 
 > **状态**：现行，授权节点出块（PoA）。转 NPoS 是计划，没有日期  
@@ -27,17 +31,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 
 假设某轮总票重为 12，区块 A 有两个竞争的子块 B、C。没有重复投票，有 6 票预提交给 B，3 票给 C，还有 3 票没投。
 
-<figure class="diagram vote-tree">
-  <strong>12 票里，哪 9 票也支持了 A？</strong>
-  <div class="ancestor">共同祖先 A　<b>6 + 3 = 9 票</b></div>
-  <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M75 40V20H225V40M150 20V0" fill="none" stroke="currentColor" stroke-width="2"/>
-  </svg>
-  <div class="branches"><b>子块 B　6 票</b><b>子块 C　3 票</b></div>
-  <div class="ballots" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="legend"><span>投 B 的 6 票</span><span>投 C 的 3 票</span><span>未投的 3 票</span></div>
-  <figcaption>一格代表一票。两支都经过 A，只有 A 超过 8 票。不能把 A 的 9 票再加到 B、C 上。</figcaption>
-</figure>
+<VoteLab />
 
 这个算例只演示票如何向共同祖先汇集。完整终局还要满足预投票和轮次条件。主网取样时，`Grandpa.Authorities` 有 20 项、总票重为 20。按超过三分之二计算至少要 14 票重。分母来自 GRANDPA 的带权名单，不能直接套用 Aura 名单的长度。[^finality]
 
