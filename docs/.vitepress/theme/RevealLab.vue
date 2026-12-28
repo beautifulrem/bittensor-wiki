@@ -87,13 +87,11 @@ const handles = computed((): Handle[] => [
     <strong>第 40 轮交的评分，什么时候公开？</strong>
     <p class="result">
       <template v-if="!over">第 {{ 40 + Math.floor((now - 1) / TEMPO) }} 轮，已封存约 {{ about(at) }} 块</template>
-      <template v-else-if="opened">
-        等约 {{ about(at) }} 块，<b>第 42 轮第 {{ stop - OPEN + 1 }} 块打开</b>
-      </template>
+      <b v-else-if="opened">第 42 轮第 {{ stop - OPEN + 1 }} 块打开</b>
       <template v-else>等到第 43 轮，还没打开就删了</template>
       <small v-if="!over">评分按哪一轮交的归批，提前或推后几块都在第 40 批。</small>
-      <small v-else-if="pulse.at === OPEN">合 {{ waited(at) }}。早交多等，晚交少等，打开的时刻一样。</small>
-      <small v-else-if="opened">第 42 轮第 1 块就取出过这一批。签名没到，留在队里逐块重试。</small>
+      <small v-else-if="pulse.at === OPEN">等了约 {{ about(at) }} 块，合 {{ waited(at) }}。早交多等，晚交少等，打开的时刻一样。</small>
+      <small v-else-if="opened">等了约 {{ about(at) }} 块。第 1 块取出时签名没到，留在队里逐块重试。</small>
       <small v-else>整个第 42 轮都在重试。第 43 轮第 1 块起，第 40 批过期，这张评分作废。</small>
     </p>
     <Blocks
