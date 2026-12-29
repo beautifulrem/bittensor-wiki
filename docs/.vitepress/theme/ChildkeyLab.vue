@@ -115,7 +115,7 @@ const handles = computed((): Handle[] => [
       <output>{{ +((lent / OWN.老陈) * 100).toFixed(1) }}%</output>
     </label>
     <div class="choices">
-      <button type="button" :aria-pressed="sameOwner" @click="sameOwner = !sameOwner">两把热钥匙同属一个 coldkey</button>
+      <button type="button" :aria-pressed="sameOwner" @click="sameOwner = !sameOwner">两个 hotkey 同属一个 coldkey</button>
     </div>
     <p class="formula">
       <template v-if="passed">

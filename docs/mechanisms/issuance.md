@@ -124,13 +124,13 @@ v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn�
 
 假设两个子网平分本块的 0.5 TAO。甲的 alpha 尚未减半，乙的 alpha 已经减半一次。甲乙各有 0.25 TAO 预算，但给参与者拆分的毛额分别为 1 和 0.5 枚各自的 alpha。配池另算，上限是本子网当块的 alpha 曲线值乘根比例。[^alpha]
 
-TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触及配池上限，连配池 alpha 也可能不变，减少的是链上买入。见[同一笔 TAO 预算的两种用途](alpha-pool.md#每块的注资)。
+TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触及配池上限，连配池 alpha 也可能不变，减少的是协议买入。见[同一笔 TAO 预算的两种用途](alpha-pool.md#每块的注资)。
 
 ### 回收会改变下次计算的基数
 
 算 alpha 的减半档位，链调用 `get_alpha_issuance(netuid)`，把三项相加：池内定价储备 `SubnetAlphaIn`、池外流通总量 `SubnetAlphaOut`，以及因权重触底暂存在水库里的 `BalancerAlphaReservoir`。假如一个子网本块给参与者铸 1 枚，另铸 0.25 枚配池，拆分时销毁 0.10、回收 0.05，忽略其他变动，发行计数净增 `1 + 0.25 − 0.05 = 1.20`。销毁的 0.10 仍在 `SubnetAlphaOut` 计数里。
 
-协议用多余 TAO 执行链上买入（`chain buy`）时，只是把池里的 `SubnetAlphaIn` 换出来记入协议持仓 `SubnetProtocolAlpha`（归在 `SubnetAlphaOut` 名下）。`SubnetAlphaIn` 减少多少，`SubnetAlphaOut` 就增加多少，两者之和不变，因此协议买入不会加快该子网的 alpha 减半。[^count]
+协议用多余 TAO 执行协议买入（`chain buy`）时，只是把池里的 `SubnetAlphaIn` 换出来记入协议持仓 `SubnetProtocolAlpha`（归在 `SubnetAlphaOut` 名下）。`SubnetAlphaIn` 减少多少，`SubnetAlphaOut` 就增加多少，两者之和不变，因此协议买入不会加快该子网的 alpha 减半。[^count]
 
 <details>
 <summary>练习：假设两个同日启动的子网每块分到的 TAO 预算相同、alpha 现价相同且内部回收率均为 0，但甲因配池上限较低，大部分 TAO 走了协议买入；乙的配池上限更高，全部 TAO 都按现价配对新铸 alpha 入池。哪个子网会先迎来首次 alpha 减半？</summary>

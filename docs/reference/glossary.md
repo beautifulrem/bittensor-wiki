@@ -41,7 +41,7 @@ UID 7 在子网 1 和子网 2 是两个不同的席位。查人时要把 `netuid
 | 篮子 | basket | 根网验证者持有的多种 alpha |
 | β | beta token | 篮子的份额 |
 | Gamma | | 以美元计价的服务积分 |
-| 链上买入 | chain buy | 协议用多出的 TAO 买 alpha |
+| 协议买入 | chain buy | 协议用多出的 TAO 买 alpha，也叫链上买入 |
 | 池税 | pool liquidity tax | 按比例销毁池中两边储备 |
 | 慢线、快线 | slow / fast EMA | 两条平滑价格 |
 | 价格门槛 | emission gate / bar | 压低尾部子网份额的函数 |
