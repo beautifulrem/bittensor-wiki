@@ -43,36 +43,39 @@ function drag(_: string, value: number) {
 const narrow = useNarrow();
 const gap = computed(() => (narrow.value ? 2.6 : 3.2)); // 三处相隔多远
 const road = (n: number) => gap.value * (n / 50 - 1); // 用户在左，合约在正中，预编译在右
-const PILE = -2;
+const PILE = -1.15;
 const moved = useSpring(() => [here.value, Number(stolen.value), Number(fixed.value), Number(at.value === 0 && arrived.value)], 200);
-// 每人两摞钱，每摞三块
-const pile = Array.from({ length: 6 }, (_, i) => ({ x: (i % 2) * 0.9 - 0.45, y: Math.floor(i / 2) * 0.46 }));
+// 每人两摞钱，每摞三块。合约的钱让出右边，好放转来的
+const COIN = { w: 0.8, d: 1, h: 0.42 };
+const pile = Array.from({ length: 6 }, (_, i) => ({ x: (i % 2) * 0.86 - 0.43, y: Math.floor(i / 2) * 0.46 }));
+const ASIDE = 0.9;
 const solids = computed((): Solid[] => {
   const [step, theft, wall, own] = moved.value;
-  const coin = { w: 0.84, d: 1, h: 0.42 };
   return [
-    ...[0, 50, 100].map((n, i) => ({ key: "base" + i, x: road(n), z: 0.95, w: 2.1, d: 1.5, h: 0.5, tone: i === 2 ? 0 : 0.5 })),
-    { key: "road", x: 0, z: 0.95, w: gap.value * 2, d: 0.3, h: 0.3, tone: 0.5 },
+    ...[0, 50, 100].map((n, i) => ({ key: "base" + i, x: road(n), z: 0.75, w: 2.1, d: 1.5, h: 0.4, tone: 0.5 })),
+    { key: "road", x: 0, z: 0.75, w: gap.value * 2, d: 0.4, h: 0.24, tone: 0.5 },
     ...pile.map(({ x, y }, i): Solid => {
       const late = Math.min(1, Math.max(0, theft * 1.6 - i * 0.12)); // 从顶上一块接一块搬走
-      return { ...coin, key: "u" + i, x: road(50 * late) + x, y: y + 1.38 * late + Math.sin(late * Math.PI) * 0.6, z: PILE, blue: 1 };
+      return { ...COIN, key: "u" + i, x: road(50 * late) + ASIDE * late + x, y: y + Math.sin(late * Math.PI) * 0.5, z: PILE, blue: 1 };
     }),
-    ...pile.map(({ x, y }, i): Solid => ({ ...coin, key: "c" + i, x, y, z: PILE, tone: 0.5 * (1 - own) })),
-    { key: "call", x: road(step), z: 0.95, w: 0.8, d: 0.8, y: 0.52, h: 0.62, tone: caller.value === "用户" ? 0 : 0.5 },
-    { key: "door", x: road(90), z: 0.95, w: 0.16, d: 1.7, h: 1.15 * Math.max(0, wall) },
+    // 预编译能动哪一堆，哪一堆就离地
+    ...pile.map(({ x, y }, i): Solid => ({ ...COIN, key: "c" + i, x: x - ASIDE, y: y + 0.25 * Math.max(0, own), z: PILE, tone: 0.5 })),
+    { key: "call", x: road(step), z: 0.75, w: 0.8, d: 0.9, y: 0.42, h: 0.62, tone: caller.value === "用户" ? 0 : 0.5 },
+    { key: "door", x: road(90), z: 0.75, w: 0.24, d: 1.7, h: 1.2 * Math.max(0, wall), tone: 1 },
   ];
 });
 const marks = computed((): Mark[] => [
-  { key: "user", at: [road(0), 0, 1.75], text: "用户", side: "bottom" },
-  { key: "contract", at: [0, 0, 1.75], text: "陌生合约", side: "bottom" },
-  { key: "precompile", at: [road(100), 0, 1.75], text: "预编译", note: "能转账、质押", side: "bottom" },
-  { key: "name", at: [road(moved.value[0]), 1.15 + 0.65 * moved.value[2], 0.95], text: `调用者：${caller.value}` },
-  { key: "money", at: [road(50 * moved.value[1]), 1.4 * (1 + moved.value[1]), PILE - 0.3], text: "用户的钱", blue: true },
+  { key: "user", at: [road(0), 0, 1.5], text: "用户", side: "bottom" },
+  { key: "contract", at: [0, 0, 1.5], text: "陌生合约", side: "bottom" },
+  { key: "precompile", at: [road(100), 0, 1.5], text: "预编译", note: "能转账、质押", side: "bottom" },
+  { key: "name", at: [road(moved.value[0]), 1.04 + 0.2 * moved.value[2], 0.55], text: `调用者：${caller.value}` },
+  { key: "money", at: [road(50 * moved.value[1]) + ASIDE * moved.value[1], 1.36, PILE - 0.4], text: "用户的钱", blue: true },
+  { key: "own", at: [-ASIDE, 1.36 + 0.25 * moved.value[3], PILE - 0.4], text: "合约的钱" },
 ]);
 const handles = computed((): Handle[] => [
   {
     key: "call",
-    at: [road(moved.value[0]), 0.82, 1.4],
+    at: [road(moved.value[0]), 0.7, 1.2],
     along: [gap.value / 50, 0, 0],
     value: here.value,
     min: 0,
@@ -85,7 +88,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 370px; --tall-phone: 240px">
+  <figure class="lab" style="--tall: 340px; --tall-phone: 230px">
     <strong>用户只调用了合约，钱怎么会被转走？</strong>
     <p class="result">
       {{ result[0] }}<b>{{ result[1] }}</b>
@@ -95,10 +98,10 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[gap * 2 + 2.3, 2.2, 4.4]"
-      :yaw="-0.24"
-      :pitch="0.64"
-      :pad="[8, 40, 40]"
+      :stage="[gap * 2 + 2.2, 1.5, 3.3]"
+      :yaw="-0.16"
+      :pitch="0.6"
+      :pad="[8, 24, 46]"
       alt="用户、陌生合约和预编译依次排开。一块积木代表这次调用，从用户走到预编译。后排两堆积木是用户和合约的钱。"
       @drag="drag"
     />
@@ -106,6 +109,6 @@ const handles = computed((): Handle[] => [
       <button v-for="({ name }, i) in modes" :key="name" type="button" :aria-pressed="at === i" @click="send(i)">{{ name }}</button>
       <button type="button" class="go" @click="send()">重放这次调用</button>
     </div>
-    <figcaption>蓝色是用户的钱，灰色是合约的钱，数量为示意。公告没有报告实际被利用的案例。</figcaption>
+    <figcaption>钱的数量为示意。公告没有报告实际被利用的案例。</figcaption>
   </figure>
 </template>
