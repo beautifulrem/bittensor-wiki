@@ -3,11 +3,14 @@ import { sections } from "../sections";
 
 export interface Bar {
   value: number;
+  lost?: number; // 在 value 上面再叠一段斜线，画失去的部分
+  row?: number; // 按个数摆方块，每排几块
   top?: string; // 写在柱顶的数
   foot?: string; // 写在柱脚的说明
   look?: "settled" | "lost"; // 链上的结果是蓝色，损失是斜线，其余黑色
 }
-const facts: Record<string, { fact: string; bars: Bar[] }> = {
+// cube 是方块的边长
+const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
   "2021-05-kusanagi-halt": {
     fact: "第一条网络 1 月启动，5 月中旬停摆，11 月 2 日以 Nakamoto 的名字重启。",
     bars: [
@@ -34,7 +37,7 @@ const facts: Record<string, { fact: string; bars: Bar[] }> = {
     fact: "矿工不做任何工作，持币越多得分越高。据一篇署名分析，基金会用根网质押影响评分后，币价几小时内跌约 98%。",
     bars: [
       { value: 100, top: "100%", foot: "出手前" },
-      { value: 2, top: "约 2%", foot: "几小时后", look: "settled" },
+      { value: 2, lost: 98, top: "跌约 98%", foot: "几小时后" },
     ],
   },
   "2025-12-first-halving": {
@@ -48,14 +51,15 @@ const facts: Record<string, { fact: string; bars: Bar[] }> = {
     fact: "运营 SN3 等三个子网的 Covenant AI 宣布离开，TAO 当天跌 15% 到 24%。",
     bars: [
       { value: 100, top: "100%", foot: "宣布前" },
-      { value: 76, top: "76%", foot: "跌得最深时", look: "settled" },
+      { value: 76, lost: 24, top: "跌 24%", foot: "跌得最深时" },
     ],
   },
   "2026-07-oro-theft": {
     fact: "假会议控制了一名成员的电脑。攻击者潜伏 25 天，再用 10 小时卖出 147,000 alpha。",
+    cube: 0.42,
     bars: [
-      { value: 25, top: "25 天", foot: "潜伏" },
-      { value: 10 / 24, top: "10 小时", foot: "卖出", look: "lost" },
+      { value: 25, row: 5, top: "25 天", foot: "潜伏" },
+      { value: 10 / 24, row: 1, top: "10 小时", foot: "卖出 147,000 枚", look: "lost" },
     ],
   },
   "2026-08-takeover-cost": {
@@ -68,16 +72,18 @@ const facts: Record<string, { fact: string; bars: Bar[] }> = {
   },
   "2026-08-evm-delegatecall": {
     fact: "恶意合约能以用户名义转走资产。漏洞 8 月 29 日修复，48 天后公开，是 2026 年十份公告里唯一定为严重的。",
+    cube: 0.55,
     bars: [
-      { value: 4, top: "4 份", foot: "低" },
-      { value: 3, top: "3 份", foot: "中" },
-      { value: 2, top: "2 份", foot: "高" },
-      { value: 1, top: "1 份", foot: "严重", look: "settled" },
+      { value: 4, row: 1, top: "4 份", foot: "低" },
+      { value: 3, row: 1, top: "3 份", foot: "中" },
+      { value: 2, row: 1, top: "2 份", foot: "高" },
+      { value: 1, row: 1, top: "1 份", foot: "严重" },
     ],
   },
   "2026-09-wallet-outage": {
     fact: "一次运行时升级后，7 个钱包和平台约两小时发不了交易。链照常出块，资产没有损失。",
-    bars: Array.from({ length: 7 }, (_, i) => ({ value: 1, look: "lost", foot: i === 3 ? "7 个钱包和平台" : undefined })),
+    cube: 0.72,
+    bars: [{ value: 7, row: 3, top: "约两小时发不了交易", foot: "7 个钱包和平台", look: "lost" }],
   },
   "2026-10-sn100-validator": {
     fact: "子网主验证者两次提交相隔约 121 小时，抽查到的公开权重一直是旧的 32 项，恢复后变成 47 项。",
@@ -114,7 +120,7 @@ const facts: Record<string, { fact: string; bars: Bar[] }> = {
     fact: "sudo 能改任何余额和全部代码。它移交给新的 2-of-3 多签后，351 块内升级到 v601，再过 7,252 块升级到 v602。",
     bars: [
       { value: 351, top: "351 块", foot: "到 v601" },
-      { value: 7252, top: "7,252 块", foot: "到 v602", look: "settled" },
+      { value: 7252, top: "7,252 块", foot: "到 v602" },
     ],
   },
 };

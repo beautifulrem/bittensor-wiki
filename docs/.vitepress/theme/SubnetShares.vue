@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { Vector } from "./board";
+import { project, type Vector } from "./board";
 import Blocks from "./Blocks.vue";
-import { useSpring } from "./motion";
+import { dragWithin, useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import network from "./network.json";
-import type { Handle, Mark, Solid } from "./solids";
+import { fitView, type Handle, type Mark, type Solid } from "./solids";
 
 // 名称和数量与首页沙盘同一快照，业务说明取自《头部子网一览》。
 const WORK: Record<number, string> = {
@@ -25,7 +25,8 @@ const WORK: Record<number, string> = {
 };
 const LISTED = 24;
 let sum = 0;
-const subnets = [...network.subnets]
+const subnets = network.subnets
+  .filter(({ tao }) => tao)
   .sort((a, b) => b.tao - a.tao)
   .map(({ netuid, name, tao }) => {
     const start = sum;
@@ -33,6 +34,7 @@ const subnets = [...network.subnets]
     return { netuid, name, tao, start };
   });
 const total = sum;
+const without = network.subnets.length - subnets.length; // 快照只留两位小数，不足 0.01 的记作零
 const nameOf = ({ netuid, name }: { netuid: number; name: string }) => `SN${netuid} ${name}`.trim();
 const end = (n: number) => subnets[n].start + subnets[n].tao;
 const chosen = ref(subnets.findIndex((_, n) => end(n) >= total / 2));
@@ -41,8 +43,10 @@ const percent = (n: number) => ((n / total) * 100).toFixed(n / total < 0.001 ? 2
 
 // 3,600 枚排成一根长条，每块的长度就是份额。窄屏把长条折成三行。
 const narrow = useNarrow();
-const shape = computed(() => (narrow.value ? { rows: 3, long: 7, tall: 1, deep: 1.4 } : { rows: 1, long: 14, tall: 1.5, deep: 1.7 }));
-const STEP = 2; // 折行时每行的前后距离
+const WIDE = { rows: 1, long: 14, tall: 1.5, deep: 1.7, stage: [14, 1.95, 1.9] as Vector, yaw: -0.13, pitch: 0.42, pad: [64, 48, 28] as Vector };
+const FOLDED = { rows: 3, long: 7, tall: 1, deep: 1.3, stage: [7, 1.2, 6.5] as Vector, yaw: -0.3, pitch: 0.75, pad: [16, 26, 16] as Vector };
+const shape = computed(() => (narrow.value ? FOLDED : WIDE));
+const STEP = 2.6; // 折行时每行的前后距离
 const row = (tao: number) => Math.min(shape.value.rows - 1, Math.floor((tao / total) * shape.value.rows + 1e-9));
 function spot(tao: number, on = row(tao)) {
   const { rows, long } = shape.value;
@@ -74,6 +78,7 @@ const solids = computed(() => {
 });
 
 const lit = ref<string>();
+const beam = ref<InstanceType<typeof Blocks>>();
 const pointed = computed(() => (lit.value ? parseInt(lit.value) : undefined));
 const marks = computed((): Mark[] => {
   const { rows, tall, deep } = shape.value;
@@ -85,29 +90,33 @@ const marks = computed((): Mark[] => {
   };
   const near = (n: number) => [chosen.value, pointed.value].some((m) => m !== undefined && m !== n && Math.abs(m - n) < (n < 4 ? 1 : 3));
   const from = end(chosen.value);
+  if (narrow.value) return [label(0, "s0")]; // 折行后字会压到后一排，名字和数量看上面那行
+  const named = beam.value && beam.value.$el.clientWidth < 1000 ? 2 : 4; // 平板上第三、四块太窄，名字会叠在一起
   const rest: Mark[] =
-    narrow.value || pointed.value !== undefined || from > total * 0.8
+    pointed.value !== undefined || from > total * 0.8
       ? []
       : [{ key: "rest", at: [spot((from + total) / 2).x, tall, -deep / 2], text: `其余 ${subnets.length - chosen.value - 1} 个`, note: `${Math.round(total - from).toLocaleString("en-US")} TAO` }];
   return [
-    ...subnets.slice(0, narrow.value ? 1 : 4).flatMap((_, n) => (near(n) || n === chosen.value ? [] : [label(n, "s" + n)])),
+    ...subnets.slice(0, named).flatMap((_, n) => ([chosen.value, pointed.value].includes(n) || near(n) ? [] : [label(n, "s" + n)])),
     label(chosen.value, "chosen"),
     ...rest,
     ...(pointed.value === undefined || pointed.value === chosen.value ? [] : [label(pointed.value, "lit")]),
   ];
 });
-const handles = computed((): Handle[] => {
-  const stops = subnets.map(({ start, tao }): Vector => {
+const stops = computed(() =>
+  subnets.map(({ start, tao }): Vector => {
     const { x, z } = spot(start + tao / 2);
-    return [x, 0, z + shape.value.deep / 2 + 0.3];
-  });
+    return [x, shape.value.tall / 2, z + shape.value.deep / 2 + 0.25];
+  }),
+);
+const handles = computed((): Handle[] => {
   const { tao } = current.value;
   return [
     {
       key: "rank",
-      at: stops[chosen.value],
+      at: stops.value[chosen.value],
       along: [1, 0, 0],
-      stops,
+      stops: stops.value,
       value: chosen.value + 1,
       min: 1,
       max: subnets.length,
@@ -117,8 +126,27 @@ const handles = computed((): Handle[] => {
     },
   ];
 });
-function pick(key?: string) {
-  if (key) chosen.value = parseInt(key);
+// 按住长条的任何一处都能横着拖，选中离指针最近的一块。
+const drag = dragWithin((x, y) => {
+  const { stage, yaw, pitch, pad } = shape.value;
+  const { clientWidth, clientHeight } = beam.value!.$el;
+  const wide = clientWidth / clientHeight;
+  const view = fitView(yaw, pitch, wide, stage, [pad[0] / clientWidth, pad[1] / clientHeight, pad[2] / clientHeight]);
+  const far = stops.value.map((stop) => {
+    const at = project(view, wide, stop);
+    return Math.hypot((at.x - x) * wide, at.y - y);
+  });
+  chosen.value = far.indexOf(Math.min(...far));
+  lit.value = undefined;
+});
+function press(event: PointerEvent) {
+  if (!(event.target instanceof HTMLCanvasElement)) return;
+  event.stopPropagation(); // 细长的一条转过去就看不清了，这里不转
+  drag.pointerdown(event);
+}
+// 手指按在图上往下翻页时，刚碰亮的一块要放开
+function cancel() {
+  drag.pointercancel();
   lit.value = undefined;
 }
 </script>
@@ -128,7 +156,7 @@ function pick(key?: string) {
     <h2>每天新发 3,600&nbsp;枚&nbsp;TAO，<br />分给了谁？</h2>
     <div class="reading" aria-live="polite">
       <p class="result">
-        前 {{ chosen + 1 }} 个子网拿走 <b>{{ percent(end(chosen)) }}</b><template v-if="chosen < subnets.length - 1">，其余 {{ subnets.length - chosen - 1 }} 个分剩下的</template>
+        {{ chosen ? `前 ${chosen + 1} 个子网` : "第 1 名" }}拿走 <b>{{ percent(end(chosen)) }}</b>，<template v-if="chosen < subnets.length - 1">其余 {{ subnets.length - chosen - 1 }} 个分剩下的</template><template v-else>另外 {{ without }} 个不足 0.01 TAO</template>
       </p>
       <p>
         第 {{ chosen + 1 }} 名 {{ nameOf(current) }}{{ WORK[current.netuid] && "，" + WORK[current.netuid] }}，每天
@@ -136,18 +164,22 @@ function pick(key?: string) {
       </p>
     </div>
     <Blocks
+      ref="beam"
       v-model:lit="lit"
       class="beam"
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="narrow ? [7, 1.4, 5.4] : [14, 1.95, 1.9]"
-      :yaw="narrow ? -0.3 : -0.13"
-      :pitch="narrow ? 0.75 : 0.42"
-      :pad="narrow ? [16, 40, 30] : [64, 48, 36]"
-      :alt="`全部 ${subnets.length} 个子网按份额从大到小排成一根长条，每块的长度是它分到的 TAO。`"
+      :stage="shape.stage"
+      :yaw="shape.yaw"
+      :pitch="shape.pitch"
+      :pad="shape.pad"
+      :alt="`${subnets.length} 个子网按份额从大到小排成一根长条，每块的长度是它分到的 TAO。`"
       @drag="(_, value) => (chosen = value - 1)"
-      @pick="pick"
+      @pointerdown.capture="press"
+      @pointermove="drag.pointermove"
+      @pointerup="drag.pointerup"
+      @pointercancel="cancel"
     />
     <ol>
       <li v-for="(subnet, n) in subnets.slice(0, LISTED)" :key="subnet.netuid">
@@ -191,9 +223,12 @@ function pick(key?: string) {
   margin: 0;
   line-height: 1.65;
 }
+.vp-doc .reading p:last-child {
+  text-wrap: pretty;
+}
 .beam {
   --tall: clamp(290px, 26vw, 370px);
-  --tall-phone: 350px;
+  --tall-phone: 320px;
   grid-column: 1 / -1;
   margin-inline: calc(50% - 50vw);
 }
@@ -262,6 +297,14 @@ li button.lit:not([aria-pressed="true"]) {
   .reading {
     margin-top: 10px;
   }
+  li small {
+    display: none;
+  }
+  li b {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 @media (max-width: 720px) {
   .reading p:last-child {
@@ -271,18 +314,12 @@ li button.lit:not([aria-pressed="true"]) {
     grid-template-rows: repeat(6, auto);
     column-gap: 16px;
   }
-  li:nth-child(n + 13),
-  li small {
+  li:nth-child(n + 13) {
     display: none;
   }
   li button {
     min-height: 40px;
     align-items: center;
-  }
-  li b {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 </style>
