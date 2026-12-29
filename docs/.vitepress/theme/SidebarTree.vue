@@ -125,7 +125,6 @@ a {
   color: var(--muted);
   line-height: 20px;
   scroll-margin-block: 110px 24px;
-  transition: color 0.15s;
 }
 a[aria-current] {
   color: var(--paper);
