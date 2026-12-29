@@ -25,7 +25,7 @@ export function readTerms(docs: string): Term[] {
   });
 }
 
-// 每篇正文里第一次出现的术语连到术语表。标题、表格、链接和脚注里不标。
+// 每篇正文里第一次出现的术语连到术语表。标题、资料栏、表格、链接和脚注里不标。
 export function markTerms(md: MarkdownRenderer, terms: Term[]) {
   const links = new Map(terms.flatMap(({ link, names }) => names.map((name) => [name, link])));
   const names = [...links.keys()].filter((name) => !COMMON.includes(name)).sort((a, b) => b.length - a.length);
@@ -43,11 +43,11 @@ export function markTerms(md: MarkdownRenderer, terms: Term[]) {
       return;
     }
     const seen = new Set<string>();
-    let skip: string | undefined;
-    for (const { type, tag, children } of tokens) {
-      const [, kind, end] = type.match(/^(heading|table|footnote_reference|blockquote)_(open|close)$/) ?? [];
-      if (end === "open" && (kind !== "blockquote" || tag === "aside")) skip ??= kind;
-      if (end === "close" && kind === skip) skip = undefined;
+    let skip = 0;
+    for (const { type, nesting, content, children } of tokens) {
+      if (/^(heading|table|footnote_reference)_/.test(type)) skip += nesting;
+      if (content.startsWith('<aside class="article-meta"')) skip++;
+      if (content.startsWith("</dl></aside>")) skip--;
       if (skip || !children) continue;
       let linked = 0;
       for (let i = 0; i < children.length; i++) {
