@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import RaoLab from "../.vitepress/theme/RaoLab.vue"
+</script>
+
 # EVM
 
 > **状态**：现行（v1.1.9 起，2024-11-25）  
@@ -49,20 +53,7 @@ v3.3.0-361 已有两套质押接口。v602 仍保留 V1 供已有合约使用，
 | 1,000,000,000,123,456,789 | 1,000,000,000 | 1,000,000,000,000,000,000 |
 | `(2⁶⁴) × 10⁹` | 超出范围，转换失败 | 没有结果 |
 
-<figure class="diagram">
-  <strong>第三行的末九位去了哪里？</strong>
-  <b>EVM 输入</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 10"><i>1,000,000,000</i></span>
-    <span class="cut" style="flex-grow: 9"><i><span>123,456,789</span></i></span>
-  </div>
-  <b>换成 rao 再换回来</b>
-  <div class="slabs">
-    <span class="paid" style="flex-grow: 10"><i>1,000,000,000</i></span>
-    <span class="empty" style="flex-grow: 9"><i>000,000,000</i></span>
-  </div>
-  <figcaption>上下是同一个单位。十亿个最小单位才凑成 1 rao，斜线上的末九位是余数，换算时丢掉，无法从商里复原。宽度按位数。</figcaption>
-</figure>
+<RaoLab />
 
 第一行和最后一行尤其容易混淆。前者能表示，转换结果就是零。后者连结果都没有。具体交易是否接受零金额，仍要检查所调接口。这里也不能把第三行舍去的 123,456,789 个 EVM 最小单位记作手续费。
 

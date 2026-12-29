@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import UpgradeLab from "../.vitepress/theme/UpgradeLab.vue"
+</script>
+
 # 治理与升级
 
 > **状态**：现行  
@@ -54,21 +58,7 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 | 同一块 | `System.LastRuntimeUpgrade` 仍为 601 | 用这个字段查切换块本身会读到旧版本 |
 | 9,781,145 | `System.LastRuntimeUpgrade` 为 602 | 下一块已记录新的运行时版本 |
 
-<figure class="diagram">
-  <strong>写入新版的区块仍在运行旧版</strong>
-  <b>区块执行的版本</b>
-  <div class="slabs">
-    <span class="rest" style="flex-grow: 1" data-k="1"><i>v601</i></span>
-    <span class="paid" style="flex-grow: 1" data-k="2"><i>v602</i></span>
-  </div>
-  <b>链上保存的代码</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 1" data-k="1"><i>写入 v602</i></span>
-    <span class="said" style="flex-grow: 1" data-k="2"><i>保留 v602</i></span>
-  </div>
-  <div class="axis"><span style="--at: 0">区块 9,781,144</span><span style="--at: 50">区块 9,781,145</span></div>
-  <figcaption>沿左列读，代码已经更新，执行版本仍为 601。到右列才看到 LastRuntimeUpgrade 变成 602。一次升级要对照相邻两块。</figcaption>
-</figure>
+<UpgradeLab />
 
 发布程序还会核对终局区块的实际代码与该标签的构建产物。同一天里，“代码已写入”和“新版本已执行”可以对应两个相邻的块。
 

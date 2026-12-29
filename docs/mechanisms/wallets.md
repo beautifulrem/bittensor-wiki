@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import VetoLab from "../.vitepress/theme/VetoLab.vue"
+</script>
+
 # 钱包、代理与后量子
 
 > **状态**：现行  
@@ -53,23 +57,9 @@
 
 可以给代理加公告延迟：交易先公布哈希，过了延迟才能执行，期间本人可以否决。`btcli proxy protect` 把这一套自动配好，默认延迟 36 小时，资金存进没有私钥的纯代理账户。
 
-<figure class="diagram">
-  <strong>假设代理在第 500 块公告，延迟 100 块</strong>
-  <b>本人</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 1" data-k="1"><i>可以否决</i></span>
-    <span class="said" style="flex-grow: 1" data-k="2"><i>仍可否决</i></span>
-  </div>
-  <b>代理</b>
-  <div class="slabs">
-    <span class="empty" style="flex-grow: 1" data-k="1"><i>必须等待</i></span>
-    <span class="paid" style="flex-grow: 1" data-k="2"><i>可以执行</i></span>
-  </div>
-  <div class="axis"><span style="--at: 0">第 500 块公告</span><span style="--at: 50">第 600 块起</span></div>
-  <figcaption>分界是最早可执行的时刻。右侧两种操作都可提交，谁先移除公告，另一方就不能再用这份公告。右栏没有固定时长。</figcaption>
-</figure>
+<VetoLab />
 
-假设第 500 块公告，延迟 100 块，第 600 块才可以提交与公告相符的调用。到期不会自动执行。外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
+外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
 
 有两笔押金，按 v602 常量计算如下。
 
