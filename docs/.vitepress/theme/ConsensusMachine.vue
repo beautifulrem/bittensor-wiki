@@ -33,13 +33,20 @@ const state = computed(() => run(bribed.value));
 const bought = computed(() => state.value.stake.reduce((n, own, i) => n + (bribed.value[i] ? own : 0), 0));
 const share = (n: number) => (n * 100).toFixed(1) + "%";
 const whole = (n: number) => Math.round(n * 100) + "%";
+const half = computed(() => Math.abs(bought.value - 0.5) < 1e-6);
+// 49.95% 和 50.2% 都会写成 50%，结果却差很远
+const amount = computed(() => {
+  const text = " " + whole(bought.value);
+  if (text !== " 50%" || half.value) return text;
+  return (bought.value < 0.5 ? "不到" : "刚过") + text;
+});
 const reason = computed(() => {
   const cap = state.value.caps[E];
   if (!bought.value) return "四个人照实打分，没有分数被削掉。点一块积木或一个名字，买通他。";
   if (bid.value === 10) return "被买通的人也给 E 打 10%，和照实打分一样。";
   if (bid.value / 100 > cap)
     return `被买通的人给 E 打 ${bid.value}%，共识只认 ${whole(cap)}，斜线部分作废。支持的质押够到一半才算数。`;
-  if (Math.abs(bought.value - 0.5) < 1e-6)
+  if (half.value)
     return `支持的质押刚好一半，${bid.value}% 算数，但另一半仍给 E 打 10%，所以 E 只分到 ${share(state.value.incentive[E])}。`;
   return `支持的质押过了一半，${bid.value}% 全部算数。一个 tempo 多拿 ${(MINER_BUDGET * (state.value.incentive[E] - honest.value)).toFixed(1)} 枚 alpha。`;
 });
@@ -167,7 +174,7 @@ function pick(key?: string) {
     <header>
       <h2 id="machine-title">矿工 E 想买票，要买多少才有用？</h2>
       <p class="result" aria-live="polite">
-        <template v-if="bought">买通 {{ whole(bought) }} 的质押，<br />E 从 {{ share(honest) }} 变成 </template>
+        <template v-if="bought">买通{{ amount }} 的质押，<br />E 从 {{ share(honest) }} 变成 </template>
         <template v-else>没人被买通，<br />E 分到 </template>
         <b>{{ share(state.incentive[E]) }}</b>
       </p>
