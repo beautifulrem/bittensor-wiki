@@ -1,11 +1,12 @@
 # 术语表
 
-> **核对**：v602，2026-12-24  
-> **相关**：[写作规范](style-guide.md)
+> **状态**：参考<br>
+> **核对**：v603，2026-12-29<br>
+> **相关**：[写作规范](style-guide.md)、[参数速查](../mechanisms/parameters.md)
 
-本 wiki 每个概念只用一个中文名。英文是代码和官方文档里的写法，两者相同时留空。
+本 wiki 对同一概念只采用一个规范中文名。第二列给出源码与官方文档对应的英文写法，中西文写法一致时留空；正文首次出现表内术语时会自动生成释义卡片链接。
 
-UID 7 在子网 1 和子网 2 是两个不同的席位。查人时要把 `netuid` 和 `UID` 放在一起看。
+同一个数字 `UID 7` 在子网 1 和子网 2 代表两个完全独立的席位。核对链上身份时必须把 `netuid` 和 `UID` 绑在一起看。
 
 | 用词 | 英文 | 意思 |
 |---|---|---|
@@ -38,6 +39,9 @@ UID 7 在子网 1 和子网 2 是两个不同的席位。查人时要把 `netuid
 | childkey | | 借用父 hotkey 质押权重的 hotkey |
 | 代理 | proxy | 受限的代签授权 |
 | 信念值 | conviction | 锁仓随时间积累的分数 |
+| 信用流量 | credited flow | [按 43 天半衰期折算成熟度的净资金流入](../mechanisms/credited-flow.md) |
+| 限价单 | limit order | [设成交价边界、跨区块分批撮合的兑换指令](../mechanisms/mev-and-orders.md) |
+| 时间锁加密 | timelock encryption | [绑定 Drand 轮次、到期自动解密的权重或赛题承诺](../mechanisms/commit-reveal.md) |
 | 篮子 | basket | 根网验证者持有的多种 alpha |
 | β | beta token | 篮子的份额 |
 | Gamma | | 以美元计价的服务积分 |
@@ -49,15 +53,21 @@ UID 7 在子网 1 和子网 2 是两个不同的席位。查人时要把 `netuid
 | 质押权重 | stake weight | alpha 加根网 TAO × 0.18 |
 | rao | | 10⁻⁹ TAO |
 | sudo | | 最高管理权限 |
+| 安全模式 | safe mode | [紧急封锁普通交易、仅放行白名单调用的链上保护态](../mechanisms/governance.md) |
 | PoA / NPoS | Proof of Authority / Nominated Proof of Stake | 授权节点出块；提名权益证明 |
 | 预编译 | precompile | EVM 中调用链功能的固定地址合约 |
+| 镜像账户 | H160 mirror | [EVM 20 字节地址经哈希映射出的 Substrate 账户](../mechanisms/evm.md) |
+| 机密虚拟机 | CVM / TEE | 基于 Intel TDX 或 AMD SEV-SNP 配合 GPU 远程证明的硬件加密隔离环境 |
+| 流水线并行 | pipeline parallelism | 将大模型按层切给不同节点接力计算并传递压缩激活值的训练方式 |
 
 ## 易混的旧词
 
-| 旧词 | 现在 |
+| 旧词 | 现行状态与替代写法 |
 |---|---|
-| Opentensor Foundation（OTF） | 仓库和文档现在用 Rao Foundation |
-| sub-subnet | 机制（mechanism） |
-| Senate、Triumvirate | 投票模块已删除；后者仍用来指签名人 |
-| axon、dendrite、synapse | SDK v11 已移除。链上仍可发布端点（`serve_axon`） |
-| delegate / nominate | 质押到验证者 |
+| Opentensor Foundation（OTF） | 核心代码仓库与近期官方公告改署 Rao Foundation |
+| sub-subnet | 现统一称为子网内的[多机制](../mechanisms/multi-mechanism.md)（mechanism） |
+| Senate、Triumvirate | 链上提案与投票模块已在 `v3.2.10-334` 删除，见 [参议院与早期链上治理](../history/senate.md)；后者偶被借指多签签署人 |
+| TaoFlow | 2025-11 至 2026-06 按净质押流分配排放的旧机制，现已被带成熟度折扣的平滑价格门槛取代 |
+| GraVal | [SN64 Chutes](../subnets/chutes.md) 早期的显存矩阵工作量核验库，2026-10 起停用并改为强制 TEE 远程证明（`sek8s`） |
+| axon、dendrite、synapse | Python SDK `v11` 已移除内置通信层；链上仅保留 `serve_axon` 端点登记接口 |
+| delegate / nominate | 在 dTAO 兑换池模式下统一表述为“质押到验证者”（或父子席位间的 `childkey` 借权重） |
