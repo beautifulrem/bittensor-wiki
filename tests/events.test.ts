@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { minutes, sequences, unfold } from "../docs/.vitepress/theme/incidents.ts";
+import record from "../docs/.vitepress/theme/record.data.ts";
 
 test("表格里的几种时间写法都换算成分钟", () => {
   const at = (text: string) => Date.parse(text + "Z") / 60000;
@@ -22,6 +23,17 @@ test("每张经过图都有对应的页面，同一道上的时段不重叠", ()
       const next = spans.slice(i + 1).find((other) => other.lane === span.lane);
       if (next) assert.ok(minutes(span.to ?? span.from, year)! <= minutes(next.from, year)!, `${name} ${span.text}`);
     });
+  }
+});
+
+test("经过图里的每个时刻都写在那一页的表里，或是所画范围的一端", () => {
+  const { steps } = record.load(readdirSync("docs/events").map((file) => "docs/events/" + file));
+  const reckoned = ["2026-07-oro-theft 07-13 20:27"]; // 表里写的是 10:27 起持续 10 小时
+  for (const [name, { spans, views, start }] of Object.entries(sequences)) {
+    const at = (text: string) => minutes(text, name.slice(0, 4));
+    const known = [...steps[name].map((step) => step.at), ...views.flatMap(({ from, to }) => [at(from), at(to)])];
+    for (const time of [start, ...spans.flatMap(({ from, to = from }) => [from, to])])
+      assert.ok(known.includes(at(time)) || reckoned.includes(`${name} ${time}`), `${name} ${time}`);
   }
 });
 
