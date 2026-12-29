@@ -1,4 +1,4 @@
-# 用一个区块核对发行与去向
+# 用一个区块对账
 
 > **状态**：历史快照，所有金额均为链上读数或按读数计算
 > **核对**：Finney 区块 9,805,628，2026-12-26 07:59:48 UTC，运行时 v602
@@ -47,7 +47,6 @@
 import asyncio
 import bittensor as bt
 
-
 async def audit():
     block = 9_805_628
     s = bt.storage.SubtensorModule
@@ -56,13 +55,15 @@ async def audit():
         before = await client.at(block - 1)
         print(await current.query(bt.storage.System.LastRuntimeUpgrade))
         issued = await current.query(s.TotalIssuance)
-        print("发行计数增量", issued - await before.query(s.TotalIssuance))
+        earlier = await before.query(s.TotalIssuance)
+        print("发行计数增量", issued - earlier)
         balance = await current.query(bt.storage.Balances.TotalIssuance)
         burned = await current.query(s.TotalTaoBurned)
         gap = await current.query(s.IssuanceAccountingGap)
         print("对账差额", issued - balance - burned - gap)
 
-        ids = sorted(n for n, ok in await current.query_map(s.NetworksAdded) if ok and n)
+        networks = await current.query_map(s.NetworksAdded)
+        ids = sorted(n for n, exists in networks if exists and n)
         for field, height in [
             (s.SubnetTaoInEmission, block),
             (s.SubnetExcessTao, block),
@@ -72,10 +73,11 @@ async def audit():
             amounts = []
             for start in range(0, len(ids), 48):
                 keys = [[n] for n in ids[start:start + 48]]
-                amounts.extend(await client.query_batch(field, keys, block=height))
+                batch = await client.query_batch(field, keys, block=height)
+                amounts.extend(batch)
                 await asyncio.sleep(1)
-            print(height, sum(v or 0 for v in amounts), dict(zip(ids, amounts))[51])
-
+            total = sum(v or 0 for v in amounts)
+            print(height, total, dict(zip(ids, amounts))[51])
 
 asyncio.run(audit())
 ```

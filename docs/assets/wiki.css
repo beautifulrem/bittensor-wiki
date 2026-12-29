@@ -173,6 +173,11 @@
   color: var(--ink);
 }
 
+/* 没有导语的页面，资料条直接跟着标题。 */
+.vp-doc h1 + .article-meta {
+  margin-top: 14px;
+}
+
 .VPDoc .vp-doc .article-meta + h2 {
   margin-top: 32px;
 }
@@ -187,15 +192,13 @@
 }
 
 .vp-doc :not(pre) > code {
-  padding: 2px 5px;
+  padding: 2px 4px;
   border-radius: 0;
   background: var(--ground);
   line-height: 1;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
 }
 
-.vp-doc :is(td, th) code {
+.vp-doc :is(td, th, .footnotes) code {
   padding: 0;
   background: none;
   font-size: 13px;
@@ -208,7 +211,15 @@
 }
 
 .vp-doc [class*="language-"] pre {
+  --behind: var(--ground);
   padding: 14px 0;
+}
+
+/* 代码和宽表右边还有内容时露出一道黑边，拉到头就盖住。黑边两头各短 1px，免得从盖子边上漏出来。 */
+.vp-doc :is([class*="language-"] pre, .wide) {
+  background:
+    linear-gradient(var(--behind, var(--paper)) 0 0) right / 12px 100% no-repeat local,
+    linear-gradient(var(--ink) 0 0) right / 3px calc(100% - 2px) no-repeat scroll;
 }
 
 .vp-doc [class*="language-"] code {
@@ -223,8 +234,18 @@
   border-radius: 0;
 }
 
-.vp-doc .language-text code {
+/* 代码只用墨色，关键字和命令是蓝色，注释是灰色。色值是高亮器写在行内的。 */
+.vp-doc [class*="language-"] code,
+.vp-doc [class*="language-"] .line span {
   color: var(--ink);
+}
+
+.vp-doc .line span:is([style*="#D73A49"], [style*="#6F42C1"]) {
+  color: var(--blue);
+}
+
+.vp-doc .line span[style*="#6A737D"] {
+  color: var(--muted);
 }
 
 .vp-doc .language-text b {
@@ -327,8 +348,19 @@
   font-size: 14px;
   line-height: 22px;
   text-align: left;
+  text-wrap: pretty;
   vertical-align: baseline;
   overflow-wrap: break-word;
+}
+
+/* 首列是行名，写数字也靠左。 */
+.vp-doc table :is(th, td):first-child {
+  text-align: left !important;
+}
+
+/* 右对齐的数字后面跟着文字时，让开一点。 */
+.vp-doc :not(.stack) > table [style*="right"]:not(:first-child) + :not([style*="right"]) {
+  padding-left: 14px;
 }
 
 .vp-doc table :is(th, td):last-child {
@@ -416,13 +448,16 @@
     padding-right: 12px;
   }
 
-  /* 算式和命令折行时后面几行缩进。 */
-  .vp-doc :is(.language-text, .language-bash) code {
+  .vp-doc [class*="language-"] code {
     padding-inline: 16px;
+  }
+
+  /* 算式折行，后面几行缩进。命令和代码横向滚动。 */
+  .vp-doc .language-text code {
     white-space: normal;
   }
 
-  .vp-doc :is(.language-text, .language-bash) .line {
+  .vp-doc .language-text .line {
     display: block;
     padding-left: 1.5em;
     text-indent: -1.5em;
@@ -490,7 +525,6 @@
     border: 0;
     background: none;
     font-weight: 650;
-    text-align: left !important;
     white-space: nowrap;
   }
 
@@ -511,13 +545,10 @@
     border-top: 0;
   }
 
-  /* 数字多的宽表横向滚动，首列固定，右边还有内容时露出一道黑边。 */
+  /* 数字多的宽表横向滚动，首列固定。 */
   .vp-doc .wide {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    background:
-      linear-gradient(var(--paper) 0 0) right / 12px 100% no-repeat local,
-      linear-gradient(var(--ink) 0 0) right / 3px 100% no-repeat scroll;
   }
 
   .vp-doc .wide tr > :not(:last-child) {

@@ -17,7 +17,7 @@
 | 某行评分为什么有效 | 结算前的许可、行更新时间和目标注册块 | 对照[结算后的写回](yuma.md#哪些票会被排除)，不能直接套新许可 |
 | 一次规则升级在哪块生效 | 写入代码的块及随后执行新代码的块 | 对照[升级事件与版本记录](governance.md#一次升级三个可核对的信号) |
 
-例如下表中的 `EmissionBarRank = 48` 是配置，`EmissionGateBar ≈ 0.6121%` 是缓存值。即使你从同一区块重新排序得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
+例如下表中的 `EmissionBarRank = 48` 是配置，`EmissionGateBar ≈ 0.6121%` 是缓存值。即使从同一区块重新排序，得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
 
 [^gatefield]: 源码：[v602 价格与流量开关的读取位置](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L437-L455)。实际查询字段见仓库根目录下的 `tools/params.py`。
 
@@ -27,7 +27,7 @@
 
 | 存储项 | 主网 | 测试网 | 说明 |
 |---|---:|---:|---|
-| `TotalIssuance` | 11,871,744.06 TAO | 18,818,122.68 TAO | 决定减半 |
+| `TotalIssuance`，TAO | 11,871,744.06 | 18,818,122.68 | 决定减半 |
 | 实际每块发行 | 0.5 | 按发行量算 | `BlockEmission` 存储仍是旧值 1，不要用 |
 | `TaoWeight` | 0.18 | 0.018 | 根网 TAO 折算 |
 | `SubnetMovingAlpha` | 0.0003 | 0.000003 | 慢线速度 |
@@ -53,14 +53,7 @@
 | `NetworkRateLimit` | 10,800 块 | 720 块 |
 | `StartCallDelay` | 0 | 0 |
 
-<figure class="diagram">
-  <strong>主网子网名额 · 不含根网</strong>
-  <div class="slabs seats">
-    <span class="said"><i v-for="n in 144"></i></span>
-    <span class="empty"><i v-for="n in 16"></i></span>
-  </div>
-  <figcaption>区块 9,805,628。一格一个名额，已用 144 个，还空 16 个。总网络数 145 含根网，计算 160 个子网名额的使用量时要先减 1。</figcaption>
-</figure>
+总网络数含根网，算名额用了多少要先减 1：区块 9,805,628 已用 144 个，还空 16 个。
 
 ### 质押、验证与信念
 
@@ -125,12 +118,12 @@ from collections import Counter
 
 import bittensor as bt
 
-
 async def count_modes():
     block = 9_805_628
     s = bt.storage.SubtensorModule
     async with bt.Client(network="archive") as client:
-        print(await client.query(bt.storage.System.LastRuntimeUpgrade, block=block))
+        version = bt.storage.System.LastRuntimeUpgrade
+        print(await client.query(version, block=block))
         networks = await client.query_map(s.NetworksAdded, block=block)
         ids = sorted(n for n, exists in networks if n != 0 and exists)
 
@@ -138,7 +131,8 @@ async def count_modes():
             values = []
             for start in range(0, len(ids), 48):
                 keys = [[n] for n in ids[start:start + 48]]
-                values.extend(await client.query_batch(field, keys, block=block))
+                batch = await client.query_batch(field, keys, block=block)
+                values.extend(batch)
                 await asyncio.sleep(1)
             return values
 
@@ -146,7 +140,6 @@ async def count_modes():
         yc3 = await read(s.Yuma3On)
         liquid = await read(s.LiquidAlphaOn)
         print(len(ids), Counter(zip(modes, yc3, liquid, strict=True)))
-
 
 asyncio.run(count_modes())
 ```

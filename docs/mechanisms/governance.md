@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import UpgradeLab from "../.vitepress/theme/UpgradeLab.vue"
+</script>
+
 # 治理与升级
 
 > **状态**：现行  
@@ -54,21 +58,7 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 | 同一块 | `System.LastRuntimeUpgrade` 仍为 601 | 用这个字段查切换块本身会读到旧版本 |
 | 9,781,145 | `System.LastRuntimeUpgrade` 为 602 | 下一块已记录新的运行时版本 |
 
-<figure class="diagram">
-  <strong>写入新版的区块仍在运行旧版</strong>
-  <b>区块执行的版本</b>
-  <div class="slabs">
-    <span class="rest" style="flex-grow: 1" data-k="1"><i>v601</i></span>
-    <span class="paid" style="flex-grow: 1" data-k="2"><i>v602</i></span>
-  </div>
-  <b>链上保存的代码</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 1" data-k="1"><i>写入 v602</i></span>
-    <span class="said" style="flex-grow: 1" data-k="2"><i>保留 v602</i></span>
-  </div>
-  <div class="axis"><span style="--at: 0">区块 9,781,144</span><span style="--at: 50">区块 9,781,145</span></div>
-  <figcaption>沿左列读，代码已经更新，执行版本仍为 601。到右列才看到 LastRuntimeUpgrade 变成 602。一次升级要对照相邻两块。</figcaption>
-</figure>
+<UpgradeLab />
 
 发布程序还会核对终局区块的实际代码与该标签的构建产物。同一天里，“代码已写入”和“新版本已执行”可以对应两个相邻的块。
 
@@ -123,8 +113,8 @@ v602 的主网配置记录 51 个值。46 个可单独生成提案，4 个属于
 - 官方：[Release process](https://www.bittensor.com/docs/internals/release-process)，[V496 发布页](https://www.bittensor.com/releases/v496-upgrade)
 
 [^github]: 三方，单一来源：[Bittensor Daily 2026-11-25](http://1t1b.ai/2026-11-25)，社群消息整理。
-[^release]: [官方，v602，审批与主网流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L105-L133)、[源码，部署多签如何组成](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L118-L140)。
-[^proxy]: [源码，v602，部署调用](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L162-L186)、[代理分派](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L248-L254)、[允许的内层调用](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L999-L1004)、[根权限来源](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L237-L249)。
-[^version]: [源码，v602，先固定标签](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/release-train.yml#L979-L1030)、[官方，版本比较](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L93-L103)、[链上检查](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L737-L742)、[版本条件](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L2337-L2345)。
-[^events]: 链上：2026-12-22，`System.Events` 和 `System.LastRuntimeUpgrade`，区块 9,781,144 至 9,781,145。[源码，v602，`Sudid`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L242-L249)、[`CodeUpdated`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L1585-L1589)、[核对产物](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/watch-mainnet-release.yml#L219-L227)。
-[^params]: [官方，v496 的配置说明](https://github.com/RaoFoundation/subtensor/blob/v496/sudo/README.md#L1-L11)、[v602，基线比较与批量调用](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/README.md#L69-L79)、[源码，主网提案限制](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/sudo-params.yml#L122-L125)。
+[^release]: 官方：[v602 审批与主网流程](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L105-L133)。源码：[部署多签如何组成](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L118-L140)。
+[^proxy]: 源码：[v602 部署调用](https://github.com/RaoFoundation/subtensor/blob/v602/.github/scripts/deploy/propose-upgrade-multisig.py#L162-L186)、[代理分派](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/mod.rs#L248-L254)、[允许的内层调用](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/proxy_filters/call_groups.rs#L999-L1004)、[根权限来源](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L237-L249)。
+[^version]: 源码：[v602 先固定标签](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/release-train.yml#L979-L1030)。官方：[版本比较](https://github.com/RaoFoundation/subtensor/blob/v602/docs/internals/release-process.mdx#L93-L103)。源码：[链上检查](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L737-L742)、[版本条件](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L2337-L2345)。
+[^events]: 链上：2026-12-22，`System.Events` 和 `System.LastRuntimeUpgrade`，区块 9,781,144 至 9,781,145。源码：[v602 `Sudid`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/sudo/src/lib.rs#L242-L249)、[`CodeUpdated`](https://github.com/RaoFoundation/subtensor/blob/v602/vendor/polkadot-sdk/substrate/frame/system/src/lib.rs#L1585-L1589)、[核对产物](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/watch-mainnet-release.yml#L219-L227)。
+[^params]: 官方：[v496 的配置说明](https://github.com/RaoFoundation/subtensor/blob/v496/sudo/README.md#L1-L11)、[v602 基线比较与批量调用](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/README.md#L69-L79)。源码：[主网提案限制](https://github.com/RaoFoundation/subtensor/blob/v602/.github/workflows/sudo-params.yml#L122-L125)。

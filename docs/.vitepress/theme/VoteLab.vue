@@ -9,7 +9,6 @@ const picks = [
   { name: "C 走掉一票", votes: example().map((side, i) => (i === 8 ? "none" : side)) },
   { name: "9 票都投 B", votes: example().map((side) => (side === "C" ? "B" : side)) },
 ];
-const count = (side: Side) => votes.value.filter((vote) => vote === side).length;
 const sums = computed(() => ({ A: count("B") + count("C"), B: count("B"), C: count("C") }));
 const enough = (n: number) => n * 3 > votes.value.length * 2; // 严格超过三分之二
 
@@ -24,6 +23,9 @@ const list = (side: Side) => votes.value.flatMap((vote, i) => (vote === side ? [
 const field = ref<HTMLElement>();
 const held = ref<{ id: number; x: number; y: number; dx: number; dy: number }>();
 const over = ref<Side>();
+const landing = computed(() => (held.value && over.value !== votes.value[held.value.id] ? over.value : undefined));
+// 手里的票停在哪一行，就先按投到那里算
+const count = (side: Side) => votes.value.filter((vote, i) => (landing.value && held.value!.id === i ? landing.value : vote) === side).length;
 function grab(event: PointerEvent, id: number) {
   if (event.button) return;
   (event.currentTarget as Element).setPointerCapture(event.pointerId);
@@ -47,6 +49,8 @@ function drop(event: PointerEvent) {
   }
   held.value = over.value = undefined;
 }
+// 够数的一支是蓝色，没投的是虚线
+const look = (side: Side) => ({ blue: side !== "none" && enough(count(side)), empty: side === "none" });
 function step(id: number, by: number) {
   const at = rows.findIndex(({ side }) => side === votes.value[id]);
   move(id, rows[(at + by + 3) % 3].side);
@@ -94,14 +98,14 @@ async function key(event: KeyboardEvent, id: number) {
           <i v-for="i in sums.A" :key="i" class="cube" :class="{ blue: enough(sums.A) }"></i>
         </div>
       </div>
-      <div v-for="{ side, name } in rows" :key="side" class="row" :class="[side, { over: over === side && held && votes[held.id] !== side }]" :data-side="side">
+      <div v-for="{ side, name } in rows" :key="side" class="row" :class="[side, { over: landing === side }]" :data-side="side">
         <span class="block" :class="{ blue: side !== 'none' && enough(count(side)) }">{{ name }}<b>{{ count(side) }}</b></span>
         <div class="track">
           <span
             v-for="id in list(side)"
             :key="id"
-            class="cube"
-            :class="{ blue: side !== 'none' && enough(count(side)), empty: side === 'none', held: held?.id === id }"
+            class="vote"
+            :class="{ held: held?.id === id }"
             :style="held?.id === id ? { translate: `${held.dx}px ${held.dy}px` } : undefined"
             role="button"
             tabindex="0"
@@ -112,7 +116,10 @@ async function key(event: KeyboardEvent, id: number) {
             @pointerup="drop"
             @pointercancel="drop"
             @keydown="key($event, id)"
-          ></span>
+          >
+            <i class="cube" :class="look(held?.id === id ? (over ?? side) : side)"></i>
+          </span>
+          <i v-if="landing === side" class="cube empty"></i>
         </div>
       </div>
       <span class="line">超过 8 票</span>
@@ -223,13 +230,22 @@ async function key(event: KeyboardEvent, id: number) {
 .cube.empty::after {
   display: none;
 }
-span.cube {
+/* 整格都能按住，比画出来的积木大。在票上滑是改投，别处才翻页。 */
+.vote {
+  display: grid;
   cursor: grab;
-  touch-action: pan-y; /* 触屏上下滑是翻页，改投用点 */
+  touch-action: none;
 }
-span.cube.held {
+.vote.held {
   z-index: 2;
   cursor: grabbing;
+}
+.vote .cube {
+  transition: scale 0.12s var(--ease-out);
+}
+.vote.held .cube {
+  scale: 1.08;
+  outline: 2px solid var(--behind);
 }
 .line {
   position: absolute;
@@ -245,7 +261,7 @@ span.cube.held {
   pointer-events: none;
 }
 @media (hover: hover) {
-  span.cube:not(.held):hover {
+  .vote:not(.held):hover .cube {
     translate: 0 -5px;
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Plot from "../.vitepress/theme/Plot.vue";
+import LockLab from "../.vitepress/theme/LockLab.vue"
 </script>
 
 # 信念锁与易主
@@ -19,24 +19,13 @@ alpha 持有人可以把仓位锁住，换取**信念值**（conviction）。某
 - 默认是衰减锁，锁定量按 934,866 块（约 130 天）的时间常数衰减。可以改成永久锁。
 - 从永久改回衰减会发出公开事件，等于提前告诉别人要走。
 
-永久锁的信念值不会立刻等于锁定量，而是逐渐靠近：
+永久锁的信念值从零开始，逐渐靠近锁定量：
 
 ```text
 c = m − (m − c₀) × e^(−Δt / 311,622)
 ```
 
 311,622 块约 43 天。锁 43 天得到约 63%，三个月约 88%。默认的衰减锁另有公式，因为锁定量本身在减少：新锁的信念值 43 天时约为初始锁量的 52%，约三个月时 56%，之后回落。锁在子网主 hotkey 上的，信念值立刻等于锁定量。
-
-<figure class="diagram">
-  <strong>永久锁的信念值 · 占初始锁定量</strong>
-  <Plot :to="90" :step="1" :start="43" :top="100"
-    :solids="[{ f: (d) => 100 * (1 - Math.exp(-d / 43.28)), tone: 'paid' }]"
-    :x="[[0, '起点'], [30, '30 天'], [60, '60 天'], [90, '90 天']]"
-    :y="[[50, '50%'], [100, '100%']]"
-    :say="(d) => `第 ${d} 天，信念值 ${Math.round(100 * (1 - Math.exp(-d / 43.28)))}%`"
-  />
-  <figcaption>按文中公式，初始信念值为零，期间不追加。子网主 hotkey 的即时计入规则除外。</figcaption>
-</figure>
 
 ### 衰减锁同时改变两个数
 
@@ -53,17 +42,7 @@ c = m − (m − c₀) × e^(−Δt / 311,622)
 | 311,622 块 | 71.65 | 52.30 | 100 | 63.21 |
 | 623,244 块 | 51.34 | 56.71 | 100 | 86.47 |
 
-<figure class="diagram">
-  <strong>衰减锁的信念值会超过剩余锁量</strong>
-  <Plot :to="6" :step="0.1" :start="2" :top="100"
-    :solids="[{ f: (t) => 100 * Math.exp(-t / 3), tone: 'said' }]"
-    :line="{ f: (t) => 150 * (Math.exp(-t / 3) - Math.exp(-t)), tone: 'paid' }"
-    :x="[[0, '0'], [2, '2'], [4, '4'], [6, '6']]"
-    :y="[[50, '50'], [100, '100']]"
-    :say="(t) => `还锁着 ${(100 * Math.exp(-t / 3)).toFixed(2)}，信念值 ${(150 * (Math.exp(-t / 3) - Math.exp(-t))).toFixed(2)}`"
-  />
-  <figcaption>实心块是剩余锁量，蓝线是信念值。横轴每 1 单位为 311,622 块，初始锁定 100 枚，信念为零。蓝线越过实心块时到顶，之后也往下走。信念值不是可取出的余额。</figcaption>
-</figure>
+<LockLab />
 
 第二段时间里，锁住的数量还在下降，信念值却继续上升。长期看两项指数都趋近于零，所以衰减锁的信念值最终也会回落。这是**分数**和**剩余锁量**不能互相替代的原因。
 
@@ -136,7 +115,8 @@ v411 已有锁定机制，但主流程里检查易主的调用当时还在注释
 - 子网主可以打开自动锁，把自己的分成直接锁进去（默认关）。
 
 ```bash
-btcli query subnet-convictions --netuid 7 --json   # 排名和预计达标时间
+# 排名和预计达标时间
+btcli query subnet-convictions --netuid 7 --json
 btcli conviction list
 ```
 
@@ -148,9 +128,9 @@ btcli conviction list
 
 [^sn3]: 链上事件；三方佐证：[Crucible Labs，2026-08-21](https://cruciblelabs.substack.com/p/a-model-a-vote-and-a-new-owner)。
 [^study]: 官方：[Conviction normalization](https://www.bittensor.com/releases/conviction-normalization)，2026-08-14。其余规则见 [Conviction locks 指南](https://www.bittensor.com/docs/guides/conviction) 与源码 [`lock.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs)。
-[^decay]: [源码，v602，`calculate_decayed_mass_and_conviction`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L293-L345)、[子网主例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L450-L474)。
-[^mass]: [源码，v602，`lock_stake_inner`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L905-L949)。
-[^change]: [源码，v602，执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L591-L645)、[易主提交与撤销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1491)。
-[^versions]: [源码，v411](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/run_coinbase.rs#L365-L373)、[v430](https://github.com/RaoFoundation/subtensor/blob/v430/pallets/subtensor/src/coinbase/run_coinbase.rs#L442-L451)、[v432 也保留了这一调用](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L443-L449)。
+[^decay]: 源码：[v602 `calculate_decayed_mass_and_conviction`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L293-L345)、[子网主例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L450-L474)。
+[^mass]: 源码：[v602 `lock_stake_inner`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L905-L949)。
+[^change]: 源码：[v602 执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L591-L645)、[易主提交与撤销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1491)。
+[^versions]: 源码：[v411](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/run_coinbase.rs#L365-L373)、[v430](https://github.com/RaoFoundation/subtensor/blob/v430/pallets/subtensor/src/coinbase/run_coinbase.rs#L442-L451)、[v432 也保留了这一调用](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L443-L449)。
 [^quorum]: 源码：[v432](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/staking/lock.rs#L1160-L1185)、[v445](https://github.com/RaoFoundation/subtensor/blob/v445/pallets/subtensor/src/staking/lock.rs#L1165-L1190)、[v446](https://github.com/RaoFoundation/subtensor/blob/v446/pallets/subtensor/src/staking/lock.rs#L1167-L1196)、[v447](https://github.com/RaoFoundation/subtensor/blob/v447/pallets/subtensor/src/staking/lock.rs#L1180-L1221)、[v602](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1410-L1453)。
-[^timing]: [源码，v602，总调用顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L130-L136)、[暂存分成后检查易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L620-L638)、[发放时读取主人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L733-L768)。
+[^timing]: 源码：[v602 总调用顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L130-L136)、[暂存分成后检查易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L620-L638)、[发放时读取主人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L733-L768)。

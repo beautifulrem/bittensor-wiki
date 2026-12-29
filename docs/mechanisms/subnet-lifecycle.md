@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Plot from "../.vitepress/theme/Plot.vue";
+import PriceLab from "../.vitepress/theme/PriceLab.vue"
 </script>
 
 # 子网生命周期
@@ -35,16 +35,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 
 新注册的锁定金进入本子网的兑换池，成为初始 TAO。旧资料说的“注销时退款”只涉及特定时期注册的子网，见下文的两个区块分界。
 
-<figure class="diagram">
-  <strong>注册后锁定金的回落 · TAO</strong>
-  <Plot :to="4" :step="0.1" :start="2" :top="200"
-    :solids="[{ f: (d) => Math.max(1, 200 - 50 * d), tone: 'paid' }]"
-    :x="[[0, '刚注册'], [1, '1 天'], [2, '2 天'], [3, '3 天'], [4, '4 天']]"
-    :y="[[100, '100'], [200, '200']]"
-    :say="(d) => `第 ${d} 天，${Math.max(1, Math.round(200 - 50 * d))} TAO`"
-  />
-  <figcaption>假设上次支付 100 TAO，之后无人注册。报价翻倍后线性回落，最低 1 TAO。主网还要间隔 1.5 天才能再注册。</figcaption>
-</figure>
+<PriceLab />
 
 ## 注册时链上会建立什么
 
@@ -161,11 +152,11 @@ v3.2.8-320 的旧流程能在注册时直接复用被注销子网的编号。v60
 - 源码：[`subnets/subnet.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs)，[`coinbase/root.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs)，[`staking/remove_stake.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs)
 - 官方：[Subnets](https://www.bittensor.com/docs/guides/subnets)
 - 链上：区块 9,805,628 的 `SubnetLimit`、`NetworkImmunityPeriod`、`NetworkLastLockCost`、`NetworkRegistrationStartBlock` 和 `TaoInRefundDeploymentBlock`。
-[^price]: 源码：[源码，v602，`get_network_lock_cost`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L303-L327)。
+[^price]: 源码：[v602 `get_network_lock_cost`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L303-L327)。
 [^added]: 源码：[父节点与建网事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L514-L539)。
-[^queue]: 源码：[源码，旧版直接复用](https://github.com/RaoFoundation/subtensor/blob/v3.2.8-320/pallets/subtensor/src/subnets/subnet.rs#L177-L186)、[v602，`do_register_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L260-L303)。
-[^process]: 源码：[源码，v602，入队](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L305-L337)、[队首处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L1183-L1235)、[建网计时与初始储备](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L419-L484)、[建网事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L534-L539)。
-[^start]: 源码：[源码，v602，`do_start_call`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L632-L660)、[`get_network_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L394-L425)。链上：`NetworkRegisteredAt`、`FirstEmissionBlockNumber`，netuid 134。
-[^dissolve]: 源码：[源码，v602，`do_dissolve_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L185-L212)、[`remove_data_for_dissolved_networks`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L726-L775)。
-[^refund]: 源码：[源码，v602，退款计算与实际可付上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L617-L692)、[分母分界](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L710-L753)。
-[^pot]: 源码：[源码，v602，累计实际仓位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L796-L815)、[按比例分配与尾差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L940-L1013)。
+[^queue]: 源码：[旧版直接复用](https://github.com/RaoFoundation/subtensor/blob/v3.2.8-320/pallets/subtensor/src/subnets/subnet.rs#L177-L186)、[v602 `do_register_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L260-L303)。
+[^process]: 源码：[v602 入队](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L305-L337)、[队首处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L1183-L1235)、[建网计时与初始储备](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L419-L484)、[建网事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L534-L539)。
+[^start]: 源码：[v602 `do_start_call`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L632-L660)、[`get_network_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L394-L425)。链上：`NetworkRegisteredAt`、`FirstEmissionBlockNumber`，netuid 134。
+[^dissolve]: 源码：[v602 `do_dissolve_network`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L185-L212)、[`remove_data_for_dissolved_networks`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/dissolution.rs#L726-L775)。
+[^refund]: 源码：[v602 退款计算与实际可付上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L617-L692)、[分母分界](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L710-L753)。
+[^pot]: 源码：[v602 累计实际仓位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L796-L815)、[按比例分配与尾差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/remove_stake.rs#L940-L1013)。

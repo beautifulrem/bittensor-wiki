@@ -46,7 +46,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 丙 | 1,002 | 2,003 | 1,002 | 0 |
 
 <figure class="diagram">
-  <strong>时隙走了三步，区块高度只走两步</strong>
+  <strong>时隙走了三步，区块多了两个，终局跳了四格</strong>
   <b>时隙</b>
   <div class="slabs">
     <span class="rest" style="flex-grow: 1" data-k="0"><i>2,000</i></span>
@@ -56,12 +56,17 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
   </div>
   <b>区块高度</b>
   <div class="slabs">
-    <span class="paid" style="flex-grow: 1" data-k="0"><i>1,000</i></span>
+    <span class="said" style="flex-grow: 1" data-k="0"><i>1,000</i></span>
     <span class="empty" style="flex-grow: 1" data-k="1"><i>空位</i></span>
-    <span class="paid" style="flex-grow: 1" data-k="2"><i>1,001</i></span>
+    <span class="said" style="flex-grow: 1" data-k="2"><i>1,001</i></span>
+    <span class="said" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
+  </div>
+  <b>已终局高度</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 3" data-k="0 1 2"><i>998</i></span>
     <span class="paid" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
   </div>
-  <figcaption>上下同一列是同一步。空位那一步没有区块，高度编号仍然连续。</figcaption>
+  <figcaption>上下同一列是同一步。甲、乙、丙分别在第一、三、四列读数。</figcaption>
 </figure>
 
 甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。
@@ -118,7 +123,8 @@ v499 的 Aura 接口只表达 sr25519 标识。v500 标签加入多种标识的�
 端口：30333 对外开放，9944（RPC）留在本机。公共节点对每个 IP 限速约每秒一次请求，跑验证者应当自建轻节点。
 
 ```bash
-git clone https://github.com/RaoFoundation/subtensor.git && cd subtensor
+git clone https://github.com/RaoFoundation/subtensor.git
+cd subtensor
 docker compose up -d mainnet-lite
 ```
 
@@ -133,6 +139,6 @@ docker compose up -d mainnet-lite
 [^nodes]: 三方：[Blockworks 2026-08-24 披露文件](https://blockworks.com/token-transparency/filing/bittensor/36fb9bbe-f1ed-481c-895d-51d4e00464fb)，[Own Your Mind](https://ownyourmind.ai/projects/bittensor)，2026-12 查阅。官方共识文档没有写数量和运营方。
 [^votes]: 三方，单一来源：[Bittensor Daily 2026-12-19](http://www.1t1b.ai/2026-12-19)，社群消息整理。
 [^para]: 三方：[parachains.info](https://parachains.info/details/bittensor)，[Messari](https://messari.io/report/state-of-polkadot-q1-2023)。
-[^slot]: [源码，v602，`roster_author_account`](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L976-L984)、[容量与每时隙限制](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L805-L823)。
-[^finality]: [官方，v602，终局条件](https://github.com/RaoFoundation/subtensor/blob/v602/docs/concepts/chain-consensus.mdx#L13-L27)、[源码，权重列表](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L2819-L2830)。原始论文：[GRANDPA，第 2、3 节](https://arxiv.org/abs/2007.01560)。链上：区块 9,805,628，`Grandpa.Authorities`。
-[^pq]: [源码，v499](https://github.com/RaoFoundation/subtensor/blob/v499/runtime/src/lib.rs#L65-L69)、[v500，标识](https://github.com/RaoFoundation/subtensor/blob/v500/runtime/src/lib.rs#L85-L90)、[v500，启用条件](https://github.com/RaoFoundation/subtensor/blob/v500/runtime/src/lib.rs#L2360-L2372)、[v602，查询接口](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L2797-L2831)、[源码，v602，旧接口转换](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/authority_codec_migration.rs#L68-L90)。链上：同块读 `AdminUtils.PqAuraFromSlot`、`Aura.CurrentSlot`、`AdminUtils.PqGrandpaFromSetId` 与 `Grandpa.CurrentSetId`。
+[^slot]: 源码：[v602 `roster_author_account`](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L976-L984)、[容量与每时隙限制](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L805-L823)。
+[^finality]: 官方：[v602 终局条件](https://github.com/RaoFoundation/subtensor/blob/v602/docs/concepts/chain-consensus.mdx#L13-L27)。源码：[权重列表](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L2819-L2830)。原始论文：[GRANDPA，第 2、3 节](https://arxiv.org/abs/2007.01560)。链上：区块 9,805,628，`Grandpa.Authorities`。
+[^pq]: 源码：[v499](https://github.com/RaoFoundation/subtensor/blob/v499/runtime/src/lib.rs#L65-L69)、[v500 标识](https://github.com/RaoFoundation/subtensor/blob/v500/runtime/src/lib.rs#L85-L90)、[v500 启用条件](https://github.com/RaoFoundation/subtensor/blob/v500/runtime/src/lib.rs#L2360-L2372)、[v602 查询接口](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L2797-L2831)、[v602 旧接口转换](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/authority_codec_migration.rs#L68-L90)。链上：同块读 `AdminUtils.PqAuraFromSlot`、`Aura.CurrentSlot`、`AdminUtils.PqGrandpaFromSetId` 与 `Grandpa.CurrentSetId`。
