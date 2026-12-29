@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RoundLab from "../.vitepress/theme/RoundLab.vue"
 import SparseLab from "../.vitepress/theme/SparseLab.vue"
 </script>
 
@@ -25,11 +26,7 @@ Templar 在 SN3 训练 Covenant-72B 时，每个节点各自保存一份模型�
 
 ## 一轮的内外两次更新
 
-<figure class="diagram">
-  <strong>节点内训练 30 步，节点间交换一次改动</strong>
-  <img class="negative" src="../assets/templar-nodes.webp" width="1536" height="660" alt="两个机房各有一份相同的模型，多张显卡在机房内密集通信，机房之间只交换压缩更新" />
-  <figcaption>两组蓝色叠片代表同一模型的两个副本。底部的金属条是各自机房内的高速互联，中间一排黑点表示经过对象存储交换的压缩更新。显卡只示意连接方式，不代表实际台数。</figcaption>
-</figure>
+<RoundLab />
 
 ### 在各自的机房里练
 
@@ -47,7 +44,16 @@ Templar 在 SN3 训练 Covenant-72B 时，每个节点各自保存一份模型�
 
 验证者选出本轮参与者，各节点通过对象存储取得入选的压缩更新。先调整不同节点提交的整体幅度，再按位置取平均。下图只看其中一个位置，两个输入都已做过幅度调整。[^outer]
 
-![共同起点为 1.00，甲、乙入选差值为 0.04 和负 0.02，合并后的值为 0.99](../assets/templar-round.svg){.negative}
+<figure class="diagram">
+  <strong>甲乙各改一头，下一轮从哪里开始？</strong>
+  <div class="bars signed">
+    <div style="--end: 100"><span>甲的差值</span><i class="said" style="--from: 33.3; --size: 66.7"></i><b>+0.04</b></div>
+    <div style="--end: 33.3"><span>乙的差值</span><i class="said" style="--from: 0; --size: 33.3"></i><b>−0.02</b></div>
+    <div style="--end: 50"><span>平均</span><i class="paid" style="--from: 33.3; --size: 16.7"></i><b>+0.01</b></div>
+    <u style="--at: 33.3"></u>
+  </div>
+  <figcaption>虚线处差值为 0，也就是共同起点 1.00。外层学习率为 1 时，下一轮两边都从 1.00 − 1 × 0.01 = 0.99 开始。</figcaption>
+</figure>
 
 因为前面用的是“起点减终点”，这里要从起点**减去**平均差值。训练后期，团队把外层学习率降到 0.65。同样的输入会得到 `1 − 0.65 × 0.01 = 0.9935`。这次各节点以 0.9935 开始下一轮，不接着各自上次的终点跑。
 

@@ -77,10 +77,12 @@ const part = computed(() => {
   <figure class="lab" style="--tall: 420px; --tall-phone: 290px">
     <strong>4,096 处改动，每处都要传吗？</strong>
     <p class="result">
-      只传最大的 <b>{{ sent.toLocaleString() }} 处</b>，占 {{ part }}
+      <template v-if="sent < N">只传最大的 <b>{{ sent.toLocaleString() }} 处</b>，占 {{ part }}</template>
+      <template v-else><b>4,096 处</b>全传</template>
       <small v-if="pointed !== undefined">
         这一处改了 {{ Math.abs(changes[pointed]).toFixed(4) }}，第 {{ (ranks[pointed] + 1).toLocaleString() }} 大，{{ ranks[pointed] < sent ? "本轮传出去" : "留在本地" }}。
       </small>
+      <small v-else-if="sent === N">没有留在本地的改动。</small>
       <small v-else-if="round === 1">其余 {{ (N - sent).toLocaleString() }} 处留在本地，乘 0.95 后加进下一轮。</small>
       <small v-else>第 {{ round }} 轮。上一轮没传的乘 0.95 垫在底下，积几轮就可能选上。</small>
     </p>

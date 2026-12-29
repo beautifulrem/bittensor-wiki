@@ -4,6 +4,7 @@ import { data as lessons } from "../lessons.data";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
+import { headings } from "./reading";
 import type { Mark, Solid } from "./solids";
 
 const roles = [...new Set(lessons.map(({ role }) => role))];
@@ -15,43 +16,49 @@ const chosen = ref<string>(); // 一个事件或一个角色
 const event = computed(() => (roles.includes(chosen.value!) ? undefined : chosen.value));
 const lit = ref<string>();
 const pointed = computed(() => (lit.value ? lessons[+lit.value] : undefined));
-const shown = computed(() =>
-  lessons.map(({ from, role }) => !chosen.value || role === chosen.value || from.includes(chosen.value)),
-);
+const about = computed(() => chosen.value ?? events[0][0]); // 没有选时看教得最多的那次事件
+const raised = computed(() => lessons.map(({ from, role }) => role === about.value || from.includes(about.value)));
+const shown = computed(() => raised.value.map((on) => on || !chosen.value));
 const total = computed(() => shown.value.filter(Boolean).length);
 
 // 一格一条教训，每排最多十条，高度是同一来源一共教了几条
 const ROW = 10;
 const narrow = useNarrow();
-const cell = computed(() => (narrow.value ? [0.66, 0.9] : [0.84, 0.74])); // 一格的宽和深
-const left = computed(() => (narrow.value ? -2.3 : -3.4)); // 左边留给角色名
+const cell = computed(() => (narrow.value ? [0.72, 0.9] : [1, 0.74])); // 一格的宽和深
+const names = computed(() => (narrow.value ? 2 : 1.2)); // 左边留给角色名的宽度
+const wide = computed(() => 0.9 * (ROW * cell.value[0] + names.value)); // 最长的一排在最后面，看上去窄，场地可以收一成
+const left = computed(() => names.value - wide.value / 2);
+const GAP = 0.45; // 角色之间空开几格
 const places: number[][] = [];
-const starts: number[] = [];
+const middles: number[] = []; // 每个角色几排的正中
 let row = 0;
 for (const name of roles) {
-  starts.push(row);
+  const start = row;
   lessons.filter((lesson) => lesson.role === name).forEach((_, i) => places.push([i % ROW, row + Math.floor(i / ROW)]));
   row = places[places.length - 1][1] + 1;
+  middles.push((start + row - 1) / 2);
+  row += GAP;
 }
-const ROWS = row;
+const ROWS = row - GAP;
 const Z = (n: number) => (n - (ROWS - 1) / 2) * cell.value[1];
-const drawn = useSpring(() => shown.value.map(Number), 300);
+const drawn = useSpring(() => raised.value.map(Number), 300);
 const solids = computed(() =>
   lessons.map(({ from }, i): Solid => {
     const [x, z] = places[i];
-    const near = pointed.value ? from.some((name) => pointed.value!.from.includes(name)) : !!event.value && shown.value[i];
-    const tall = 0.26 * Math.max(...from.map((name) => count.get(name)!));
+    const near = pointed.value ? from.some((name) => pointed.value!.from.includes(name)) : !roles.includes(about.value) && raised.value[i];
+    const tall = 0.15 * Math.max(...from.map((name) => count.get(name)!));
     const on = Math.max(0, drawn.value[i]);
-    return { key: String(i), x: left.value + (x + 0.5) * cell.value[0], z: Z(z), w: cell.value[0] - 0.08, d: cell.value[1] - 0.08, h: 0.06 + tall * on, tone: 0.5 * (1 - on), blue: Number(near) };
+    return { key: String(i), x: left.value + (x + 0.5) * cell.value[0], z: Z(z), w: cell.value[0] - 0.08, d: cell.value[1] - 0.08, h: 0.12 + tall * on, tone: 0.5 * (1 - on), blue: Number(near) };
   }),
 );
 const marks = computed((): Mark[] =>
-  roles.map((name, i) => ({ key: name, at: [left.value, 0, Z(starts[i])], text: name, side: "left", blue: chosen.value === name })),
+  roles.map((name, i) => ({ key: name, at: [left.value, 0, Z(middles[i])], text: name, side: "left", blue: chosen.value === name })),
 );
 
 const body = ref<HTMLElement>();
 const items = () => [...body.value!.querySelectorAll<HTMLElement>("li")];
-// 没有剩下教训的标题一起收起
+let outline: typeof headings.value | undefined; // 目录里的全部标题
+// 没有剩下教训的标题一起收起，目录里也不列
 function filter() {
   items().forEach((item, i) => (item.hidden = !shown.value[i]));
   let left = [false, false]; // 往回看，这个小节和这一章还有没有教训
@@ -67,6 +74,8 @@ function filter() {
       left = [false, false];
     }
   }
+  outline ??= headings.value;
+  headings.value = outline.filter(({ el }) => !(el as HTMLElement).hidden);
   const query = chosen.value ? "?" + new URLSearchParams({ see: chosen.value }) : "";
   history.replaceState(history.state, "", location.pathname + query + location.hash);
 }
@@ -95,20 +104,21 @@ function open(key?: string) {
       <template v-else-if="chosen">写给{{ chosen }}的有 <b>{{ total }} 条</b></template>
       <template v-else>{{ events[0][0] }} 教得最多，<b>{{ events[0][1] }} 条</b></template>
       <small v-if="pointed">{{ pointed.text }}（{{ pointed.from.join("、") }}）</small>
-      <small v-else>共 {{ lessons.length }} 条，一格一条，越高表示同一来源教得越多。点一格跳到原文。</small>
+      <small v-else>共 {{ lessons.length }} 条，一格一条，越高表示同一来源教得越多。{{ chosen ? `下面只列出这 ${total} 条。` : "点一格跳到原文。" }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
       :solids="solids"
       :marks="marks"
-      :stage="[narrow ? 8.6 : 9.6, 1.1, ROWS * cell[1]]"
-      :yaw="-0.13"
-      :pitch="narrow ? 0.98 : 0.82"
-      :pad="[4, 4, 4]"
+      :stage="[wide, 0.5, ROWS * cell[1]]"
+      :yaw="-0.1"
+      :pitch="1"
+      :pad="[4, 20, 6]"
       alt="每排是一类读者，每块积木是一条教训，高度是同一来源一共有几条。指着一块，同一来源的都变蓝。"
       @pick="open"
     />
     <div class="choices" role="group" aria-label="按事件看">
+      <button type="button" :aria-pressed="!chosen" @click="chosen = undefined">全部 {{ lessons.length }}</button>
       <button v-for="[name, n] in events" :key="name" type="button" :aria-pressed="chosen === name" @click="toggle(name)">
         {{ name }} {{ n }}
       </button>
