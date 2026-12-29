@@ -7,6 +7,17 @@ export const EASE = "cubic-bezier(.23, 1, .32, 1)";
 const order = (path: string) => articles.findIndex(({ link }) => link === path);
 const mark = () => document.querySelector(".VPNavBarMenuLink.active");
 
+// 页内跳转前记下读到哪里，后退时才回得去。路由也在捕获阶段接管链接，所以要赶在它之前登记。
+if (!import.meta.env.SSR)
+  addEventListener(
+    "click",
+    ({ target }) => {
+      const link = (target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (link?.pathname === location.pathname && link.hash !== location.hash) history.replaceState({ scrollPosition: scrollY }, "");
+    },
+    true,
+  );
+
 // 换页时新文章直接接管页面，边进场边能点。往后翻从下方进来，往前翻从上方进来。
 export function smoothTravel(router: Router) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
