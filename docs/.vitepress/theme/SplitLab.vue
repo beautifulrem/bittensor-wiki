@@ -50,7 +50,7 @@ const solids = computed((): Solid[] => {
     const blue = Number(owner(i) === chosen.value);
     return { blue, tone: blue ? 0 : owner(i) === "owner" ? 1 : 0.5 };
   };
-  const pieces = Array.from({ length: 100 }, (_, i) => {
+  return Array.from({ length: 100 }, (_, i) => {
     const [x, y, z] = spot(i);
     const [tx, ty, tz] = flown.value.slice(i * 3, i * 3 + 3);
     const lift = SLIT * (Number(i >= 41) + Number(i >= 82));
@@ -61,17 +61,6 @@ const solids = computed((): Solid[] => {
       { key: "b" + i, x: tx, z: tz, y: ty + 3.2 * way * (1 - way), loose: way > 0.01, ...size, ...look(i) },
     ];
   }).flat();
-  // 从源头那一段连到收款那一摞的虚线
-  const own = Array.from({ length: 100 }, (_, i) => i).filter((i) => owner(i) === chosen.value);
-  const from = [SOURCE + 2.6 * CELL, ((own[0] + own[own.length - 1]) / 20 + 0.5) * CELL + (own[0] < 41 ? 0 : own[0] < 82 ? SLIT : 2 * SLIT)];
-  const to = [SPOTS[chosen.value], (Math.ceil(own.length / 10) + 0.15) * CELL];
-  const path = Array.from({ length: 22 }, (_, k): Solid => {
-    const t = (k + 0.5) / 22;
-    const top = Math.min(3.3, Math.max(from[1], to[1]) + 0.4); // 再高就出画面了
-    const y = (1 - t) ** 2 * from[1] + 2 * t * (1 - t) * (2 * top - (from[1] + to[1]) / 2) + t * t * to[1];
-    return { key: "p" + k, x: from[0] + (to[0] - from[0]) * t, z: 0, y, w: 0.07, d: 0.07, h: 0.07, blue: 1, loose: true };
-  });
-  return [...pieces, ...path];
 });
 const show = (n: number) => +n.toFixed(1);
 const narrow = useNarrow();
