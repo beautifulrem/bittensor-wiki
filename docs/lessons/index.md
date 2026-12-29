@@ -8,88 +8,88 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 > **核对**：2026-12-29<br>
 > **相关**：[事件总表](../events/index.md)、[刷排放的手法史](../analysis/gaming.md)、[个案笔记](../subnets/cases.md)
 
-每条教训均对应至少一次已公开的链上事故、源码审计或机制演进；缺乏具体事件支撑的泛化建议不予收录。
+本页收录的每条工程经验均对应至少一次已公开的链上安全事故、源码审计或机制改版，缺乏具体事件依据的泛化建议不予列入。
 
 <LessonBoard>
 
 ## 子网主
 
-### 钥匙和权限
+### 密钥与权限隔离
 
-- 子网主 coldkey 放硬件或多签，日常改参数用 Owner 代理，软件临时钱包也必须启用延迟签名。（[ORO](../events/2026-07-oro-theft.md)）
-- 放钥匙的电脑不开会、不装扩展、不跑陌生脚本。（[ORO](../events/2026-07-oro-theft.md)）
-- 大额仓位平时锁住，失窃后也不能立刻卖出。（[ORO](../events/2026-07-oro-theft.md)）
-- 代理和内部权限用允许名单，预编译合约统一拦截 `DELEGATECALL` 与重入回调。（[EVM 漏洞及同期公告](../events/2026-08-evm-delegatecall.md)）
-- 链下矿池的自动发币后台不要直接托管钱包助记词。（[IOTA](../subnets/iota.md)）
+- 子网主 `coldkey` 应由硬件钱包或多签保管，日常调整超参数改用受限 `Owner` 代理，临时过渡所用的软件钱包亦须开启公告延迟。（[ORO](../events/2026-07-oro-theft.md)）
+- 存放私钥的终端须与日常办公隔离，禁止在该机器上接入音视频会议、安装浏览器扩展或执行未经审计的第三方脚本。（[ORO](../events/2026-07-oro-theft.md)）
+- 团队持有的大额 alpha 仓位平时应启用信念锁或延时机制，防止私钥失窃后被攻击者在数小时内一次性抛空。（[ORO](../events/2026-07-oro-theft.md)）
+- 代理调用与内部接口须配置白名单，所有可代发签名交易的 EVM 预编译合约须统一拦截 `DELEGATECALL` 与重入回调。（[EVM 漏洞及同期公告](../events/2026-08-evm-delegatecall.md)）
+- 链下矿池的自动分账服务不应在后端服务器明文托管付款钱包助记词。（[IOTA](../subnets/iota.md)）
 
-### 评分
+### 评测与计分设计
 
-- 奖励给成果，不要给席位。同一成果只付一次。（[SN105](../analysis/gaming.md)）
-- 评分依据不能是持币量。（[SN28](../events/2025-02-sn28-meme.md)）
-- 罚没比发奖更危险。延迟执行，罚款不直接付给对手方，单日发奖按真实手续费封顶。（[SN7](../events/2026-10-sn7-collateral.md)）
-- 修漏洞后重放历史案例，再上线。（[SN7](../events/2026-10-sn7-collateral.md)）
-- 记录上次提交的时间、实际评测的批次和覆盖的新矿工。多行权重相同，先查输入和数据来源。（[SN100](../events/2026-10-sn100-validator.md)）
-- 事先写明：作弊、断网、裁判出错时当轮怎么处理。（[SN105](../analysis/gaming.md)、SN55）
-- 批次提交加同构查重与多样性熵下限，防止微改母核刷分。（[NOVA](../subnets/cases.md)）
+- 权重应严格按有效计算产出而非 UID 席位数量发放，且同一份提交成果只计酬一次。（[SN105](../analysis/gaming.md)）
+- 验证者计分逻辑不得以矿工持币量或买入额作为评分依据，否则会迅速退化为空转资金盘。（[SN28](../events/2025-02-sn28-meme.md)）
+- 自动罚没逻辑的风险远高于奖励发放：罚没动作须加装延迟窗口、罚金不得直接划归交易对手方，且单日激励总额应按真实业务手续费封顶。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 修补计分或结算漏洞后，须先用历史异常交易样本离线重放核验，确认无误后再部署上线。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 验证端应持久化记录每次提交时间戳、实际跑完的评测批次及覆盖的新注册矿工；若多名验证者交出完全一致的权重行，须优先排查上游共享数据源是否停更。（[SN100](../events/2026-10-sn100-validator.md)）
+- 任务协议上线前须预先界定作弊剔除、网络中断与评测程序故障时的当轮权重回退规则。（[SN105](../analysis/gaming.md)、SN55）
+- 批量分子或样本提交须叠加结构同构查重与多样性熵下限，防止矿工围绕单一已知高分母核微改刷分。（[NOVA](../subnets/cases.md)）
 
-### 运营
+### 运维与对外披露
 
-- 权重停更要报警，备用验证者放在另一台机器。（[SN100](../events/2026-10-sn100-validator.md)）
-- 避开运行时升级当天上线。（[9 月停摆](../events/2026-09-wallet-outage.md)）
-- 规则变化提前写进机器可读文件并注明生效日期。（[Gradients](../subnets/cases.md)）
-- 仓库归档或切换闭源控制面时，同步修改对外开源声明与状态页记录。（[Chutes](../subnets/chutes.md)）
-- 状态接口与参赛指南只读同一数据源，避免一边显示停收一边写开放。（[Affine](../subnets/affine.md)）
-- 数据库不要把端口发布到全部宿主机网卡；同机部署绑本地回环地址，跨容器或跨节点改走内部私网与访问控制策略。（[Targon](../subnets/targon.md)）
-- 出事后尽快公开时间线、损失、自己的错误和改进。（[ORO](../events/2026-07-oro-theft.md)）
-- 转向或关停要公告，旧页面标注已结束。（[Ridges、SN114](../subnets/cases.md)）
+- 生产环境须为验证者权重停更配置监控告警，并将热备验证节点部署在独立物理主机上。（[SN100](../events/2026-10-sn100-validator.md)）
+- 重大业务版本或新合约上线应避开 subtensor 主网运行时升级窗口。（[9 月停摆](../events/2026-09-wallet-outage.md)）
+- 计分公式与淘汰参数变更应提前写入机器可读配置文件并标明生效区块或日期。（[Gradients](../subnets/cases.md)）
+- 代码仓库归档或将核心控制面切换为闭源实现时，须同步更新对外开源声明与状态监控页。（[Chutes](../subnets/chutes.md)）
+- 对外状态接口与矿工参赛文档应读取同一配置源，避免控制面已暂停收件而文档仍显示开放。（[Affine](../subnets/affine.md)）
+- 评测数据库严禁将监听端口暴露在宿主机全网卡上；同机部署应绑定本地回环地址，跨节点通信改走内部私网与访问控制策略。（[Targon](../subnets/targon.md)）
+- 发生安全事故后应及时公布完整区块时间线、实际损失额、根因复盘及后续修复措施。（[ORO](../events/2026-07-oro-theft.md)）
+- 子网业务转型或关停时须发布正式迁移公告，并在旧版文档页明确标注已停用。（[Ridges、SN114](../subnets/cases.md)）
 
-### 经济
+### 预算与所有权风控
 
-- 排放先从根网投票改成池价，再改成流量，又改回带折扣的平滑价格。做预算时给规则变化留出余地。（[dTAO 上线](../events/2025-02-dtao-launch.md)、[排放规则变迁](../history/emission-rules.md)）
-- 按开头几周可能零收入做预算。（[新子网的账](../analysis/new-subnet-economics.md)）
-- 子网满一年后，定期按单个最大对手信念值计算自己的接管成本。（[接管成本](../events/2026-08-takeover-cost.md)）
-- 代码、数据、客户合同留一份在平台之外。（[Covenant](../events/2026-04-covenant-exit.md)）
+- 全网子网排放公式已在两年内历经根网投票、平滑池价、净资金流与带未成熟折扣价格四次重构，财务预算须为底层分配规则剧变预留安全垫。（[dTAO 上线](../events/2025-02-dtao-launch.md)、[排放规则变迁](../history/emission-rules.md)）
+- 新建子网的资金储备应按冷启动前几周零链上排放、纯靠自筹算力运转的情形测算。（[新子网成本与收支测算](../analysis/new-subnet-economics.md)）
+- 子网注册满 365 天后，运营团队须定期按外部单一最大 `hotkey` 信念值核算潜在的链上接管成本。（[接管成本](../events/2026-08-takeover-cost.md)）
+- 核心业务代码、训练数据集与商业客户合同须在链下独立留存备份，避免因子网易主或注销导致业务中断。（[Covenant](../events/2026-04-covenant-exit.md)）
 
 ## 验证者
 
-- 复用同一结果包时，把核对过的字段和独立跑过的任务分开说明。查最新权重有没有覆盖新提交。（[SN100](../events/2026-10-sn100-validator.md)）
-- 评测依赖的链节点要有备用，单一节点出错会卡住整轮评测。（SN55）
-- 更新前看改动，尤其是涉及罚没的部分。（[SN7](../events/2026-10-sn7-collateral.md)）
-- 锁定依赖的精确版本和哈希，新版本放几天。（[PyPI](../events/2024-07-pypi-theft.md)）
-- 运行时开启新签名扩展时，连同硬件钱包和第三方 SDK 的兼容开关一起回归测试。（[9 月停摆](../events/2026-09-wallet-outage.md)）
-- 服务器上只放 hotkey。指南如果要求未加密的钱包，先问清原因。（[SN53 验证者指南](https://github.com/hanlinai/engy/blob/main/docs/VALIDATOR.md)）
-- 给矿工的接口签名，防止有人冒充验证者。（SN61）
+- 复用上游评测结果包时，须在日志与说明中明确区分自行复核过的字段与直接透传的分值，并校验上链权重是否已纳入新注册矿工。（[SN100](../events/2026-10-sn100-validator.md)）
+- 评测脚本连接的 subtensor RPC 节点须配置多源故障切换，防止单一节点断连阻塞整轮权重提交。（SN55）
+- 拉取子网验证端代码更新前须逐项审阅变更集，重点核查涉及押金罚没与黑名单判定的分支。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 生产节点须锁定 Python 及系统依赖的精确版本号与哈希校验值，对新发布的上游包保留数日观察窗口。（[PyPI](../events/2024-07-pypi-theft.md)）
+- 链运行时启用新的交易签名扩展时，须同步对硬件钱包固件与第三方 SDK 兼容开关执行回归测试。（[9 月停摆](../events/2026-09-wallet-outage.md)）
+- 联网评测服务器仅限存放 `hotkey`，若个别子网部署指南要求上传未加密冷钱包文件，应在核实风险前拒绝接入。（[SN53 验证者指南](https://github.com/hanlinai/engy/blob/main/docs/VALIDATOR.md)）
+- 验证者向矿工下发评测请求的通信接口须附带加密签名，防止外部节点伪造验证者身份套取矿工算力或响应。（SN61）
 
 ## 矿工
 
-- 注册前查三件事：外部地址有几个拿到钱，验证者最近何时更新，规则最近改过几次。（[角色](../start/roles.md#矿工)）
-- 免疫期短于评分周期的子网不要进。（[UID 注册](../mechanisms/uid-registration.md)）
-- 先在本地跑通评测，再付注册费。停机也不退。（[角色](../start/roles.md)）
-- 核对源码里的真实稀释拐点和扣罚条款，不要只读宣传页或收益说明。（[Targon](../subnets/targon.md)、[Lium](../subnets/lium.md)）
-- 按最坏情况算账。领先者也可能亏损，全局指标未创新低时矿池奖励可能整日作废。（[Apex](../subnets/cases.md)、[IOTA](../subnets/iota.md)）
-- 查清[链上注册押金](../mechanisms/collateral.md)如何释放、被淘汰后怎样抵扣重注册。SN7 为兑换业务另收押金，要分开查用户退款和矿工获赔。（[SN7](../events/2026-10-sn7-collateral.md)）
-- 不要把全部机器放在一个子网，主导团队可能突然离开或一天内五次重置模型起点。（[Covenant](../events/2026-04-covenant-exit.md)、[Teutonic](../subnets/teutonic.md)）
-- 承诺成果时把自己的 hotkey 混进哈希或用时间锁加密，防止被抄走。（[提交揭示](../mechanisms/commit-reveal.md)）
-- 赚到的 alpha 及时决定去留。持有等于押注这个团队。（[护城河与退出](../analysis/moat-and-exit.md)）
+- 付费注册席位前须先行核查三项链上指标：实际领到非零激励的外部冷钱包数量、主验证者最近一次权重揭示高度，以及近期评分代码变更频次。（[角色](../start/roles.md#矿工)）
+- 避免接入免疫保护期短于验证者实际评测周期的子网，否则新节点会在拿到首次非零评分前即被淘汰出局。（[UID 注册](../mechanisms/uid-registration.md)）
+- 席位注册费一经销毁概不退还，正式注册前须先在本地完整跑通子网评测基准与网络连通性测试。（[角色](../start/roles.md)）
+- 测算收益时须直接审阅验证端源码中的非线性稀释拐点与扣罚系数，不可仅凭宣传页面或理论均值估算回本周期。（[Targon](../subnets/targon.md)、[Lium](../subnets/lium.md)）
+- 设备租约须按极端不利情形留足余量：头部席位在浅池下仍可能入不敷出，而部分预训练矿池在全局损失未创新低时会将整日奖励作废。（[Apex](../subnets/cases.md)、[IOTA](../subnets/iota.md)）
+- 进场前须厘清 [链上注册押金](../mechanisms/collateral.md) 的解锁条件及被淘汰后同子网重注册的抵扣规则；对 SN7 等额外收取业务押金的子网，还须分别核查用户退款与矿工赔付账目。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 算力集群不宜集中押注于单一子网，以防主导团队突然撤出或单日内多次重置基础模型检查点导致算力沉没。（[Covenant](../events/2026-04-covenant-exit.md)、[Teutonic](../subnets/teutonic.md)）
+- 提交模型或权重承诺时须将自身 `hotkey` 混入哈希盐值或启用时间锁加密，防止竞争席位直接抄袭公开提交物。（[提交揭示](../mechanisms/commit-reveal.md)）
+- 每日入账的子网 alpha 应按既定风控策略及时结汇或锁仓，长期裸持等同于对子网运营团队做单边股权押注。（[护城河与退出](../analysis/moat-and-exit.md)）
 
 ## 质押者
 
-- 市值和排名不代表产出。买之前读一遍评分规则。（[SN28](../events/2025-02-sn28-meme.md)）
-- 看能不能卖出，再看值多少。用 `quote-unstake` 查实际到手，大单优先挂限价单防三明治夹击。（[质押](../mechanisms/staking.md)、[MEV 防护与限价单](../mechanisms/mev-and-orders.md)）
-- 查子网主锁了多少、最近是否在卖。（[Covenant](../events/2026-04-covenant-exit.md)）
-- 钥匙放硬件。恶意软件包植入约一周后才第一次盗取，最大的一次在第 41 天。（[PyPI](../events/2024-07-pypi-theft.md)）
-- 选根网验证者就是选基金经理，看持仓和净值，不要只看抽成。（[根网与篮子](../mechanisms/root.md)）
-- 关注 GitHub Releases 和链上参数。治理模块、免疫期、名额和门槛都改过，且未必提前预告。（[名额 160](../events/2026-11-limit-160.md)、[参议院退役](../history/senate.md)）
-- 新功能上线第一周观望。（[做空与杠杆做多上线](../events/2026-12-shorting-launch.md)）
-- 收益率高时先问钱从哪来。多数来自增发。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)）
+- 子网账面市值与排放排名并不等同于真实业务产出，换入 alpha 前应先审阅该子网的评分源码与外部收款集中度。（[SN28](../events/2025-02-sn28-meme.md)）
+- 评估仓位价值须优先核查退出流动性而非边际现价：赎回前用 `btcli query quote-unstake` 测算扣完滑点后的实收 TAO，大额进出优先拆单或使用限价单规避三明治夹击。（[质押](../mechanisms/staking.md)、[MEV 防护与限价单](../mechanisms/mev-and-orders.md)）
+- 建仓及持仓期间须持续跟踪子网主关联地址的信念锁比例与近期大额解质押卖出记录。（[Covenant](../events/2026-04-covenant-exit.md)）
+- 大额质押冷钥必须由硬件钱包离线签名；历史恶意 PyPI 包在植入一周后才发起首波盗币，单笔最大失窃更是潜伏至第 41 天才触发。（[PyPI](../events/2024-07-pypi-theft.md)）
+- 在根网选择验证者等同于委托主动型基金经理，应重点核查其 `β` 篮子的底层子网持仓与历史净值曲线，而非仅比较抽成率高低。（[根网与篮子](../mechanisms/root.md)）
+- 定期跟进 subtensor 的 GitHub Releases 与链上超参数变更：治理架构、子网名额上限、免疫期与价格门槛均曾发生无长预告的直接调整。（[名额 160](../events/2026-11-limit-160.md)、[参议院退役](../history/senate.md)）
+- 借贷、做空等新链上金融模块上线首周往往伴随密集的参数调优与边界修补，大额资金宜待参数稳定后再行介入。（[做空与杠杆做多上线](../events/2026-12-shorting-launch.md)）
+- 面对高额年化质押收益率须先拆解收益来源：绝大多数子网分红均来自本网 alpha 增发稀释，而非外部商业买盘回流。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)）
 
-## 读资料的人
+## 资料核查者
 
-- 先看文章日期，再看它引用的版本。2026 年 12 月中旬以前写的排放说明都可能过时。（[排放规则变迁](../history/emission-rules.md)）
-- 官方文档也会落后，参数以链上和当前标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
-- 提交记录不等于上线记录。合并后又撤回的代码可能从未运行。（[烧毁惩罚](../history/burn-penalty.md#一处容易查错的地方)）
-- 区分链上直接划拨、平台自报开票额与链上可核验回购，三种口径不能直接加减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）
-- 同一事件的跌幅和损失会有多个数字，引用时带来源和时间窗口。（[Covenant](../events/2026-04-covenant-exit.md)、[PyPI](../events/2024-07-pypi-theft.md)）
-- 看到“排放归零”先查单位。[首次减半](../events/2025-12-first-halving.md)改变全网 TAO 预算，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零)涉及入池 TAO，[SN100](../events/2026-10-sn100-validator.md) 涉及个别矿工的激励。三种读数不能互换。
+- 研读外部文章时须先核对其发布日期与所引用的运行时版本号，2026 年 12 月中旬以前撰写的子网排放解读普遍未覆盖现行未成熟资金折扣规则。（[排放规则变迁](../history/emission-rules.md)）
+- 官方文档站本身存在更新滞后，一切超参数数值与边界分支均应以链上实时存储和当前激活标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
+- GitHub 代码合并记录不等同于主网激活记录，部分合并进主干后又在发版前撤回的逻辑从未在主网实际运行。（[烧毁惩罚](../history/burn-penalty.md#一处容易查错的地方)）
+- 统计商业收入时必须严格区分链上 Gamma 直接划拨、团队自报商业开票额与链上可核验回购三套口径，切勿跨口径混加或直接相减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）
+- 同一市场或安全事件的跌幅与受损金额往往因采样窗口和计价本位不同而出现多组数字，引用时须一并注明出处与截取时段。（[Covenant](../events/2026-04-covenant-exit.md)、[PyPI](../events/2024-07-pypi-theft.md)）
+- 遇到“排放归零”表述须先确认计量层级：[首次减半](../events/2025-12-first-halving.md) 涉及全网单块 TAO 发行阶梯，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零) 指向注入兑换池的 TAO 配额，而 [SN100](../events/2026-10-sn100-validator.md) 仅指个别矿工席位的 `incentive` 读数，三者不可混用。
 
 </LessonBoard>
