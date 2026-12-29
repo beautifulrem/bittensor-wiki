@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Mark, Solid } from "./solids";
 
 interface Part {
@@ -52,21 +53,25 @@ const find = (key: string) => all.find((part) => part.key === key)!;
 const cuts = all.filter((part) => part.parts && part.up); // 能再切一刀的，开始时全部切开
 
 const open = ref(new Set(["all", ...cuts.map((part) => part.key)]));
+const narrow = useNarrow();
+watch(narrow, (on) => on && (open.value = new Set(["all", "miner", "validator"]))); // 手机上先切到名字都排得下
 const visible = (part: Placed): boolean => !part.up || (open.value.has(part.up.key) && visible(part.up));
 const shown = computed(() => all.filter(visible));
 function toggle(key?: string) {
   if (!key || key === "all" || !find(key).parts) return;
   const next = new Set(open.value);
-  if (next.has(key)) next.delete(key);
+  if (next.has(key) && visible(find(key))) next.delete(key);
   else for (let part: Placed | undefined = find(key); part; part = part.up) next.add(part.key);
   open.value = next;
   picked.value = key;
+  lit.value = undefined; // 触屏点过的积木不会自己放下
 }
 const lit = ref<string>();
 const picked = ref("root");
 const chosen = computed(() => {
-  const part = find(lit.value ?? picked.value);
-  return visible(part) ? part : part.up!;
+  let part = find(lit.value ?? picked.value);
+  while (!visible(part)) part = part.up!;
+  return part;
 });
 
 const LONG = 8.6;
@@ -93,7 +98,8 @@ const solids = computed(() => {
     };
   });
 });
-const shift: Record<string, number> = { take: 0.2, owner: 0.3, root: 0.12, rest: -0.2 }; // 窄块的名字让开一点
+const shift: Record<string, number> = { take: 0.08, owner: 0.3, root: 0.05, rest: 0.15 }; // 窄块的名字让开一点
+const tight = computed(() => narrow.value && visible(find("hers"))); // 手机上再往下切，右边几块的名字排不下
 const marks = computed((): Mark[] => [
   ...shown.value
     .filter((part) => !(part.parts && open.value.has(part.key)))
@@ -101,18 +107,12 @@ const marks = computed((): Mark[] => [
       key,
       at: [X(from + amount / 2) - (shift[key] ?? 0), STEP * (level + 1), -0.24 * level - 1.2 + 0.2 * level],
       text: String(amount),
-      note: name,
+      note: tight.value && level > 2 && chosen.value.key !== key ? undefined : name,
       blue: chosen.value.key === key,
     })),
   { key: "base", at: [0, 0, 1.5], text: "360 枚", side: "bottom" },
 ]);
 const of = (part: Placed, whole: Placed) => `${+((part.amount / whole.amount) * 100).toFixed(2)}%`;
-
-// 按在积木上没有转动镜头，才算点了一下
-let down = [0, 0];
-function tap(event: MouseEvent) {
-  if (Math.hypot(event.clientX - down[0], event.clientY - down[1]) < 6) toggle(lit.value);
-}
 </script>
 
 <template>
@@ -127,7 +127,6 @@ function tap(event: MouseEvent) {
       <small v-else>先切成三份。点任何一块，看它还能怎么切。</small>
     </p>
     <Blocks
-      :class="{ dense: open.has('hers') }"
       @update:lit="lit = $event"
       :solids="solids"
       :marks="marks"
@@ -136,23 +135,13 @@ function tap(event: MouseEvent) {
       :pitch="0.5"
       :pad="[16, 40, 26]"
       alt="底层长条是 360 枚 alpha。往上每一层都压在它所属的那份上面，宽度按同一把尺子画。"
-      @pointerdown="down = [$event.clientX, $event.clientY]"
-      @click="tap"
+      @pick="toggle"
     />
     <div class="choices" role="group" aria-label="再切哪一份">
       <button v-for="part in cuts" :key="part.key" type="button" :aria-pressed="open.has(part.key) && visible(part)" @click="toggle(part.key)">
         切{{ part.name }} {{ part.amount }}
       </button>
     </div>
-    <figcaption>每层都按同一比例画，根网的 19.44 枚已经含在验证者的 41% 里，不能再加一遍。</figcaption>
+    <figcaption>每层都按同一比例画。</figcaption>
   </figure>
 </template>
-
-<style scoped>
-/* 手机上切到最细时，名字排不下，只留点中那块的 */
-@media (max-width: 720px) {
-  .dense :deep(.mark:not(.blue) small) {
-    display: none;
-  }
-}
-</style>
