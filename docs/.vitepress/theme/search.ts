@@ -3,6 +3,7 @@ import type { Section } from "../articles.ts";
 import type { Term } from "../glossary.ts";
 
 export const query = shallowRef(""); // 关掉再打开时还在，404 页也会预先填好
+export const openSearch = () => dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 
@@ -56,6 +57,8 @@ function split(text: string) {
   return [...words].filter((word) => !ASKING.test(word));
 }
 
+const escape = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export interface Hit {
   section: Section;
   score: number;
@@ -69,18 +72,19 @@ export function createSearch(sections: Section[]) {
 
   function rank(words: string[], needed: number) {
     const perPage = new Map<string, number>();
+    // 英文从词头算起，Liquid 里的 uid 只算提到，不加分
+    const heads = words.map((word) => new RegExp((/^\w/.test(word) ? "(?<![a-z\\d])" : "") + escape(word), "g"));
     return pages
       .flatMap(({ section, title, page, text }): Hit[] => {
         let score = section.page ? 0 : 1;
         let found = 0;
-        for (const word of words) {
-          const at = title.indexOf(word);
-          const times = text.split(word, 9).length - 1;
-          if (at < 0 && !times && !page.includes(word)) continue;
+        for (const [i, word] of words.entries()) {
+          if (![title, text, page].some((part) => part.includes(word))) continue;
+          const at = title.search(heads[i]);
           found++;
           if (at >= 0) score += (title === word ? 60 : at ? 20 : 30) + (section.page ? 0 : 15);
           else if (page.includes(word)) score += 6;
-          score += times;
+          score += Math.min(8, text.match(heads[i])?.length ?? 0);
         }
         return found >= needed ? [{ section, score: score + found * 100 }] : [];
       })
@@ -108,17 +112,20 @@ export function createSearch(sections: Section[]) {
 // 把文字切成命中与未命中的小段，命中的在奇数位。
 export function cut(text: string, words: string[]) {
   if (!words.length) return [text];
-  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return text.split(new RegExp(`(${escaped.join("|")})`, "gi"));
+  return text.split(new RegExp(`(${words.map(escape).join("|")})`, "gi"));
 }
 
-// 命中处前后的一行字
+// 命中处的一行字。这句话的开头不远就从开头起，太远就从命中前十来个字里的停顿处起。
 export function excerpt(text: string, words: string[]) {
   const spots = words.map((word) => fold(text).indexOf(word)).filter((at) => at >= 0);
-  const at = Math.min(...spots, text.length);
-  let from = Math.max(0, at - 14);
-  while (from && from < at && /^\w\w/.test(text.slice(from - 1, from + 1))) from++; // 不从英文单词中间断开
-  return spots.length && from ? "……" + text.slice(from, from + 90) : text.slice(0, 90);
+  if (!spots.length) return text.slice(0, 90);
+  const at = Math.min(...spots);
+  const start = text.slice(0, at).search(/[^。！？]*$/);
+  const before =
+    at - start < 20
+      ? text.slice(start, at).replace(/^([”）\s]|（[^）]*） )+/, "") // 上一句的出处写在句号后面
+      : "……" + text.slice(at - 14, at).replace(/^[^，、；：）]*[，、；：）]+\s*|^[\w.,]*\s*/, "");
+  return before + text.slice(at, at + 90 - before.length);
 }
 
 // 最近读过的几篇，最新的在前

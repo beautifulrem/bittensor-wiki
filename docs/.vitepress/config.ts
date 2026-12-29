@@ -7,6 +7,8 @@ import { markTerms, readTerms } from "./glossary.ts";
 import { sections } from "./sections.ts";
 
 const terms = readTerms(join(import.meta.dirname, ".."));
+// 整页的工具留在目录里，不排进上一篇、下一篇
+const order = sections.flatMap(({ items }) => items).filter(({ link }) => !/^\/(guide|lab|directory)\/$/.test(link));
 
 export default defineConfig({
   lang: "zh-CN",
@@ -14,6 +16,11 @@ export default defineConfig({
   description: "从一次结算读懂 Bittensor 的评分、分红和子网经济。",
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
+  scrollOffset: { selector: ".landing", padding: 20 },
+  transformPageData({ relativePath, frontmatter }) {
+    const at = order.findIndex(({ link }) => link === "/" + directory(relativePath));
+    if (at >= 0) Object.assign(frontmatter, { prev: order[at - 1] ?? false, next: order[at + 1] ?? false });
+  },
   vite: {
     resolve: {
       alias: Object.entries({
@@ -28,7 +35,7 @@ export default defineConfig({
     },
     plugins: [
       {
-        name: "wiki-labels", // 默认主题里写死的英文读屏名称
+        name: "wiki-labels", // 默认主题里写死的英文读屏名称和顶栏顺序
         enforce: "pre",
         transform(code, id) {
           if (!/theme-default\/components\/VP\w+\.vue$/.test(id)) return;
@@ -38,6 +45,9 @@ export default defineConfig({
             "mobile navigation": "打开菜单",
             "extra navigation": "更多",
             ">Pager<": ">上一篇和下一篇<",
+            // 搜索画在栏目右边，Tab 的顺序也要跟着
+            '<VPNavBarSearch class="search" />': "",
+            '<VPNavBarMenu class="menu" />': '<VPNavBarMenu class="menu" /><VPNavBarSearch class="search" />',
           }).reduce((text, [english, chinese]) => text.replace(english, chinese), code);
         },
       },

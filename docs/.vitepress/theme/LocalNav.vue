@@ -5,6 +5,7 @@ import { useRoute } from "vitepress";
 import { useSidebar } from "vitepress/theme-without-fonts";
 import ReadingBar from "./ReadingBar.vue";
 import { headings, seen } from "./reading";
+import { openSearch } from "./search";
 
 defineProps<{ open: boolean }>();
 defineEmits<{ "open-menu": [] }>();
@@ -31,6 +32,9 @@ function escape() {
   <div v-if="hasSidebar" ref="root" class="local-nav" @keydown.esc="listing && escape()">
     <button class="menu" type="button" :aria-expanded="open" aria-controls="VPSidebarNav" @click="$emit('open-menu')">
       章节
+    </button>
+    <button class="search" type="button" aria-label="搜索" @click="openSearch">
+      <span class="vp-icon DocSearch-Search-Icon" />
     </button>
     <button
       v-if="headings.length"
@@ -66,7 +70,7 @@ function escape() {
   top: 0;
   z-index: var(--vp-z-index-local-nav);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto 44px minmax(0, 1fr);
   height: 50px;
   background: var(--paper);
   font-size: 14px;
@@ -76,13 +80,21 @@ button {
   align-items: center;
   gap: 10px;
   height: 44px;
+  font-size: inherit;
 }
 button:focus-visible {
   outline-offset: -4px;
 }
 .menu {
-  padding: 0 16px 0 24px;
+  padding: 0 12px 0 24px;
   font-weight: 650;
+}
+.search {
+  justify-content: center;
+}
+.search .vp-icon {
+  width: 18px;
+  height: 18px;
 }
 .menu::before {
   content: "";
@@ -91,7 +103,7 @@ button:focus-visible {
   background: linear-gradient(currentColor 4px, transparent 0) 0 0 / 100% 5px;
 }
 .now {
-  grid-column: 2;
+  grid-column: 3;
   justify-content: end;
   padding: 0 24px 0 0;
   color: var(--muted);
@@ -166,6 +178,7 @@ nav a[aria-current] {
     border-bottom: 1px solid var(--line);
   }
   .menu,
+  .search,
   .reading-bar {
     display: none;
   }

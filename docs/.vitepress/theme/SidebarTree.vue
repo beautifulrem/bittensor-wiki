@@ -9,14 +9,22 @@ const open = ref(new Set([chapter.value?.text]));
 const tree = ref<HTMLElement>();
 const bar = () => tree.value?.querySelector(".bar");
 const top = () => bar()?.getBoundingClientRect().top || undefined;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const reveal = () => bar()?.parentElement!.scrollIntoView({ block: "nearest" });
 
 async function toggle(text: string, event: Event) {
-  const button = event.currentTarget as Element;
-  if (!open.value.delete(text)) open.value.add(text);
+  if (open.value.delete(text)) return;
+  open.value.add(text);
   await nextTick();
-  button.parentElement!.parentElement!.scrollIntoView({ block: "nearest" });
+  // 章名留在手指下面。只有露出不到四行时才往上让，差多少让多少。
+  const section = (event.target as Element).closest("section")!;
+  const side = section.closest(".VPSidebar")!;
+  const row = [...section.querySelectorAll("li")].slice(0, 4).at(-1)!;
+  const hidden = row.getBoundingClientRect().bottom + 12 - side.getBoundingClientRect().bottom;
+  if (hidden > 0) side.scrollBy({ top: hidden, behavior: still() ? "auto" : "smooth" });
 }
+// 点正在读的这一篇，路由会回到开头。窄屏上顺手收起目录。
+const shut = () => document.querySelector<HTMLElement>(".VPBackdrop")?.click();
 
 // 换页后蓝条从旧的一行滑到新的一行。滑到一半再点，就从半路接着滑。
 watch(path, async () => {
@@ -26,7 +34,7 @@ watch(path, async () => {
   await nextTick();
   reveal();
   const to = top();
-  if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!from || !to || still()) return;
   bar()!.animate([{ translate: `0 ${from - to}px` }, { translate: 0 }], { duration: 220, easing: EASE });
 });
 onMounted(reveal);
@@ -49,7 +57,7 @@ onMounted(reveal);
       </h2>
       <ul v-show="open.has(group.text)" :id="'chapter-' + i">
         <li v-for="{ text, link } in group.items" :key="link">
-          <a :href="link" :aria-current="link === path ? 'page' : undefined">
+          <a :href="link" :aria-current="link === path ? 'page' : undefined" @click="link === path && shut()">
             <i v-if="link === path" class="bar" />{{ text }}
           </a>
         </li>
@@ -67,9 +75,6 @@ onMounted(reveal);
   margin-inline: -10px;
   font-size: 14px;
 }
-section {
-  scroll-margin-block: 80px 12px;
-}
 button {
   position: relative;
   display: flex;
@@ -78,6 +83,7 @@ button {
   width: 100%;
   min-height: var(--chapter);
   padding: 0 34px 0 10px;
+  font-size: inherit;
   font-weight: 650;
   text-align: left;
 }
@@ -119,11 +125,11 @@ a {
   color: var(--muted);
   line-height: 20px;
   scroll-margin-block: 110px 24px;
-  transition: color 0.15s;
 }
 a[aria-current] {
   color: var(--paper);
   font-weight: 600;
+  transition: color 0s 0.08s; /* 等蓝条滑到再变白 */
 }
 .bar {
   position: absolute;
@@ -150,6 +156,14 @@ a[aria-current]:focus-visible {
     --row: 44px;
     --chapter: 48px;
     font-size: 16px;
+  }
+  button {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a[aria-current] {
+    transition-delay: 0s;
   }
 }
 </style>

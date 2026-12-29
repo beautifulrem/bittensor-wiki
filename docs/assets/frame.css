@@ -86,7 +86,6 @@ button:focus-visible {
 @media (min-width: 768px) {
   .VPNavBar .content-body .menu {
     margin-right: auto;
-    order: -1;
   }
 
   .VPNavBar .content-body .search {
@@ -228,28 +227,6 @@ button:focus-visible {
   line-height: 52px;
 }
 
-.screen-chapters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 24px;
-  margin-top: 20px;
-  border-top: 2px solid var(--ink);
-}
-
-.screen-chapters a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 550;
-}
-
-.screen-chapters small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .VPNavScreen .VPNavScreenAppearance.VPNavScreenAppearance {
   margin-top: 12px;
   padding: 0;
@@ -264,6 +241,29 @@ button:focus-visible {
 
 .VPNavScreen .social-links {
   display: none;
+}
+
+/* 量出留在顶部的几条有多高，跳到小节时标题落在它们下面 */
+.landing {
+  position: fixed;
+  top: 0;
+  visibility: hidden;
+}
+
+.landing.beside {
+  height: 50px;
+}
+
+@media (min-width: 960px) {
+  .landing.landing {
+    height: 68px;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1279px) {
+  .landing.beside {
+    height: 112px;
+  }
 }
 
 /* 阅读进度压在顶栏下沿 */
