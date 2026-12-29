@@ -30,7 +30,7 @@ const solids = computed((): Solid[] =>
 );
 const marks = computed((): Mark[] => {
   const [a, b] = rows.value;
-  const right = LONG / 2 - (narrow.value ? 1.4 : 1.2);
+  const right = LONG / 2 - (narrow.value ? 1.25 : 1.2);
   const end = (part: number) => (part - 0.5) * LONG;
   return [
     { key: "a", at: [end(a.part) + 0.2, STEP, a.z], text: `${show((TAO * subnet.value) / 100)} TAO`, side: "right" },

@@ -98,14 +98,14 @@ const solids = computed(() => {
     };
   });
 });
-const shift: Record<string, number> = { take: 0.08, owner: 0.3, root: 0.05, rest: 0.15 }; // 窄块的名字让开一点
+const shift: Record<string, number> = { take: 0.08, owner: 0.34, root: 0, rest: 0.15 }; // 窄块的名字让开一点
 const tight = computed(() => narrow.value && visible(find("hers"))); // 手机上再往下切，右边几块的名字排不下
 const marks = computed((): Mark[] => [
   ...shown.value
     .filter((part) => !(part.parts && open.value.has(part.key)))
     .map(({ key, name, amount, from, level }): Mark => ({
       key,
-      at: [X(from + amount / 2) - (shift[key] ?? 0), STEP * (level + 1), -0.24 * level - 1.2 + 0.2 * level],
+      at: [X(from + amount / 2) - (tight.value && key === "rest" ? -0.1 : shift[key] ?? 0), STEP * (level + 1), -0.24 * level - 1.2 + 0.2 * level],
       text: String(amount),
       note: tight.value && level > 2 && chosen.value.key !== key ? undefined : name,
       blue: chosen.value.key === key,
