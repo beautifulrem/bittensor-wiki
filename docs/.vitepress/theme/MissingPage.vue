@@ -68,8 +68,8 @@ const marks = computed((): Mark[] => {
       side: "bottom",
       blue: true,
     },
-    // 最后一摞的篇名很长，写它时空位先让开
-    ...(title && i === sections.length - 1 ? [] : [{ key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" } as Mark]),
+    // 选中最后一摞时，空位的字让开
+    ...(i === sections.length - 1 ? [] : [{ key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" } as Mark]),
   ];
 });
 
