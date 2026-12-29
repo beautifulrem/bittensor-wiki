@@ -90,7 +90,7 @@ const solids = computed((): Solid[] => [
 const lit = ref<string>();
 // 指着哪一片就写哪一轮，平时写当前这轮
 const told = computed(() => {
-  const n = +(lit.value?.slice(1) || round.value);
+  const n = +(lit.value?.match(/\d+/)?.[0] ?? round.value);
   const shares = n ? history.value[n - 1][version.value] : old.value;
   return `${n ? `第 ${n} 轮` : "移动之前"}：甲 ${show(shares[0], 1)}，乙 ${show(shares[1], 1)}，丙 ${show(shares[2], 1)}`;
 });
