@@ -46,7 +46,14 @@ const solids = computed((): Solid[] => [
   ...[-half.value, half.value].map((x) => ({ key: "post" + x, x, z: 0.81, w: 0.1, d: 0.1, h: Y(LINE) + 0.04, loose: true })),
 ]);
 const marks = computed((): Mark[] => [
-  { key: "new", at: [X(at.value), Y(now.value.after), -0.75], text: `发 ${now.value.budget}`, blue: true },
+  // 头两根还在横杆下面，字写在右边的空地上，才不压住横杆
+  {
+    key: "new",
+    at: at.value < 2 ? [X(at.value) + step.value / 2, Y(now.value.after - now.value.budget / 2), 0] : [X(at.value), Y(now.value.after), -0.75],
+    text: `发 ${now.value.budget}`,
+    side: at.value < 2 ? "right" : "top",
+    blue: true,
+  },
   { key: "line", at: [-half.value + 0.1, Y(LINE), 0.81], text: "1,050 万" },
   ...blocks
     .map(({ id }, i): Mark => ({ key: String(id), at: [X(i), 0, 0.8], text: `…${id % 1000}`, side: "bottom" }))
