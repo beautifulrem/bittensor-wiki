@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const OWN = { 老陈: 1600, 小周: 300 };
@@ -27,6 +28,7 @@ const UNIT = 0.0039; // 一枚 alpha 的长度
 const X = (n: number) => n * UNIT - 3.05;
 const LANE = [-1.9, 0, 1.9];
 const DEEP = 1.35;
+const narrow = useNarrow(); // 窄屏从更高处看，三行名字才分得开
 const size = useSpring(() => [lent.value], 800);
 const tall = useSpring(() => [parent.value, child.value].map((n) => (n >= GATE ? 0.8 : 0.26)), 420);
 const paid = useSpring(() => [passed.value ? 1 : 0, fee.value / GROSS], 380);
@@ -102,7 +104,7 @@ const handles = computed((): Handle[] => [
       :handles="handles"
       :stage="[8.8, 1.2, 5.2]"
       :yaw="-0.15"
-      :pitch="0.85"
+      :pitch="narrow ? 0.95 : 0.7"
       :pad="[8, 30, 34]"
       alt="三根横梁。前两根的长度是老陈和小周的投票权重，过了 1,000 的门槛就立起来。第三根是小周这一轮的分红，抽成切成斜线。"
       @drag="(_, value) => (lent = value)"
@@ -136,6 +138,7 @@ const handles = computed((): Handle[] => [
 
 <style scoped>
 figure.lab.childkey {
+  --tall: 370px;
   --tall-phone: 260px;
 }
 </style>
