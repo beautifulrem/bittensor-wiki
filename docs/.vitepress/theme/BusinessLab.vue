@@ -42,7 +42,7 @@ const wanting = computed(() => {
   const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}要 ${usd(Math.ceil(need))}`).join("，");
   const unpaid = plots.value.filter((plot) => !plot.paid);
   const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
-  return [near.length ? text(near) + " 才都够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
+  return [near.length ? text(near) + "，两边才够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
 });
 const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
   ownerNetUsd >= 0 ? "矿工缺" : minerNetUsd >= 0 ? "团队缺" : "都缺";
