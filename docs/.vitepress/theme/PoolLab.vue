@@ -89,13 +89,6 @@ function slab(key: string, [x0, x1, z0, z1]: number[], look: Partial<Solid>): So
   const h = w > 0 && d > 0 ? (look.h ?? TALL) : 0;
   return { key, x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), w: Math.max(0.01, w), d: Math.max(0.01, d), ...look, h };
 }
-const curve = computed(() => {
-  const [t, a] = drawn.value;
-  const power = weight.value / (1 - weight.value);
-  return Array.from({ length: 41 }, (_, i) => 0.4 + i * 0.04)
-    .map((x) => [x, a * (t / x) ** power])
-    .filter(([x, z]) => x < MOST && z < MOST);
-});
 const solids = computed(() => {
   const [t0, a0, t1, a1, miss] = drawn.value;
   const taken = { blue: 1, y: 0.34 };
@@ -113,7 +106,6 @@ const solids = computed(() => {
           slab("out", [t1, t0, 0, a0], taken),
           slab("miss", [t1 - miss, t1, 0, a0], lost),
         ]),
-    ...curve.value.map(([x, z], i) => ({ key: "c" + i, x: X(x), z: Z(z), y: TALL + 0.02, w: 0.1, d: 0.1, h: 0.06 })),
   ];
 });
 const lit = ref<string>();
