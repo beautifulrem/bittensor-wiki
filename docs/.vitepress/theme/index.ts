@@ -2,7 +2,7 @@ import { watch } from "vue";
 import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import "@fontsource-variable/hanken-grotesk/wght.css";
-import { figures } from "./figures";
+import { figures, follow } from "./figures";
 import Layout from "./Layout.vue";
 import { remember } from "./opened";
 import { smoothTravel } from "./travel";
@@ -36,6 +36,8 @@ export default {
     app.directive("fill", { mounted: fill, updated: fill });
     if (import.meta.env.SSR) return;
     printLight();
+    // 有的计算器晚些才载入，所以跟着组件登记，不等页面换内容
+    app.mixin({ mounted() { follow(this.$el); } });
     smoothTravel(router);
     watch(() => router.route.path, remember, { immediate: true });
   },

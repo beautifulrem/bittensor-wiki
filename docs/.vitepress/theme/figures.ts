@@ -14,19 +14,26 @@ function tell(text: () => string) {
     voice.role = "status";
   }
   clearTimeout(pause);
-  pause = window.setTimeout(() => (voice!.textContent = text()), 500);
+  pause = window.setTimeout(() => {
+    const words = text();
+    if (voice!.textContent !== words) voice!.textContent = words;
+  }, 500);
 }
 
 // 计算器的结果变了就念第一行，小字不念。自己会念的除外。
-function follow(lab: HTMLElement) {
+export function follow(lab: unknown) {
+  if (!(lab instanceof HTMLElement && lab.matches("figure.lab")) || bound.has(lab)) return;
+  bound.add(lab);
   lab.ariaLabel = lab.querySelector("strong")?.textContent ?? "";
+  const result = lab.querySelector(".result:not([aria-live])");
+  if (!result) return;
   const headline = () =>
-    [...(lab.querySelector(".result:not([aria-live])")?.childNodes ?? [])]
+    [...result.childNodes]
       .filter((node) => node.nodeName !== "SMALL")
       .map((node) => node.textContent)
       .join("")
       .trim();
-  for (const kind of ["click", "input", "keyup", "pointerup"]) lab.addEventListener(kind, () => tell(headline));
+  new MutationObserver(() => tell(headline)).observe(result, { subtree: true, childList: true, characterData: true });
 }
 
 function light(figure: HTMLElement, part?: HTMLElement) {
@@ -66,7 +73,6 @@ function share(part: HTMLElement) {
 function bind(figure: HTMLElement) {
   if (bound.has(figure)) return;
   bound.add(figure);
-  if (figure.matches(".lab")) return follow(figure);
   const parts = [...figure.querySelectorAll<HTMLElement>(PART)];
   if (!parts.length) return;
   const lit = () => parts.findIndex((el) => el.matches(".lit"));
@@ -97,7 +103,7 @@ function bind(figure: HTMLElement) {
 export function figures() {
   let seen: IntersectionObserver | undefined;
   onContentUpdated(() => {
-    document.querySelectorAll<HTMLElement>(".vp-doc figure:is(.diagram, .lab)").forEach(bind);
+    document.querySelectorAll<HTMLElement>(".vp-doc figure.diagram").forEach(bind);
 
     // 从下面滚进来的图画一遍；打开页面就在眼前的不动，免得先有后无。
     const waiting = new WeakSet<Element>();
