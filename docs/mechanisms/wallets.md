@@ -59,7 +59,7 @@ import VetoLab from "../.vitepress/theme/VetoLab.vue"
 
 <VetoLab />
 
-外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
+延迟到了不会自动执行，代理要再提交一次与公告相符的调用。外层代理调用成功后，还要看 `ProxyExecuted.result`，它记录被代理操作本身是否成功。[^result]
 
 有两笔押金，按 v602 常量计算如下。
 
