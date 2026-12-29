@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SupportLab from "../.vitepress/theme/SupportLab.vue"
+</script>
+
 # Yuma 1 与早期共识
 
 > **状态**：历史设计，v602 没有 Yuma 1 开关
@@ -25,12 +29,7 @@ Learn Bittensor 的[版本回顾](https://github.com/latent-to/developer-docs/bl
 
 以下是教学例子。甲占 60% 质押，给 X 三分之一、Z 三分之二。乙占 40%，给 Y、Z 各一半。X 与 Y 都得到 0.2 分，支持度却分别是 0.6 和 0.4。
 
-<figure>
-
-![甲占六成质押，给 X 和 Z 投票。乙占四成，给 Y 和 Z 投票。X 与 Y 的排名分相同，Z 同时得到两人支持。](../assets/yuma-trust.svg){.negative}
-
-<figcaption>箭头旁是各自分出去的权重。矿工旁的百分比只数支持者的质押，不再乘票面权重。</figcaption>
-</figure>
+<SupportLab />
 
 为方便手算，取门槛 0.5、斜率参数 10，使用历史代码中的函数形式 `C = 1 / (1 + exp(−10 × (T − 0.5)))`。这两个数是本例设定。[^sigmoid]
 
