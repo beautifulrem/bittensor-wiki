@@ -31,7 +31,6 @@ function follow(lab: HTMLElement) {
 
 function light(figure: HTMLElement, part?: HTMLElement) {
   const keys = part?.dataset.k?.split(" ") ?? [];
-  figure.toggleAttribute("data-lit", !!part);
   for (const el of figure.querySelectorAll<HTMLElement>(PART)) {
     const linked = el.dataset.k?.split(" ").some((key) => keys.includes(key));
     el.classList.toggle("lit", el === part || !!linked);
