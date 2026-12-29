@@ -1,10 +1,11 @@
 import type { MarkdownRenderer } from "vitepress";
 
 // 只有数字、算符和单位的片段是数量，不是代码。
-const amount = String.raw`(?:TAO|alpha|rao|USDC|[\d\s.,…%$+−×÷·=≈≠<>≤≥()/∶:⁰¹²³⁴-⁹⁻-])*`;
+const amount = String.raw`(?:TAO|alpha|rao|USDC|mod|[\d\s.,…%$+−×÷·=≈≠<>≤≥()/∶:⁰¹²³⁴-⁹⁻-])*`;
 const isAmount = new RegExp(`^(?=.*\\d)${amount}$`);
 const result = new RegExp(`((?:^|[=≈→])[^=≈→\\p{L}]*)([=≈]\\s*(?=\\S*\\d)${amount})$`, "u");
-const day = /\b(?:\d{4}-)?\d{2}-\d{2}\b|\b\d{4}-\d{2}\b/g;
+// 日期，以及数字和它的单位
+const whole = /\b(?:\d{4}-)?\d{2}-\d{2}\b|\b\d{4}-\d{2}\b|\b\d[\d,.]{0,12} (?:TAO|alpha|rao|bps|GB|TB|tempo|小时|分钟|个月|[秒天日年月块枚票个倍人])/g;
 
 // 估算宽度，单位是一个汉字。
 const width = (text: string) =>
@@ -33,8 +34,8 @@ export function prose(md: MarkdownRenderer) {
         const size = width(text);
         const tight = size <= 5 || (/\d/.test(text) && letters <= 5 && size <= 8);
         if (tight) token.attrJoin("class", "tight");
-        // 最窄能到多少：不折行的取全宽，其余取最长的一串西文，文字至少留 6 个字。
-        const words = text.replace(seam, "$& ").match(/[!-~]+/g) ?? [];
+        // 最窄能到多少：不折行的取全宽，其余取最长的一串西文或数量，文字至少留 6 个字。
+        const words = [...(text.match(whole) ?? []), ...(text.replace(seam, "$& ").match(/[!-~]+/g) ?? [])];
         const floor = tight ? size : Math.min(size, token.tag === "th" ? 3 : 6);
         return [{ token, text, size, need: Math.max(floor, ...words.map(width)) }];
       });
@@ -63,18 +64,18 @@ export function prose(md: MarkdownRenderer) {
     `<div class="table ${tokens[i].attrGet("class") ?? ""}"><table>\n`;
   md.renderer.rules.table_close = () => "</table></div>\n";
 
-  // 日期不从连字符处断开，“= 5”和“约 5”不拆成两行。
+  // 日期和“60 天”不断开，“= 5”和“约 5”不拆成两行。
   const keep = (html: string) => html.replace(/([=≈约]) (?=[\d+−-])/g, "$1\u00a0");
   const renderText = md.renderer.rules.text!;
   md.renderer.rules.text = (...args) =>
-    keep(renderText(...args).replace(day, '<span class="tight">$&</span>'));
+    keep(renderText(...args).replace(whole, '<span class="tight">$&</span>'));
 
   // 长标识符只在词界断开，短的整段换行。
   const renderCode = md.renderer.rules.code_inline!;
   md.renderer.rules.code_inline = (tokens, i, ...rest) => {
     const { content, meta } = tokens[i];
     if (isAmount.test(content)) {
-      const tight = content.length <= 18 ? " tight" : "";
+      const tight = content.length <= (meta?.cell ? 18 : 24) ? " tight" : "";
       return `<span class="amount${tight}">${keep(md.utils.escapeHtml(content))}</span>`;
     }
     if (content.length <= (meta?.cell ? 10 : 22)) tokens[i].attrJoin("class", "tight");

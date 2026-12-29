@@ -52,16 +52,20 @@ test("文章导语先于资料栏，逐项列出，保留内部链接和普通�
   assert.doesNotMatch(md.render("# 标题\n\n> **核对**：v602\n\n## 标签"), /article-lead/);
 });
 
-test("数量不当代码排，长标识符在词界断开，日期不折行", async () => {
+test("数量不当代码排，长标识符在词界断开，日期和带单位的数不折行", async () => {
   const md = await createMarkdownRenderer("docs", config.markdown);
   const html = md.render("`1 × 13.17% = 0.1317` `v602` `NetworkRegistrationAllowed` 2026-12-26");
-  assert.ok(html.includes('<span class="amount">1 × 13.17% =\u00a00.1317</span>'));
+  assert.ok(html.includes('<span class="amount tight">1 × 13.17% =\u00a00.1317</span>'));
+  // 更长的算式，以及表格里的，仍然可以折行。
+  assert.ok(md.render("`0.5 × 41% × 7,200 = 1,476`").includes('<span class="amount">'));
+  assert.ok(md.render("|甲|\n|---|\n|`1 × 13.17% = 0.1317`|").includes('<span class="amount">'));
   assert.ok(html.includes('<code class="tight">v602</code>'));
   assert.ok(
     md.render("`btcli query subnets --netuid 1`").includes('<span class="tight">--netuid</span>'),
   );
   assert.ok(html.includes("<code>Network<wbr>Registration<wbr>Allowed</code>"));
   assert.ok(html.includes('<span class="tight">2026-12-26</span>'));
+  assert.ok(md.render("保护 60 天").includes('<span class="tight">60 天</span>'));
 });
 
 test("宽表在手机上按内容堆叠、提首列或滚动", async () => {

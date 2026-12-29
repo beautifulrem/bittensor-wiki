@@ -343,8 +343,19 @@
   font-size: 14px;
   line-height: 22px;
   text-align: left;
+  text-wrap: pretty;
   vertical-align: baseline;
   overflow-wrap: break-word;
+}
+
+/* 首列是行名，写数字也靠左。 */
+.vp-doc table :is(th, td):first-child {
+  text-align: left !important;
+}
+
+/* 右对齐的数字后面跟着文字时，让开一点。 */
+.vp-doc :not(.stack) > table [style*="right"]:not(:first-child) + :not([style*="right"]) {
+  padding-left: 14px;
 }
 
 .vp-doc table :is(th, td):last-child {
@@ -509,7 +520,6 @@
     border: 0;
     background: none;
     font-weight: 650;
-    text-align: left !important;
     white-space: nowrap;
   }
 
