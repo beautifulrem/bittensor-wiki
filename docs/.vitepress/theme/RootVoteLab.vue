@@ -2,99 +2,103 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
-import { rootVote } from "./rules";
 import { useNarrow } from "./narrow";
+import { rootVote } from "./rules";
 import type { Handle, Mark, Solid } from "./solids";
 
-const MOST = 10; // 第一人最多给 1%，每格 0.1%
-const tenths = ref(0);
-const settle = (tenths: number) => rootVote([0.6, 0.4], [tenths / 1000, 1]);
-const now = computed(() => settle(tenths.value));
-const times = computed(() => now.value.weight / settle(0).weight);
+// 第一人的质押占比由读者拖动，其余归第二人，第二人全票投丙。左组第一人一票不给，右组给 0.1%。
+const first = ref(60);
+const groups = [
+  { key: "none", vote: 0, title: "第一人一票不给" },
+  { key: "tiny", vote: 0.001, title: "第一人给 0.1%" },
+];
+const results = computed(() => groups.map(({ vote }) => rootVote([first.value / 100, 1 - first.value / 100], [vote, 1])));
+const times = computed(() => results.value[1].weight / results.value[0].weight);
 const show = (n: number, digits = 1) => (100 * n).toFixed(digits) + "%";
-const vote = computed(() => (tenths.value / 10).toFixed(1) + "%");
+const sum = (i: number) => {
+  const { score, support, weight } = results.value[i];
+  return `${show(score, 2)} ÷ (1 + e^(−10 × (${support.toFixed(2)} − 0.5))) = ${show(weight, 2)}`;
+};
 
-const [SCORE, SUPPORT, WEIGHT] = [-2.9, 0, 2.9];
-const WIDE = 1.9;
-const RAIL = 6.4;
+const TALL = 3.5; // 100% 的高度
 const narrow = useNarrow();
-const TALL = computed(() => (narrow.value ? 4 : 3.3));
-const slot = (n: number) => (n / MOST - 0.5) * RAIL;
-const pushed = useSpring(() => [tenths.value], 800);
-const drawn = useSpring(() => [now.value.score - 0.4, now.value.support - 0.4, now.value.weight, now.value.agreed], 260);
-const solids = computed((): Solid[] => {
-  const [tiny, borrowed, weight, agreed] = drawn.value.map((n) => Math.max(0, n));
-  const slab = { z: -0.3, w: WIDE, d: 1.5 };
-  return [
-    { ...slab, key: "score2", x: SCORE, h: 0.4 * TALL.value },
-    { ...slab, key: "score1", x: SCORE, y: 0.4 * TALL.value + 0.03, h: Math.max(tiny * TALL.value, tenths.value ? 0.05 : 0) },
-    { ...slab, key: "support2", x: SUPPORT, h: 0.4 * TALL.value },
-    { ...slab, key: "support1", x: SUPPORT, y: 0.4 * TALL.value + 0.05, h: borrowed * TALL.value - 0.05 },
-    { ...slab, key: "weight", x: WEIGHT, h: weight * TALL.value, blue: 1 },
-    { ...slab, key: "lost", x: WEIGHT, y: weight * TALL.value + 0.05, h: weight * (1 / agreed - 1) * TALL.value - 0.05, tone: 1 },
-    // 半数线是一道门框，支持度过了它，共识系数才会高
-    { key: "half", x: SUPPORT, z: -0.3, w: WIDE + 0.7, d: 0.12, y: TALL.value / 2 - 0.05, h: 0.1 },
-    ...[-1, 1].map((side) => ({ key: "post" + side, x: SUPPORT + (side * (WIDE + 0.6)) / 2, z: -0.3, w: 0.12, d: 0.12, h: TALL.value / 2 })),
-    // 第一人给丙的票：推着一块积木沿轨道走
-    { key: "rail", x: 0, z: 1.75, w: RAIL + 0.6, d: 0.1, h: 0.05 },
-    ...Array.from({ length: MOST + 1 }, (_, i) => ({ key: "t" + i, x: slot(i), z: 1.75, w: 0.07, d: 0.4, h: 0.07 })),
-  ];
-});
-const marks = computed((): Mark[] => {
-  const [tiny, borrowed, weight, agreed] = drawn.value;
-  return [
-    { key: "score", at: [SCORE, (0.4 + tiny) * TALL.value, -1.05], text: `加权分 ${show(now.value.score, 2)}` },
-    { key: "support", at: [SUPPORT, Math.max(0.55, 0.4 + borrowed) * TALL.value, -1.05], text: `支持度 ${show(now.value.support, 0)}` },
-    { key: "weight", at: [WEIGHT, (weight / agreed) * TALL.value, -1.05], text: `折算权重 ${show(now.value.weight)}`, blue: true },
-    ...(narrow.value ? [] : [{ key: "half", at: [SUPPORT - WIDE / 2 - 0.3, TALL.value / 2, -0.3], text: "半数", side: "left" } as Mark]),
-    { key: "from", at: [slot(0), 0, 2.2], text: "不投", side: "bottom" },
-    { key: "to", at: [slot(MOST), 0, 2.2], text: "投 1%", side: "bottom" },
-  ];
-});
+const size = computed(() => (narrow.value ? 0.83 : 1)); // 手机上柱子收窄，好让整张图放大
+const X = (i: number) => (i - 0.5) * 4.4 * size.value; // 每组的中点
+const SUPPORT = computed(() => -0.98 * size.value); // 组里左柱是支持度，右柱是折算权重
+const WEIGHT = computed(() => 0.98 * size.value);
+const stake = useSpring(() => [first.value / 100], 800);
+const drawn = useSpring(() => results.value.flatMap(({ score, weight }) => [score, weight]), 340);
+const solids = computed(() =>
+  groups.flatMap(({ key, vote }, i): Solid[] => {
+    const second = (1 - stake.value[0]) * TALL;
+    const [score, weight] = [drawn.value[i * 2] * TALL, drawn.value[i * 2 + 1] * TALL];
+    const slab = { z: 0, w: 1.6 * size.value, d: 1.4 };
+    const post = { z: 0.78, d: 0.1 };
+    return [
+      { ...slab, key: key + "second", x: X(i) + SUPPORT.value, h: second },
+      { ...slab, key: key + "first", x: X(i) + SUPPORT.value, y: second + 0.05, h: TALL - second - 0.05, tone: vote ? 0 : 0.5 },
+      { ...slab, key: key + "weight", x: X(i) + WEIGHT.value, h: weight, blue: 1 },
+      { ...slab, key: key + "lost", x: X(i) + WEIGHT.value, y: weight + 0.05, h: Math.max(0, score - weight - 0.05), tone: 1 },
+      // 半数线，支持度过了它，共识系数才会高
+      { ...post, key: key + "half", x: X(i) + SUPPORT.value, w: 1.8 * size.value, y: TALL / 2 - 0.05, h: 0.1, loose: true },
+    ];
+  }),
+);
+const marks = computed(() =>
+  groups.flatMap(({ key, title }, i): Mark[] => [
+    { key, at: [X(i), TALL, 0], text: title },
+    { key: key + "support", at: [X(i) + SUPPORT.value, 0, 0.8], text: show(results.value[i].support, 0), note: "支持度", side: "bottom" },
+    { key: key + "weight", at: [X(i) + WEIGHT.value, 0, 0.8], text: show(results.value[i].weight), note: "折算权重", side: "bottom", blue: true },
+  ]),
+);
 const handles = computed((): Handle[] => [
   {
-    key: "vote",
-    at: [slot(pushed.value[0]), 0.1, 1.75],
-    along: [RAIL / MOST, 0, 0],
-    value: tenths.value,
-    min: 0,
-    max: MOST,
+    key: "first",
+    at: [X(0) + SUPPORT.value, (1 - stake.value[0]) * TALL, 0.85],
+    along: [0, -TALL / 100, 0],
+    value: first.value,
+    min: 10,
+    max: 90,
     step: 1,
-    name: "拖动第一人给丙的票",
-    text: vote.value,
+    name: "拖动第一人的质押占比",
+    text: `第一人 ${first.value}%，第二人 ${100 - first.value}%`,
   },
 ]);
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 380px; --tall-phone: 280px">
-    <strong>占六成质押的人，只给丙一点点票，会怎样？</strong>
+  <figure class="lab" style="--tall: 370px; --tall-phone: 270px">
+    <strong>大验证者只给丙 0.1% 的票，丙能多拿多少？</strong>
     <p class="result">
-      <template v-if="tenths">给丙 {{ vote }}，<span>折算权重变成 <b>{{ times.toFixed(1) }} 倍</b></span></template>
-      <template v-else>他一票不给，<span>丙的折算权重是 <b>{{ show(now.weight) }}</b></span></template>
-      <small v-if="tenths">加权分只多了 {{ show(now.score - 0.4, 2) }}，他名下 60% 的质押却全部算进支持度。</small>
-      <small v-else>只有占 40% 质押的第二人支持，没到半数，共识系数 {{ now.agreed.toFixed(4) }}。</small>
+      第一人占 {{ first }}% 质押，<span>给 0.1% 就让丙变成 <b>{{ times.toFixed(times < 10 ? 1 : 0) }} 倍</b></span>
+      <small>这点票只让加权分多 {{ show(results[1].score - results[0].score, 2) }}，支持度却从 {{ show(results[0].support, 0) }} 到 100%。</small>
     </p>
     <Blocks
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[7.8, TALL, 3.6]"
-      :yaw="-0.2"
-      :pitch="0.42"
-      :pad="[8, 26, 32]"
-      alt="三根柱子依次是丙的加权分、支持度和折算权重。门框是半数线，斜线是被共识系数扣掉的部分。前面的轨道是第一人给丙的票。"
-      @drag="(_, value) => (tenths = value)"
+      :stage="[8.4 * size, TALL, 1.6]"
+      :yaw="-0.18"
+      :pitch="0.28"
+      :pad="[10, 30, 52]"
+      alt="左右两组，每组左柱是支持度，右柱是丙的折算权重。左组第一人一票不给，右组给 0.1%。横杆是半数线，斜线是被共识系数扣掉的部分。"
+      @drag="(_, value) => (first = value)"
     />
-    <p class="formula">
-      {{ show(now.score, 2) }} × 1 ÷ (1 + e^(−10 × ({{ now.support.toFixed(1) }} − 0.5))) = {{ show(now.weight, 2) }}
-    </p>
-    <figcaption>第二人占 40% 质押，全票投丙。门框是半数线（κ 为 0.5），ρ 为 10。斜线是乘共识系数时丢掉的部分。折算权重还要和其他子网一起归一化。</figcaption>
+    <p class="formula"><span v-for="(group, i) in groups" :key="group.key">{{ sum(i) }}</span></p>
+    <figcaption>
+      支持度柱下段是第二人的质押，他全票投丙。上段是第一人的，一票不给时为灰色，不算数。横杆是半数线（κ 为 0.5），ρ 为 10。斜线是乘共识系数时丢掉的部分。折算权重还要和其他子网一起归一化。
+    </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .result span {
   display: inline-block;
+}
+.formula {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
 }
 </style>
