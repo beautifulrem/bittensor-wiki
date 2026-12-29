@@ -71,10 +71,12 @@ const front = useSpring(() => [day.value], 800);
 const drawn = useSpring(() => [removed.value, recycled.value, TALL / 2 ** state.value.stage!], 380);
 const scene = computed(() => {
   const [off, back] = drawn.value.map((n) => Math.max(0, n));
-  return { off, ends: halvings(back).map((day) => Math.min(day, END)), burn: halvings(0), front: front.value[0] };
+  const ends = halvings(back).map((day) => Math.min(day, END));
+  const from = X(Math.min(halvings(0)[next.value], END));
+  return { off, ends, slip: { from, wide: X(ends[next.value]) - from }, front: front.value[0] };
 });
 const solids = computed(() => {
-  const { off, ends, burn, front } = scene.value;
+  const { off, ends, front } = scene.value;
   const list: Solid[] = [];
   ends.forEach((end, n) => {
     const start = n ? ends[n - 1] : PAST[0][0];
@@ -91,9 +93,9 @@ const solids = computed(() => {
       list.push({ key: `${n} off ${i}`, ...place, y: tall - cut, h: cut * shown, tone: 1 });
     });
   });
-  // 前面的窄条：下一次减半比销毁时晚多少
-  const [from, to] = [burn[next.value], ends[next.value]].map((day) => X(Math.min(day, END)));
-  list.push({ key: "late", x: (from + to) / 2, z: DEEP / 2 + 0.25, w: Math.max(0.01, to - from), d: 0.28, h: to - from > 0.02 ? 0.09 : 0, tone: 1 });
+  // 前面的矮块：下一次减半比销毁时晚多少
+  const { from, wide } = scene.value.slip;
+  list.push({ key: "late", x: from + wide / 2, z: DEEP / 2 + 0.25, w: Math.max(0.01, wide), d: 0.4, h: wide > 0.02 ? 0.35 : 0, tone: 1 });
   return list;
 });
 const lit = ref<string>();
@@ -105,7 +107,7 @@ const pointed = computed(() => {
   return `第${TIMES[n]}级从 ${spell(days[n])}${end}，每块发 ${1 / 2 ** n} TAO。`;
 });
 const marks = computed((): Mark[] => {
-  const { ends } = scene.value;
+  const { ends, slip } = scene.value;
   const list: Mark[] = [];
   ends.forEach((end, n) => {
     const start = n ? ends[n - 1] : PAST[0][0];
@@ -114,13 +116,15 @@ const marks = computed((): Mark[] => {
     if (end < END)
       list.push({
         key: "end" + n,
-        at: [X(end), 0, DEEP / 2 + 0.4],
+        at: [X(end), 0, DEEP / 2 + (n === next.value ? Math.min(0.45, slip.wide * 2) : 0)], // 给矮块让开
         text: String(date(end)[0]),
-        note: n === next.value && late.value > 30 ? `晚 ${long(late.value)}` : date(end)[1] + " 月",
+        note: date(end)[1] + " 月",
         side: "bottom",
         blue: n === next.value,
       });
   });
+  if (slip.wide > 0.3 && when.value < Infinity)
+    list.push({ key: "late", at: [slip.from + slip.wide / 2, 0.35, DEEP / 2 + 0.25], text: `晚 ${long(late.value)}`, blue: true });
   return list;
 });
 const handles = computed((): Handle[] => [
@@ -162,7 +166,7 @@ function reset() {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[WIDE, TALL, DEEP + 0.5]"
+      :stage="[WIDE, TALL, DEEP + 0.4]"
       :yaw="-0.34"
       :pitch="0.42"
       :pad="[16, 0, 46]"
@@ -199,7 +203,7 @@ function reset() {
 
 <style scoped>
 .vp-doc figure.lab {
-  --tall-phone: 240px;
+  --tall-phone: 225px;
 }
 .lab .choices .back {
   margin: 0 -10px 0 auto;
