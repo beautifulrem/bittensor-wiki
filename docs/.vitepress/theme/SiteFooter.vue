@@ -11,7 +11,7 @@ const REPO = "https://github.com/beautifulrem/bittensor-wiki";
   <footer class="site-footer" :class="{ beside: hasSidebar }">
     <div>
       <nav aria-label="章节">
-        <a v-for="{ text, items } in sections" :key="text" :href="items[0].link">{{ text }}</a>
+        <a v-for="{ text } in sections" :key="text" :href="'/directory/#' + text">{{ text }}</a>
       </nav>
       <dl>
         <div>

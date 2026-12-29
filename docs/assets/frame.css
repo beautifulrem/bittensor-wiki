@@ -228,28 +228,6 @@ button:focus-visible {
   line-height: 52px;
 }
 
-.screen-chapters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 24px;
-  margin-top: 20px;
-  border-top: 2px solid var(--ink);
-}
-
-.screen-chapters a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 550;
-}
-
-.screen-chapters small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .VPNavScreen .VPNavScreenAppearance.VPNavScreenAppearance {
   margin-top: 12px;
   padding: 0;

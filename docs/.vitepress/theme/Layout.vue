@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import DefaultTheme, { useSidebar } from "vitepress/theme-without-fonts";
 import { defineAsyncComponent, onMounted, watch } from "vue";
-import { sections } from "../sections";
 import { usePlace } from "./place";
 import PreviewCard from "./PreviewCard.vue";
 import { loading, trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
+import ScreenChapters from "./ScreenChapters.vue";
 import { remember } from "./search";
 import SiteFooter from "./SiteFooter.vue";
 
@@ -35,11 +35,7 @@ onMounted(() => {
       </nav>
     </template>
     <template #nav-screen-content-after>
-      <nav class="screen-chapters" aria-label="章节">
-        <a v-for="{ text, items } in sections" :key="text" :href="items[0].link">
-          {{ text }}<small>{{ items.length }}</small>
-        </a>
-      </nav>
+      <ScreenChapters />
     </template>
     <template #not-found><MissingPage /></template>
     <template #layout-bottom>
