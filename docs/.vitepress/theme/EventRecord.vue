@@ -163,7 +163,7 @@ onMounted(() => {
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。{{ type === ALL ? "高低是收录条数。" : "收细的不属于这一类。" }}</figcaption>
+    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />
@@ -173,7 +173,7 @@ onMounted(() => {
 <style scoped>
 figure.record {
   --tall: 330px;
-  --tall-phone: 400px;
+  --tall-phone: 345px;
 }
 .VPDoc .vp-doc .record .result {
   min-height: 4.05em;
