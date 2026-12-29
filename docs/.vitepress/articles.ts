@@ -29,7 +29,6 @@ export async function readArticles() {
   const sections: Section[] = [];
   const leads: Record<string, string> = {}; // 每篇和每节的第一段
   const targets = new Set<string>(); // 正文链接指到过的小节
-  const labs: string[] = []; // 放着计算器的小节
   for (const file of pages) {
     const path = join(srcDir, file);
     const own = "/" + directory(file);
@@ -62,11 +61,10 @@ export async function readArticles() {
         at.text += " " + text;
         if (tag === "p") leads[at.link] ??= text;
       } else if (/^html_/.test(type) && at && !/^\s*<(script|style)/.test(content)) {
-        if (/<(\w+Lab|YumaComparison)\b/.test(content)) labs.push(at.link);
         at.text += " " + content.replace(/<[^>]+>|\{\{.*?\}\}/g, " ");
       }
     }
   }
   for (const section of sections) section.text = section.text.replace(/\s+/g, " ").trim();
-  return { sections, leads, targets, labs, terms: readTerms(srcDir) };
+  return { sections, leads, targets, terms: readTerms(srcDir) };
 }

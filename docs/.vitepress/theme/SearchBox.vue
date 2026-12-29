@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inBrowser, useRouter } from "vitepress";
+import { inBrowser } from "vitepress";
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import type { Library } from "../search.data";
 import type { Section } from "../articles.ts";
@@ -28,16 +28,13 @@ const found = computed(() => search.value?.(asked.value) ?? { words: [], hits: [
 const definitions = computed(() => (library.value ? findTerms(asked.value, library.value.terms) : []));
 const missing = computed(() => !!asked.value && !!library.value && !found.value.hits.length && !definitions.value.length);
 
-// 还没输入时，列出最近读过的、同一章的和所有计算器。
+// 还没输入时，列出最近读过的、同一章的和几个计算器。
 const suggestions = computed((): Row[] => {
   const pages = (links: string[], side: string) =>
     articles.filter(({ link }) => links.includes(link)).map(({ link, text }) => ({ link, title: text, side }));
   const read = recent().filter((link) => link !== path.value).slice(0, 4);
   const near = chapter.value?.items.map(({ link }) => link).filter((link) => link !== path.value && !read.includes(link));
-  const labs = (library.value?.labs ?? []).filter((link) => !read.includes(link)).map((link) => {
-    const { title, page } = library.value!.sections.find((section) => section.link === link)!;
-    return { link, title: page ?? title, side: "计算器", text: page && title };
-  });
+  const labs = (library.value?.labs ?? []).map(({ id, name, ask }) => ({ link: "/lab/#" + id, title: name, side: "计算器", text: ask }));
   return [...pages(read, "最近读过"), ...pages(near?.slice(0, 5) ?? [], chapter.value?.text ?? ""), ...labs];
 });
 const rows = computed((): Row[] => {
@@ -72,12 +69,9 @@ function move(event: KeyboardEvent, step: number) {
   at.value = (at.value + step + rows.value.length) % rows.value.length;
   nextTick(() => list.value?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }));
 }
-const router = useRouter();
+// 回车等于点那一行
 function choose(event: KeyboardEvent) {
-  const row = rows.value[at.value];
-  if (event.isComposing || !row) return;
-  close();
-  router.go(row.link);
+  if (!event.isComposing) list.value?.querySelector<HTMLElement>("[aria-selected=true] a")?.click();
 }
 const close = () => dialog.value?.close(); // 浏览器会把焦点还给打开它的按钮
 
