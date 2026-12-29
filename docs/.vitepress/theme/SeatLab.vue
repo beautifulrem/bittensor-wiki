@@ -105,6 +105,7 @@ const solids = computed((): Solid[] => {
     }),
     part("guard", 0, till, { blue: 1 }),
     part("gap", till, DAY, { tone: 1 }),
+    part("rest", Math.max(till, DAY), END, { tone: 0.5 }),
   ];
 });
 const lit = ref<string>();
@@ -144,7 +145,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 325px; --tall-phone: 330px">
+  <figure class="lab" style="--tall: 325px; --tall-phone: 305px">
     <strong>席位坐满了，第 {{ hours(now) }} 小时再来一个人，谁走？</strong>
     <p class="result">
       {{ told.text }}<b>{{ told.blue }}</b>
@@ -159,7 +160,7 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[wide, narrow ? 2 : 2.4, deep + 1.7]"
+      :stage="[wide, narrow ? 1.6 : 2.4, deep + 1.7]"
       :yaw="-0.12"
       :pitch="narrow ? 0.72 : 0.62"
       :pad="[12, 10, 28]"
