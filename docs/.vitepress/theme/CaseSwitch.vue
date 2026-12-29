@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import type { Vector } from "./board";
 import { comparisons } from "./comparisons";
 import { useSpring } from "./motion";
@@ -49,11 +50,7 @@ const lit = ref<string>();
       :alt="`${ask}${told[0].replaceAll('*', '')}。`"
       @drag="(_, next) => (value = next)"
     />
-    <label class="dial">
-      <span>{{ dial.name }}</span>
-      <input v-model.number="value" v-fill type="range" :min="dial.min" :max="dial.max" :step="dial.step" :aria-valuetext="read" />
-      <output>{{ read }}</output>
-    </label>
+    <Dial v-model="value" :name="dial.name" :min="dial.min" :max="dial.max" :step="dial.step" :text="read" />
     <div v-if="cases.length" class="choices" role="group" :aria-label="ask">
       <button v-for="(name, i) in cases" :key="name" type="button" :aria-pressed="picked === i" @click="picked = i">{{ name }}</button>
     </div>

@@ -122,7 +122,7 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
     <strong>奖励攒了一轮，什么时候到手？</strong>
     <p class="result">
       <template v-if="paid">第 360 块结算，<b>360 枚分到各方名下</b></template>
-      <template v-else><span>第 {{ block }} 块，</span><span>攒了 {{ block }} 枚，</span><span>谁也没拿到</span></template>
+      <template v-else><span>第 {{ block }} 块，</span><span>攒了 {{ block }} 枚，谁也没拿到</span></template>
       <small v-if="paid">矿工的 147.6 枚按评分切开，甲得 57.4，乙得 90.2。</small>
       <small v-else>链上过了 {{ Math.floor((block * 12) / 60) }} 分钟，评分到了 {{ arrived }} 张。</small>
     </p>
@@ -143,15 +143,3 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  white-space: nowrap;
-}
-/* 手机上固定从这里换行，播放时不跳 */
-@media (max-width: 720px) {
-  .result span:first-child {
-    display: block;
-  }
-}
-</style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import LinkedRows from "./LinkedRows.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -145,25 +146,20 @@ onMounted(() => {
       @pick="pick"
       @drag="slide"
     />
-    <label class="dial">
-      <span>按时间翻看</span>
-      <input
-        v-fill
-        type="range"
-        min="0"
-        :max="list.length - 1"
-        :value="list.indexOf(picked)"
-        :aria-valuetext="`${current.year}-${current.time}，${current.text}`"
-        @input="picked = list[+($event.target as HTMLInputElement).value]"
-      />
-      <output>{{ list.indexOf(picked) + 1 }} / {{ list.length }}</output>
-    </label>
+    <Dial
+      :model-value="list.indexOf(picked)"
+      name="按时间翻看"
+      :max="list.length - 1"
+      :text="`${list.indexOf(picked) + 1} / ${list.length}`"
+      :spoken="`${current.year}-${current.time}，${current.text}`"
+      @update:model-value="picked = list[$event]"
+    />
     <div class="choices" role="group" aria-label="按类型筛选">
       <button v-for="name in types" :key="name" type="button" :aria-pressed="type === name" @click="filter(name)">
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
+    <figcaption><span class="key"><i></i>单独成页</span><span class="key"><i class="calm"></i>只写在下表。</span>{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />
@@ -185,8 +181,10 @@ figure.record {
 }
 .record .result a {
   margin-left: 14px;
-  color: var(--blue);
   font-weight: 600;
+}
+.record .key + .key {
+  margin-right: 0; /* 后面紧接着下一句 */
 }
 .record .choices {
   gap: 6px;
@@ -195,19 +193,6 @@ figure.record {
   flex: 1 1 auto;
   padding-inline: 4px;
   font-size: 14px;
-}
-
-figcaption i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin: 0 6px 0 14px;
-  background: color-mix(in srgb, var(--ink) 38%, var(--paper));
-  vertical-align: -1px;
-}
-figcaption .own {
-  margin-left: 0;
-  background: var(--ink);
 }
 
 /* 年份停在左边，直到这一年翻完。 */
@@ -226,12 +211,7 @@ figcaption .own {
   font-variant-numeric: tabular-nums;
 }
 .vp-doc .rows :deep(table) {
-  display: table;
-  width: 100%;
   margin: 26px 0 0;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: visible;
 }
 .rows :deep(thead) {
   position: absolute;
@@ -255,6 +235,10 @@ figcaption .own {
   white-space: nowrap;
 }
 @media (max-width: 720px) {
+  .record :deep(.mark) {
+    font-size: 13px;
+    line-height: 1; /* 远处的年份只隔 13 像素 */
+  }
   .VPDoc .vp-doc .record .result {
     min-height: 5.6em;
     font-size: 17px;

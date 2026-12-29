@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { settle } from "./yuma";
 import { useNarrow } from "./narrow";
@@ -131,7 +132,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab bonds">
+  <figure class="lab" style="--tall: 350px; --tall-phone: 240px">
     <strong>质押移过来以后，分红几轮才跟上？</strong>
     <p class="result">
       第 {{ round }} 轮，丙分到 <b>{{ show(now[version][2]) }}</b>
@@ -156,11 +157,7 @@ const handles = computed((): Handle[] => [
       </button>
       <button type="button" class="go" @click="play">{{ playing ? "停下" : "连过五十轮" }}</button>
     </div>
-    <label class="dial">
-      <span>丙的质押占比</span>
-      <input v-model.number="percent" v-fill type="range" min="1" max="69" :aria-valuetext="percent + '%'" />
-      <output>{{ percent }}%</output>
-    </label>
+    <Dial v-model="percent" name="丙的质押占比" :min="1" :max="69" :text="percent + '%'" />
     <p class="formula">{{ told }}</p>
     <details>
       <summary>改历史和扣除比例 β</summary>
@@ -177,10 +174,3 @@ const handles = computed((): Handle[] => [
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-figure.lab.bonds {
-  --tall: 350px;
-  --tall-phone: 240px;
-}
-</style>

@@ -44,7 +44,7 @@ const answer = computed(() => {
   <figure class="lab board">
     <strong>分得多的子网，奖励给了多少人？</strong>
     <p class="result">
-      <span>{{ row.name }}{{ answer.by }}</span><b>{{ answer.says }}</b>
+      <span>{{ row.name }}{{ answer.by }}</span><span><b>{{ answer.says }}</b></span>
       <small aria-live="polite">
         第 {{ row.rank }} 名，{{ row.work }}。{{ answer.more }}。{{ row.note && row.note + "。" }}
         <a v-if="row.page" :href="`./${row.page}`">看个案</a>
@@ -68,14 +68,14 @@ const answer = computed(() => {
         @pointerenter="picked = one.name"
       >
         <span class="name">{{ one.name }}</span>
-        <span class="track"><i class="bar" :style="{ width: (amount(one) / most) * 100 + '%' }"></i></span>
+        <span class="track"><i class="brick" :class="picked === one.name ? 'paid' : 'said'" :style="{ width: (amount(one) / most) * 100 + '%' }"></i></span>
         <span class="value">{{ written(one) }}</span>
         <span class="track whole">
           <template v-for="(cut, i) in one.cuts" :key="i">
-            <i class="bar first" :style="{ width: cut.top * cut.size + '%' }"></i>
-            <i class="bar rest" :style="{ width: (100 - cut.top) * cut.size + '%' }"></i>
+            <i class="brick paid" :style="{ width: cut.top * cut.size + '%' }"></i>
+            <i class="brick said" :style="{ width: (100 - cut.top) * cut.size + '%' }"></i>
           </template>
-          <i v-if="!one.cuts.length" class="bar own" style="width: 100%"></i>
+          <i v-if="!one.cuts.length" class="brick cut" style="width: 100%"></i>
         </span>
         <span class="value">{{ share(one) }}</span>
       </button>
@@ -90,14 +90,6 @@ const answer = computed(() => {
 }
 .result small {
   min-height: 3.2em;
-}
-.result :is(span, b) {
-  display: inline-block;
-}
-.result a {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .head,
 .rows button {
@@ -142,61 +134,21 @@ const answer = computed(() => {
   height: 20px;
   padding: 6px 6px 0 0;
 }
-/* 一根厚条：正面，加顶面和右侧面 */
-.bar {
-  position: relative;
+.brick {
+  --z: 6px;
   height: 14px;
-  background: var(--face);
-  --face: var(--ink);
-  --top: color-mix(in srgb, var(--face) 72%, var(--paper));
   transition: width 0.28s var(--ease-out);
 }
-.bar::before,
-.bar::after {
-  content: "";
-  position: absolute;
-}
-.bar::before {
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 6px;
-  background: var(--top);
-  transform: skewX(-45deg);
-  transform-origin: bottom;
-}
-.bar::after {
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  width: 6px;
-  background: color-mix(in srgb, var(--face) 86%, var(--paper));
-  transform: skewY(-45deg);
-  transform-origin: left;
-}
-.whole .bar:not(:last-child)::after {
+.whole .brick:not(:last-child)::after {
   display: none;
-}
-.first {
-  --face: var(--blue);
-}
-.own {
-  --face: var(--gray);
-  background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 6px);
 }
 button[aria-pressed="true"] .name {
   color: var(--blue);
   font-weight: 700;
 }
-button[aria-pressed="true"] .track:not(.whole) .bar {
-  --face: var(--blue);
-}
 @media (max-width: 720px) {
   .result small {
     min-height: 4.8em;
-  }
-  .result :is(span, b) {
-    display: block;
   }
   .board {
     --columns: 65px minmax(0, 1fr) 38px minmax(0, 1fr) 42px;

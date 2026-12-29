@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { dragWithin, useSpring } from "./motion";
+import { dragWithin, keyTo, useSpring } from "./motion";
 
 type Curve = (x: number) => number;
 const props = defineProps<{
@@ -24,14 +24,12 @@ function set(x: number) {
 }
 const drag = dragWithin((x) => set(x * props.to));
 function hover(event: PointerEvent) {
-  if (event.pointerType === "mouse" && !event.buttons) set((event.offsetX / (event.currentTarget as HTMLElement).clientWidth) * props.to);
+  const { left, width } = (event.currentTarget as Element).getBoundingClientRect();
+  if (event.pointerType === "mouse" && !event.buttons) set(((event.clientX - left) / width) * props.to);
 }
 function key(event: KeyboardEvent) {
-  const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[event.key];
-  const goal = event.key === "Home" ? 0 : event.key === "End" ? props.to : by && at.value + by * props.step;
-  if (goal === undefined) return;
-  event.preventDefault();
-  set(goal);
+  const to = keyTo(event, { value: at.value, min: 0, max: props.to, step: props.step });
+  if (to !== undefined) set(to);
 }
 
 const high = (f: Curve, x: number) => Math.round((1 - f(x) / props.top) * 1e4) / 100;
@@ -60,7 +58,7 @@ const dots = computed(() => [...props.solids, ...(props.line ? [props.line] : []
       <div class="reader" :style="{ left: share + '%' }">
         <i v-for="(s, i) in dots" :key="i" :class="s.tone" :style="{ top: high(s.f, drawn[0]) + '%' }"></i>
         <span
-          class="grip"
+          class="handle"
           role="slider"
           tabindex="0"
           aria-label="读数位置"
@@ -153,7 +151,6 @@ svg {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
   background: var(--face);
   box-shadow: 0 0 0 2px var(--paper);
   translate: -50% -50%;
@@ -169,33 +166,16 @@ output {
   line-height: 22px;
   white-space: nowrap;
 }
-/* 与立体图同一个把手 */
-.grip {
-  position: absolute;
-  bottom: -15px;
-  width: 28px;
-  height: 28px;
-  background: var(--blue);
-  box-shadow: 0 0 0 2px var(--paper);
+.handle {
+  bottom: -38px;
+  pointer-events: auto; /* 挂在底边外面，要自己接住指针 */
   translate: -50%;
-  transition: scale .15s var(--ease-out);
 }
-.grip::after {
-  content: "";
-  position: absolute;
-  inset: 7px 4px;
-  background: var(--paper);
-  clip-path: polygon(0 50%, 35% 0, 35% 38%, 65% 38%, 65% 0, 100% 50%, 65% 100%, 65% 62%, 35% 62%, 35% 100%);
-}
-.field:active .grip {
+.field:active .handle::before {
   scale: 1.15;
 }
-.grip:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
 .plot .axis {
-  margin: 14px 0 0;
+  margin: 32px 0 0;
 }
 @media (max-width: 720px) {
   .plot {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { simulateSubnetBusiness } from "./economy";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -41,7 +42,7 @@ const wanting = computed(() => {
   const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}要 ${usd(Math.ceil(need))}`).join("，");
   const unpaid = plots.value.filter((plot) => !plot.paid);
   const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
-  return [near.length ? text(near) + "，团队和矿工才都够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
+  return [near.length ? text(near) + "，两边才够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
 });
 const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
   ownerNetUsd >= 0 ? "矿工缺" : minerNetUsd >= 0 ? "团队缺" : "都缺";
@@ -143,27 +144,15 @@ const handles = computed((): Handle[] => [
       alt="左边立尺是客户付款，标着各名次够开支的数。右边三块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
       @drag="(_, value) => (customers = value)"
     />
-    <label class="dial">
-      <span>客户每月付款</span>
-      <input v-model.number="customers" v-fill type="range" min="0" :max="TOP" step="1000" :aria-valuetext="usd(customers)" />
-      <output>{{ usd(customers) }}</output>
-    </label>
+    <Dial v-model="customers" name="客户每月付款" :max="TOP" :step="1000" :text="usd(customers)" />
     <div class="choices" role="group" aria-label="每块发给参与者的 alpha">
       <button type="button" :aria-pressed="!halved" @click="halved = false">每块 1 枚 alpha</button>
       <button type="button" :aria-pressed="halved" @click="halved = true">减半后 0.5 枚</button>
     </div>
     <details>
       <summary>改成本，看三个名次的账</summary>
-      <label class="dial">
-        <span>矿工月成本</span>
-        <input v-model.number="minerCost" v-fill type="range" min="5000" max="120000" step="5000" :aria-valuetext="usd(minerCost)" />
-        <output>{{ usd(minerCost) }}</output>
-      </label>
-      <label class="dial">
-        <span>团队月成本</span>
-        <input v-model.number="ownerCost" v-fill type="range" min="5000" max="40000" step="5000" :aria-valuetext="usd(ownerCost)" />
-        <output>{{ usd(ownerCost) }}</output>
-      </label>
+      <Dial v-model="minerCost" name="矿工月成本" :min="5000" :max="120000" :step="5000" :text="usd(minerCost)" />
+      <Dial v-model="ownerCost" name="团队月成本" :min="5000" :max="40000" :step="5000" :text="usd(ownerCost)" />
       <table>
         <thead>
           <tr><th>名次</th><th>现价</th><th>池深</th><th>团队结余</th><th>矿工结余</th></tr>
@@ -189,20 +178,5 @@ const handles = computed((): Handle[] => [
 .vp-doc figure.lab {
   --tall: 366px;
   --tall-phone: 212px;
-}
-.VPDoc .vp-doc .lab table {
-  display: table;
-  width: 100%;
-}
-.VPDoc .vp-doc .lab table tr > :nth-child(n) {
-  min-width: 0;
-  padding: 9px 6px 9px 0;
-  background: none;
-  box-shadow: none;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
 }
 </style>

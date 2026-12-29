@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import type { Solid } from "./solids";
 
@@ -96,11 +97,7 @@ const part = computed(() => {
       alt="64 乘 64 的积木，每块是一处改动，高低是改动的大小。选中的变蓝并高出一截。"
       @update:lit="lit = $event"
     />
-    <label class="dial">
-      <span>传多少处</span>
-      <input v-model.number="exponent" v-fill type="range" min="0" max="12" step="0.25" :aria-valuetext="`${sent} 处`" />
-      <output>{{ sent.toLocaleString() }} 处</output>
-    </label>
+    <Dial v-model="exponent" name="传多少处" :max="12" :step="0.25" :text="`${sent.toLocaleString()} 处`" />
     <div class="choices">
       <button type="button" :aria-pressed="sorted" @click="sorted = !sorted">按大小重排</button>
       <button type="button" class="go" @click="next">训练下一轮</button>

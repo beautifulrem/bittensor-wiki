@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
-import { printing, useSpring } from "./motion";
+import { keyTo, printing, useSpring } from "./motion";
 import { faces, fitView, paintSolids, touch, type Handle, type Mark, type Solid } from "./solids";
 
 const props = withDefaults(
@@ -78,7 +78,7 @@ const slope = (handle: Pick<Handle, "at" | "along">) => {
   return Math.atan2(dy, dx) + "rad";
 };
 function set({ key, min, max, step }: Handle, value: number) {
-  const next = clamp(Math.round((value - min) / step) * step + min, min, max);
+  const next = value >= max ? max : clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
 // 按下后把手该在的地方，图上的把手跟着弹簧走，会慢一点。指针减去 off 就是把手的中心
@@ -109,20 +109,8 @@ function pull(event: PointerEvent, handle: Handle) {
   set(handle, next);
 }
 function key(event: KeyboardEvent, handle: Handle) {
-  const { value, min, max, step } = handle;
-  const to = {
-    ArrowRight: value + step,
-    ArrowUp: value + step,
-    ArrowLeft: value - step,
-    ArrowDown: value - step,
-    PageUp: value + step * 10,
-    PageDown: value - step * 10,
-    Home: min,
-    End: max,
-  }[event.key];
-  if (to === undefined) return;
-  event.preventDefault();
-  set(handle, to);
+  const to = keyTo(event, handle);
+  if (to !== undefined) set(handle, to);
 }
 
 // 没有显卡时只画三种：实心、灰、斜线
@@ -208,9 +196,9 @@ onMounted(() => {
   resize.observe(canvas.value!);
   sight = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    if (entry.intersectionRatio > 0.3) shown.value = true;
+    if (entry.intersectionRatio > 0.12) shown.value = true;
     refresh();
-  }, { threshold: [0, 0.35] });
+  }, { threshold: [0, 0.15] });
   sight.observe(canvas.value!);
 });
 onUnmounted(() => {
@@ -351,7 +339,7 @@ polygon {
   translate: -50% calc(-100% - 8px);
   transition: opacity 0.2s;
 }
-.rising .mark {
+.rising :is(.mark, .handle) {
   opacity: 0;
 }
 .mark small {
@@ -381,58 +369,9 @@ polygon {
   color: var(--paper);
   -webkit-text-stroke: 0;
 }
-/* 把手画成一个带双向箭头的方块，按下的范围更大 */
-.handle {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  cursor: grab;
-  touch-action: none;
-  translate: -50% -50%;
-}
-.handle:focus-visible {
-  outline: none;
-}
-.handle::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  background: var(--blue);
-  box-shadow: 0 0 0 2px var(--paper);
-  transition: scale 0.15s var(--ease-out);
-}
-.handle::after {
-  content: "";
-  position: absolute;
-  inset: 15px 12px;
-  background: var(--paper);
-  clip-path: polygon(0 50%, 35% 0, 35% 38%, 65% 38%, 65% 0, 100% 50%, 65% 100%, 65% 62%, 35% 62%, 35% 100%);
-  rotate: var(--slope);
-}
-.handle:active {
-  cursor: grabbing;
-}
-.handle:active::before {
-  scale: 1.15;
-}
-.handle:focus-visible::before {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-@media (hover: hover) {
-  .handle:hover::before {
-    scale: 1.1;
-  }
-}
 @media (max-width: 720px) {
   .blocks {
     height: var(--tall-phone, 300px);
-  }
-  .handle::before {
-    inset: 10px;
-  }
-  .handle::after {
-    inset: 16px 14px;
   }
 }
 /* 纸的宽度和屏幕不同，保持画好时的长宽比，积木才不会压扁 */
@@ -441,9 +380,6 @@ polygon {
     height: auto;
     aspect-ratio: var(--wide);
     print-color-adjust: exact; /* 不然字的白边会被加深 */
-  }
-  .handle {
-    display: none;
   }
 }
 </style>

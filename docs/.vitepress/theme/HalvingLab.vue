@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -92,11 +93,7 @@ const handles = computed((): Handle[] => [
       alt="十根柱子是相邻区块的发行计数，顶上蓝色的一段是这一块新发的 TAO。越过 1,050 万的横杆后，每块只长原来的一半。"
       @drag="(_, value) => (at = value)"
     />
-    <label class="dial">
-      <span>走到第几块</span>
-      <input v-model.number="at" v-fill type="range" min="0" :max="blocks.length - 1" :aria-valuetext="handles[0].text" />
-      <output>{{ comma(now.id) }}</output>
-    </label>
+    <Dial v-model="at" name="走到第几块" :max="blocks.length - 1" :text="comma(now.id)" :spoken="handles[0].text" />
     <figcaption>
       柱高是块末的发行计数，从 1,050 万以下 5.2 TAO 处画起，横杆是 1,050 万。只有表里三块是链上读数，其余按每块的预算推算。计数的净增还受回收等操作影响。
     </figcaption>

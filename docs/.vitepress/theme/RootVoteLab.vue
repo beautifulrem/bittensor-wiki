@@ -92,9 +92,6 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.result span {
-  display: inline-block;
-}
 .formula {
   display: flex;
   flex-wrap: wrap;

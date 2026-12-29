@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -105,15 +106,11 @@ const handles = computed((): Handle[] => [
       :stage="[8.1, 1.2, 5.2]"
       :yaw="-0.15"
       :pitch="narrow ? 0.95 : 0.7"
-      :pad="[narrow ? 8 : 32, 26, 36]"
+      :pad="[narrow ? 8 : 32, 26, narrow ? 50 : 40]"
       alt="三根横梁。前两根的长度是老陈和小周的投票权重，过了 1,000 的门槛就立起来。第三根是小周这一轮的分红，抽成切成斜线。"
       @drag="(_, value) => (lent = value)"
     />
-    <label class="dial">
-      <span>老陈借出的权重</span>
-      <input v-model.number="lent" v-fill type="range" min="0" :max="MOST" step="10" :aria-valuetext="handles[0].text" />
-      <output>{{ +((lent / OWN.老陈) * 100).toFixed(1) }}%</output>
-    </label>
+    <Dial v-model="lent" name="老陈借出的权重" :max="MOST" :step="10" :text="`${+((lent / OWN.老陈) * 100).toFixed(1)}%`" :spoken="handles[0].text" />
     <div class="choices">
       <button type="button" :aria-pressed="sameOwner" @click="sameOwner = !sameOwner">两个 hotkey 同属一个 coldkey</button>
     </div>

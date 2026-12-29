@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import PlayBar from "./PlayBar.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -123,11 +124,7 @@ const handles = computed((): Handle[] => [
       @drag="(_, value) => (sent = value)"
     />
     <PlayBar :at="Math.round(at)" :end="stop - sent" :playing="playing" name="提交后过了多少块" :text="waited(at)" @seek="seek" @toggle="toggle" />
-    <label class="dial">
-      <span>第 40 轮第几块提交</span>
-      <input v-model.number="sent" v-fill type="range" min="1" :max="TEMPO" step="1" />
-      <output>第 {{ sent }} 块</output>
-    </label>
+    <Dial v-model="sent" name="第 40 轮第几块提交" :min="1" :max="TEMPO" :text="`第 ${sent} 块`" />
     <div class="choices" role="group" aria-label="Drand 脉冲何时上链">
       <button v-for="p in pulses" :key="p.name" type="button" :aria-pressed="pulse === p" @click="pulse = p">
         {{ p.name }}

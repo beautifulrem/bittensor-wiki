@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Mark, Solid } from "./solids";
@@ -58,22 +59,7 @@ const marks = computed((): Mark[] => [
       :pad="[8, 8, 46]"
       alt="两个机房各有八张显卡，每张卡上压着一块蓝色的模型参数。练得越久，两边的高低差得越多，交换之后又一样高。"
     />
-    <label class="dial">
-      <span>这一轮走到哪里</span>
-      <input v-model.number="at" v-fill type="range" min="0" :max="STEPS + 1" :aria-valuetext="merged ? '交换之后' : `第 ${at} 步`" />
-      <output>{{ merged ? "交换之后" : `第 ${at} 步` }}</output>
-    </label>
+    <Dial v-model="at" name="这一轮走到哪里" :max="STEPS + 1" :text="merged ? '交换之后' : `第 ${at} 步`" />
     <figcaption>下面的方条是显卡，上面的蓝块是它保管的那部分参数，高低是示意，不是实测。实际改动经过对象存储中转。</figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  display: inline-block;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
-</style>

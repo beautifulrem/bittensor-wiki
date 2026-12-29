@@ -46,7 +46,7 @@ Templar 在 SN3 训练 Covenant-72B 时，每个节点各自保存一份模型�
 
 <figure class="diagram">
   <strong>甲乙各改一头，下一轮从哪里开始？</strong>
-  <div class="bars signed">
+  <div class="bars plain">
     <div style="--end: 100"><span>甲的差值</span><i class="said" style="--from: 33.3; --size: 66.7"></i><b>+0.04</b></div>
     <div style="--end: 33.3"><span>乙的差值</span><i class="said" style="--from: 0; --size: 33.3"></i><b>−0.02</b></div>
     <div style="--end: 50"><span>平均</span><i class="paid" style="--from: 33.3; --size: 16.7"></i><b>+0.01</b></div>

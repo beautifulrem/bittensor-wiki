@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -74,8 +75,9 @@ const marks = computed((): Mark[] => {
     ...(apart
       ? [{ key: "cliff", at: [X(50), around[2].shares[1] * TALL + 0.1, ROWS[1]] as Mark["at"], text: "跨过一半", note: `多 ${jump(1)} 个百分点`, side: "left" as const }]
       : []),
-    { key: "mine", at: [X(0), 0.2, FRONT], text: "丙", side: "left" },
-    { key: "rest", at: [X(FULL), 0.2, FRONT], text: narrow.value ? "甲" : `甲 ${(FULL - stake.value).toFixed(1)}%`, side: "right" },
+    // 不到 5% 时把手盖住了这一头，不写名字
+    { key: "mine", at: [X(0), 0.2, FRONT], text: stake.value < 5 ? "" : "丙", side: "left" },
+    { key: "rest", at: [X(FULL), 0.2, FRONT], text: stake.value > FULL - 5 ? "" : narrow.value ? "甲" : `甲 ${(FULL - stake.value).toFixed(1)}%`, side: "right" },
     { key: "half", at: [X(50), 0, FRONT + 0.5], text: "50%", side: "bottom" },
   ];
 });
@@ -101,7 +103,7 @@ function walk(key = "") {
 </script>
 
 <template>
-  <figure class="lab">
+  <figure class="lab" style="--tall-phone: 250px">
     <strong>质押过半，分红怎么变？</strong>
     <p class="result">
       <span>丙占 {{ stake }}% 质押，</span><span @pointerenter="lit = 'now0'" @pointerleave="lit = undefined">Yuma 2 分给 <b>{{ percent(now.shares[0]) }}</b>，</span
@@ -113,19 +115,15 @@ function walk(key = "") {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[long, 3.1, 6]"
+      :stage="[long, 3.3, 6]"
       :yaw="-0.55"
       :pitch="0.42"
-      :pad="[narrow ? 34 : 60, 0, 24]"
+      :pad="[narrow ? 34 : 60, 20, 24]"
       alt="两道由积木组成的墙，左右是丙的质押，高度是丙的分红。两道墙都在 50% 处突然升高。"
       @drag="(_, value) => (stake = value)"
       @pick="walk"
     />
-    <label class="dial">
-      <span>丙的质押</span>
-      <input v-model.number="stake" v-fill type="range" min="1" :max="MOST" step="0.1" :aria-valuetext="spoken" />
-      <output>{{ stake.toFixed(1) }}%</output>
-    </label>
+    <Dial v-model="stake" name="丙的质押" :min="1" :max="MOST" :step="0.1" :text="stake.toFixed(1) + '%'" :spoken="spoken" />
     <div class="choices" role="group" aria-label="半数前后">
       <button v-for="edge in around" :key="edge.stake" type="button" :aria-pressed="stake === edge.stake" @click="stake = edge.stake">
         {{ edge.stake }}%
@@ -153,14 +151,3 @@ function walk(key = "") {
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  display: inline-block;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
-</style>

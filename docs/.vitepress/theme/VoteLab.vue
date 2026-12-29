@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
+import { EASE } from "./travel";
 
 type Side = "B" | "C" | "none";
 const example = (): Side[] => Array.from({ length: 12 }, (_, i) => (i < 6 ? "B" : i < 9 ? "C" : "none"));
@@ -50,7 +51,7 @@ function drop(event: PointerEvent) {
   held.value = over.value = undefined;
 }
 // 够数的一支是蓝色，没投的是虚线
-const look = (side: Side) => ({ blue: side !== "none" && enough(count(side)), empty: side === "none" });
+const look = (side: Side) => (side === "none" ? "empty" : enough(count(side)) ? "paid" : "said");
 function step(id: number, by: number) {
   const at = rows.findIndex(({ side }) => side === votes.value[id]);
   move(id, rows[(at + by + 3) % 3].side);
@@ -67,7 +68,7 @@ async function change(next: Side[]) {
     const [id, now] = place(el);
     const old = before.get(id);
     const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 60];
-    if (x || y) el.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { duration: 260, easing: "cubic-bezier(.23, 1, .32, 1)" });
+    if (x || y) el.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { duration: 260, easing: EASE });
   }
 }
 function move(id: number, side: Side) {
@@ -95,7 +96,7 @@ async function key(event: KeyboardEvent, id: number) {
       <div class="row">
         <span class="block" :class="{ blue: enough(sums.A) }">父块 A<b>{{ sums.A }}</b></span>
         <div class="track">
-          <i v-for="i in sums.A" :key="i" class="cube" :class="{ blue: enough(sums.A) }"></i>
+          <i v-for="i in sums.A" :key="i" class="brick" :class="enough(sums.A) ? 'paid' : 'said'"></i>
         </div>
       </div>
       <div v-for="{ side, name } in rows" :key="side" class="row" :class="[side, { over: landing === side }]" :data-side="side">
@@ -117,9 +118,9 @@ async function key(event: KeyboardEvent, id: number) {
             @pointercancel="drop"
             @keydown="key($event, id)"
           >
-            <i class="cube" :class="look(held?.id === id ? (over ?? side) : side)"></i>
+            <i class="brick" :class="look(held?.id === id ? (over ?? side) : side)"></i>
           </span>
-          <i v-if="landing === side" class="cube empty"></i>
+          <i v-if="landing === side" class="brick empty"></i>
         </div>
       </div>
       <span class="line">超过 8 票</span>
@@ -137,7 +138,7 @@ async function key(event: KeyboardEvent, id: number) {
 .field {
   --name: 118px;
   --unit: calc((100% - var(--name) - 10px) / 12);
-  --cut: 9px; /* 积木的厚度 */
+  --z: 9px; /* 积木的厚度 */
   position: relative;
   margin: 40px 0 16px;
   user-select: none;
@@ -194,41 +195,10 @@ async function key(event: KeyboardEvent, id: number) {
 .row.B .block::before {
   height: 34px;
 }
-.cube {
-  --face: var(--ink);
-  position: relative;
-  margin-right: calc(var(--cut) + 2px);
+.brick {
+  margin-right: calc(var(--z) + 2px);
   height: 37px;
   align-self: end;
-  background: var(--face);
-}
-.cube::before,
-.cube::after {
-  content: "";
-  position: absolute;
-  background: color-mix(in srgb, var(--face) 72%, var(--paper));
-}
-.cube::before {
-  inset: calc(-1 * var(--cut)) 0 100%;
-  transform: skewX(-45deg);
-  transform-origin: 0 100%;
-}
-.cube::after {
-  inset: 0 calc(-1 * var(--cut)) 0 100%;
-  transform: skewY(-45deg);
-  transform-origin: 0 0;
-  background: color-mix(in srgb, var(--face) 84%, var(--paper));
-}
-.cube.blue {
-  --face: var(--blue);
-}
-.cube.empty {
-  background: none;
-  border: 1.5px dashed var(--ink);
-}
-.cube.empty::before,
-.cube.empty::after {
-  display: none;
 }
 /* 整格都能按住，比画出来的积木大。在票上滑是改投，别处才翻页。 */
 .vote {
@@ -240,10 +210,10 @@ async function key(event: KeyboardEvent, id: number) {
   z-index: 2;
   cursor: grabbing;
 }
-.vote .cube {
+.vote .brick {
   transition: scale 0.12s var(--ease-out);
 }
-.vote.held .cube {
+.vote.held .brick {
   scale: 1.08;
   outline: 2px solid var(--behind);
 }
@@ -261,7 +231,7 @@ async function key(event: KeyboardEvent, id: number) {
   pointer-events: none;
 }
 @media (hover: hover) {
-  .vote:not(.held):hover .cube {
+  .vote:not(.held):hover .brick {
     translate: 0 -5px;
   }
 }
@@ -269,7 +239,7 @@ async function key(event: KeyboardEvent, id: number) {
 @media (max-width: 720px) {
   .field {
     --name: 0px;
-    --cut: 6px;
+    --z: 6px;
   }
   .row {
     grid-template-columns: 1fr;

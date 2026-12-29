@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { swap } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -95,11 +96,7 @@ const handles = computed((): Handle[] => [
       alt="从左到右是同一块里的三笔交易。左边黑块是攻击者投入的 TAO，中间蓝块是受害者拿到的 alpha，斜线是少拿的部分，右边是攻击者收回的 TAO，蓝色是赚到的。"
       @drag="(_, value) => (front = value)"
     />
-    <label class="dial">
-      <span>攻击者先投</span>
-      <input v-model.number="front" v-fill type="range" min="0" :max="MOST" step="5" :aria-valuetext="`${front} TAO`" />
-      <output>{{ front }} TAO</output>
-    </label>
+    <Dial v-model="front" name="攻击者先投" :max="MOST" :step="5" :text="`${front} TAO`" />
     <figcaption>开始时池里有 1,000 TAO 和 10,000 alpha，两边等权，不计兑换费和交易费。两侧的高是 TAO，中间的高是 alpha，不能互相比较。</figcaption>
   </figure>
 </template>

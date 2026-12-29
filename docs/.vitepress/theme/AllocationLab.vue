@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { allocate } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -25,10 +26,6 @@ function reset() {
   immature.value = 50;
   freezeBar.value = false;
   flowGate.value = false;
-}
-function drag(key: string, value: number) {
-  if (key === "price") price.value = value;
-  else immature.value = value;
 }
 
 const TALL = 4.4; // 占比 100% 的高度
@@ -70,42 +67,27 @@ const marks = computed((): Mark[] => [
   })),
   { key: "bar", at: [EDGE[0], asked.value[4] * TALL, BACK], text: "门槛", note: show(third.value.bar, 1), side: "left" },
 ]);
-const handles = computed((): Handle[] => {
-  const [, , c, lost] = asked.value;
-  const x = X(2) - 0.5;
-  const slope = (0.12 / total.value ** 2 / 100) * TALL; // 有效价格每加 0.01，柱子升多少
-  return [
-    {
-      key: "price",
-      at: [x - WIDE / 2, (c + lost) * TALL, 0.55], // 两个把手一左一右，斜线再薄也不叠
-      along: [0, slope, 0],
-      value: price.value,
-      min: 1,
-      max: 8,
-      step: 0.1,
-      name: "拖动丙的慢线价格",
-      text: `${(price.value / 100).toFixed(3)} TAO`,
-    },
-    {
-      key: "immature",
-      at: [x + WIDE / 2, Math.max(0.2, c * TALL), 0.55],
-      along: [0, (-slope * price.value) / 100, 0],
-      value: immature.value,
-      min: 0,
-      max: 100,
-      step: 1,
-      name: "拖动丙的未成熟比例",
-      text: `${immature.value}%`,
-    },
-  ];
-});
+// 只有斜线下沿能拖。两个把手在 0% 时会并在一起，价格交给滑杆。
+const handles = computed((): Handle[] => [
+  {
+    key: "immature",
+    at: [X(2) - 0.5, Math.max(0.2, asked.value[2] * TALL), 0.55],
+    along: [0, (-0.12 / total.value ** 2 / 1e4) * price.value * TALL, 0], // 每多 1%，柱子降多少
+    value: immature.value,
+    min: 0,
+    max: 100,
+    step: 1,
+    name: "拖动丙的未成熟比例",
+    text: `${immature.value}%`,
+  },
+]);
 </script>
 
 <template>
   <figure class="lab allocation">
     <strong>三个子网分 0.5 TAO，丙能拿多少？</strong>
     <p class="result">
-      丙的价格占 {{ show(third.share) }}，分到 <b>{{ show(third.finalShare) }}</b>
+      <span>丙的价格占 {{ show(third.share) }}，分到</span> <b>{{ show(third.finalShare) }}</b>
       <small v-if="told.share">
         {{ told.name }}的占比是门槛的 {{ (told.share / told.bar).toFixed(2) }} 倍，通过 {{ show(told.passed) }}，本块得
         {{ told.tao.toFixed(5) }} TAO。
@@ -122,18 +104,10 @@ const handles = computed((): Handle[] => {
       :pitch="0.36"
       :pad="[14, 6, 46]"
       alt="三个子网各有两根柱子。黑柱是折扣后的价格占比，蓝柱是最终份额，横杆是价格门槛。"
-      @drag="drag"
+      @drag="(_, value) => (immature = value)"
     />
-    <label class="dial">
-      <span>丙的慢线价格</span>
-      <input v-model.number="price" v-fill type="range" min="1" max="8" step="0.1" :aria-valuetext="handles[0].text" />
-      <output>{{ (price / 100).toFixed(3) }} TAO</output>
-    </label>
-    <label class="dial">
-      <span>丙的未成熟比例</span>
-      <input v-model.number="immature" v-fill type="range" min="0" max="100" :aria-valuetext="handles[1].text" />
-      <output>{{ immature }}%</output>
-    </label>
+    <Dial v-model="price" name="丙的慢线价格" :min="1" :max="8" :step="0.1" :text="`${(price / 100).toFixed(3)} TAO`" />
+    <Dial v-model="immature" name="丙的未成熟比例" :max="100" :text="`${immature}%`" />
     <div class="choices">
       <button type="button" :aria-pressed="freezeBar" @click="freezeBar = !freezeBar">门槛先不刷新</button>
       <button type="button" class="back" @click="reset">恢复原例</button>
@@ -157,18 +131,5 @@ const handles = computed((): Handle[] => {
 figure.lab.allocation {
   --tall: 380px;
   --tall-phone: 210px;
-}
-.lab .choices .back {
-  flex: none;
-  margin: 0 -10px 0 auto;
-  padding-inline: 10px;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .result b {
-    display: block;
-  }
 }
 </style>

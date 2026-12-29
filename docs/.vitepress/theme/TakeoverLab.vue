@@ -113,16 +113,10 @@ const handles = computed((): Handle[] => [
 </template>
 
 <style scoped>
-.result span {
-  display: inline-block;
-}
 .formula {
   min-height: 1.6em;
 }
 @media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
   .formula {
     min-height: 3.2em;
   }

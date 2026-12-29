@@ -63,8 +63,8 @@
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
 }
 
-/* 一块积木：本身是正面，两个伪元素是顶面和右侧面 */
-.diagram :is(.slabs, .bars, .columns) i {
+/* 一块积木：本身是正面，两个伪元素是顶面和右侧面。计算器里用 .brick */
+.diagram :is(.slabs, .bars, .columns) i, .brick {
   position: relative;
   display: grid;
   place-content: center;
@@ -79,7 +79,7 @@
   text-wrap: balance;
 }
 
-.diagram :is(.slabs, .bars, .columns) i::before {
+.diagram :is(.slabs, .bars, .columns) i::before, .brick::before {
   content: "";
   position: absolute;
   inset: auto 0 100%;
@@ -89,7 +89,7 @@
   transform-origin: 0 100%;
 }
 
-.diagram :is(.slabs, .bars, .columns) i::after {
+.diagram :is(.slabs, .bars, .columns) i::after, .brick::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 100%;
@@ -103,17 +103,17 @@
   color: var(--ink);
 }
 
-.diagram i.cut, .diagram .cut i {
+.diagram i.cut, .diagram .cut i, .brick.cut {
   background: repeating-linear-gradient(-60deg, var(--face) 0 1.5px, transparent 1.5px 7px) var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
-.diagram i.cut::before, .diagram .cut i::before {
+.diagram i.cut::before, .diagram .cut i::before, .brick.cut::before {
   background: var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
-.diagram i.cut::after, .diagram .cut i::after {
+.diagram i.cut::after, .diagram .cut i::after, .brick.cut::after {
   background: var(--face);
 }
 
@@ -123,19 +123,19 @@
   background: var(--paper);
 }
 
-.diagram i.empty, .diagram .empty i {
+.diagram i.empty, .diagram .empty i, .brick.empty {
   background: none;
   border: 1.5px dashed var(--face);
 }
 
-.diagram i.empty::before, .diagram .empty i::before {
+.diagram i.empty::before, .diagram .empty i::before, .brick.empty::before {
   inset-inline: -1.5px;
   background: none;
   border: 1.5px dashed var(--face);
   border-bottom: 0;
 }
 
-.diagram i.empty::after, .diagram .empty i::after {
+.diagram i.empty::after, .diagram .empty i::after, .brick.empty::after {
   inset-block: -1.5px;
   background: none;
   border: 1.5px dashed var(--face);
@@ -166,7 +166,7 @@
   margin-top: 16px;
 }
 
-.diagram > b + .slabs {
+.diagram > b + :is(.slabs, .bars) {
   margin-top: calc(var(--z) + 6px);
 }
 
@@ -200,11 +200,6 @@
 .diagram .slabs > .thin i {
   justify-self: stretch;
   min-width: 3px;
-}
-
-.diagram .columns > .thin {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: end;
 }
 
 /* 一格一个的名额，分几行排 */
@@ -388,17 +383,9 @@
   height: calc(var(--n) * var(--unit));
 }
 
-.diagram .columns > .thin b {
-  background: var(--paper);
-}
-
 .diagram .columns small {
   color: var(--muted);
   font-size: 13px;
-}
-
-.diagram .columns + .axis {
-  margin-top: 2px;
 }
 
 /* 指到一份：抬起来，别的退后，块上的数改报它占几成。 */
@@ -506,25 +493,8 @@
     font-size: 15px;
   }
 
-  /* 刻度挨得太近时错开一行 */
-  .diagram .axis.dense {
-    height: 46px;
-  }
-
-  .diagram .axis.dense span:nth-child(even) {
-    top: 26px;
-  }
-
-  .diagram .axis.dense span:nth-child(even)::before {
-    height: 25px;
-  }
-
   .diagram .seats {
     grid-template-columns: repeat(16, 1fr);
-  }
-
-  .diagram .columns span span {
-    display: none;
   }
 
   .diagram .bars {
@@ -533,7 +503,7 @@
     font-size: 14px;
   }
 
-  .diagram .bars.signed {
+  .diagram .bars.plain {
     --room: 88px;
   }
 
@@ -552,7 +522,7 @@
     transition: none !important;
   }
 
-  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices) {
+  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices), .handle {
     display: none;
   }
 

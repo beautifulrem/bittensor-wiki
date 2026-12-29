@@ -53,7 +53,7 @@ const size = (row: Element) => Number(row.querySelector("i")!.style.getPropertyV
 // 从这一条的末端垂一根线，别的条报出是它的几倍。
 function compare(row: HTMLElement) {
   const bars = row.parentElement!;
-  if (bars.matches(".signed")) return;
+  if (bars.matches(".plain")) return;
   bars.style.setProperty("--at", String(size(row)));
   for (const other of bars.querySelectorAll(":scope > div:not(.lit)")) {
     other.querySelector("b")!.dataset.tip = `${+(size(other) / size(row)).toFixed(2)} 倍`;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -138,11 +139,7 @@ const reasons: Record<Group, string> = {
         {{ names[key] }}
       </button>
     </div>
-    <label class="dial">
-      <span>子网已发出的 alpha</span>
-      <input v-model.number="dial" v-fill type="range" min="0" max="1" step="0.005" :aria-valuetext="`${Math.round(issued * 100)} 万枚`" />
-      <output>{{ Math.round(issued * 100).toLocaleString() }} 万</output>
-    </label>
+    <Dial v-model="dial" name="子网已发出的 alpha" :max="1" :step="0.005" :text="`${Math.round(issued * 100).toLocaleString()} 万`" :spoken="`${Math.round(issued * 100)} 万枚`" />
     <figcaption>
       一小块 1 枚，一层 10 枚，根网的零头四舍五入成整块。按默认向量和正文的公式计算，根网 TAO 取 577 万。实际分配要看该子网的向量。
     </figcaption>

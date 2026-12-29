@@ -18,7 +18,7 @@
 
 <figure class="diagram">
   <strong>增发是收入的几倍，几份报告为什么差这么多？</strong>
-  <div class="bars signed" style="--tall: 34px; --room: 76px">
+  <div class="bars plain" style="--tall: 34px; --room: 76px">
     <div style="--end: 1.69"><span>收入</span><i class="said" style="--size: 1.69"></i><b>1</b></div>
     <div style="--end: 6.37"><span>Khala</span><i class="paid" style="--size: 6.37"></i><b>3.76</b></div>
     <div style="--end: 11.86"><span>Own Your Mind<br>子网自报</span><i class="paid" style="--size: 11.86"></i><b>约 7</b></div>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
-import { dragWithin, useSpring } from "./motion";
+import Dial from "./Dial.vue";
+import { dragWithin, keyTo, useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { eras, pass, replay, type Subnet } from "./rules";
 import type { Handle, Mark, Solid } from "./solids";
@@ -55,7 +56,7 @@ const solids = computed((): Solid[] => {
   const bar = asked.value[6];
   const rod = { z: 0, d: 0.16 };
   return [
-    ...names.flatMap((name, i): Solid[] => {
+    ...names.flatMap((_, i): Solid[] => {
       const [said, lost] = [asked.value[i], asked.value[i + 3]].map((n) => Math.max(0, n) * tall.value);
       const slab = { x: X(i) - 0.62, z: 0, w: 1.18, d: 1.3 };
       return [
@@ -113,10 +114,8 @@ const drag = (i: string, value: number) => (subnets.value[+i][era.value.read] = 
 const go = (i: number) => (at.value = Math.min(eras.length - 1, Math.max(0, i)));
 const rail = dragWithin((x) => go(Math.floor(x * eras.length)));
 function key(event: KeyboardEvent) {
-  const to = { ArrowRight: at.value + 1, ArrowDown: at.value + 1, ArrowLeft: at.value - 1, ArrowUp: at.value - 1, Home: 0, End: 99 }[event.key];
-  if (to === undefined) return;
-  event.preventDefault();
-  go(to);
+  const to = keyTo(event, { value: at.value, min: 0, max: eras.length - 1, step: 1 });
+  if (to !== undefined) go(to);
 }
 const cursor = useSpring(() => [at.value], 420);
 </script>
@@ -125,7 +124,7 @@ const cursor = useSpring(() => [at.value], 420);
   <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
     <strong>还是这三个子网，换一条规则，谁领先？</strong>
     <p class="result">
-      <span>按「{{ era.name }}」，</span><b>{{ headline }}</b>
+      <span>按「{{ era.name }}」，</span><span><b>{{ headline }}</b></span>
       <small>{{ shift }}</small>
     </p>
     <Blocks
@@ -165,16 +164,8 @@ const cursor = useSpring(() => [at.value], 420);
     <p class="formula">{{ told }}</p>
     <details>
       <summary>改烧毁和未成熟资金的假设</summary>
-      <label class="dial">
-        <span>乙扣下的矿工奖励</span>
-        <input v-model.number="subnets[1].burned" v-fill type="range" min="0" max="0.95" step="0.05" :aria-valuetext="show(subnets[1].burned)" />
-        <output>{{ show(subnets[1].burned) }}</output>
-      </label>
-      <label class="dial">
-        <span>丙的未成熟资金</span>
-        <input v-model.number="subnets[2].immature" v-fill type="range" min="0" max="0.95" step="0.05" :aria-valuetext="show(subnets[2].immature)" />
-        <output>{{ show(subnets[2].immature) }}</output>
-      </label>
+      <Dial v-model="subnets[1].burned" name="乙扣下的矿工奖励" :max="0.95" :step="0.05" :text="show(subnets[1].burned)" />
+      <Dial v-model="subnets[2].immature" name="丙的未成熟资金" :max="0.95" :step="0.05" :text="show(subnets[2].immature)" />
       <div class="choices"><button type="button" :disabled="!changed" @click="subnets = original()">恢复原例</button></div>
       <p class="note">三网根比例相同。门槛取第 2 名，主网先后取第 32、48 名。时期条各格等宽，日期是规则起始日。</p>
     </details>
@@ -183,9 +174,6 @@ const cursor = useSpring(() => [at.value], 420);
 </template>
 
 <style scoped>
-.result :is(span, b) {
-  display: inline-block;
-}
 .rail {
   position: relative;
   display: grid;
@@ -242,9 +230,6 @@ const cursor = useSpring(() => [at.value], 420);
   background: var(--blue);
 }
 @media (max-width: 720px) {
-  .result :is(span, b) {
-    display: block;
-  }
   .formula {
     min-height: 3.2em;
   }

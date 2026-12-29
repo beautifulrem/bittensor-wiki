@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
 
@@ -86,11 +87,7 @@ const handles = computed((): Handle[] => [
       alt="后排灰条是卖出 5,000 枚得到的 495 TAO，前排黑条是买回同样数量花掉的 TAO。黑条没到头，余下的蓝色是赚的。黑条超出，斜线是亏的。"
       @drag="(_, value) => (cost = value)"
     />
-    <label class="dial">
-      <span>买回要花</span>
-      <input :value="cost" v-fill type="range" :min="LEAST" :max="MOST" :aria-valuetext="`${cost} TAO`" @input="cost = +($event.target as HTMLInputElement).value" />
-      <output>{{ cost }} TAO</output>
-    </label>
+    <Dial v-model="cost" name="买回要花" :min="LEAST" :max="MOST" :text="`${cost} TAO`" />
     <div class="choices">
       <button v-for="item in cases" :key="item.name" type="button" :aria-pressed="cost === item.cost" @click="cost = item.cost">
         {{ item.name }} {{ item.cost }}

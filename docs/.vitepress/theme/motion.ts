@@ -47,6 +47,14 @@ export function useSpring(target: () => number[], stiffness = 190) {
   return value;
 }
 
+// 滑杆的键盘：方向键走一步，翻页键走十步。别的键不管
+export function keyTo(event: KeyboardEvent, { value, min, max, step }: Record<"value" | "min" | "max" | "step", number>) {
+  const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[event.key];
+  const to = event.key === "Home" ? min : event.key === "End" ? max : by && value + by * step;
+  if (to !== undefined) event.preventDefault();
+  return to;
+}
+
 // 按住元素拖动，回报指针在元素内的相对位置（0 到 1）。整组事件用 v-on 绑到元素上。
 // 触屏要横着滑出几像素才算拖动，免得上下翻页时误改；轻点则直接跳到那里。
 export function dragWithin(move: (x: number, y: number) => void) {

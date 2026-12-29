@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { issuanceSchedule } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -151,8 +152,8 @@ function reset() {
   <figure class="lab">
     <strong>下一次减半在哪一天？</strong>
     <p class="result">
-      <template v-if="when === Infinity">第{{ TIMES[next] }}次减半<b>不会到来</b></template>
-      <template v-else>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }} <b>{{ spell(when) }}</b></template>
+      <template v-if="when === Infinity"><span>第{{ TIMES[next] }}次减半</span><b>不会到来</b></template>
+      <template v-else><span>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }}</span> <b>{{ spell(when) }}</b></template>
       <small v-if="pointed">{{ pointed }}</small>
       <small v-else-if="when === Infinity">
         每天新发 {{ state.dailyGross.toLocaleString() }}，回收 {{ removed.toLocaleString() }}，已发数量停在 {{ wan(amount) }}。
@@ -169,15 +170,11 @@ function reset() {
       :stage="[WIDE, TALL, DEEP + 0.4]"
       :yaw="-0.34"
       :pitch="0.42"
-      :pad="[16, 0, 46]"
+      :pad="[16, 24, 46]"
       alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
       @drag="(_, value) => (day = value)"
     />
-    <label class="dial">
-      <span>每天移除</span>
-      <input v-model.number="removed" v-fill type="range" min="0" max="3600" step="50" :aria-valuetext="`${removed} TAO`" />
-      <output>{{ removed.toLocaleString() }} TAO</output>
-    </label>
+    <Dial v-model="removed" name="每天移除" :max="3600" :step="50" :text="`${removed.toLocaleString()} TAO`" />
     <div class="choices" role="group" aria-label="移除的 TAO 怎样记账">
       <button type="button" :aria-pressed="!recycle" @click="recycle = false">销毁（现行）</button>
       <button type="button" :aria-pressed="recycle" @click="recycle = true">回收（旧规则）</button>
@@ -204,20 +201,5 @@ function reset() {
 <style scoped>
 .vp-doc figure.lab {
   --tall-phone: 225px;
-}
-.lab .choices .back {
-  margin: 0 -10px 0 auto;
-  padding-inline: 10px;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .result b {
-    display: block;
-  }
-  .lab .choices .back {
-    flex: none;
-  }
 }
 </style>
