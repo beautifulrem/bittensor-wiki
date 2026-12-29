@@ -29,7 +29,7 @@
 | 合计 | 0.20 | 0.66 | 1 | 1 |
 
 <figure class="diagram">
-  <strong>同一个甲，在两列里占多少？</strong>
+  <strong>甲在 A、B 的支持者里各占多少？</strong>
   <b>给 A 的加权票合计 0.20</b>
   <div class="slabs">
     <span class="paid" style="flex-grow: 10" data-k="1"><i>甲<b>10/20</b></i></span>
@@ -42,7 +42,7 @@
     <span class="rest" style="flex-grow: 24" data-k="2"><i>乙<b>24/66</b></i></span>
     <span class="rest thin" style="flex-grow: 2" data-k="3"><i></i>丙 2/66</span>
   </div>
-  <figcaption>每位矿工各占完整的一行。甲在 A 的支持者中占一半，在 B 的支持者中超过六成。两行的分母不同。</figcaption>
+  <figcaption>两行的分母不同。</figcaption>
 </figure>
 
 例如甲对 B 的 0.40 占全体 0.66 的 20/33。每列分别除以本列总支持量，即使是同三个人支持，A 列分母为 0.20、B 列为 0.66，甲在两列的份额加起来也能大于 1。

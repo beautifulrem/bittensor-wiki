@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import NullLab from "../.vitepress/theme/NullLab.vue"
+</script>
+
 # Null 共识
 
 > **状态**：现行，子网主可选（v475 起，2026-10-07）  
@@ -38,23 +42,6 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 
 若 UID 2、3 也已换人，整行失效。此时给所有已注册 UID 相同的权重，累计数为 2、5、8、11，实际分配 `[2, 3, 3, 3]`。这类均分包括没有质押的 UID，也包括当选者。两种情况下，算分红用的仍是原来那组质押比例。
 
-<figure class="diagram">
-  <strong>把 11 个最小单位逐个放回 UID</strong>
-  <b>只剩 UID 2 和 3 的票</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 2; --n: 2" data-k="2"><i v-for="n in 2"></i>UID 2：2</span>
-    <span class="paid" style="flex-grow: 9; --n: 9" data-k="3"><i v-for="n in 9"></i>UID 3：9</span>
-  </div>
-  <b>整行失效，四个 UID 均分</b>
-  <div class="slabs">
-    <span class="rest" style="flex-grow: 2; --n: 2" data-k="0"><i v-for="n in 2"></i>UID 0：2</span>
-    <span class="mid" style="flex-grow: 3; --n: 3" data-k="1"><i v-for="n in 3"></i>UID 1：3</span>
-    <span class="said" style="flex-grow: 3; --n: 3" data-k="2"><i v-for="n in 3"></i>UID 2：3</span>
-    <span class="paid" style="flex-grow: 3; --n: 3" data-k="3"><i v-for="n in 3"></i>UID 3：3</span>
-  </div>
-  <figcaption>每格一个单位，冒号后面是分到的数。按累计目标取整，两行都恰好发完 11 个单位。</figcaption>
-</figure>
-
 ### 质押只差一个单位
 
 把“谁当选”和“赢家的票如何分配”分两步看。v602 的测试给 UID 0 和 1 各留一行，前者只投 UID 2，后者只投 UID 3。为了看清一个单位的影响，下表保留测试里的整数。测试入口使用 1,000,000 个单位的综合预算，其中约 500,000 分给矿工。[^winner]
@@ -65,6 +52,8 @@ Null 是 Yuma 之外的另一种结算方式。每轮只有质押最高的一个
 | 1,000,000,000 和 1,000,000,001 | UID 1 | 0 和约 500,000 | 面板都可能显示 50.00%，选人仍能分出高低 |
 
 第二个场景里，两个验证者的分红占比接近对半。矿工奖励却全部从 UID 2 转到 UID 3。调整质押时，分红比例可以只动一点，评分权却会整个换人。
+
+<NullLab />
 
 再把候选人的质押换成 3∶1，保持第二名那张投给 UID 3 的票。如果第一名的整行为空，测试中 4 个 UID 各得约 125,000。第二名不会自动接手。若第一名有一张有效的 3∶1 评分，即使两人都已超出活跃窗口，测试仍给两名矿工约 375,000 和 125,000。此时决定能否用这行票的是目标是否有效等过滤条件。[^winner]
 

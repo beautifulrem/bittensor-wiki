@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import MoveLab from "../.vitepress/theme/MoveLab.vue"
+</script>
+
 # Yuma 3：先记评分，分红时再乘质押
 
 > **状态**：现行，v3.1.0 于 2025-05-28 发布。v602 新建子网默认开启
@@ -12,15 +16,7 @@
 
 只考虑一名有得分的矿工。两位验证者均有许可且活跃，过去和现在都投满分。质押从对半变成甲占 75%、乙占 25%，固定更新率取 10%。
 
-<figure class="diagram">
-  <strong>移动后第一轮，甲占验证者分红的比例</strong>
-  <div class="bars">
-    <div style="--end: 100"><span>移动前</span><i class="said" style="--size: 50"></i><i class="rest" style="--from: 50; --size: 50"></i><b>50%</b></div>
-    <div style="--end: 100"><span>Yuma 2</span><i class="said" style="--size: 52.5"></i><i class="rest" style="--from: 52.5; --size: 47.5"></i><b>52.5%</b></div>
-    <div style="--end: 100"><span>Yuma 3</span><i class="paid" style="--size: 75"></i><i class="rest" style="--from: 75; --size: 25"></i><b>75%</b></div>
-  </div>
-  <figcaption>教学算例，灰色是另一位验证者的。两人给分相同，只有质押变了。若历史评分也不同，不能直接按质押比例分红。</figcaption>
-</figure>
+<MoveLab />
 
 第 2 版的计算是 `90% × 50% + 10% × 75% = 52.5%`。第 3 版里，甲乙保存的分数原本相等，新票又一样，平滑后仍然相等。两人各得半列，再分别乘 0.75、0.25，得到 0.375、0.125。两数之和为 0.5，归一化后正好是 75% 和 25%。
 

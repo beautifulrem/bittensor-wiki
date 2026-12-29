@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Plot from "../.vitepress/theme/Plot.vue";
+import LiquidLab from "../.vitepress/theme/LiquidLab.vue"
 </script>
 
 # Liquid Alpha：每格记录更新多快
@@ -70,16 +70,7 @@ a = 下界 + (上界 − 下界) / (1 + exp(−k × (d − 0.5)))
 
 d 限制在 0 至 1。上下界分别是 `alpha_low` 和 `alpha_high` 除以 65,535。斜率 k 是 `alpha_sigmoid_steepness` 除以 100。以 0.7、0.9、10 近似默认参数，d 越接近 0.5，更新率对差值变化越敏感。
 
-<figure class="diagram">
-  <strong>更新率 a 随差值 d 的变化</strong>
-  <Plot :to="1" :step="0.01" :start="0.5" :top="100"
-    :solids="[{ f: (d) => 70 + 20 / (1 + Math.exp(-10 * (d - 0.5))), tone: 'paid' }, { f: () => 10, tone: 'said' }]"
-    :x="[[0, 'd = 0'], [0.5, '0.5'], [1, '1']]"
-    :y="[[10, '10%'], [70, '70%'], [90, '90%']]"
-    :say="(d) => `d = ${d}，更新率 ${(70 + 20 / (1 + Math.exp(-10 * (d - 0.5)))).toFixed(1)}%`"
-  />
-  <figcaption>蓝色是动态更新率，始终在 70% 与 90% 之间。最底下一层是固定速率的默认值 10%。</figcaption>
-</figure>
+<LiquidLab />
 
 ### 一张票，两种参考
 
