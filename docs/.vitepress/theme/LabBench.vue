@@ -234,7 +234,7 @@ nav a:focus-visible {
   line-height: 1.6;
 }
 @media (max-width: 1100px) {
-  .bench {
+  .VPDoc.bench {
     grid-template-columns: 224px minmax(0, 1fr);
   }
   .vp-doc nav a {
