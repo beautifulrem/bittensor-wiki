@@ -60,10 +60,15 @@ const spot = (at: Vector) => {
 };
 // 印在积木上的字顺着左右方向的棱倾斜
 const lean = ({ at, side }: Mark) => (side === "on" ? { rotate: slope({ at, along: [1, 0, 0] }) } : undefined);
+// 这一点离图的左上角多少像素
+function pixels(at: Vector) {
+  const { x, y } = project(view.value, wide.value, at);
+  return [x * size.value.width, y * size.value.height];
+}
 // 把手的数值加 1 时在屏幕上走过的像素
 function travel({ at, along }: Pick<Handle, "at" | "along">) {
-  const [a, b] = [at, at.map((n, i) => n + along[i]) as Vector].map((p) => project(view.value, wide.value, p));
-  return [(b.x - a.x) * size.value.width, (b.y - a.y) * size.value.height];
+  const [from, to] = [at, at.map((n, i) => n + along[i]) as Vector].map(pixels);
+  return [to[0] - from[0], to[1] - from[1]];
 }
 const slope = (handle: Pick<Handle, "at" | "along">) => {
   const [dx, dy] = travel(handle);
@@ -73,33 +78,32 @@ function set({ key, min, max, step }: Handle, value: number) {
   const next = clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
-let held: { x: number; y: number; value: number; off: number[] } | undefined; // off 是按下的点离把手中心多远
+// 按下后把手该在的地方，图上的把手跟着弹簧走，会慢一点。指针减去 off 就是把手的中心
+let held: { at: Vector; value: number; off: number[] } | undefined;
 function grab(event: PointerEvent, handle: Handle) {
   if (event.button) return;
   (event.currentTarget as Element).setPointerCapture(event.pointerId);
-  const { x, y } = project(view.value, wide.value, handle.at);
-  const box = canvas.value!.getBoundingClientRect();
-  const off = [event.clientX - box.left - x * box.width, event.clientY - box.top - y * box.height];
-  held = { x: event.clientX, y: event.clientY, value: handle.value, off };
+  const { at, value } = handle;
+  const [x, y] = pixels(at);
+  held = { at, value, off: [event.clientX - x, event.clientY - y] };
 }
 function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
+  const { at, value, off } = held;
+  const gap = (from: Vector) => {
+    const [x, y] = pixels(from);
+    return [event.clientX - off[0] - x, event.clientY - off[1] - y];
+  };
   if (handle.stops) {
-    const box = canvas.value!.getBoundingClientRect();
-    const far = handle.stops.map((stop) => {
-      const { x, y } = project(view.value, wide.value, stop);
-      return Math.hypot(event.clientX - box.left - held!.off[0] - x * box.width, event.clientY - box.top - held!.off[1] - y * box.height);
-    });
-    set(handle, handle.min + far.indexOf(Math.min(...far)));
+    const far = handle.stops.map((stop) => Math.hypot(...gap(stop)));
+    set(handle, handle.min + far.indexOf(Math.min(...far)) * handle.step);
     return;
   }
-  const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
-  const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
-  const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
-  // held 只随把手前进，拖过头的部分留着，退回来时把手仍在指针下
-  const moved = value - held.value;
-  held = { ...held, x: held.x + moved * dx, y: held.y + moved * dy, value };
-  set(handle, value);
+  const { along, min, max } = handle;
+  const [[x, y], [dx, dy]] = [gap(at), travel({ at, along })];
+  const next = clamp(value + (x * dx + y * dy) / (dx * dx + dy * dy), min, max);
+  held = { at: at.map((n, i) => n + along[i] * (next - value)) as Vector, value: next, off };
+  set(handle, next);
 }
 function key(event: KeyboardEvent, handle: Handle) {
   const { value, min, max, step } = handle;
