@@ -143,6 +143,11 @@ function press(event: PointerEvent) {
   event.stopPropagation(); // 细长的一条转过去就看不清了，这里不转
   drag.pointerdown(event);
 }
+// 手指按在图上往下翻页时，刚碰亮的一块要放开
+function cancel() {
+  drag.pointercancel();
+  lit.value = undefined;
+}
 </script>
 
 <template>
@@ -173,7 +178,7 @@ function press(event: PointerEvent) {
       @pointerdown.capture="press"
       @pointermove="drag.pointermove"
       @pointerup="drag.pointerup"
-      @pointercancel="drag.pointercancel"
+      @pointercancel="cancel"
     />
     <ol>
       <li v-for="(subnet, n) in subnets.slice(0, LISTED)" :key="subnet.netuid">
