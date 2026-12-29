@@ -58,6 +58,7 @@ const solids = computed((): Solid[] => {
       return { key: key + k, x, ...column, h: Math.max(0, h), y: k * thick, tone: tone ?? 0.5 };
     });
   });
+  const pads = accounts.map(({ key, x }): Solid => ({ key: "pad" + key, x, z: column.z, w: 1.5, d: 1.5, h: 0.03, tone: 0.5 }));
   const ballots = BALLOTS.map((when, i): Solid => {
     const p = Math.min(1, Math.max(0, (at.value - when) / 24));
     return { key: "b" + i, x: -3.5 + i * 0.68, z: 0.6 + 1.2 * (1 - p), w: 0.56, d: 0.56, h: p && 0.16, y: 1.4 * p * (1 - p) * 2 };
@@ -65,28 +66,29 @@ const solids = computed((): Solid[] => {
   // 每过 30 块，从时间轴往四个账户各送一小块
   const p = ((at.value * LAYERS) / TEMPO) % 1;
   const parcels = accounts.map(({ key, x, rate, tone }): Solid => {
-    const [size, top] = [0.55 * Math.cbrt(rate), rate * at.value * TALL];
+    const size = 0.55 * Math.cbrt(rate);
+    const top = Math.max(0, rate * at.value * TALL - size); // 落在前沿、顶面以下，不挡名字
     return {
       key: "p" + key,
       x: X(at.value) + (x - X(at.value)) * p,
-      z: 1.55 + (column.z + 0.4 - 1.55) * p, // 落在前沿，不挡名字
+      z: 1.55 + (column.z + 0.75 - 1.55) * p,
       w: size,
       d: size,
       h: p && !paid.value ? size : 0,
-      y: 0.4 + (top - 0.4) * p + 3.4 * p * (1 - p),
+      y: 0.4 + (top - 0.4) * p + 1.6 * p * (1 - p),
       tone: tone ?? 0.5,
       loose: true,
     };
   });
-  return [...track, ...piles, ...ballots, ...parcels];
+  return [...track, ...pads, ...piles, ...ballots, ...parcels];
 });
 const marks = computed((): Mark[] => {
   const s = settled.value[0];
   const above = (x: number, amount: number, name: string, blue = paid.value): Mark => ({
     key: name,
     at: [x - 0.2, amount * TALL, column.z - 0.7],
-    text: amount.toFixed(1),
-    note: name,
+    text: block.value ? amount.toFixed(1) : name,
+    note: block.value ? name : undefined,
     blue,
   });
   return [
@@ -120,7 +122,7 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
     <strong>奖励攒了一轮，什么时候到手？</strong>
     <p class="result">
       <template v-if="paid">第 360 块结算，<b>360 枚分到各方名下</b></template>
-      <template v-else>第 {{ block }} 块，攒了 {{ block }} 枚，谁也没拿到</template>
+      <template v-else><span>第 {{ block }} 块，</span><span>攒了 {{ block }} 枚，</span><span>谁也没拿到</span></template>
       <small v-if="paid">矿工的 147.6 枚按评分切开，甲得 57.4，乙得 90.2。</small>
       <small v-else>链上过了 {{ Math.floor((block * 12) / 60) }} 分钟，评分到了 {{ arrived }} 张。</small>
     </p>
@@ -141,3 +143,15 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+.result span {
+  white-space: nowrap;
+}
+/* 手机上固定从这里换行，播放时不跳 */
+@media (max-width: 720px) {
+  .result span:first-child {
+    display: block;
+  }
+}
+</style>

@@ -63,16 +63,16 @@ import TempoLab from "../.vitepress/theme/TempoLab.vue"
 <figure class="diagram">
   <strong>两场各发 73.8 枚，谁在哪场拉开差距？</strong>
   <b>算力</b>
-  <div class="slabs loose">
-    <span class="rest" style="flex-grow: 32.8" data-k="1"><i></i>甲 32.8</span>
-    <span class="lead" style="flex-grow: 41.0; grid-template-columns: 32.8fr 8.2fr" data-k="2"><i class="said"></i><i class="paid"><b>+8.2</b></i>乙 41.0</span>
+  <div class="bars" style="--tall: 40px; --room: 64px">
+    <div style="--end: 66.67" data-k="1"><span>甲</span><i class="rest" style="--size: 66.67"></i><b>32.8</b></div>
+    <div style="--end: 83.33" data-k="2"><span>乙</span><i class="rest" style="--size: 83.33"></i><i class="paid" style="--from: 66.67; --size: 16.67">+8.2</i><b>41.0</b></div>
   </div>
   <b>在线率</b>
-  <div class="slabs loose">
-    <span class="rest" style="flex-grow: 24.6" data-k="1"><i></i>甲 24.6</span>
-    <span class="lead" style="flex-grow: 49.2; grid-template-columns: 24.6fr 24.6fr" data-k="2"><i class="said"></i><i class="paid"><b>+24.6</b></i>乙 49.2</span>
+  <div class="bars" style="--tall: 40px; --room: 64px">
+    <div style="--end: 50" data-k="1"><span>甲</span><i class="rest" style="--size: 50"></i><b>24.6</b></div>
+    <div style="--end: 100" data-k="2"><span>乙</span><i class="rest" style="--size: 100"></i><i class="paid" style="--from: 50; --size: 50">+24.6</i><b>49.2</b></div>
   </div>
-  <figcaption>每条都是同样多的 alpha，蓝色是乙比甲多出的部分。乙合计领先 32.8 枚，其中四分之三来自在线率这场比赛。</figcaption>
+  <figcaption>蓝色是乙比甲多出的部分。两场合计领先 32.8 枚，其中四分之三来自在线率这场比赛。</figcaption>
 </figure>
 
 两人合计 147.6，正好用完矿工预算。若甲自设的[注册押金](../mechanisms/collateral.md)还差 2 枚，先补 2，余下 55.4 按正常路径计入质押。若收款的是子网主关联 hotkey，另有[奖励扣除](../mechanisms/emission-split.md#发给子网主-uid-的矿工奖励)规则。[^miner]

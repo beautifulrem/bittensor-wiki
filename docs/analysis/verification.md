@@ -41,7 +41,7 @@ Affine 的重放指南记录了一次项目方自测。去掉单独检查退步�
     <span></span>
   </div>
   <div class="axis"><span style="--at: 0">0</span><span style="--at: 33.33">样本 0.01</span><span style="--at: 66.67">均值 0.02</span><span style="--at: 100">样本 0.03</span></div>
-  <figcaption>三条样本的损失差是 0.01、0.02、0.03。从均值往回扣两倍标准误，剩下的蓝块约 0.00845。这里只画第 58 轮的算法。</figcaption>
+  <figcaption>从均值往回扣。这里只画第 58 轮的算法。</figcaption>
 </figure>
 
 如果只有三条损失差，复算到这里就用完了证据。要验证原始损失，须取得同一基础模型、提交文件、评测文本和运行设置。要核对发放，还要看跨轮汇总与链上提交。第 59 轮开始，项目的计分路径又变了。

@@ -59,16 +59,29 @@ SN56 Gradients 在 2026 年 12 月公布了一次门槛复核。团队用不同�
 
 <figure class="diagram">
   <strong>平均都好 1%，哪一份连赢三次？</strong>
-  <div class="bars signed">
-    <div style="--end: 100"><span>甲 · 第一批</span><i class="said" style="--from: 10; --size: 90"></i><b>+3.6%</b></div>
-    <div style="--end: 10"><span>甲 · 第二批</span><i class="said" style="--from: 0; --size: 10"></i><b>−0.4%</b></div>
-    <div style="--end: 10"><span>甲 · 第三批</span><i class="said" style="--from: 5; --size: 5"></i><b>−0.2%</b></div>
-    <div style="--end: 35"><span>乙 · 第一批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
-    <div style="--end: 35"><span>乙 · 第二批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
-    <div style="--end: 35"><span>乙 · 第三批</span><i class="paid" style="--from: 10; --size: 25"></i><b>+1%</b></div>
-    <u style="--at: 10"></u>
+  <div class="columns" style="--unit: 44px; position: relative; z-index: 1">
+    <span data-k="a"><b>+3.6%</b><i class="said" style="--n: 3.6"></i></span>
+    <span></span>
+    <span></span>
+    <span data-k="b"><b>+1%</b><i class="paid" style="--n: 1"></i></span>
+    <span data-k="b"><b>+1%</b><i class="paid" style="--n: 1"></i></span>
+    <span data-k="b"><b>+1%</b><i class="paid" style="--n: 1"></i></span>
+    <u style="inset: auto 0 43px; border: 0; border-top: 2px dashed; box-shadow: none"></u>
+    <small style="position: absolute; left: 33%; bottom: 48px; color: inherit; font-weight: 600; translate: -50%">平均 +1%</small>
   </div>
-  <figcaption>虚线是旧冠军的成绩。甲只在第一批领先，后两批都落在左边。乙三次都越过虚线。</figcaption>
+  <div class="slabs" style="--tall: 34px; margin-top: 0; z-index: 1">
+    <span class="rest" data-k="a"><i>甲对旧冠军</i></span>
+    <span class="rest" data-k="b"><i>乙对旧冠军</i></span>
+  </div>
+  <div class="columns" style="--unit: 44px; align-items: start; margin-top: 0">
+    <span data-k="a"><small>第一批</small></span>
+    <span data-k="a"><i class="said" style="--n: 0.4"></i><b style="margin: 0; translate: 0">−0.4%</b><small>第二批</small></span>
+    <span data-k="a"><i class="said" style="--n: 0.2"></i><b style="margin: 0; translate: 0">−0.2%</b><small>第三批</small></span>
+    <span data-k="b"><small>第一批</small></span>
+    <span data-k="b"><small>第二批</small></span>
+    <span data-k="b"><small>第三批</small></span>
+  </div>
+  <figcaption>灰台是旧冠军的成绩，立在台上是赢，挂在台下是输。</figcaption>
 </figure>
 
 只报均值，两份提交并列。按批次看，甲有两次退步，乙三次都改善。若同一程序重复运行时也经常波动 1%，仅凭这个均值无法说明新程序稳定领先。表中数据用来演示波动，项目实际判定还看任务胜场。

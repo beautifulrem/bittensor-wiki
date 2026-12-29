@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import ReportLab from "../.vitepress/theme/ReportLab.vue";
+</script>
+
 # 谁控制这条链
 
 > **类型**：分析，含作者判断  
@@ -16,16 +20,7 @@
 | 矿工激励 | [区块 9,786,638](../subnets/overview.md#全网情况)，142 个子网中有 43 个在机制 0 下至少有 10 个外部 coldkey，按有预算的机制合并后为 44 个 | 子网主和验证者 |
 | 代码 | 单一仓库，开源，可复现构建 | 维护团队 |
 
-质押数据来自 [Grey Area Labs](https://greyarealabs.co/2026/03/23/what-is-bittensor) 和 [Own Your Mind](https://ownyourmind.ai/projects/bittensor)。后一页另记 9 月 18 日为 57.26%、12 月 2 日为 61.14%。矿工激励按链上 UID 和登记关系统计。
-
-<figure class="diagram">
-  <strong>全网质押集中度</strong>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 54.9"><i>前五个 hotkey<b>54.9%</b></i></span>
-    <span class="rest" style="flex-grow: 45.1"><i>其余 hotkey<b>45.1%</b></i></span>
-  </div>
-  <figcaption>2026-11-08 的质押快照。这里按 hotkey 统计，无法直接推算背后有多少人。</figcaption>
-</figure>
+质押数据来自 [Grey Area Labs](https://greyarealabs.co/2026/03/23/what-is-bittensor) 和 [Own Your Mind](https://ownyourmind.ai/projects/bittensor)。后一页还记录了样本子网中最大 coldkey 占比的中位数，9 月 18 日为 57.26%，12 月 2 日为 61.14%，和 54.9% 不是同一种统计。矿工激励按链上 UID 和登记关系统计。
 
 ## 四名验证者做了几次评测
 
@@ -40,29 +35,7 @@ SN53 engy 的项目说明列出两种角色。主验证者抽样检查推理结�
 | C | 25% | 评测二 | 0.2 | 0.8 |
 | D | 20% | 评测三 | 0.2 | 0.8 |
 
-<figure class="diagram">
-  <strong>四张票背后，第一份报告占了多少？</strong>
-  <b>评测报告</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 55" data-k="a b"><i>评测一 55%</i></span>
-    <span class="rest" style="flex-grow: 25" data-k="c"><i>评测二</i></span>
-    <span class="rest" style="flex-grow: 20" data-k="d"><i>评测三</i></span>
-  </div>
-  <b>谁用了它</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 30" data-k="a"><i>A 30%</i></span>
-    <span class="said" style="flex-grow: 25" data-k="b"><i>B 25%</i></span>
-    <span class="rest" style="flex-grow: 25" data-k="c"><i>C 25%</i></span>
-    <span class="rest" style="flex-grow: 20" data-k="d"><i>D 20%</i></span>
-  </div>
-  <b>给甲的分</b>
-  <div class="slabs">
-    <span class="paid" style="flex-grow: 55" data-k="a b"><i>0.8</i></span>
-    <span class="rest" style="flex-grow: 45" data-k="c d"><i>0.2</i></span>
-    <u style="--at: 50"></u>
-  </div>
-  <figcaption>宽度代表质押，虚线是一半。A 和 B 都用第一份报告，两人的票加起来越过一半。右边两份独立报告合计只有 45%。</figcaption>
-</figure>
+<ReportLab />
 
 1. 甲有 55% 的活跃质押支持 0.8，乙只有 45%。按默认 κ，两个共识上限分别是 0.8 和 0.2。
 2. 削平以后，甲的加权和为 `0.55 × 0.8 + 0.45 × 0.2 = 0.53`。乙的高分被削到 0.2，整列都是 0.2。
@@ -76,7 +49,7 @@ SN53 engy 的项目说明列出两种角色。主验证者抽样检查推理结�
 
 把上表的占比按从大到小累加。按 hotkey 数，第一个只有 30%，前两个合计 55%，要两个席位才够一半。改按评测来源合并，第一份报告单独就占 55%。两种统计回答的是“谁能交票”和“谁决定票里的内容”。[^math]
 
-再假设评测一停了，比较三种状态。评分、许可和矿工身份沿用上表，所有提交均已揭示，只改变更新时间。
+再假设评测一停了，比较三种状态。评分、许可和矿工身份沿用上表，所有提交均已揭示，只改变更新时间。在上图里让 A、B 先后停更，就是下面三行。
 
 | 结算时观察到的情况 | 计算中还剩什么 | 甲占矿工预算 |
 |---|---|---:|

@@ -3,20 +3,21 @@ import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { simulateSubnetBusiness } from "./economy";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 // 各名次的示例：现价是 TAO / alpha，池深是 TAO
 const RANKS = [
-  { name: "80 名", price: 0.0015, pool: 200 },
-  { name: "60 名", price: 0.0039, pool: 500 },
   { name: "48 名", price: 0.0056, pool: 600 },
-  { name: "20 名", price: 0.014, pool: 2000 },
+  { name: "60 名", price: 0.0039, pool: 500 },
+  { name: "80 名", price: 0.0015, pool: 200 },
 ];
-const TOP = 80_000;
+const TOP = 110_000;
 const customers = ref(0);
 const ownerCost = ref(25_000);
 const minerCost = ref(45_000);
 const halved = ref(false);
+const narrow = useNarrow();
 
 const plots = computed(() =>
   RANKS.map((rank) => {
@@ -34,18 +35,26 @@ const plots = computed(() =>
     return { ...rank, ...book, need, paid: book.ownerNetUsd >= 0 && book.minerNetUsd >= 0 };
   }),
 );
-const worst = computed(() => plots.value.find((plot) => plot.paid));
-const nearest = computed(() => plots.value.filter((plot) => !plot.paid).at(-1));
+const asked = computed(() => plots.value[2]); // 标题问的第 80 名
+// 还不够开支的名次各要多少，超出滑杆的单独说
+const wanting = computed(() => {
+  const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}要 ${usd(Math.ceil(need))}`).join("，");
+  const unpaid = plots.value.filter((plot) => !plot.paid);
+  const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
+  return [near.length ? text(near) + "，团队和矿工才都够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
+});
+const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
+  ownerNetUsd >= 0 ? "矿工缺" : minerNetUsd >= 0 ? "团队缺" : "都缺";
 const usd = (n: number) => (n < -0.5 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 
-// 四块地用同一把美元尺子。每块地后排是矿工，前排是团队，左边是收入，右边是成本。
-const TALL = 1.08 / 1e5; // 每美元的高度
-const X = (i: number) => -1.46 + i * 1.34;
+// 三块地用同一把美元尺子。每块地后排是矿工，前排是团队，左边是收入，右边是成本。
+const TALL = 1.55 / 1e5; // 每美元的高度
+const X = (i: number) => -0.95 + i * 1.85;
 const ROWS = [
-  { key: "miner", name: "矿工", z: -0.44, share: 0.8 },
-  { key: "owner", name: "团队", z: 0.44, share: 0.2 },
+  { key: "miner", name: "矿工", z: -0.52, share: 0.8 },
+  { key: "owner", name: "团队", z: 0.52, share: 0.2 },
 ];
-const SOURCE = -2.78;
+const SOURCE = -2.85;
 const paying = useSpring(() => [customers.value], 800);
 const drawn = useSpring(() => [
   minerCost.value,
@@ -55,16 +64,19 @@ const drawn = useSpring(() => [
 const solids = computed(() => {
   const [pay, ...rest] = [...paying.value, ...drawn.value].map((n) => Math.max(0, n) * TALL);
   const [costs, subsidies] = [rest.slice(0, 2), rest.slice(2)];
-  const list: Solid[] = [{ key: "pay", x: SOURCE, z: 0.44, w: 0.62, d: 0.76, h: Math.max(0.02, pay) }];
+  const list: Solid[] = [
+    { key: "pay", x: SOURCE, z: 0.52, w: 0.7, d: 0.7, h: Math.max(0.02, pay) },
+    { key: "track", x: SOURCE, z: 0.1, w: 0.7, d: 0.1, h: TOP * TALL, tone: 0.5 }, // 客户付款能升到的高度
+  ];
   RANKS.forEach((_, i) =>
     ROWS.forEach(({ key, z, share }, j) => {
       const [subsidy, sales, cost] = [subsidies[i * 2 + j], pay * share, costs[j]];
-      const place = { z, w: 0.58, d: 0.76 };
-      const left = { ...place, x: X(i) - 0.3 };
+      const place = { z, w: 0.78, d: 0.9 };
+      const left = { ...place, x: X(i) - 0.4 };
       list.push({ key: `${i} ${key} subsidy`, ...left, h: subsidy, blue: 1 });
       list.push({ key: `${i} ${key} sales`, ...left, y: subsidy, h: sales });
       list.push({ key: `${i} ${key} gap`, ...left, y: subsidy + sales, h: Math.max(0, cost - subsidy - sales), tone: 1 });
-      list.push({ key: `${i} ${key} cost`, ...place, x: X(i) + 0.3, h: cost, tone: 0.5 });
+      list.push({ key: `${i} ${key} cost`, ...place, x: X(i) + 0.4, h: cost, tone: 0.5 });
     }),
   );
   return list;
@@ -81,21 +93,25 @@ const pointed = computed(() => {
   return `第 ${plot.name}的${name}：补贴 ${usd(subsidy)}，客户 ${usd(sales)}，付完成本${net < 0 ? "缺" : "余"} ${usd(Math.abs(net))}。`;
 });
 const marks = computed((): Mark[] => [
-  { key: "pay", at: [SOURCE, 0, 0.85], text: "客户付款", note: usd(customers.value), side: "bottom" },
+  { key: "pay", at: [SOURCE, 0, 0.95], text: "客户付款", note: usd(customers.value), side: "bottom" },
+  // 每个名次够开支的那一刻，标在立尺上
+  ...plots.value
+    .filter(({ need }) => need > 0 && need <= TOP)
+    .map(({ name, need, paid }): Mark => ({ key: "need " + name, at: [SOURCE - 0.35, need * TALL, 0.15], text: name, note: narrow.value ? undefined : usd(Math.ceil(need)), side: "left", blue: paid })),
   ...plots.value.map((plot, i): Mark => ({
     key: plot.name,
-    at: [X(i), 0, 0.85],
+    at: [X(i), 0, 0.95],
     text: plot.name,
-    note: plot.paid ? "都够" : plot.ownerNetUsd >= 0 ? "矿工缺" : plot.minerNetUsd >= 0 ? "团队缺" : "都缺",
+    note: plot.paid ? "都够" : short(plot),
     side: "bottom",
     blue: plot.paid,
   })),
-  ...ROWS.map(({ key, name, z }): Mark => ({ key, at: [X(3) + (z < 0 ? 0.8 : 0.6), z < 0 ? 0.3 : 0.12, z], text: name, side: "right" })),
+  ...ROWS.map(({ key, name, z }): Mark => ({ key, at: [X(2) + 0.88, z < 0 ? 0.5 : 0.2, z], text: name, side: "right" })),
 ]);
 const handles = computed((): Handle[] => [
   {
     key: "source",
-    at: [SOURCE, paying.value[0] * TALL + 0.06, 0.44],
+    at: [SOURCE, paying.value[0] * TALL + 0.06, 0.52],
     along: [0, TALL, 0],
     value: customers.value,
     min: 0,
@@ -111,22 +127,20 @@ const handles = computed((): Handle[] => [
   <figure class="lab">
     <strong>子网跌到第 80 名，还付得起成本吗？</strong>
     <p class="result">
-      <span>客户每月付 {{ usd(customers) }}，</span><template v-if="worst"><b>第 {{ worst.name }}</b>也够开支</template
-      ><template v-else><b>四个名次</b>都不够</template>
-      <small v-if="pointed">{{ pointed }}</small>
-      <small v-else-if="nearest">第 {{ nearest.name }}要客户付到 {{ usd(Math.ceil(nearest.need)) }}，团队和矿工才都够。</small>
-      <small v-else>四个名次的团队和矿工都付得起成本。</small>
+      <span>{{ customers ? `客户每月付 ${usd(customers)}` : "没有客户" }}，</span><template v-if="asked.paid"><b>第 80 名也够了</b></template
+      ><template v-else>第 80 名{{ { 都缺: "两边都不够", 团队缺: "团队不够", 矿工缺: "矿工不够" }[short(asked)] }}</template>
+      <small>{{ pointed ?? (wanting || "三个名次的团队和矿工都付得起成本。") }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[6.2, 2.84, 1.76]"
+      :stage="[6.6, 2.2, 1.94]"
       :yaw="-0.3"
       :pitch="0.36"
-      :pad="[24, 4, 46]"
-      alt="四块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
+      :pad="[24, 6, 42]"
+      alt="左边立尺是客户付款，标着各名次够开支的数。右边三块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
       @drag="(_, value) => (customers = value)"
     />
     <label class="dial">
@@ -139,7 +153,7 @@ const handles = computed((): Handle[] => [
       <button type="button" :aria-pressed="halved" @click="halved = true">减半后 0.5 枚</button>
     </div>
     <details>
-      <summary>改成本，看四个名次的账</summary>
+      <summary>改成本，看三个名次的账</summary>
       <label class="dial">
         <span>矿工月成本</span>
         <input v-model.number="minerCost" v-fill type="range" min="5000" max="120000" step="5000" :aria-valuetext="usd(minerCost)" />
@@ -147,7 +161,7 @@ const handles = computed((): Handle[] => [
       </label>
       <label class="dial">
         <span>团队月成本</span>
-        <input v-model.number="ownerCost" v-fill type="range" min="5000" max="80000" step="5000" :aria-valuetext="usd(ownerCost)" />
+        <input v-model.number="ownerCost" v-fill type="range" min="5000" max="40000" step="5000" :aria-valuetext="usd(ownerCost)" />
         <output>{{ usd(ownerCost) }}</output>
       </label>
       <table>
@@ -173,7 +187,8 @@ const handles = computed((): Handle[] => [
 
 <style scoped>
 .vp-doc figure.lab {
-  --tall-phone: 216px;
+  --tall: 366px;
+  --tall-phone: 212px;
 }
 .VPDoc .vp-doc .lab table {
   display: table;
