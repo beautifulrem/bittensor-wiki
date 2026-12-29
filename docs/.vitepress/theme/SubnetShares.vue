@@ -22,6 +22,17 @@ const WORK: Record<number, string> = {
   75: "存储",
   56: "训练与压缩锦标赛",
   15: "智能体代码竞赛",
+  9: "多方合练大模型",
+  110: "绿电 GPU 推理",
+  135: "长约 GPU 算力",
+  28: "大模型接口网关",
+  68: "药物分子筛选竞赛",
+  92: "小型决策模型推理",
+  93: "创作者广告投放",
+  35: "直播授课",
+  5: "编程题与训练数据",
+  34: "模型路由竞赛",
+  116: "物理仿真竞赛",
 };
 const LISTED = 24;
 let sum = 0;
@@ -289,6 +300,11 @@ li button.lit:not([aria-pressed="true"]) {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
+}
+@media (max-width: 1200px) {
+  .vp-doc ol {
+    grid-template-rows: repeat(8, auto);
+  }
 }
 @media (max-width: 860px) {
   .shares {
