@@ -166,7 +166,7 @@
   margin-top: 16px;
 }
 
-.diagram > b + .slabs {
+.diagram > b + :is(.slabs, .bars) {
   margin-top: calc(var(--z) + 6px);
 }
 
