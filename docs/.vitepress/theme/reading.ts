@@ -26,7 +26,8 @@ export function trackReading() {
     const room = document.documentElement.scrollHeight - innerHeight;
     read.value = room > 0 ? Math.round((scrollY / room) * 36) : 0;
     const tops = headings.value.map(({ el }) => el.getBoundingClientRect().top);
-    const first = tops.filter((top) => top < 140).length - 1;
+    const line = document.querySelector(".landing")!.getBoundingClientRect().bottom + 28; // 跳转后标题停在这里
+    const first = tops.filter((top) => top < line).length - 1;
     const last = tops.filter((top) => top < innerHeight - 80).length - 1;
     if (first !== seen.value[0] || last !== seen.value[1]) seen.value = [first, last];
   }
