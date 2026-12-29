@@ -207,7 +207,15 @@ onUnmounted(() => {
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
-watch([solids, view, near], refresh);
+// 字和画面要在同一帧里动。一帧里再变，就留到下一帧
+let painted: unknown;
+watch([solids, view, near], () => {
+  const now = document.timeline.currentTime;
+  if (!seen || now === painted) return refresh();
+  painted = now;
+  cancelAnimationFrame(frame);
+  paint();
+}, { flush: "post" });
 watch(isDark, () => nextTick(dress));
 watch(printing, dress);
 </script>
