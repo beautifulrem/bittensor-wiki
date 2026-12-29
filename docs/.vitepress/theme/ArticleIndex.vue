@@ -7,7 +7,7 @@ import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { opened } from "./opened";
-import { minutes } from "./minutes";
+import { readingTime } from "./minutes";
 import { cut, openSearch } from "./search";
 import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
@@ -25,7 +25,7 @@ const pages = sections.flatMap(({ text: group, items }) => {
     .map(({ text, link }) => {
       const { size, lead, parts } = data[link];
       const asks = asked.filter(([, , href]) => href.split("#")[0] === link).map(([ask]) => ask);
-      const long = minutes(size);
+      const long = readingTime(size);
       if (end + long > ROOM) [end, deep] = [0, deep + 1];
       end += long;
       return { link, text, group, x: end - long / 2, z: deep, long, lead, inside: [...asks, ...parts.map(([title]) => title)] };
