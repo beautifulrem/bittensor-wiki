@@ -8,7 +8,7 @@ import { useNarrow } from "./narrow";
 
 // 一个能拖的量，加上几种情形。画什么由 comparisons.ts 决定，这里只管把手、按钮和结果。
 const { id } = defineProps<{ id: string }>();
-const { ask, cases = [], dial, tell, goal, draw, stage, tall, pitch, caption } = comparisons[id];
+const { ask, cases = [], dial, tell, goal, draw, stage, tall, lines, pitch, caption } = comparisons[id];
 const value = ref(dial.start);
 const picked = ref(Math.max(0, cases.length - 1));
 const told = computed(() => tell(value.value, picked.value));
@@ -31,7 +31,7 @@ const lit = ref<string>();
 </script>
 
 <template>
-  <figure class="lab cases" :style="{ '--tall': tall[0] + 'px', '--tall-phone': tall[1] + 'px' }">
+  <figure class="lab cases" :style="{ '--tall': tall[0] + 'px', '--tall-phone': tall[1] + 'px', '--lines': lines }">
     <strong>{{ ask }}</strong>
     <p class="result">
       <template v-for="(word, i) in words" :key="i"><b v-if="i % 2">{{ word }}</b><template v-else>{{ word }}</template></template>
@@ -66,9 +66,9 @@ const lit = ref<string>();
   max-width: none;
 }
 @media (max-width: 720px) {
-  /* 按两行结果加两行说明留高度，切换时按钮不动 */
+  /* 按最长的结果加两行说明留高度，切换时按钮不动 */
   .VPDoc .vp-doc .cases .result {
-    min-height: calc(2.7em + 54px);
+    min-height: calc(var(--lines) * 1.35em + 54px);
   }
   .cases :deep(.mark) {
     font-size: 13px;

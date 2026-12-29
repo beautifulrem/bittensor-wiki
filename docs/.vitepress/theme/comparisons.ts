@@ -17,6 +17,7 @@ export interface Comparison {
   draw: (now: number[], value: number, n: number, narrow: boolean) => Scene;
   stage: Vector;
   tall: [wide: number, phone: number]; // 图的高度，像素
+  lines: 1 | 2; // 手机上结果最多占几行
   pitch: number;
   caption?: string;
 }
@@ -71,6 +72,7 @@ export const comparisons: Record<string, Comparison> = {
     },
     stage: [W, 1.5, 3.7],
     tall: [330, 230],
+    lines: 2,
     pitch: 0.62,
     caption: "都是教学假设。",
   },
@@ -113,6 +115,7 @@ export const comparisons: Record<string, Comparison> = {
     },
     stage: [W + 0.1, 2.3, 2.6],
     tall: [350, 250],
+    lines: 2,
     pitch: 0.42,
     caption: "后排是入池的 TAO，三个子网用同一比例，斜线是停掉的。前排是参与者侧的 alpha。均值为 1 时是归零前一块的读数，中间按比例示意。",
   },
@@ -121,7 +124,7 @@ export const comparisons: Record<string, Comparison> = {
     ask: "钱包停了多久，链停了吗？",
     dial: { name: "09-14，UTC", min: 0, max: 180, step: 1, start: END, read: clock },
     tell(value) {
-      if (value < START) return ["钱包和链都照常", "约 14:35 起，运行时 456、457 让多数钱包和兑换平台发不出交易。"];
+      if (value < START) return ["约 14:35 之前，钱包和链都照常", "运行时 456、457 上线后，多数钱包和兑换平台发不出交易。"];
       const long = Math.min(value, END) - START;
       const chain = `链照常出了约 *${long * 5} 块*`;
       return value < END
@@ -137,7 +140,7 @@ export const comparisons: Record<string, Comparison> = {
       const at = (minute: number) => (minute / 180 - 0.5) * W;
       return {
         solids: [
-          ...list(36, (i): Solid => ({ key: "chain" + i, x: at(i * 5 + 2.5), z: -1.35, w: 0.21, d: 1, h: 0.08 + 1.1 * part(now / 5 - i), tone: 0.5 })),
+          ...list(36, (i): Solid => ({ key: "chain" + i, x: at(i * 5 + 2.5), z: -1.35, w: 0.21, d: 1, h: 0.08 + 0.75 * part(now / 5 - i), tone: 0.5 })),
           ...WALLETS.map((name, i): Solid => {
             const [x, z] = spot(i);
             const off = value >= START && value < END;
@@ -147,7 +150,7 @@ export const comparisons: Record<string, Comparison> = {
           ...[0, 60, 120, 180].map((minute) => ({ key: "tick" + minute, x: at(minute), z: rail + 0.1, w: 0.05, d: 0.3, h: 0.06 })),
         ],
         marks: [
-          { key: "chain", at: [-W / 2, 0.08 + 1.1 * part(now / 5), -1.35], text: "链", },
+          { key: "chain", at: [-W / 2, 0.08 + 0.75 * part(now / 5), -1.35], text: "链" },
           ...WALLETS.map((name, i): Mark => {
             const [x, z] = spot(i);
             const off = value >= START && value < END;
@@ -159,8 +162,9 @@ export const comparisons: Record<string, Comparison> = {
         handle: { at: [at(now), 0.06, rail], along: [W / 180, 0, 0] },
       };
     },
-    stage: [W, 1.2, 4],
-    tall: [335, 270],
+    stage: [W, 0.95, 4],
+    tall: [320, 260],
+    lines: 2,
     pitch: 0.62,
     caption: "后排一块积木是 25 个区块，前排是点名受影响的 7 个钱包和平台。",
   },
@@ -172,9 +176,9 @@ export const comparisons: Record<string, Comparison> = {
     tell(value, n) {
       const note = n ? "10-20 06:22 至 07:10 的 48 分钟里，已完成的兑换被标成超时。" : "超时才用押金赔给对方。";
       if (value < 1) return ["矿工把兑换的币付给用户", note];
-      if (value < 2) return ["兑换已经完成，等验证者判定", note];
+      if (value < 2) return ["兑换完成，等验证者判定", note];
       if (value < 3) return [`验证者把这笔兑换标成*${n ? "超时" : "完成"}*`, note];
-      return [n ? "币已到账，押金也划给了*用户*" : "币已到账，押金留在*矿工*名下", note];
+      return [n ? "币已到账，押金也给了*用户*" : "币已到账，押金仍归*矿工*", note];
     },
     goal: (value, n) => [value, n * part(value - 2), part(value - 1), value],
     draw([step, moved, judged, rail], value, n) {
@@ -208,7 +212,8 @@ export const comparisons: Record<string, Comparison> = {
       };
     },
     stage: [W, 1.4, 3.8],
-    tall: [310, 240],
+    tall: [310, 220],
+    lines: 1,
     pitch: 0.58,
     caption: "积木数量为示意。周报没有列出被扣的总额。",
   },
@@ -220,8 +225,8 @@ export const comparisons: Record<string, Comparison> = {
     tell(value, n) {
       const gate = n < 2 ? 2 : 1;
       const pass = percent(gate, value);
-      const note = ["第 32 名占 2%。", "多出 32 个空位，门槛没动，系数也没变。", "第 48 名占 1%。"][n];
-      return [`占 ${value}% 的子网，通过系数 *${pass}*`, `${note}1 ÷ (1 + (${gate} ÷ ${value})³) = ${pass}`];
+      const note = ["第 32 名占 2%。", "多出 32 个空位，门槛没动。", "第 48 名占 1%。"][n];
+      return [`占 ${value}% 时，通过系数 *${pass}*`, `${note}1 ÷ (1 + (${gate} ÷ ${value})³) = ${pass}`];
     },
     goal: (value, n) => [value, n < 2 ? 2 : 1, n ? 160 : 128, passed(n < 2 ? 2 : 1, value)],
     draw([own, gate, seats, pass], value, n, narrow) {
@@ -261,6 +266,7 @@ export const comparisons: Record<string, Comparison> = {
     },
     stage: [W, 2.1, 3],
     tall: [350, 260],
+    lines: 1,
     pitch: 0.46,
     caption: "蓝线是门槛。两个名次的占比是假设。通过系数还要经全网归一化，才是最终份额。",
   },

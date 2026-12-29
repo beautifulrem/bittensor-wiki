@@ -23,7 +23,7 @@ const caller = computed(() => (here.value < 50 ? "用户" : mode.value.says));
 const result = computed(() => {
   if (here.value < 45) return ["用户调用了一份陌生合约", ""];
   if (fixed.value) return ["预编译", "拒绝执行"];
-  if (!arrived.value) return ["合约接着调用预编译，带的名字是", caller.value];
+  if (!arrived.value) return ["合约调用预编译，署名", caller.value];
   return stolen.value ? ["预编译转走了", "用户的钱"] : ["预编译只能动", "合约的钱"];
 });
 
