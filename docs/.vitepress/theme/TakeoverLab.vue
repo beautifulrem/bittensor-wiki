@@ -88,7 +88,7 @@ const handles = computed((): Handle[] => [
     <strong>手里有这么多 TAO，能接管几个子网？</strong>
     <p class="result">
       按 {{ rule.name }}，<span>{{ tao(budget) }} 能接管 <b>{{ within(rule.costs) }} 个</b></span>
-      <small>{{ TOTAL }} 个子网的成本中位数是 {{ tao(rule.median) }}，另有 {{ short }} 个买不到足够的 alpha。</small>
+      <small>{{ TOTAL }} 个子网里有 {{ short }} 个买不到足够的 alpha，其余的成本中位数是 {{ tao(rule.median) }}。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -107,7 +107,7 @@ const handles = computed((): Handle[] => [
     </div>
     <p class="formula">{{ told }}</p>
     <figcaption>
-      高度按对数，每高三分之一贵十倍。成本读自官方曲线图，区块 8,844,344。每套规则各自从便宜排到贵，同一位置不一定是同一个子网。中位数只算买得够的。
+      高度按对数，每高三分之一贵十倍。成本读自官方曲线图，区块 8,844,344。每套规则各自从便宜排到贵，同一位置不一定是同一个子网。
     </figcaption>
   </figure>
 </template>
