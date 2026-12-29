@@ -4,7 +4,7 @@
 > **核对**：v1.1.1（2024-06-11）、v1.1.7（2024-11-07）、v602（2026-12-22），主网区块 9,805,628（2026-12-26）<br>
 > **相关**：[提交揭示与承诺](../mechanisms/commit-reveal.md)、[Yuma 共识](../mechanisms/yuma.md)、[动态更新率](../mechanisms/liquid-alpha.md)、[刷排放的手法史](../analysis/gaming.md)
 
-2024 年 6 月至 12 月，Bittensor 用两代手动哈希提交揭示（CRv1、CRv2）对抗验证者抄权重。两代方案都要求验证者先交 `BlakeTwo256` 摘要、等延迟期满后再亲自发送第二笔揭示交易。单槽容易覆盖旧提交，进程重启丢盐会让权重作废，验证者还能看清走势后放弃揭示。2024 年 12 月的 `v1.2.2` 因此改用 Drand 时间锁自动揭示。
+2024 年 6 月至 12 月，Bittensor 先后启用两代手动哈希提交揭示协议（CRv1、CRv2）抑制验证者抄袭共识权重：验证者先提交加盐后的 `BlakeTwo256` 摘要，待延迟窗口开启后再自行广播第二笔明文揭示交易。由于单槽存储易被新提交覆盖、进程重启丢失本地盐值会导致整批权重作废，且验证者可在观察市场走势后免费弃权不揭示，主网于 2024 年 12 月 `v1.2.2` 改用 Drand 时间锁自动揭示。
 
 | 版本 | 发布标签与日期 | 存储结构 | 延迟计量单位 | 队列容量 | 核心改动 |
 |---|---|---|---|---:|---|
@@ -57,7 +57,7 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
 | 2,200 | 2 | 揭示 `H1` | `(H2, 2,100)` | 摘要不匹配，返回 `InvalidRevealCommitHashNotMatch` |
 
 <figure class="diagram">
-  <strong>旧版的一个位置，放不下两份提交</strong>
+  <strong>CRv1 单槽存储下跨区间先提交新摘要导致的旧批次覆盖</strong>
   <b>先揭示 H1，再交 H2</b>
   <div class="slabs">
     <span class="said" style="flex-grow: 1"><i>H1</i></span>
@@ -80,7 +80,7 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
 
 `v1.1.7` 用队列替换了单槽，并用按子网轮次计量的 `RevealPeriodEpochs`（默认 `1`）替代固定块数 `WeightCommitRevealInterval`。存储项 `WeightCommits` 的值变为 `VecDeque<(H256, u64, u64, u64)>`，四元组依次存放摘要、提交块、最早揭示块与最晚揭示块，单名验证者在单个子网最多保留 10 笔未揭示提交（`commits.len() < 10`，超限返回 `TooManyUnrevealedCommits`）。[^v117-queue]
 
-### 窗口公式与手算表
+### 窗口公式与跨轮算例 {#窗口公式与手算表}
 
 `v1.1.7` 将区块映射到子网的轮次编号（与子网错峰结算偏移量 `netuid + 1` 一致），并据此计算揭示起止块：[^v117-formula]
 
@@ -94,7 +94,7 @@ last_reveal_block  = first_reveal_block + tempo
 - 揭示条件（`is_reveal_block_range`）：`current_epoch == commit_epoch + reveal_period`。
 - 过期条件（`is_commit_expired`）：`current_epoch > commit_epoch + reveal_period`。每次提交或揭示前，链都会先从队首弹出所有已过期记录。
 
-以 `netuid = 1`、`tempo = 360`（`tempo + 1 = 361`）、`reveal_period = 2` 为例手算两笔跨轮流水线提交：
+以 `netuid = 1`、`tempo = 360`（`tempo + 1 = 361`）、`reveal_period = 2` 为例，两笔跨轮流水线提交的起止块号推算如下：
 
 | 提交批次 | `commit_block` | `commit_epoch` | `reveal_epoch` | `first_reveal_block` | `last_reveal_block` | 首个过期块 |
 |---|---:|---:|---:|---:|---:|---:|
