@@ -27,7 +27,7 @@
 }
 
 /* 颜色按角色给，曲线图也用这几个类：黑是各人交的，蓝是链上算出来的，斜线是归子网主、削掉或烧掉的，灰是其余，虚线是空着或还没到。 */
-.said, .mid, .paid, .rest, .cut, .empty {
+.said, .paid, .rest, .cut, .empty {
   --tone: var(--ink);
   --face: var(--tone);
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
@@ -43,10 +43,6 @@
   --tone: color-mix(in srgb, var(--ink) 26%, var(--paper));
   --lid: color-mix(in srgb, var(--face) 55%, #fff);
   --side: color-mix(in srgb, var(--face) 76%, #000);
-}
-
-.mid {
-  --tone: color-mix(in srgb, var(--ink) 62%, var(--paper));
 }
 
 .empty {
