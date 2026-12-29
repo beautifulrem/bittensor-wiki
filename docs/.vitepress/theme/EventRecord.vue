@@ -183,6 +183,9 @@ figure.record {
   margin-left: 14px;
   font-weight: 600;
 }
+.record .key + .key {
+  margin-right: 0; /* 后面紧接着下一句 */
+}
 .record .choices {
   gap: 6px;
 }
