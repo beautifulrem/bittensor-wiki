@@ -24,50 +24,69 @@ const active = computed(() => Math.min(last, Math.max(0, Math.round(at.value))))
 const current = computed(() => events[active.value]);
 
 const X = (n: number) => (n - reel.value[0]) * STEP;
-const slot = (count: number) => Math.min(1.15, ROOM / count);
-const seen = computed(() => events.map((_, n) => n).filter((n) => Math.abs(X(n)) < 9.5));
+const VIEW = Math.floor(9.5 / STEP);
+// 两头接着空白的纸带，免得停在最早和最晚的一件时露出半边空页
+const tape = computed(() => Array.from({ length: VIEW * 2 + 1 }, (_, i) => Math.round(reel.value[0]) - VIEW + i));
+const seen = computed(() => tape.value.filter((n) => events[n]));
 const over = ref(-1); // 鼠标指着的一件，稍微长高、变深
 const peek = useSpring(() => events.map((_, n) => Number(n === over.value)), 420);
 const near = (n: number) => Math.max(0, 1 - Math.abs(n - reel.value[0]) * 1.8); // 走到正中时上色、长高
-const tall = (n: number, value: number) =>
-  (value / Math.max(...events[n].bars.map((bar) => bar.value))) * TALL * (0.72 + 0.28 * Math.max(near(n), 0.35 * peek.value[n]));
-const solids = computed(() =>
-  seen.value.flatMap((n) => {
-    const { bars } = events[n];
-    const wide = slot(bars.length);
+const grow = (n: number) => 0.72 + 0.28 * Math.max(near(n), 0.35 * peek.value[n]);
+// 每根柱子的位置和高度。写了 row 的一件事按个数摆小方块，每排 row 块，其余画成整根。
+function lay(n: number) {
+  const { bars, cube = 0 } = events[n];
+  const wide = bars.map(({ row }) => (row ? row * cube + 0.2 : Math.min(1.15, ROOM / bars.length)));
+  const most = Math.max(...bars.map(({ value, lost = 0 }) => value + lost));
+  let x = X(n) - wide.reduce((a, b) => a + b) / 2;
+  return bars.map((bar, i) => {
+    const { value, lost = 0, row } = bar;
+    x += wide[i];
+    return { ...bar, x: x - wide[i] / 2, w: wide[i], h: (row ? Math.ceil(value / row) * cube : ((value + lost) / most) * TALL) * grow(n) };
+  });
+}
+const solids = computed(() => [
+  ...tape.value.map((n): Solid => ({ key: "tape" + n, x: X(n), z: 0, w: STEP - 0.06, d: 1.6, h: BASE, tone: 0.5 })),
+  ...seen.value.flatMap((n) => {
     const on = near(n);
-    return [
-      { key: "tape" + n, x: X(n), z: 0, w: STEP - 0.06, d: 1.6, h: BASE, tone: 0.5 },
-      ...bars.map(({ value, look }, i): Solid => ({
-        key: n + "-" + i,
-        x: X(n) + (i - (bars.length - 1) / 2) * wide,
+    const { cube = 0 } = events[n];
+    return lay(n).flatMap(({ value, lost = 0, look, row, x, w, h }, i) => {
+      const piece = (key: string, at: Pick<Solid, "x" | "w" | "h" | "y">, cut: boolean): Solid => ({
+        key: `${n}-${i}${key}`,
         z: 0,
-        w: wide - 0.1,
         d: DEEP,
-        h: tall(n, value),
-        y: BASE,
-        tone: look === "lost" ? 0.5 + 0.35 * on : 0.5 - Math.max(0.5 * on, 0.15 * peek.value[n]),
+        ...at,
+        tone: cut ? 0.5 + 0.35 * on : 0.5 - Math.max(0.5 * on, 0.15 * peek.value[n]),
         blue: look === "settled" ? on : 0,
-      })),
-    ];
+      });
+      if (!row) {
+        const own = (h * value) / (value + lost);
+        const bar = { x, w: w - 0.1 };
+        return [
+          piece("", { ...bar, h: own, y: BASE }, look === "lost"),
+          ...(lost ? [piece("lost", { ...bar, h: h - own, y: BASE + own }, true)] : []),
+        ];
+      }
+      return Array.from({ length: Math.ceil(value) }, (_, k) => {
+        const level = Math.floor(k / row);
+        const across = Math.min(row, Math.ceil(value) - level * row); // 最上面一排不满时居中
+        const at = { x: x + ((k % row) - (across - 1) / 2) * cube, w: cube - 0.05, y: BASE + level * cube * grow(n) };
+        return piece("c" + k, { ...at, h: (Math.min(1, value - k) * cube - 0.04) * grow(n) }, look === "lost");
+      });
+    });
   }),
-);
+]);
 const marks = computed(() =>
   seen.value.flatMap((n): Mark[] => {
-    const { bars, title, date, month } = events[n];
+    const { title, date, month } = events[n];
     const silent = n ? month - events[n - 1].month : 0;
     const gap: Mark[] = silent > 5 ? [{ key: "gap" + n, at: [X(n - 0.5), 0, 0.8], text: "", note: `隔 ${silent} 个月`, side: "bottom" }] : [];
     if (n !== active.value) return [...gap, { key: "title" + n, at: [X(n), 0, 0.8], text: title, note: date, side: "bottom" }];
-    const wide = slot(bars.length);
     return [
       ...gap,
-      ...bars.flatMap(({ value, top = "", foot = "", look }, i): Mark[] => {
-        const x = X(n) + (i - (bars.length - 1) / 2) * wide;
-        return [
-          { key: "top" + i, at: [x, BASE + tall(n, value), -DEEP / 2], text: top, blue: look === "settled" },
-          { key: "foot" + i, at: [x, 0, 0.8], text: foot, side: "bottom" },
-        ];
-      }),
+      ...lay(n).flatMap(({ x, h, top = "", foot = "", look }, i): Mark[] => [
+        { key: "top" + i, at: [x, BASE + h, -DEEP / 2], text: top, blue: look === "settled" },
+        { key: "foot" + i, at: [x, 0, 0.8], text: foot, side: "bottom" },
+      ]),
     ];
   }),
 );
