@@ -60,18 +60,18 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
   <strong>旧版的一个位置，放不下两份提交</strong>
   <b>先揭示 H1，再交 H2</b>
   <div class="slabs">
-    <span class="said" style="flex-grow: 1"><i>存 H1</i></span>
-    <span class="paid" style="flex-grow: 1"><i>H1 揭示成功</i></span>
-    <span class="rest" style="flex-grow: 1"><i>换成 H2</i></span>
+    <span class="said" style="flex-grow: 1"><i>H1</i></span>
+    <span class="paid" style="flex-grow: 1"><i>H1 已揭示</i></span>
+    <span class="said" style="flex-grow: 1"><i>H2</i></span>
   </div>
   <b>先交 H2，再揭示 H1</b>
-  <div class="slabs">
-    <span class="said" style="flex-grow: 1"><i>存 H1</i></span>
-    <span class="cut" style="flex-grow: 1"><i><span>H1 被覆盖</span></i></span>
-    <span class="rest" style="flex-grow: 1"><i>只剩 H2</i></span>
+  <div class="slabs" style="align-items: end">
+    <span class="said" style="flex-grow: 1"><i>H1</i></span>
+    <span class="said" style="flex-grow: 1"><i class="cut" style="margin-bottom: 20px"><span style="padding: 1px 7px; background: var(--paper)">H1 被顶掉</span></i><i>H2</i></span>
+    <span class="said" style="flex-grow: 1"><i>H2</i></span>
   </div>
   <div class="axis"><span style="--at: 0">执行前</span><span style="--at: 33.33">第一笔后</span><span style="--at: 66.67">第二笔后</span></div>
-  <figcaption>从第 2,100 块画起，每格是槽里保存的摘要。第一行揭示成功后 H1 仍在，直到 H2 写入才被换掉。第二行先覆盖了 H1，再揭示就无法匹配。只适用于 CRv1。</figcaption>
+  <figcaption>从第 2,100 块画起，每格是槽里保存的摘要。第一行揭示成功后 H1 仍在，直到 H2 写入才被换掉。第二行最后一步拿 H1 去揭示，槽里已是 H2，对不上。只适用于 CRv1。</figcaption>
 </figure>
 
 子网主若将 `interval` 设为大于 `tempo`（例如 1,000 块对应近 3 个 `tempo`），验证者在整个 1,000 块区间内最多只能提交一次，且进入下一个区间后必须先完成上一批揭示，才能提交下一批，否则新提交会覆盖旧槽。代码中的 `do_reveal_weights` 在 `try_mutate_exists` 内部也没有将已揭示的槽位显式清零，只能依赖下一个区间的 `can_commit` 覆写。
