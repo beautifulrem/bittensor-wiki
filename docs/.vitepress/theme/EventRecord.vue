@@ -30,6 +30,7 @@ const picked = ref(events.length - 1);
 const lit = ref<string>();
 const shown = computed(() => (lit.value?.startsWith("e") ? +lit.value.slice(1) : picked.value));
 const current = computed(() => events[shown.value]);
+const whole = (text: string) => text.replaceAll("-of-", "-\u2060of-\u2060"); // 2-of-3 不拆成两行
 const list = computed(() => events.map((_, i) => i).filter((i) => fits(i, type.value)));
 
 function filter(next: string) {
@@ -46,10 +47,11 @@ const pick = (key?: string) => key?.startsWith("e") && (picked.value = +key.slic
 const narrow = useNarrow();
 const there = useSpring(() => events.map((_, i) => Number(fits(i, type.value))), 300);
 const LAYER = 0.42; // 一块连同缝隙的厚度
+const LOW = 0.36; // 手机上的厚度，矮一些才不挡后一行
 const BRICK = 0.66; // 手机上一块的长度
 const DEEP = 1.15;
 const across = highest * BRICK;
-const wide = computed(() => (narrow.value ? [0.58, 0.47] : [0.86, 0.66])); // 一年和一个月各占多宽
+const wide = computed(() => (narrow.value ? [0.52, 0.52] : [0.84, 0.66])); // 一年和一个月各占多宽
 const total = computed(() => YEARS * wide.value[0] + 0.4 + 12 * wide.value[1]);
 const along = (n: number) => {
   const [year, month] = wide.value;
@@ -68,14 +70,14 @@ const solids = computed((): Solid[] => {
   });
   const bricks = events.map((event, i): Solid => {
     const n = place[i];
-    const seen = Math.max(0, there.value[i]);
-    const from = piles[n];
-    piles[n] += seen;
-    const thick = wide.value[n < YEARS ? 0 : 1] - 0.08;
-    const brick = { key: "e" + i, tone: event.link ? 0 : 0.5, blue: Number(i === picked.value) };
+    const from = piles[n]++;
+    const full = 0.6 + 0.4 * there.value[i]; // 不属于这一类的收细，仍留在原处
+    const thick = (wide.value[n < YEARS ? 0 : 1] - 0.08) * full;
+    const on = i === picked.value;
+    const brick = { key: "e" + i, tone: on || (event.link && fits(i, type.value)) ? 0 : 0.5, blue: Number(on), loose: type.value !== ALL && fits(i, type.value) }; // 宽的不把下面细的罩黑
     return narrow.value
-      ? { ...brick, x: (from + seen / 2) * BRICK - across / 2, z: along(n), w: Math.max(0.01, seen * BRICK - 0.06), d: thick, h: 0.7 * seen, y: 0.06 }
-      : { ...brick, x: along(n), z: 0, w: thick, d: DEEP, h: (LAYER - 0.04) * seen, y: 0.06 + from * LAYER };
+      ? { ...brick, x: (from + 0.5) * BRICK - across / 2, z: along(n), w: (BRICK - 0.06) * full, d: thick, h: LOW, y: 0.06 }
+      : { ...brick, x: along(n), z: 0, w: thick, d: DEEP * full, h: LAYER - 0.04, y: 0.06 + from * LAYER };
   });
   return [...plates, ...bricks];
 });
@@ -83,7 +85,7 @@ const marks = computed(() =>
   columns.map((text, n): Mark => {
     const mark = { key: "c" + n, blue: n === place[shown.value] };
     return narrow.value
-      ? { ...mark, text: n < YEARS ? text : text + " 月", at: [-across / 2, 0, along(n)], side: "left" }
+      ? { ...mark, text: n < YEARS ? text : text + " 月", at: [-across / 2, LOW / 2, along(n)], side: "left" }
       : { ...mark, text, at: [along(n), 0, DEEP / 2 + 0.2], side: "bottom" };
   }),
 );
@@ -100,7 +102,7 @@ const handles = computed((): Handle[] => {
   return [
     {
       key: "time",
-      at: narrow.value ? [across / 2 + 0.55, 0, spot] : [spot, -1.1, DEEP / 2 + 0.2],
+      at: narrow.value ? [across / 2 + 0.55, 0, spot] : [spot, -1.05, DEEP / 2 + 0.2],
       along: narrow.value ? [0, 0, step] : [step, 0, 0],
       value: n,
       min: 0,
@@ -128,17 +130,17 @@ onMounted(() => {
     <strong>什么时候出过什么事？</strong>
     <p class="result" aria-live="polite">
       <small>{{ current.year }}-{{ current.time }}<template v-if="current.type"> · {{ current.type }}</template><a v-if="current.link" :href="current.link">看经过和教训</a></small>
-      {{ current.text }}
+      {{ whole(current.text) }}
     </p>
     <Blocks
       v-model:lit="lit"
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="narrow ? [across, 0.7, total] : [total, highest * LAYER, DEEP]"
-      :yaw="narrow ? 0 : -0.2"
-      :pitch="narrow ? 1.02 : 0.24"
-      :pad="narrow ? [42, 6, 6] : [4, 8, 64]"
+      :stage="narrow ? [across, LOW, total] : [total, highest * LAYER, DEEP]"
+      :yaw="narrow ? 0 : -0.14"
+      :pitch="narrow ? 1.12 : 0.26"
+      :pad="narrow ? [44, 6, 6] : [26, 8, 54]"
       :alt="`${events.length} 件事按时间排成的积木，${LAST} 年有 ${place.filter((n) => n >= YEARS).length} 件。`"
       @pick="pick"
       @drag="slide"
@@ -161,7 +163,7 @@ onMounted(() => {
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。高低是收录条数。</figcaption>
+    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />
@@ -170,8 +172,8 @@ onMounted(() => {
 
 <style scoped>
 figure.record {
-  --tall: 340px;
-  --tall-phone: 366px;
+  --tall: 330px;
+  --tall-phone: 345px;
 }
 .VPDoc .vp-doc .record .result {
   min-height: 4.05em;

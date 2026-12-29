@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { minutes, sequences } from "../docs/.vitepress/theme/incidents.ts";
+import { minutes, sequences, unfold } from "../docs/.vitepress/theme/incidents.ts";
 
 test("表格里的几种时间写法都换算成分钟", () => {
   const at = (text: string) => Date.parse(text + "Z") / 60000;
@@ -23,4 +23,22 @@ test("每张经过图都有对应的页面，同一道上的时段不重叠", ()
       if (next) assert.ok(minutes(span.to ?? span.from, year)! <= minutes(next.from, year)!, `${name} ${span.text}`);
     });
   }
+});
+
+test("每一段时间从头到尾都有一句话，还没发生的事不提前说", () => {
+  for (const name of Object.keys(sequences)) {
+    const { views, spans, say } = unfold(name);
+    for (const view of views) {
+      const edges = [view.from, view.to, ...spans.flatMap(({ from, to }) => [from, to || from])].sort((a, b) => a - b);
+      const samples = edges.flatMap((t, i) => [t, (t + (edges[i + 1] ?? t)) / 2]).filter((t) => view.from <= t && t <= view.to);
+      for (const at of samples) assert.ok(say(at, view), `${name} ${view.name} ${at}`);
+    }
+  }
+  const { time, views, say } = unfold("2026-07-oro-theft");
+  assert.match(say(views[0].from, views[0]), /潜伏/);
+  assert.match(say(time("07-13 15:27"), views[1]), /卖了 \*5 小时\*/);
+  assert.match(say(time("07-18"), views[0]), /报告还没公开/);
+  assert.match(say(views[0].to, views[0]), /报告已经公开/);
+  const covenant = unfold("2026-04-covenant-exit");
+  assert.match(covenant.say(covenant.time("08-14"), covenant.views[0]), /127 天/);
 });

@@ -1,12 +1,12 @@
 <script setup>
+import CaseSwitch from "../.vitepress/theme/CaseSwitch.vue"
 import Facts from "../.vitepress/theme/Facts.vue"
-import Sequence from "../.vitepress/theme/Sequence.vue"
 </script>
 
 # 2026-10 SN7 矿工押金被罚走
 
 > **证据**：2026-10-23 版 Bittensor Weekly 转述团队公告，单一来源。<br>
-> **相关**：[注册押金](../mechanisms/collateral.md)（链上机制，与本事件的担保金是两回事）、[验证为什么难](../analysis/verification.md)
+> **相关**：[注册押金](../mechanisms/collateral.md)（链上机制，与本事件的兑换押金是两回事）、[验证为什么难](../analysis/verification.md)
 
 SN7 Allways 是跨链兑换子网，矿工交押金担保兑换完成，超时就赔给对方。2026 年 10 月 20 日 06:22 至 07:10 UTC，一名用户利用验证者处理事件的漏洞，把已经完成的兑换标成超时，矿工的押金被划进他的钱包。
 
@@ -16,7 +16,7 @@ SN7 Allways 是跨链兑换子网，矿工交押金担保兑换完成，超时�
 
 ## 经过
 
-<Sequence>
+<CaseSwitch id="sn7-slash" />
 
 | 时间（UTC） | 事件 |
 |---|---|
@@ -24,15 +24,13 @@ SN7 Allways 是跨链兑换子网，矿工交押金担保兑换完成，超时�
 | 10-20 07:10 | 这段误判到此为止 |
 | 10-21 | 子网暂停后以 3.7.3 版恢复 |
 
-</Sequence>
-
 ## 谁拿到了退款
 
 | 对象 | 周报转述的结果 |
 |---|---|
 | 使用兑换服务的人 | 兑换已完成或收到退款 |
 | 首位受影响的矿工 UID 189 | 获得链上补偿 |
-| 后续被扣担保金的矿工 | 报道称未获同样补偿 |
+| 后续被扣押金的矿工 | 报道称未获同样补偿 |
 
 兑换退款和矿工赔付是两笔不同的账。周报没有列出全体矿工被扣金额和未赔余额。
 
