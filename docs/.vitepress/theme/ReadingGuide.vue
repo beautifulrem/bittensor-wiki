@@ -35,7 +35,7 @@ stand(route.value.stairs[0]);
 const narrow = useNarrow();
 const rows = computed(() => (narrow.value ? [route.value] : routes));
 const flat = computed(() => rows.value.flatMap((from, r) => from.stairs.map((stair) => ({ ...stair, r, route: from }))));
-const LABEL = 0.9; // 左边留给路线名
+const LABEL = 1.1; // 左边留给路线名
 const scale = computed(() => (narrow.value ? 7 / route.value.total : 13 / longest));
 const X = (n: number) => (narrow.value ? n * scale.value - 3.5 : n * scale.value - 6.5 + LABEL / 2);
 const Z = (r: number) => (r - (rows.value.length - 1) / 2) * 1.02;
@@ -63,7 +63,7 @@ const marks = computed((): Mark[] => {
   const top = Z(rows.value.indexOf(route.value));
   return [
     ...(narrow.value ? [] : routes.map(({ id, label }, r): Mark => ({
-      key: id, at: [X(0) - 0.4, 0.2, Z(r)], text: label, side: "left", blue: label === shown.value.route.label,
+      key: id, at: [X(0) - 0.55, 0.3, Z(r)], text: label, side: "left", blue: label === shown.value.route.label,
     }))),
     // 序号和下面的清单对应，把手站着的那一块不写
     ...route.value.stairs.filter(({ key }) => key !== step.value.key).map(({ key, n, from, end, path }): Mark => ({
@@ -226,6 +226,10 @@ nav a[aria-current] small {
 .board :deep(.on) {
   -webkit-text-stroke: 0;
 }
+/* 暗色下积木都是浅的，序号一律用深字 */
+.dark .board :deep(.on) {
+  color: var(--paper);
+}
 /* 高度固定，沿路线拖动时按钮不动 */
 .here {
   position: absolute;
@@ -246,6 +250,7 @@ nav a[aria-current] small {
   background: var(--blue);
   color: var(--paper);
   font-weight: 600;
+  text-autospace: normal;
   transition: scale .12s var(--ease-out);
 }
 .here a:active {
@@ -304,7 +309,7 @@ li.now a::before {
     scrollbar-width: none;
   }
   .board {
-    --tall: 380px;
+    --tall: clamp(300px, 38vw, 380px);
   }
   .here {
     position: static;
@@ -312,6 +317,11 @@ li.now a::before {
   }
   .route {
     margin-top: 28px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .board :deep(.blocks) {
+    margin-left: 28px; /* 图变小，路线名的字没有变小 */
   }
 }
 @media (max-width: 860px) {
