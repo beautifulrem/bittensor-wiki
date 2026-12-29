@@ -66,7 +66,7 @@ const solids = computed((): Solid[] => {
   const to = [SPOTS[chosen.value], (Math.ceil(own.length / 10) + 0.15) * CELL];
   const path = Array.from({ length: 22 }, (_, k): Solid => {
     const t = (k + 0.5) / 22;
-    const top = Math.max(from[1], to[1]) + 0.4;
+    const top = Math.min(3.3, Math.max(from[1], to[1]) + 0.4); // 再高就出画面了
     const y = (1 - t) ** 2 * from[1] + 2 * t * (1 - t) * (2 * top - (from[1] + to[1]) / 2) + t * t * to[1];
     return { key: "p" + k, x: from[0] + (to[0] - from[0]) * t, z: 0, y, w: 0.07, d: 0.07, h: 0.07, blue: 1, loose: true };
   });
