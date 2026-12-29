@@ -3,7 +3,7 @@ import { inBrowser } from "vitepress";
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import type { Library } from "../search.data";
 import type { Section } from "../articles.ts";
-import { articles, usePlace } from "./place";
+import { articles, total, usePlace } from "./place";
 import { createSearch, cut, excerpt, findTerms, nearest, nearTerms, query, recent } from "./search";
 
 const emit = defineEmits<{ close: [] }>();
@@ -49,7 +49,7 @@ const rows = computed((): Row[] => {
   if (missing.value) {
     const near = nearTerms(asked.value, library.value!.terms).map(word);
     const pages = nearest(asked.value, articles, ({ link, text }) => [text, ...text.split(" "), ...link.split("/").at(-2)!.split("-")]);
-    return [...pages.map(({ link, text }) => ({ link, title: text })), ...near, { link: "/directory/", title: "全部目录", side: `${articles.length} 篇` }];
+    return [...pages.map(({ link, text }) => ({ link, title: text })), ...near, { link: "/directory/", title: "全部目录", side: `${total} 篇` }];
   }
   const { words, hits } = found.value;
   const hit = ({ link, title, page, text }: Section) => ({ link, title, side: page, text: excerpt(text, words) });

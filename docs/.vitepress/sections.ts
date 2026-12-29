@@ -24,7 +24,7 @@ export const sections = [
     text: "评分与共识",
     items: [
       { text: "Yuma 共识", link: "/mechanisms/yuma/" },
-      { text: "Yuma 1 与早期设计", link: "/history/yuma-1/" },
+      { text: "Yuma 1 与早期共识", link: "/history/yuma-1/" },
       { text: "Yuma 2 的分红", link: "/mechanisms/yuma-2/" },
       { text: "Yuma 3 的分红", link: "/mechanisms/yuma-3/" },
       { text: "Liquid Alpha", link: "/mechanisms/liquid-alpha/" },
