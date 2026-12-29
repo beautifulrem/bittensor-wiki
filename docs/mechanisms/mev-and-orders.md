@@ -2,7 +2,7 @@
 import SandwichLab from "../.vitepress/theme/SandwichLab.vue";
 </script>
 
-# MEV 防护与链上限价单
+# MEV 防护与限价单
 
 > **状态**：现行（MEV Shield 自 `v3.3.0-361` 启用，限价单与联动订单自 `v448` 扩展）  
 > **核对**：v602（2026-12-22），主网区块 9,805,628（2026-12-26）  

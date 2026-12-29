@@ -2,7 +2,7 @@
 import LiquidLab from "../.vitepress/theme/LiquidLab.vue"
 </script>
 
-# Liquid Alpha：每格记录更新多快
+# Liquid Alpha
 
 > **状态**：v602 可选。当前要走 Yuma 3 分支才能使用
 > **核对**：v1.1.4、v3.0.0、v3.1.0、v446、v602，主网区块 9,805,628（2026-12-26）

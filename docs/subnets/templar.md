@@ -3,7 +3,7 @@ import RoundLab from "../.vitepress/theme/RoundLab.vue"
 import SparseLab from "../.vitepress/theme/SparseLab.vue"
 </script>
 
-# Templar 如何训练 Covenant-72B
+# Templar 与 Covenant-72B
 
 > **状态**：历史案例。2026 年 3 月公布训练报告，4 月团队退出。<br>
 > **核对**：论文第 2 版、模型卡与固定版本的验证者代码，2026-12-26<br>

@@ -3,7 +3,7 @@ import ExitLab from "../.vitepress/theme/ExitLab.vue"
 import TerraceLab from "../.vitepress/theme/TerraceLab.vue"
 </script>
 
-# 一枚 TAO 如何在 Bittensor 中流动
+# 一枚 TAO 如何流动
 
 > **状态**：教学案例，沿用出租 GPU 的虚构子网  
 > **核对**：v602，真实数据另标主网区块 9,805,628（2026-12-26）  
