@@ -127,9 +127,3 @@ export function excerpt(text: string, words: string[]) {
       : "……" + text.slice(at - 14, at).replace(/^[^，、；：）]*[，、；：）]+\s*|^[\w.,]*\s*/, "");
   return before + text.slice(at, at + 90 - before.length);
 }
-
-// 最近读过的几篇，最新的在前
-export const recent = (): string[] => JSON.parse(localStorage.getItem("wiki:recent") ?? "[]");
-export function remember(link: string) {
-  localStorage.setItem("wiki:recent", JSON.stringify([link, ...recent().filter((other) => other !== link)].slice(0, 6)));
-}
