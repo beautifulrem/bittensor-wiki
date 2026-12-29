@@ -59,18 +59,20 @@ const solids = computed((): Solid[] => {
         ];
       }),
     ),
-    ...ROW.map((z, m): Solid => ({ key: MINERS[m], x: PRIZE, z, w: 0.75, d: 1.15, h: shares[m] * TALL, blue: 1 })),
+    ...ROW.map((z, m): Solid => ({ key: MINERS[m], x: PRIZE, z, w: 0.75, d: 1.15, h: Math.max(0.05, shares[m] * TALL), tone: 0.5, blue: Number(now.value.total > 0) })),
     ...ROW.map((z, m): Solid => ({ key: "half" + m, x: X(half), z, w: 0.05, d: 1.45, h: now.value.total && 0.92 * TALL, blue: 1 })),
   ];
 });
 const pointed = computed(() => VOTERS.find(({ name }) => name === lit.value?.[0]));
+// 没有票算数时只写名字
+const split = (m: number) => (now.value.total ? { text: pct(now.value.incentive[m]), note: MINERS[m] } : { text: MINERS[m] });
 const marks = computed((): Mark[] => [
   ...VOTERS.map(({ name, from, stake, report }): Mark => ({
     key: name, at: [X(from + stake / 2), 0, ROW[0] + 0.58], text: narrow.value ? name : `${name} ${stake}%`, note: stopped.value.includes(name) ? "停更" : narrow.value ? stake + "%" : report, side: "bottom",
   })),
   ...ROW.map((z, m): Mark => ({ key: "row" + m, at: [X(0), 0.2, z], text: "给" + MINERS[m], side: "left" })),
-  { key: "甲", at: [PRIZE, 0, ROW[0] + 0.58], text: pct(now.value.incentive[0]), note: "甲", side: "bottom", blue: true },
-  { key: "乙", at: [PRIZE, drawn.value[4] * TALL, ROW[1] - 0.5], text: pct(now.value.incentive[1]), note: "乙", blue: true },
+  { key: "甲", at: [PRIZE, 0, ROW[0] + 0.58], ...split(0), side: "bottom", blue: true },
+  { key: "乙", at: [PRIZE, drawn.value[4] * TALL, ROW[1] - 0.5], ...split(1), blue: true },
   { key: "half", at: [X(drawn.value[0]), 0.92 * TALL, ROW[1] - 0.7], text: now.value.total ? "一半" : "", blue: true },
 ]);
 </script>
