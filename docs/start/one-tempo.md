@@ -148,9 +148,12 @@ v602 允许子网主在管理窗口和限频条件内把周期设在 360 至 50,
 ## 自己看一次
 
 ```bash
-btcli query epoch-status --netuid 1      # 离下次结算还有几块
-btcli query metagraph --netuid 1         # 上次结算后的份额
-btcli subnets emission show --netuid 1   # 拆分向量和根网基线
+# 离下次结算还有几块
+btcli query epoch-status --netuid 1
+# 上次结算后的份额
+btcli query metagraph --netuid 1
+# 拆分向量和根网基线
+btcli subnets emission show --netuid 1
 ```
 
 区块 9,805,628，144 个非根子网有 140 个的 `Tempo` 是 360。SN1 的实际值为 99，SN18、SN19、SN38 分别是 1,800、7,200、1,440。代码限制子网主能新设的范围，不能据此断言所有已存配置都在范围内。

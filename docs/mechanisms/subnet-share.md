@@ -168,8 +168,10 @@ g(r) = 1 / (1 + exp((r − 48) / 50))
 ## 自己查
 
 ```bash
-btcli query alpha-price --netuid 1 --json       # 现价
-btcli query subnet-emission-enabled --netuid 1  # 根权限开关
+# 现价
+btcli query alpha-price --netuid 1 --json
+# 根权限开关
+btcli query subnet-emission-enabled --netuid 1
 ```
 
 门槛名次、λ 等链级参数用仓库里的 `tools/params.py` 读。

@@ -108,7 +108,8 @@ v475 要求“最大 UID 数 × 机制数”不超过 2,500。v495 起，多套�
 ```bash
 btcli hparams set --netuid 1 --name epoch_consensus --value Null
 btcli hparams set --netuid 1 --name max_allowed_uids --value 2500
-btcli hparams trim-null --netuid 1 --switch-to-yuma    # 逐批裁员后切回
+# 逐批裁员后切回
+btcli hparams trim-null --netuid 1 --switch-to-yuma
 ```
 
 ## 来源

@@ -81,7 +81,8 @@ v600 可以给各子网单独定兑换费率，v601 又把全网后备值改成�
 `btcli` 的质押命令默认带 5% 的价格保护，超过就整笔失败。v447 已能在同一个 hotkey 下限价换子网，v448 又增加了同时更换 hotkey 和子网的限价移动。自己拼交易时要用 `*_limit` 系列，普通的 `add_stake` 没有价格上限。
 
 ```bash
-btcli query quote-stake --netuid 1 --amount-tao 100 --json   # 先报价
+# 先报价
+btcli query quote-stake --netuid 1 --amount-tao 100 --json
 btcli tx add-stake --hotkey <ss58> --netuid 1 --amount-tao 100 --dry-run
 btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 ```
