@@ -44,10 +44,13 @@ const shift = computed(() => {
 });
 
 const narrow = useNarrow();
-const tall = computed(() => (narrow.value ? 4.6 : 3.8)); // 份额 100% 的高度
+const TALL = computed(() => (narrow.value ? 3.6 : 2.6)); // 最高的柱子
 const X = (i: number) => (i - 1) * 2.75;
 const asked = useSpring(() => [...now.value.said, ...now.value.lost, now.value.bar], 700);
 const paid = useSpring(() => now.value.paid, 300);
+// 有柱子超过六成时整组缩小，100% 也装得下
+const fit = useSpring(() => [Math.max(0.6, ...now.value.paid, ...now.value.said.map((n, i) => n + now.value.lost[i]))], 300);
+const tall = computed(() => TALL.value / fit.value[0]); // 份额 100% 的高度
 const solids = computed((): Solid[] => {
   const bar = asked.value[6];
   const rod = { z: 0, d: 0.16 };
@@ -78,9 +81,11 @@ const told = computed(() => {
 });
 const marks = computed((): Mark[] =>
   names.flatMap((name, i): Mark[] => [
-    { key: name, at: [X(i), 0, 0.85], text: name, note: read.value.unit(subnets.value[i][era.value.read]), side: "bottom" },
-    // 比横杆矮的，数字放到横杆上面
-    { key: "得" + i, at: [X(i) + 0.62, Math.max(paid.value[i], asked.value[6]) * tall.value + 0.1, -0.2], text: show(now.value.paid[i], 1), blue: true },
+    { key: name, at: [X(i), 0, 1], text: name, note: read.value.unit(subnets.value[i][era.value.read]), side: "bottom" },
+    paid.value[i] * tall.value > 0.8
+      ? { key: "得" + i, at: [X(i) + 0.62, paid.value[i] * tall.value - 0.32, 0.81], text: show(now.value.paid[i], 1), side: "on", pale: true }
+      : // 矮柱子的数字放到上面，有横杆时放到横杆上面
+        { key: "得" + i, at: [X(i) + 0.62, Math.max(paid.value[i], asked.value[6]) * tall.value + 0.1, -0.2], text: show(now.value.paid[i], 1), blue: true },
   ]),
 );
 const handles = computed((): Handle[] => {
@@ -128,11 +133,11 @@ const cursor = useSpring(() => [at.value], 420);
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[8.1, tall * 0.8, 1.5]"
+      :stage="[8.1, TALL, 1.5]"
       :yaw="-0.24"
       :pitch="0.34"
-      :pad="[8, 24, 46]"
-      alt="三个子网各有两根柱子。黑柱是当前规则认的占比，斜线是被扣掉的，蓝柱是分到的份额，横杆是价格门槛。"
+      :pad="[8, 14, 44]"
+      alt="三个子网各有两根柱子。左柱是当前规则认的占比，斜线是被扣掉的，右柱是分到的份额，横杆是价格门槛。"
       @drag="drag"
     />
     <div
@@ -173,7 +178,7 @@ const cursor = useSpring(() => [at.value], 420);
       <div class="choices"><button type="button" :disabled="!changed" @click="subnets = original()">恢复原例</button></div>
       <p class="note">三网根比例相同。门槛取第 2 名，主网先后取第 32、48 名。时期条各格等宽，日期是规则起始日。</p>
     </details>
-    <figcaption>数字是教学假设。黑柱是当前规则认的占比，斜线是被扣掉的，横杆是价格门槛。</figcaption>
+    <figcaption>数字是教学假设。每组左柱是当前规则认的占比，右柱是分到的份额，斜线是被扣掉的，横杆是价格门槛。有柱子超过 60% 时整组等比缩小。</figcaption>
   </figure>
 </template>
 
