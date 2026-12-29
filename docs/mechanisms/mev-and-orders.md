@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SandwichLab from "../.vitepress/theme/SandwichLab.vue";
+</script>
+
 # MEV 防护与链上限价单
 
 > **状态**：现行（MEV Shield 自 `v3.3.0-361` 启用，限价单与联动订单自 `v448` 扩展）  
@@ -27,6 +31,8 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 | 3. 攻击者卖出 | 卖出 `909.0909 alpha` | `118.0328 TAO` | 1,081.9672 | 9,242.4242 | 0.1171 |
 
 攻击者毛利为 `118.0328 − 100 = 18.0328 TAO`（扣除两笔兑换费与交易费前）。受害者实得 `757.5758 alpha`，比无抢跑时少 `151.5152 alpha`，损失比例达到 `16.67%`。
+
+<SandwichLab />
 
 ## MEV Shield：后量子加密防抢跑（`pallet-shield`）
 

@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const ROOT = 5.77 * 0.18; // 根网 TAO 577 万，乘折算系数，单位百万
@@ -22,8 +23,9 @@ const owner = (i: number): Group => (i < 41 ? "miner" : i < 82 - Math.round(cut.
 
 // 每层 5 × 2 块，数一层就是 10 枚
 const CELL = 0.32;
-const SPOTS: Record<Group, number> = { miner: -1.35, local: 0.55, root: 2.25, owner: 3.85 };
-const SOURCE = -3.75;
+const SPOTS: Record<Group, number> = { miner: -1.1, local: 0.73, root: 2.56, owner: 4.39 };
+const SOURCE = -3.3;
+const SLIT = 0.13; // 源头那一摞在 41 和 82 处留一道缝
 const spot = (n: number) => [((n % 5) - 2) * CELL, Math.floor(n / 10) * CELL, (0.5 - (Math.floor(n / 5) % 2)) * CELL];
 const ends = computed(() => {
   const count: Partial<Record<Group, number>> = {};
@@ -50,26 +52,28 @@ const solids = computed((): Solid[] => {
   const pieces = Array.from({ length: 100 }, (_, i) => {
     const [x, y, z] = spot(i);
     const [tx, ty, tz] = flown.value.slice(i * 3, i * 3 + 3);
+    const lift = SLIT * (Number(i >= 41) + Number(i >= 82));
     const [gx] = ends.value[i];
     const way = Math.min(1, Math.abs(gx - tx) / 1.7); // 还在路上时抬高一些
     return [
-      { key: "a" + i, x: SOURCE + x, z, y, ...size, ...look(i) },
+      { key: "a" + i, x: SOURCE + x, z, y: y + lift, ...size, ...look(i) },
       { key: "b" + i, x: tx, z: tz, y: ty + 3.2 * way * (1 - way), loose: way > 0.01, ...size, ...look(i) },
     ];
   }).flat();
   // 从源头那一段连到收款那一摞的虚线
   const own = Array.from({ length: 100 }, (_, i) => i).filter((i) => owner(i) === chosen.value);
-  const from = [SOURCE + 2.6 * CELL, ((own[0] + own[own.length - 1]) / 20 + 0.5) * CELL];
+  const from = [SOURCE + 2.6 * CELL, ((own[0] + own[own.length - 1]) / 20 + 0.5) * CELL + (own[0] < 41 ? 0 : own[0] < 82 ? SLIT : 2 * SLIT)];
   const to = [SPOTS[chosen.value], (Math.ceil(own.length / 10) + 0.15) * CELL];
   const path = Array.from({ length: 22 }, (_, k): Solid => {
     const t = (k + 0.5) / 22;
-    const top = Math.max(from[1], to[1]) + 0.4;
+    const top = Math.min(3.3, Math.max(from[1], to[1]) + 0.4); // 再高就出画面了
     const y = (1 - t) ** 2 * from[1] + 2 * t * (1 - t) * (2 * top - (from[1] + to[1]) / 2) + t * t * to[1];
     return { key: "p" + k, x: from[0] + (to[0] - from[0]) * t, z: 0, y, w: 0.07, d: 0.07, h: 0.07, blue: 1, loose: true };
   });
   return [...pieces, ...path];
 });
 const show = (n: number) => +n.toFixed(1);
+const narrow = useNarrow();
 const marks = computed((): Mark[] => [
   ...groups.map((key): Mark => ({
     key,
@@ -80,12 +84,19 @@ const marks = computed((): Mark[] => [
     blue: key === chosen.value,
   })),
   { key: "all", at: [SOURCE, 0, 0.4], text: "100", note: "刚铸出", side: "bottom" },
+  ...[["矿工", 41, 20], ["验证者", 41, 61], ["子网主", 18, 91]].map(([name, count, middle]): Mark => ({
+    key: "from" + name,
+    at: [SOURCE - 2.6 * CELL, (+middle / 10) * CELL + SLIT * Math.floor(+middle / 41), CELL],
+    text: String(name),
+    note: narrow.value ? undefined : String(count), // 手机上三行太挤
+    side: "left",
+  })),
 ]);
 // 在源头上直接推根网那一刀
 const handles = computed((): Handle[] => [
   {
     key: "cut",
-    at: [SOURCE - 2.6 * CELL, ((82 - cut.value) / 10) * CELL, CELL],
+    at: [SOURCE + 2.6 * CELL, ((82 - cut.value) / 10) * CELL + SLIT, CELL],
     along: [0, -CELL / 10, 0],
     value: cut.value,
     min: root(CAP),
@@ -104,7 +115,7 @@ const reasons: Record<Group, string> = {
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 360px; --tall-phone: 220px">
+  <figure class="lab" style="--tall: 350px; --tall-phone: 195px">
     <strong>新铸 100 枚 alpha，各方拿几枚？</strong>
     <p class="result">
       {{ names[chosen] }}拿 <b>{{ show(share[chosen]) }} 枚</b>
@@ -115,10 +126,10 @@ const reasons: Record<Group, string> = {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[9.2, 3.2, 1]"
+      :stage="[10, 3.5, 1]"
       :yaw="0.26"
       :pitch="0.34"
-      :pad="[22, 24, 48]"
+      :pad="[24, 10, 48]"
       alt="左边一摞是刚铸出的 100 枚，右边四摞是各方拿到的，一小块是 1 枚。指着任何一块，两头同一方的都会变蓝。"
       @drag="(_, value) => (dial = place((41 * ROOT) / value - ROOT))"
     />

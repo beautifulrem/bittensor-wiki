@@ -6,20 +6,20 @@ import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
 
 const presets = [
-  { name: "等权 1 ∶ 1", weight: 0.5, tao: 100 },
-  { name: "偏权 2 ∶ 3", weight: 0.4, tao: 100 },
-  { name: "平方 2 ∶ 1", weight: 2 / 3, tao: 90 },
+  { name: "等权 1∶1", weight: 0.5 },
+  { name: "偏权 2∶3", weight: 0.4 },
+  { name: "平方 2∶1", weight: 2 / 3 },
 ];
-const MOST = 1.8; // 储备最多涨到开盘时的几倍，图要装得下
-const start = ref({ tao: 100, alpha: 1000 }); // 开盘时的储备，图的比例尺按它定
-const pool = ref({ tao: 100, alpha: 1000 });
+const MOST = 1.5; // 一笔最多把储备推到成交前的几倍，图要装得下
+const open = ref({ tao: 90, alpha: 1000 }); // 开盘时的储备
+const pool = ref({ ...open.value }); // 这一笔成交前的储备，图的比例尺按它定
 const weight = ref(0.5);
 const trade = ref(40); // 正数是投入 TAO，负数是卖出 alpha
 const chargeFee = ref(false);
 const tax = ref(false);
-const deals = ref<string[]>([]);
+const last = ref("");
 
-const rate = computed(() => start.value.alpha / start.value.tao);
+const rate = computed(() => open.value.alpha / open.value.tao);
 const buying = computed(() => trade.value >= 0);
 const input = (n: number) => (n >= 0 ? n : Math.max(10, Math.round((-n * rate.value) / 10) * 10));
 const settle = (afterYearTax: boolean) =>
@@ -45,34 +45,29 @@ const formula = computed(() => {
   const { tao0, alpha0, netIn, exponent, amountOut } = state.value;
   const [from, to] = buying.value ? [tao0, alpha0] : [alpha0, tao0];
   const f = (n: number) => +n.toFixed(2);
-  const power = Math.abs(exponent - 1) < 1e-9 ? "" : ` 的 ${f(exponent)} 次方`;
-  return `${f(to)} ×（1 − ${f(from)} ÷ ${f(from + netIn)}${power}）= ${amountOut.toFixed(2)} ${unit.value}`;
+  const left = `${f(from)} ÷ ${f(from + netIn)}`; // 输入侧原来占成交后的几成
+  const kept = Math.abs(exponent - 1) < 1e-9 ? left : `(${left}) 的 ${f(exponent)} 次方`;
+  return `${f(to)} ×（1 − ${kept}）= ${amountOut.toFixed(2)} ${unit.value}`;
 });
 const range = computed(() => ({
-  min: -Math.max(0, Math.floor(start.value.tao * MOST - pool.value.alpha / rate.value)),
-  max: Math.max(0, Math.floor(start.value.tao * MOST - pool.value.tao)),
+  min: -Math.floor((pool.value.alpha * (MOST - 1)) / rate.value),
+  max: Math.floor(pool.value.tao * (MOST - 1)),
 }));
 
-function reset(preset = { weight: weight.value, tao: start.value.tao, alpha: start.value.alpha }) {
-  start.value = { tao: preset.tao, alpha: preset.alpha };
-  pool.value = { ...start.value };
-  weight.value = preset.weight;
-  deals.value = [];
-}
-function choose(preset: (typeof presets)[number]) {
-  reset({ ...preset, alpha: 1000 });
-  trade.value = 10;
-}
-function resize(side: "tao" | "alpha", value: number) {
-  reset({ weight: weight.value, ...start.value, [side]: value });
+function refill(next: { tao: number; alpha: number }) {
+  pool.value = { ...next };
   trade.value = Math.max(range.value.min, Math.min(range.value.max, trade.value));
+}
+function resize(next: Partial<typeof open.value> = {}) {
+  open.value = { ...open.value, ...next };
+  last.value = "";
+  refill(open.value);
 }
 function deal() {
   const { amountOut, tao1, alpha1 } = state.value;
-  deals.value = [...deals.value, `${paid.value} 换到 ${amountOut.toFixed(2)} ${unit.value}`].slice(-3);
-  pool.value = { tao: tao1, alpha: alpha1 };
+  last.value = `${paid.value} 换到 ${amountOut.toFixed(2)} ${unit.value}`;
   tax.value = false;
-  trade.value = Math.max(range.value.min, Math.min(range.value.max, trade.value));
+  refill({ tao: tao1, alpha: alpha1 });
 }
 
 // 左右是 TAO，前后是 alpha，角点沿兑换曲线走。
@@ -80,23 +75,25 @@ const SIDE = 3.9;
 const TALL = 0.8;
 const drawn = useSpring(() => {
   const { tao0, alpha0, tao1, alpha1 } = state.value;
-  const { tao, alpha } = start.value;
-  const miss = buying.value ? alpha1 - (alpha0 - ideal.value) : tao1 - (tao0 - ideal.value);
-  return [tao0 / tao, alpha0 / alpha, tao1 / tao, alpha1 / alpha, Math.max(0, miss) / (buying.value ? alpha : tao)];
+  const { tao, alpha } = pool.value;
+  // 少拿的那些还留在池里，画在余下的储备上，最多铺满
+  const miss = buying.value ? Math.min(alpha1, ideal.value - alpha0 + alpha1) : Math.min(tao1, ideal.value - tao0 + tao1);
+  return [tao0 / tao, alpha0 / alpha, tao1 / tao, alpha1 / alpha, miss / (buying.value ? alpha : tao)];
 }, 420);
 const X = (n: number) => (n - MOST / 2) * SIDE;
 const Z = (n: number) => (MOST / 2 - n) * SIDE;
 function slab(key: string, [x0, x1, z0, z1]: number[], look: Partial<Solid>): Solid {
   const gap = 0.05;
   const [w, d] = [(x1 - x0) * SIDE - gap, (z1 - z0) * SIDE - gap];
-  return { key, x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), w: Math.max(0.01, w), d: Math.max(0.01, d), h: w > 0 && d > 0 ? TALL : 0, ...look };
+  const h = w > 0 && d > 0 ? (look.h ?? TALL) : 0;
+  return { key, x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), w: Math.max(0.01, w), d: Math.max(0.01, d), ...look, h };
 }
 const curve = computed(() => {
   const [t, a] = drawn.value;
   const power = weight.value / (1 - weight.value);
   return Array.from({ length: 41 }, (_, i) => 0.4 + i * 0.04)
     .map((x) => [x, a * (t / x) ** power])
-    .filter(([x, z]) => x < MOST && z < 1.3);
+    .filter(([x, z]) => x < MOST && z < MOST);
 });
 const solids = computed(() => {
   const [t0, a0, t1, a1, miss] = drawn.value;
@@ -115,7 +112,7 @@ const solids = computed(() => {
           slab("out", [t1, t0, 0, a0], taken),
           slab("miss", [t1 - miss, t1, 0, a0], lost),
         ]),
-    ...curve.value.map(([x, z], i) => ({ key: "c" + i, x: X(x), z: Z(z), w: 0.07, d: 0.07, h: 0.05 })),
+    ...curve.value.map(([x, z], i) => ({ key: "c" + i, x: X(x), z: Z(z), y: TALL + 0.02, w: 0.1, d: 0.1, h: 0.06 })),
   ];
 });
 const lit = ref<string>();
@@ -124,14 +121,16 @@ const marks = computed((): Mark[] => {
   const { tao1, alpha1, amountOut } = state.value;
   const buy = t1 >= t0;
   return [
-    { key: "tao", at: [X(Math.min(t0, t1) / 2), 0, Z(0)], text: `池里的 TAO ${tao1.toFixed(1)}`, side: "bottom" },
+    { key: "tao", at: [X(t1 / 2), 0, Z(0)], text: `池里的 TAO ${tao1.toFixed(1)}`, side: "bottom" },
     { key: "alpha", at: [X(0), TALL / 2, Z(Math.min(a0, a1) / 2)], text: `alpha ${alpha1.toFixed(0)}`, side: "left" },
     ...(trade.value
       ? [
           {
             key: "got",
-            at: [X(buy ? t0 / 2 : (t0 + t1) / 2), 1.2, Z(a0)] as Mark["at"],
-            text: `拿走 ${amountOut.toFixed(2)}`,
+            at: (buy ? [X(0) - 0.15, 1, Z((a0 + a1) / 2)] : [X(t0) + 0.4, 0.8, Z(a0 / 5)]) as Mark["at"],
+            text: amountOut.toFixed(2),
+            note: "拿走",
+            side: buy ? ("left" as const) : ("right" as const),
             blue: true,
           },
         ]
@@ -141,12 +140,13 @@ const marks = computed((): Mark[] => {
 const handles = computed((): Handle[] => {
   const [, , t, a] = drawn.value;
   const power = weight.value / (1 - weight.value);
-  const one = SIDE / start.value.tao;
+  const steep = (power * a) / t; // 曲线在这一点有多陡
+  const dx = buying.value ? SIDE / pool.value.tao : (SIDE * rate.value) / pool.value.alpha / steep;
   return [
     {
       key: "corner",
       at: [X(t), TALL + 0.1, Z(a)],
-      along: [one, 0, ((power * a) / t) * one],
+      along: [dx, 0, steep * dx],
       value: trade.value,
       ...range.value,
       step: 1,
@@ -180,7 +180,7 @@ const outside = computed(() => {
       :stage="[SIDE * MOST, 1.1, SIDE * MOST]"
       :yaw="-0.5"
       :pitch="0.78"
-      :pad="[24, -48, 16]"
+      :pad="[24, -34, 16]"
       alt="池子的俯视积木图。左右长度是 TAO 储备，前后长度是 alpha 储备，角点沿兑换曲线移动。"
       @drag="(_, value) => (trade = value)"
     />
@@ -195,27 +195,27 @@ const outside = computed(() => {
         :key="preset.name"
         type="button"
         :aria-pressed="weight === preset.weight"
-        @click="choose(preset)"
+        @click="weight = preset.weight"
       >
         {{ preset.name }}
       </button>
-      <button type="button" class="go" :disabled="!trade" @click="deal">成交，再来一笔</button>
+      <button type="button" class="go" :disabled="!trade" @click="deal">成交<span>，再来一笔</span></button>
     </div>
-    <p v-if="deals.length" class="note" aria-live="polite">
-      {{ deals.join("；") }}。<button type="button" @click="reset()">恢复开盘储备</button>
+    <p class="formula note" :aria-live="last ? 'polite' : 'off'">
+      <template v-if="last">上一笔 {{ last }}。<button type="button" @click="resize()">恢复开盘储备</button></template>
+      <template v-else>{{ formula }}</template>
     </p>
-    <p class="formula">{{ formula }}</p>
     <details>
       <summary>改储备、权重和费用</summary>
       <label class="dial">
         <span>TAO 储备</span>
-        <input :value="start.tao" v-fill type="range" min="20" max="1000" step="10" @input="resize('tao', +($event.target as HTMLInputElement).value)" />
-        <output>{{ start.tao }}</output>
+        <input :value="open.tao" v-fill type="range" min="20" max="1000" step="10" @input="resize({ tao: +($event.target as HTMLInputElement).value })" />
+        <output>{{ open.tao }}</output>
       </label>
       <label class="dial">
         <span>alpha 储备</span>
-        <input :value="start.alpha" v-fill type="range" min="200" max="10000" step="100" @input="resize('alpha', +($event.target as HTMLInputElement).value)" />
-        <output>{{ start.alpha.toLocaleString() }}</output>
+        <input :value="open.alpha" v-fill type="range" min="200" max="10000" step="100" @input="resize({ alpha: +($event.target as HTMLInputElement).value })" />
+        <output>{{ open.alpha.toLocaleString() }}</output>
       </label>
       <label class="dial">
         <span>TAO 权重</span>
@@ -239,3 +239,29 @@ const outside = computed(() => {
     </figcaption>
   </figure>
 </template>
+
+<style scoped>
+.vp-doc figure.lab {
+  --tall: 380px;
+  --tall-phone: 210px;
+}
+@media (max-width: 720px) {
+  .result b {
+    display: block;
+  }
+  .formula {
+    min-height: 3.2em;
+  }
+  .lab .choices {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .lab .choices button {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .go span {
+    display: none;
+  }
+}
+</style>

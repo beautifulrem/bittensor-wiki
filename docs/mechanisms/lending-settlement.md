@@ -30,16 +30,17 @@
   <strong>差 3 TAO 才能结清，补款上限设多少？</strong>
   <b>上限 2，整笔回滚</b>
   <div class="slabs loose">
-    <span class="said" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>补 2</span>
-    <span class="empty" style="flex-grow: 1; --n: 1"><i v-for="n in 1"></i>还差 1</span>
+    <span class="empty" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>要补 3，一格也不扣</span>
     <span style="flex-grow: 2"></span>
+    <u style="--at: 40"></u>
   </div>
   <b>上限 5，结清</b>
   <div class="slabs loose">
-    <span class="paid" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>用掉 3</span>
-    <span class="rest" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>没动用 2</span>
+    <span class="said" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>用掉 3</span>
+    <span class="empty" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>没动用 2</span>
+    <u style="--at: 100"></u>
   </div>
-  <figcaption>一格是 1 TAO。第一行还差一格，实际不扣款。第二行只需动用前三格，余额足够就能结清。旧入口的补款上限为 0。</figcaption>
+  <figcaption>一格是 1 TAO，竖线是补款上限。旧入口的补款上限为 0。</figcaption>
 </figure>
 
 `close_buy_long_v2` 的补款上限包含这次平仓要补的利息和本金。可支配余额不足，哪怕上限足够也不能结清。抵押借款则是另一条路径，持有人在开仓时已经拿到 TAO，主动平仓要从余额还本金。[^topup]
@@ -83,13 +84,23 @@
 
 <figure class="diagram">
   <strong>同样只买回 80 枚，最后还差多少？</strong>
-  <b>销毁路径 · 另有 12 枚可用</b>
+  <b>从池里取出，缺口 0</b>
   <div class="slabs loose">
-    <span class="said" style="flex-grow: 80"><i><b>80</b></i>已买回</span>
-    <span class="cut" style="flex-grow: 12"><i><b><span>12</span></b></i>销毁</span>
-    <span class="empty" style="flex-grow: 8"><i><b>8</b></i>缺口</span>
+    <span class="said" style="flex-grow: 80" data-k="back"><i>买回 80</i></span>
+    <span class="rest" style="flex-grow: 20"><i>不用补 20</i></span>
   </div>
-  <figcaption>原仓位 100 枚。只看回购量会以为还差 20 枚，但其中 12 枚已由额外销毁补上，未消缺口是 8 枚。这里只统计本仓位新增缺口。</figcaption>
+  <b>另行铸造，储备可再销 30，缺口 0</b>
+  <div class="slabs loose">
+    <span class="said" style="flex-grow: 80" data-k="back"><i>买回 80</i></span>
+    <span class="cut" style="flex-grow: 20" data-k="cut"><i><span>再销 20</span></i></span>
+  </div>
+  <b>另行铸造，储备只剩 12 可销，缺口 8</b>
+  <div class="slabs loose">
+    <span class="said" style="flex-grow: 80" data-k="back"><i>买回 80</i></span>
+    <span class="cut" style="flex-grow: 12" data-k="cut"><i><span>销 12</span></i></span>
+    <span class="empty" style="flex-grow: 8"><i>8</i></span>
+  </div>
+  <figcaption>原仓位都是 100 枚，只统计本仓位新增的缺口。</figcaption>
 </figure>
 
 第三行可以用 `100 = 80 + 12 + 8` 对账。若只看交易池里买回多少，后两行看起来完全相同。保留最低储备是为了让池子还能报价。以下注销情形中，整个池子即将退役，又是另一条路径。
