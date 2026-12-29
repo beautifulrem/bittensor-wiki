@@ -154,7 +154,7 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 质押交易在公开交易池等待时可能遭三明治抢跑。`btcli` 默认启用 MEV 防护（`pallet-shield`，v3.3.0 起，使用每块轮换的 ML-KEM-768 后量子公钥加密载体），出块节点在构块时解密并同块执行内层调用。它只隐藏交易池明文、不锁定池价，仍须配合 `*_limit` 价格保护使用；测试网未运行解密端，调用时需加 `--no-mev-shield`。
 
-链上同时提供 `pallet-limit-orders`，支持离线签名或链上 `authorize_order` 授权的限价买单、止盈单、止损单，以及 `v448` 基于单次消费产出记录（`LinkedOutputs`）的多腿联动与止盈/止损互斥，由链下中继单笔或批量净额撮合。中继停机时订单不会自动成交。三级密钥轮换、三明治算例、联动状态转换与批量净额对冲细节见 [MEV 防护与链上限价单](mev-and-orders.md)。
+链上同时提供 `pallet-limit-orders`，支持离线签名或链上 `authorize_order` 授权的限价买单、止盈单、止损单，以及 `v448` 基于单次消费产出记录（`LinkedOutputs`）的多腿联动与止盈/止损互斥，由链下中继单笔或批量净额撮合。中继停机时订单不会自动成交。三级密钥轮换、三明治算例、联动状态转换与批量净额对冲细节见 [MEV 防护与限价单](mev-and-orders.md)。
 
 ## 父子 hotkey
 

@@ -6,7 +6,7 @@ import RevealLab from "../.vitepress/theme/RevealLab.vue"
 
 > **状态**：现行，时间锁权重协议第 4 版为主网默认，保留手动揭示队列接口  
 > **核对**：v602（2026-12-22），主网区块 9,805,628（2026-12-26）  
-> **相关**：[早期手动提交揭示（CRv1 与 CRv2）](../history/commit-reveal-early.md)、[Yuma 共识](yuma.md)、[MEV 防护与限价单](mev-and-orders.md)、[刷排放的手法史](../analysis/gaming.md)
+> **相关**：[早期手动提交揭示](../history/commit-reveal-early.md)、[Yuma 共识](yuma.md)、[MEV 防护与限价单](mev-and-orders.md)、[刷排放的手法史](../analysis/gaming.md)
 
 验证者先把权重加密交链、到期后由链自动解密写入，矿工则用承诺模块在链上登记模型摘要、文件地址或频道数据。主网区块 9,805,628 上 `CommitRevealWeightsVersion` 为 4，144 个非根子网中有 103 个开启 `CommitRevealWeightsEnabled`；11 个 Null 子网中，SN37 和 SN116 开启，SN3 和 SN120 关闭。早期手动哈希方案（CRv1、CRv2）的历史实现与缺陷见 [早期手动提交揭示](../history/commit-reveal-early.md)。
 
