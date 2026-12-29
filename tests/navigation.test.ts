@@ -110,6 +110,11 @@ test("搜索先给术语释义，整句找不到时按词放宽", () => {
   assert.equal(search("分红给验证者").hits[0].section.link, "/a/");
   assert.equal(search("如何成为授权节点").hits[0].section.link, "/c/");
   assert.equal(search("量子").hits.length, 0);
+  const latin = createSearch([
+    { link: "/liquid/", title: "Liquid Alpha", text: "liquid liquid" },
+    { link: "/seat/", title: "席位", text: "一个 UID 是一个席位" },
+  ]);
+  assert.deepEqual(latin("UID").hits.map(({ section }) => section.link), ["/seat/", "/liquid/"]);
   assert.deepEqual(nearest("yumma", ["tempo", "yuma", "evm"], (name) => [name]), ["yuma"]);
 });
 
