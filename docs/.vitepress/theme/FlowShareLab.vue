@@ -2,8 +2,8 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
-import { flowShares } from "./rules";
 import { useNarrow } from "./narrow";
+import { flowShares } from "./rules";
 import type { Handle, Mark, Solid } from "./solids";
 
 const names = ["甲", "乙", "丙"];
@@ -19,54 +19,57 @@ const same = (list: number[]) => list.every((n, i) => n === flows.value[i]);
 const show = (n: number) => (100 * n).toFixed(1).replace(".0", "") + "%";
 const signed = (n: number) => ["−", "", "+"][Math.sign(n) + 1] + Math.abs(n);
 
-const lit = ref<string>();
 const chosen = ref(2);
-function point(key?: string) {
-  lit.value = key;
-  if (key && /\d/.test(key)) chosen.value = +key.slice(-1);
-}
+const point = (key?: string) => key && /\d/.test(key) && (chosen.value = +key.slice(-1));
 const flow = computed(() => flows.value[chosen.value]);
 
-// 左边是净流出，右边是净流入，零线是一道矮墙。最右边一摞是分到的份额。
+// 板子是零线：净流入立在上面，净流出挂在下面。最右边一摞是分到的份额，合计 100%。
+const UNIT = 0.19; // 每 1 TAO 的高度
+const ZERO = 10 * UNIT;
+const TALL = 20 * UNIT;
 const narrow = useNarrow();
-const ZERO = -1.1;
-const UNIT = computed(() => (narrow.value ? 0.26 : 0.33)); // 每 1 TAO 的长度
-const PAID = computed(() => (narrow.value ? 2.8 : 3.5));
-const TALL = computed(() => (narrow.value ? 3.4 : 2.4));
-const Z = (i: number) => (i - 1) * (narrow.value ? 2.2 : 1.9);
+const wide = computed(() => (narrow.value ? 1.1 : 1.4)); // 柱子的宽，手机上收窄，好让整张图放大
+const STEP = computed(() => wide.value + (narrow.value ? 0.2 : 0.35));
+const PAID = computed(() => (narrow.value ? 2.35 : 3.3));
+const LEFT = computed(() => (narrow.value ? -2.5 : -3.55));
+const X = (i: number) => LEFT.value + i * STEP.value;
 const pulled = useSpring(() => flows.value, 700);
 const drawn = useSpring(() => shares.value, 300);
-const below = (i: number) => drawn.value.slice(i + 1).reduce((sum, share) => sum + share, 0) * TALL.value; // 丙在最下，甲在最上
-// 份额的字挨得太近时依次往上让
-const heights = computed(() => {
-  let floor = -1;
-  return [2, 1, 0].map((i) => (floor = shares.value[i] ? Math.max(below(i) + (drawn.value[i] * TALL.value) / 2, floor + (narrow.value ? 1.35 : 0.42)) : floor)).reverse();
-});
+const none = useSpring(() => [Number(shares.value.every((share) => !share))], 300);
+const below = (i: number) => drawn.value.slice(i + 1).reduce((sum, share) => sum + share, 0) * TALL; // 丙在最下，甲在最上
 const solids = computed((): Solid[] => [
-  { key: "zero", x: ZERO, z: 0, w: 0.12, d: 5.6, h: 1.1 },
+  { key: "zero", x: X(1), z: 0, w: STEP.value * 2 + wide.value + 0.4, d: 1.6, y: ZERO - 0.08, h: 0.16, tone: 0.5, loose: true },
   ...names.flatMap((_, i): Solid[] => {
-    const wide = pulled.value[i] * UNIT.value;
-    const bar = { z: Z(i), d: 1.45, h: Math.abs(wide) < 0.02 ? 0 : 0.8, w: Math.abs(wide) };
+    const h = Math.max(0, Math.abs(pulled.value[i]) * UNIT - 0.08);
+    const out = pulled.value[i] < 0;
     return [
-      { ...bar, key: "flow" + i, x: ZERO + wide / 2 + Math.sign(wide) * 0.06, tone: wide < 0 ? 1 : 0 },
-      { key: "paid" + i, x: PAID.value, z: 0, w: 1.6, d: 1.6, y: below(i), h: Math.max(0, drawn.value[i] * TALL.value - 0.06), blue: 1 },
+      { key: "flow" + i, x: X(i), z: 0, w: wide.value, d: 1.4, y: out ? ZERO - 0.08 - h : ZERO + 0.08, h, tone: Number(out), loose: !out },
+      { key: "paid" + i, x: PAID.value, z: 0, w: 1.7, d: 1.5, y: below(i), h: Math.max(0, drawn.value[i] * TALL - 0.05), blue: 1 },
     ];
   }),
+  // 没有人合格时，只剩一个空框
+  ...[-0.8, 0.8].map((x) => ({ key: "post" + x, x: PAID.value + x, z: 0, w: 0.1, d: 0.1, h: none.value[0] * TALL })),
+  { key: "beam", x: PAID.value, z: 0, w: 1.7, d: 0.1, y: TALL - 0.1, h: 0.1 * none.value[0] },
 ]);
 const marks = computed((): Mark[] => [
-  ...names.flatMap((name, i): Mark[] => [
-    // 名字写在矮墙空着的那一边，积木多长都压不到
-    { key: name, at: [ZERO + (pulled.value[i] < 0 ? 0.1 : -0.35), pulled.value[i] < 0 ? 0.8 : 0.3, Z(i)], text: `${name} ${signed(flows.value[i])}`, side: pulled.value[i] < 0 ? "right" : "left" },
-    ...(shares.value[i] > 0
-      ? [{ key: "paid" + i, at: [PAID.value + 1.25, heights.value[i], 0], text: `${name} ${show(shares.value[i])}`, side: "right", blue: true } as Mark]
-      : []),
-  ]),
+  ...names.flatMap((name, i): Mark[] => {
+    const out = flows.value[i] < 0;
+    const middle = below(i) + (drawn.value[i] * TALL) / 2;
+    return [
+      // 名字写在板子空着的那一面
+      { key: name, at: [X(i), out ? ZERO + 0.08 : ZERO - 0.08, out ? -0.8 : 0.8], text: `${name} ${signed(flows.value[i])}`, side: out ? "top" : "bottom" },
+      ...(shares.value[i] > 0
+        ? [{ key: "paid" + i, at: [PAID.value, middle, 0.75], text: `${name} ${show(shares.value[i])}`, side: "on", pale: true } as Mark]
+        : []),
+    ];
+  }),
+  ...(none.value[0] > 0.5 ? [{ key: "none", at: [PAID.value, TALL / 2, 0], text: "没人分到", side: "on" } as Mark] : []),
 ]);
 const handles = computed((): Handle[] =>
   names.map((name, i) => ({
     key: String(i),
-    at: [ZERO + pulled.value[i] * UNIT.value, 0.8, Z(i)],
-    along: [UNIT.value, 0, 0],
+    at: [X(i), ZERO + pulled.value[i] * UNIT, 0.7],
+    along: [0, UNIT, 0],
     value: flows.value[i],
     min: -10,
     max: 10,
@@ -82,7 +85,7 @@ function drag(key: string, value: number) {
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 390px; --tall-phone: 270px">
+  <figure class="lab" style="--tall: 380px; --tall-phone: 270px">
     <strong>每天净流入多少，能换来多少排放？</strong>
     <p class="result">
       {{ names[chosen] }}净{{ flow < 0 ? "流出" : "流入" }} {{ Math.abs(flow) }}，<span>分到 <b>{{ Math.round(shares[chosen] * 3600).toLocaleString() }} TAO／天</b></span>
@@ -93,15 +96,14 @@ function drag(key: string, value: number) {
       <small v-else>刚好为零也没有份额。</small>
     </p>
     <Blocks
-      :lit="lit"
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="narrow ? [7.4, 1.8, 6] : [9, 2.4, 5.4]"
-      :yaw="narrow ? -0.14 : -0.3"
-      :pitch="narrow ? 0.95 : 0.62"
-      :pad="[narrow ? 50 : 36, 8, 4]"
-      alt="三个子网各占一排。矮墙左边的斜线块是净流出，右边的黑块是净流入，最右边的蓝色一摞是分到的份额。"
+      :stage="[narrow ? 6.6 : 8.6, TALL, 1.6]"
+      :yaw="-0.16"
+      :pitch="0.24"
+      :pad="[8, 6, 8]"
+      alt="三个子网各有一根柱子。板子是零线，立在上面的是净流入，挂在下面的斜线柱是净流出。最右边的蓝色一摞是各网分到的份额。"
       @update:lit="point"
       @drag="drag"
     />
@@ -111,7 +113,7 @@ function drag(key: string, value: number) {
       </button>
     </div>
     <figcaption>
-      矮墙是零线，左边净流出，右边净流入，单位 TAO／天。下限为 0，指数为 1，按全网每天 3,600 TAO 折算。假设流量已稳定足够久，平滑均值等于每天的净额。
+      板子是零线，净流入在上，净流出挂在下面，单位 TAO／天。右边一摞合计 100%。下限为 0，指数为 1，按全网每天 3,600 TAO 折算。假设流量已稳定足够久，平滑均值等于每天的净额。
     </figcaption>
   </figure>
 </template>
