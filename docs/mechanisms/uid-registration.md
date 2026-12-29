@@ -90,9 +90,13 @@ v602 在根网未满时仍允许零质押进入。满员时只从免疫期已过
 ## 注册前查什么
 
 ```bash
-btcli query burn --netuid 1 --json                      # 现价
-btcli query subnet-hyperparameters --netuid 1 --json    # 免疫期、席位、押金
-btcli query metagraph --netuid 1 --json                 # 谁在拿钱
+# 现价
+btcli query burn --netuid 1 --json
+# 免疫期、席位、押金
+btcli query subnet-hyperparameters --netuid 1 --json
+# 谁在拿钱
+btcli query metagraph --netuid 1 --json
+# 试跑注册，不提交
 btcli tx burned-register --netuid 1 --dry-run -w <wallet>
 ```
 

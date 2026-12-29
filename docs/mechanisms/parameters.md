@@ -125,12 +125,12 @@ from collections import Counter
 
 import bittensor as bt
 
-
 async def count_modes():
     block = 9_805_628
     s = bt.storage.SubtensorModule
     async with bt.Client(network="archive") as client:
-        print(await client.query(bt.storage.System.LastRuntimeUpgrade, block=block))
+        version = bt.storage.System.LastRuntimeUpgrade
+        print(await client.query(version, block=block))
         networks = await client.query_map(s.NetworksAdded, block=block)
         ids = sorted(n for n, exists in networks if n != 0 and exists)
 
@@ -138,7 +138,8 @@ async def count_modes():
             values = []
             for start in range(0, len(ids), 48):
                 keys = [[n] for n in ids[start:start + 48]]
-                values.extend(await client.query_batch(field, keys, block=block))
+                batch = await client.query_batch(field, keys, block=block)
+                values.extend(batch)
                 await asyncio.sleep(1)
             return values
 
@@ -146,7 +147,6 @@ async def count_modes():
         yc3 = await read(s.Yuma3On)
         liquid = await read(s.LiquidAlphaOn)
         print(len(ids), Counter(zip(modes, yc3, liquid, strict=True)))
-
 
 asyncio.run(count_modes())
 ```

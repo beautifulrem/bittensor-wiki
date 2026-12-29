@@ -136,7 +136,8 @@ v411 已有锁定机制，但主流程里检查易主的调用当时还在注释
 - 子网主可以打开自动锁，把自己的分成直接锁进去（默认关）。
 
 ```bash
-btcli query subnet-convictions --netuid 7 --json   # 排名和预计达标时间
+# 排名和预计达标时间
+btcli query subnet-convictions --netuid 7 --json
 btcli conviction list
 ```
 

@@ -118,7 +118,8 @@ v499 的 Aura 接口只表达 sr25519 标识。v500 标签加入多种标识的�
 端口：30333 对外开放，9944（RPC）留在本机。公共节点对每个 IP 限速约每秒一次请求，跑验证者应当自建轻节点。
 
 ```bash
-git clone https://github.com/RaoFoundation/subtensor.git && cd subtensor
+git clone https://github.com/RaoFoundation/subtensor.git
+cd subtensor
 docker compose up -d mainnet-lite
 ```
 
