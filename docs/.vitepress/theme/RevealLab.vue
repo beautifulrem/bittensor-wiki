@@ -81,7 +81,7 @@ const marks = computed((): Mark[] => {
     arrived.value && opened.value
       ? { key: "pulse", at: [X(pulse.value.at) + WIDE, 0.7, RAIL + 0.35], text: "签名到了", side: "right" }
       : { key: "pulse", at: [X(OPEN) + WIDE / 2, 0.3, RAIL], text: "等签名" },
-    { key: "rail", at: [X(430), 0.3, RAIL], text: "Drand", side: "on" },
+    { key: "rail", at: [X(530), 0.3, RAIL], text: "Drand", side: "on" },
   ];
 });
 const handles = computed((): Handle[] => [

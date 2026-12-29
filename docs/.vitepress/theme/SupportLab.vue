@@ -46,15 +46,16 @@ const solids = computed((): Solid[] =>
   ]),
 );
 const marks = computed((): Mark[] =>
+  // X 的奖励往左写，甲给 Y 的积木升高时才挡不住
   names.flatMap((name, i): Mark[] => [
     { key: "r" + name, at: [left(i) + wide.value / 2, 0, DEEP / 2 + 0.15], text: `${name} 得 ${ranks.value[i].toFixed(4).replace(/0{1,3}$/, "")}`, note: `支持度 ${show(trust.value[i], 0)}`, side: "bottom" },
-    { key: "p" + name, at: [left(i) + wide.value + 0.1 + slim.value / 2, high.value[6 + i] * TALL + FLOOR, -DEEP / 2], text: show(pay.value[i]), blue: true },
+    { key: "p" + name, at: [left(i) + wide.value + 0.1 + slim.value / 2 - (i ? 0 : 0.4), high.value[6 + i] * TALL + FLOOR, -DEEP / 2], text: show(pay.value[i]), blue: true },
   ]),
 );
 const handles = computed((): Handle[] => [
   {
     key: "given",
-    at: [left(1) + wide.value * 0.3, FLOOR + 0.02 + high.value[2] * TALL, DEEP / 2],
+    at: [left(1) + wide.value * 0.4, FLOOR + 0.02 + high.value[2] * TALL, DEEP / 2],
     along: [0, TALL, 0],
     value: given.value,
     min: 0,

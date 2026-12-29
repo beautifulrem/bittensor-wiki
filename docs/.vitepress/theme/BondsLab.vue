@@ -98,15 +98,17 @@ const marks = computed((): Mark[] => {
   const start = carry.value ? 0 : 1; // 没有旧记录时，名字贴着第 1 轮
   const [upper, middle, lower] = parts.value.slice(start * 3);
   const x = start ? X(0.5) : bygone.value.x - bygone.value.w / 2;
+  const second = lower + middle / 2;
+  const gap = narrow.value ? 0.14 : 0.09; // 两个名字至少隔开一行字
   const early = round.value < 13; // 线还短时，字写在线的后面
-  const spot = early ? round.value : Math.ceil(round.value * 0.7);
+  const spot = early ? round.value : Math.ceil(round.value * 0.6);
   const other = versions.find(({ key }) => key !== version.value)!;
   const share = others.value[spot - 1];
   return [
     { key: "other", at: [X(early ? spot + 0.5 : spot), share * TALL + 0.07, face(share, spot)], text: `${other.name} 里的丙`, side: early ? "right" : "top" },
     ...[
-      { text: "甲", y: lower + middle + upper / 2 },
-      { text: "乙", y: lower + middle / 2 },
+      { text: "甲", y: Math.max(second + gap, lower + middle + upper / 2) },
+      { text: "乙", y: second },
       { text: "丙", y: lower / 2, blue: true },
     ].map(({ y, ...look }): Mark => ({ key: look.text, at: [x, y * TALL, DEEP / 2], side: "left", ...look })),
     ...(carry.value ? [{ key: "old", at: [bygone.value.x, 0, DEEP / 2 + OUT] as Mark["at"], text: "之前", side: "bottom" as const }] : []),

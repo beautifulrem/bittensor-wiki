@@ -47,12 +47,13 @@ const marks = computed((): Mark[] =>
     const [much, part] = moved.value;
     const mine = side ? part : 1 - part;
     const own = flip.value[2 + side];
+    const aside = narrow.value && side ? 0.25 * flip.value[1] : 0; // 窄屏上避开左边叠高的分红
     return [
       { key: "s" + side, at: [X(side, 0), 0, DEEP / 2], text: "UID " + side, note: "质押", side: "bottom" },
       { key: "d" + side, at: [X(side, 1), 0, DEEP / 2], text: "分红", side: "bottom" },
       { key: "n" + side, at: [X(side, 1), (mine * TALL) / 2, DEEP / 2], text: (mine * 100).toFixed(1) + "%", side: "on", pale: true },
       { key: "m" + side, at: [X(side, 2), 0, DEEP / 2], text: `UID ${side + 2}`, note: "矿工", side: "bottom" },
-      { key: "p" + side, at: [X(side, 2), 0.12 + flip.value[4 + side] * TALL, -DEEP / 2], text: num(pays.value[side + 2]), blue: pays.value[side + 2] > 0 },
+      { key: "p" + side, at: [X(side, 2) + aside, 0.12 + flip.value[4 + side] * TALL, -DEEP / 2], text: num(pays.value[side + 2]), blue: pays.value[side + 2] > 0 },
       ...(chosen.value === side ? [{ key: "won", at: [X(side, 0), rise(side ? much : 100), -DEEP / 2] as Mark["at"], text: "当选" }] : []),
       ...(empty.value && !narrow.value ? [{ key: "o" + side, at: [X(side, 1), (mine + own) * TALL, -DEEP / 2] as Mark["at"], text: num(POT / 4), blue: true }] : []),
     ];
