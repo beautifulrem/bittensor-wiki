@@ -85,6 +85,7 @@ const Z = (lane: number) => (lane - (lanes - 1) / 2) * LANE;
 const TALL = [1.2, 0.86, 0.72, 0.6][lanes - 1];
 const PITCH = [0.36, 0.66, 0.74, 0.8][lanes - 1];
 const front = Z(lanes - 1) + LANE / 2 - 0.04;
+const BACK = Z(0) - LANE / 2 + 0.04; // 场地后沿
 const RULER = front + 0.28 / Math.sin(PITCH); // 刻度和把手排成一行，离场地前沿这么远
 const X = (part: number) => (part - 0.5) * wide.value;
 const part = (t: number) => (t - lens.value.from) / lens.value.long;
@@ -119,7 +120,7 @@ const solids = computed((): Solid[] => [
     ];
   }),
   ...ticks.value.map(({ t }) => ({ key: "tick" + t, x: X(part(t)), z: front + 0.08, w: 0.05, d: 0.16, h: 0.05 })),
-  { key: "cursor", x: here.value, z: (RULER - Z(0) - LANE / 2) / 2 + Z(0) - LANE / 4, w: 0.07, d: RULER - Z(0) + LANE / 2, h: 0.09, blue: 1 },
+  { key: "cursor", x: here.value, z: (BACK + RULER) / 2, w: 0.07, d: RULER - BACK, h: 0.09, blue: 1 },
   // 游标像一片薄刃，切过它碰到的每一块
   ...pieces.value
     .filter(({ x, w }) => Math.abs(here.value - x) < w / 2)
