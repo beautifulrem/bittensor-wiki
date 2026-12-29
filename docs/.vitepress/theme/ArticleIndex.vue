@@ -75,9 +75,10 @@ const solids = computed(() => {
   });
 });
 
+// 章名顺着各排写在地上，转到头也不会叠在一起。一个字约占 label 的六分之一
 const marks = computed(() =>
   shelves.map(({ text, z }): Mark => ({
-    key: text, at: [X(0), 0.15, Z(z) + 0.1], text, side: "left", blue: text === shown.value?.group,
+    key: text, at: [X(0) - (text.length / 2 + 1.1) * (label.value / 6), 0.1, Z(z)], text, side: "on", blue: text === shown.value?.group,
   })),
 );
 
