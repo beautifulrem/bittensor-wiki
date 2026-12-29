@@ -8,6 +8,7 @@ import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { opened } from "./opened";
 import { minutes } from "./minutes";
+import { cut, openSearch } from "./search";
 import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
@@ -56,12 +57,6 @@ const groups = computed(() =>
     .map(({ text }) => ({ text, items: found.value.filter(({ group }) => group === text) }))
     .filter(({ items }) => items.length),
 );
-// 把一段文字按匹配的词切开，奇数段是匹配的部分。
-function split(text: string) {
-  if (!words.value.length) return [text];
-  const any = words.value.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  return text.split(new RegExp(`(${any})`, "gi"));
-}
 
 const lit = ref<string>();
 const shown = computed((): Page | undefined => pages.find(({ link }) => link === lit.value) ?? (words.value.length ? found.value[0] : undefined));
@@ -106,11 +101,6 @@ function move(event: KeyboardEvent) {
 function clear() {
   query.value = "";
   box.value!.focus();
-}
-// 全文搜索框打开时会读取上次的词，先把当前的词放进去。
-function searchAll() {
-  sessionStorage.setItem("vitepress:local-search-filter", query.value);
-  document.querySelector<HTMLElement>(".DocSearch-Button")!.click();
 }
 onMounted(() => (seen.value = opened()));
 </script>
@@ -160,12 +150,12 @@ onMounted(() => (seen.value = opened()));
           @focus="lit = page.link"
           @blur="lit = undefined"
         >
-          <template v-for="(part, i) in split(page.text)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template>
-          <small v-if="words.length"><template v-for="(part, i) in split(page.hint)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template></small>
+          <component :is="i % 2 ? 'mark' : 'span'" v-for="(part, i) in cut(page.text, words)" :key="i">{{ part }}</component>
+          <small v-if="words.length"><component :is="i % 2 ? 'mark' : 'span'" v-for="(part, i) in cut(page.hint, words)" :key="i">{{ part }}</component></small>
         </a>
       </section>
       <p v-if="!found.length">
-        标题、小节和导语里都没有。<button type="button" @click="searchAll">在正文里搜“{{ query }}”</button>
+        标题、小节和导语里都没有。<button type="button" @click="openSearch(query)">在正文里搜“{{ query }}”</button>
       </p>
     </nav>
   </div>

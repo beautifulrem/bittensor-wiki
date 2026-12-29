@@ -3,7 +3,10 @@ import type { Section } from "../articles.ts";
 import type { Term } from "../glossary.ts";
 
 export const query = shallowRef(""); // 关掉再打开时还在，404 页也会预先填好
-export const openSearch = () => dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+export function openSearch(word = query.value) {
+  query.value = word;
+  dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+}
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 

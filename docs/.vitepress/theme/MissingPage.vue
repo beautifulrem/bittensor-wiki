@@ -6,7 +6,7 @@ import { sections } from "../sections";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { articles } from "./place";
-import { nearest, query } from "./search";
+import { nearest, openSearch } from "./search";
 import type { Mark, Solid } from "./solids";
 
 const route = useRoute();
@@ -72,11 +72,6 @@ const marks = computed((): Mark[] => {
     ...(i === sections.length - 1 ? [] : [{ key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" } as Mark]),
   ];
 });
-
-function search() {
-  query.value = word.value;
-  dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
-}
 </script>
 
 <template>
@@ -89,7 +84,7 @@ function search() {
         <li v-for="{ link, text } in offered" :key="link"><a :href="link">{{ text }}</a></li>
       </ul>
       <p class="ways">
-        <button type="button" @click="search">{{ word ? `搜索“${word}”` : "搜索全站" }}</button>
+        <button type="button" @click="openSearch(word)">{{ word ? `搜索“${word}”` : "搜索全站" }}</button>
         <a href="/directory/">全部目录</a>
         <a href="/">首页</a>
       </p>
