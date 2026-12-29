@@ -22,13 +22,13 @@ const last = ref("");
 const rate = computed(() => open.value.alpha / open.value.tao);
 const buying = computed(() => trade.value >= 0);
 const input = (n: number) => (n >= 0 ? n : Math.max(10, Math.round((-n * rate.value) / 10) * 10));
-const settle = (afterYearTax: boolean) =>
+const settle = (afterYearTax: boolean, amount = trade.value) =>
   simulatePool({
     taoReserve: pool.value.tao,
     alphaReserve: pool.value.alpha,
     taoWeight: weight.value,
-    direction: buying.value ? "buy" : "sell",
-    amountIn: input(trade.value),
+    direction: amount >= 0 ? "buy" : "sell",
+    amountIn: input(amount),
     chargeFee: chargeFee.value,
     afterYearTax,
     outsideAlpha: 2000,
@@ -137,6 +137,13 @@ const marks = computed((): Mark[] => {
       : []),
   ];
 });
+// 每一种买卖成交后角点停在哪里，拖动时取离指针最近的一处
+const stops = computed(() =>
+  Array.from({ length: range.value.max - range.value.min + 1 }, (_, i): Mark["at"] => {
+    const { tao1, alpha1 } = settle(tax.value, range.value.min + i);
+    return [X(tao1 / pool.value.tao), TALL + 0.1, Z(alpha1 / pool.value.alpha)];
+  }),
+);
 const handles = computed((): Handle[] => {
   const [, , t, a] = drawn.value;
   const power = weight.value / (1 - weight.value);
@@ -147,6 +154,7 @@ const handles = computed((): Handle[] => {
       key: "corner",
       at: [X(t), TALL + 0.1, Z(a)],
       along: [dx, 0, steep * dx],
+      stops: stops.value,
       value: trade.value,
       ...range.value,
       step: 1,

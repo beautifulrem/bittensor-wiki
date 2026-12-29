@@ -12,7 +12,6 @@ export interface Thing {
   pieces: Piece[];
   marks: Omit<Mark, "key">[];
 }
-export const STAGE: [number, number, number] = [7, 3, 4.6];
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 // 按「列、排、层」码成一垛
@@ -36,7 +35,7 @@ function split(): Thing {
     { name: "子网主", count: 18, x: 2.6, look: { tone: 1 } },
   ];
   return {
-    note: "子网每发 100 枚 alpha，默认 41 枚归矿工，41 枚归验证者，18 枚归子网主。",
+    note: "每块是 1 枚 alpha，一共 100 枚，按默认比例分。",
     pieces: parts.flatMap(({ count, x, look }) => pile(count, [3, 3], 0.62, x, () => look)),
     marks: parts.map(({ name, count, x, look }) => ({ at: [x, 0, 1], text: `${name} ${count}`, side: "bottom", blue: !!look.blue })),
   };
@@ -47,13 +46,13 @@ function sales(): Thing {
   const X = (i: number) => (i - 3.5) * 0.88;
   const h = (tao: number) => tao * 0.26;
   return {
-    note: `池里有 100 TAO 和 1,000 alpha，每次卖 100 枚 alpha。照开盘价每次该得 10 TAO，实际从 ${got[0].toFixed(2)} 一路降到 ${got[7].toFixed(2)}。`,
+    note: "池里有 100 TAO 和 1,000 alpha，每次卖 100 枚 alpha。黑色是照开盘价该得的 TAO，蓝色是实际换回的。",
     pieces: got.flatMap((tao, i) => [
       { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10), tell: "照开盘价 10 TAO" },
       { x: X(i), z: 0.85, w: 0.8, d: 1.2, h: h(tao), blue: 1, tell: `第 ${i + 1} 次换回 ${tao.toFixed(2)} TAO` },
     ]),
     marks: [
-      { at: [X(0), h(10), -0.75], text: "照开盘价 10" },
+      { at: [X(0), h(10), -1.35], text: "照开盘价 10" },
       { at: [X(0), 0, 1.5], text: got[0].toFixed(2), note: "第 1 次", side: "bottom", blue: true },
       { at: [X(7), 0, 1.5], text: got[7].toFixed(2), note: "第 8 次", side: "bottom", blue: true },
     ],
@@ -88,8 +87,8 @@ function cliff(): Thing {
       { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1, tell: `质押 ${40 + i}%，分红 ${(dividend(40 + i) * 100).toFixed(0)}%` },
     ]),
     marks: [
-      { at: [X(40), h(0.4), -0.7], text: "质押 40%" },
-      { at: [X(60), h(0.6), -0.7], text: "60%" },
+      { at: [X(40), h(0.4), -1.25], text: "质押 40%" },
+      { at: [X(60), h(0.6), -1.25], text: "60%" },
       { at: [X(50), 0, 1.35], text: "50%", side: "bottom" },
       { at: [X(43), 0, 1.35], text: "分红", side: "bottom", blue: true },
     ],
@@ -102,7 +101,7 @@ function queue(): Thing {
   const h = (tao: number) => 0.12 + (tao / first) * 2.7;
   const last = at(47);
   return {
-    note: `${list.length} 个子网按每天分到的 TAO 排队。第 1 名 ${first} 枚，第 48 名 ${edge} 枚。`,
+    note: `${list.length} 个子网按每天分到的 TAO 排队，每块是一个子网。`,
     pieces: list.map(({ netuid, name, tao }, i) => ({
       ...at(i),
       w: 0.39,
@@ -120,11 +119,12 @@ function queue(): Thing {
 }
 function gap(): Thing {
   return {
-    note: "子网指南写着名额 128，主网上是 160。蓝色是文档少写的 32 个。",
+    note: "每块是一个子网名额。子网指南写的比主网上的少。",
     pieces: pile(160, [8, 4], 0.6, 0, (i) => ({ blue: Number(i >= 128) })),
     marks: [
-      { at: [-2.4, 1.2, 1.2], text: "文档 128", side: "left" },
-      { at: [-2.4, 2.7, 1.2], text: "链上 160", side: "left", blue: true },
+      { at: [-2.4, 1.2, -1.2], text: "文档 128", side: "left" },
+      { at: [-2.4, 2.7, -1.2], text: "多 32", side: "left", blue: true },
+      { at: [0, 3, -1.2], text: "链上 160" },
     ],
   };
 }
@@ -141,7 +141,7 @@ function eras(): Thing {
   const X = (date: number) => ((date - from) / (to - from) - 0.5) * 7;
   const parts = starts.map(([date, name], i) => {
     const [a, b] = [X(day(date)), X(i + 1 < starts.length ? day(starts[i + 1][0]) : to)];
-    return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.45, blue: Number(i === starts.length - 1) };
+    return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.6, blue: Number(i === starts.length - 1) };
   });
   return {
     note: "子网之间分 TAO 的主要依据换过五次。每级台阶是一套规则，越宽用得越久，蓝色是现在这套。",

@@ -68,7 +68,7 @@ const TALL = 2.4;
 const DEEP = 1.3;
 const X = (day: number) => ((day - PAST[0][0]) / (END - PAST[0][0]) - 0.5) * WIDE;
 const front = useSpring(() => [day.value], 800);
-const drawn = useSpring(() => [removed.value, recycled.value, TALL / 2 ** state.value.stage!], 380);
+const drawn = useSpring(() => [removed.value, recycled.value], 380);
 const scene = computed(() => {
   const [off, back] = drawn.value.map((n) => Math.max(0, n));
   const ends = halvings(back).map((day) => Math.min(day, END));
@@ -130,7 +130,7 @@ const marks = computed((): Mark[] => {
 const handles = computed((): Handle[] => [
   {
     key: "front",
-    at: [X(front.value[0]), drawn.value[2], DEEP / 2],
+    at: [X(front.value[0]), 0.35, DEEP / 2], // 沿一条直线走，拖到哪里就停在哪里
     along: [X(1) - X(0), 0, 0],
     value: day.value,
     min: PAST[0][0],
