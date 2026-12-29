@@ -114,6 +114,10 @@ export const sections = [
     items: [
       { text: "头部子网一览", link: "/subnets/overview/" },
       { text: "个案笔记", link: "/subnets/cases/" },
+      { text: "Lium 的算力出租与巡检", link: "/subnets/lium/" },
+      { text: "Chutes 的机密容器推理", link: "/subnets/chutes/" },
+      { text: "Targon 的机密虚拟机与定价", link: "/subnets/targon/" },
+      { text: "IOTA 的流水线预训练", link: "/subnets/iota/" },
       { text: "Templar 与 Covenant-72B", link: "/subnets/templar/" },
       { text: "Teutonic 的两种训练比赛", link: "/subnets/teutonic/" },
       { text: "Affine 的训练与复评", link: "/subnets/affine/" },

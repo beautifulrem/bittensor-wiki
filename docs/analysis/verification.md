@@ -1,37 +1,37 @@
 # 验证为什么难
 
-> **类型**：分析，含作者判断  
-> **数据截至**：2026-12-26<br>
-> **相关**：[Yuma 共识](../mechanisms/yuma.md)、[刷排放的手法史](gaming.md)
+> **状态**：分析，含作者判断<br>
+> **核对**：2026-12-29<br>
+> **相关**：[Yuma 共识](../mechanisms/yuma.md)、[刷排放的手法史](gaming.md)、[个案笔记](../subnets/cases.md)
 
-一台显卡昨天有没有掉线，和它昨天分到多少奖励，需要两种不同的证据。奖励可以用链上记录复算。要核实掉线，还得找到当时的检测记录。
+核实一台显卡昨天有没有掉线，与核实它昨天分到多少奖励，依赖两类完全不同的证据。奖励金额可以从链上归档块逐笔复算；掉线与否则取决于评测当时的机房探测记录。
 
-[Yuma](../mechanisms/yuma.md) 综合多行评分，[Null](../mechanisms/null.md) 使用当选者的有效评分行。两种规则都以评测结果为输入。链能核对计算过程，却不会重跑大模型或重做机房里的检查。
+[Yuma 共识](../mechanisms/yuma.md)综合多名验证者的评分行，[Null 共识](../mechanisms/null.md)只读取子网主单一行有效权重。无论采用哪套链上结算，链本身都只校验矩阵运算和签名，不会替验证者重跑大模型，也不会重测机房带宽。
 
 ## 按能否重算分类
 
 | 类型 | 例子 | 外人能否复核 |
 |---|---|---|
-| 确定性重算 | 压缩、数学证明、跑同一段程序 | 能，结果逐字节相同 |
-| 统计重算 | 模型损失、保留集上的准确率 | 能，允许误差 |
-| 需要特定硬件 | GPU 型号检测、机密计算证明 | 部分，依赖厂商根证书 |
-| 延迟揭晓 | 交易收益、预测 | 事后能 |
-| 主观评价 | 文本质量、设计 | 不能，只能看一致性 |
-| 服务质量 | 带宽、在线率 | 只在测量当时有效 |
+| 确定性重算 | 无损压缩、数学证明、固定种子程序 | 能，输出逐字节一致 |
+| 统计重算 | 留出集损失、配对准确率检验 | 能，在给定置信区间内复现 |
+| 依赖特定硬件 | GPU 型号核验、Intel TDX / NVIDIA SPDM 远程证明 | 部分，依赖芯片厂根证书与度量链 |
+| 延迟揭晓 | 金融交易盈亏、事件预测 | 事后可对照公开行情核验 |
+| 主观评价 | 开放式文本偏好、视觉审美 | 不能逐题定真伪，只能看裁判间一致性 |
+| 瞬时服务质量 | 容器 NAT 带宽、首字延迟、在线率 | 仅测量当刻有效，事后无法重测同一时刻 |
 
-表里没有给任务排难度。例如压缩结果可以逐字节比较，但如果没有原始文件，公开评分程序也不足以重做这一次比赛。
+上表按证据留存性质分类，不代表实现难度高低。无损压缩虽能逐字节比对还原结果，若赛后不公开原始评测语料，外人照样无法独立重跑当轮排名。
 
 ### 题单相同，判定还可能不同
 
-Affine 的重放指南记录了一次项目方自测。去掉单独检查退步的锚题后，第 219 轮有 2,000 道计分题，顺序和权重全部对上。锚题不进入增益和 z 值，却能否决一次晋级。该版重放工具没有执行这项否决。只拿到同一批题，不能断定谁应该获胜。[^affine]
+Affine 的复现指南记录过一次项目方自查。剔除专门检测能力退步的锚题后，第 219 轮共有 2,000 道计分题，题目顺序和权重全部吻合；锚题虽不计入准确率增益和 `z` 值，却拥有一票否决晋级的效力。当时的公开重放脚本漏掉了锚题否决步骤，说明仅拿到同一批计分题单，仍不足以断定谁该胜出。[^affine]
 
-另看 [Teutonic 第 58 轮](../subnets/teutonic.md#第-58-轮和第-59-轮的分界)用过的置信下界。假设拿掉某份更新后，三条样本上的损失分别增加 0.01、0.02、0.03。
+再看 [Teutonic 第 58 轮](../subnets/teutonic.md#第-58-轮和第-59-轮的分界)使用过的置信下界公式。设剔除某份更新后，三条留出样本上的损失分别上升 `0.01`、`0.02`、`0.03`：
 
 | 复核环节 | 算例 | 能确认的事 |
 |---|---|---|
-| 差值 | 平均增加 0.02 | 该更新在这批样本上有帮助 |
-| 波动 | 样本标准差 0.01，标准误约 0.00577 | 三条记录之间的差异 |
-| 计分 | `max(0, 0.02 − 2 × 0.01 / √3) ≈ 0.00845` | 按当时公式能得到的中间分数 |
+| 均值差 | 平均上升 `0.02` | 该份更新在这三条样本上降低了损失 |
+| 抽样波动 | 样本标准差 `0.01`，标准误约 `0.00577` | 三条记录之间的离散程度 |
+| 置信扣减 | `max(0, 0.02 − 2 × 0.01 / √3) ≈ 0.00845` | 按第 58 轮公式得出的中间贡献分 |
 
 <figure class="diagram">
   <strong>平均改善 0.02，扣掉不确定性还剩多少？</strong>
@@ -41,62 +41,70 @@ Affine 的重放指南记录了一次项目方自测。去掉单独检查退步�
     <span></span>
   </div>
   <div class="axis"><span style="--at: 0">0</span><span style="--at: 33.33">样本 0.01</span><span style="--at: 66.67">均值 0.02</span><span style="--at: 100">样本 0.03</span></div>
-  <figcaption>从均值往回扣。这里只画第 58 轮的算法。</figcaption>
+  <figcaption>从均值往回扣两倍标准误。此处演示第 58 轮与 Run 6 共用的置信下界结构。</figcaption>
 </figure>
 
-如果只有三条损失差，复算到这里就用完了证据。要验证原始损失，须取得同一基础模型、提交文件、评测文本和运行设置。要核对发放，还要看跨轮汇总与链上提交。第 59 轮开始，项目的计分路径又变了。
+手头若只有三条损失差，外部复算到这一步就耗尽了输入。想继续向上游追查原始损失，必须拿到同一底座检查点、矿工提交的增量文件、留出集文本和推理精度设置；想向下游核对链上发放，还需结合跨轮半衰期衰减公式与区块写入值。该网在 12 月 20 日至 26 日的第 58 至 60 轮旧协议已于 12 月 26 日退役，但 12 月 27 日启动的 `Run 6` 又在独立留出集 `Split B` 上重新启用了同样的 `max(0, μ − 2 × SE)` 残差检定。
 
 ### 从一道题追到一行票
 
-旧版官方子网模板让矿工返回输入的两倍。它很适合把“答对”“本地得分”“准备提交的权重”分开。该仓库在 2026 年 7 月已标明归档，下面只重放固定提交里的计分过程。[^template]
+旧版官方子网模板要求矿工返回输入数值的两倍，适合拆解“单题对错”“验证者本地移动平均”与“链上待交权重”三层转换。该模板仓库已于 2026 年 7 月归档，这里只重放固定提交里的计分步骤。[^template]
 
-假设某验证者记录甲、乙、丙上轮成绩为 `[0.8, 0.6, 0.4]`，本地更新率取 0.2。本次只抽到甲乙，题目是 7。甲答 14，乙答 13。暂不考虑其他 UID。
+设某验证者本地记录甲、乙、丙上轮得分为 `[0.8, 0.6, 0.4]`，本地指数移动平均更新率取 `0.2`。本轮仅抽中甲和乙，输入题目为 `7`，甲答 `14`、乙答 `13`（忽略其余 UID）：
 
 | 阶段 | 甲 | 乙 | 丙 |
 |---|---:|---:|---:|
-| 原始记录 | 答对 | 答错 | 未抽中 |
-| 把本次成绩放回全长数组 | 1 | 0 | 0 |
-| 旧分乘 0.8，加本次成绩乘 0.2 | 0.84 | 0.48 | 0.32 |
-| 除以三人合计 1.64 | 21/41 | 12/41 | 8/41 |
+| 当轮判定 | 答对 | 答错 | 未抽中 |
+| 放回全长零数组 | 1 | 0 | 0 |
+| 旧分乘 0.8 + 本轮分乘 0.2 | 0.84 | 0.48 | 0.32 |
+| 按三人总和 1.64 归一化 | 21/41 | 12/41 | 8/41 |
 
-丙没有答错，分数也降了。原因是这份实现先铺一行零，再填入抽中的成绩，最后更新整行。若这次根本没抽到人，输入为空，函数会提前返回，三人的旧分都不动。“有别人答题”和“本轮没人答题”对丙不同。
+丙并未答错，本地分数却从 `0.4` 跌到 `0.32`。原因在于该模板先初始化一行全零向量，填入被抽中矿工的当轮得分后，对**整行所有席位**统一做移动平均更新；假如当轮一个矿工都没抽中，输入为空，函数提前返回，三人的旧分反而原封不动。“有别人被抽中答题”与“整轮轮空”对未抽中的丙产生了不同结果。
 
-若另一套规则只更新抽中的人，丙会保留 0.4，甲的相对权重随之变成 `0.84 ÷ 1.72 ≈ 48.84%`，低于原先的 51.22%。改变抽样记账方法，即使甲的答案一字没变，也会改变他在票上的位置。
+若改用“仅更新当轮被抽中席位”的记账函数，丙将保留 `0.4`，甲归一化后的相对权重则变为 `0.84 ÷ 1.72 ≈ 48.84%`，低于前一种写法的 `51.22%`。甲提交的答案一字未改，仅更换抽样回填方式就改变了他在链上权重向量中的份额。
 
-要复核到这一步，至少留存题目、抽中名单、回答、上一轮分数和更新率。之后还有[提交前量化](../start/roles.md#分数怎样变成能提交的整数)、揭示与[链上过滤](../mechanisms/yuma.md#哪些票会被排除)。这里的 0.2 是验证者自己选的本地更新率，与链上 bonds 的更新率分开。
-
-[^template]: 官方历史示例：[归档声明](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/README.md#L1-L6)、[抽样与回填](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/forward.py#L38-L62)、[判题](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/reward.py#L24-L55)、[更新整行](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L319-L364)、[归一化与后续处理](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L234-L280)。新旧接口差异见[官方迁移指南](https://www.bittensor.com/docs/migration)。
+要完整复核这一步，验证者至少得公开当轮题目、抽样名单、矿工原始响应、上一轮本地状态及更新率；往后还要经过[提交前 `u16` 量化](../start/roles.md#分数怎样变成能提交的整数)、时间锁揭示以及[链上异常票过滤](../mechanisms/yuma.md#哪些票会被排除)。注意此处的 `0.2` 是验证者链下自选的移动平均系数，与链上 Yuma 共识更新 bonds 的学习率相互独立。
 
 ## 真有人独立验证吗
 
-抽查 2026 年 12 月的头部子网：
+逐一核查 2026 年 12 月末的头部与代表性子网：
 
-- SN51 Lium 表示，团队运营一名检测者，每 15 分钟检查联网节点。社区审核程序也可提交权重，但公开代码从 Lium 接口取得最近一次检测的矿工数据。仅凭多份提交不能认定有多次独立检测。[^lium]
-- SN53 engy 公布每名矿工的汇总量，轻验证者核对主验证者的签名和结果。项目把更完整的核验工具列在后续计划里。详见[四名验证者的算例](decentralisation.md#四名验证者做了几次评测)。[^engy]
-- SN64 Chutes 的验证逻辑所在仓库 9 月归档，没有公开的后继版本。
-- SN3 Teutonic 和 SN120 Affine 用 Null，各有一个链上验证许可。公开记录能复算[第 60 轮滚动权重](../subnets/teutonic.md#从第-60-轮追到链上)和[两次换题复评](../subnets/affine.md#第-191-轮与第-282-轮)。重做模型训练还要取到训练数据、环境和算力。
-- SN15 ORO 的规则写明多个验证者各自运行，再取入选运行的平均分。2026-10-22 起任务按通过或失败计分。本地练习虽然能检查程序与评测环境是否兼容，仍要取得比赛当时的题目和有效运行清单才能重算。[^oro]
-- SN1 Apex 公开任务和评测器。无损压缩可以在本地检验还原结果，再单独比较成绩与[奖励规则](../subnets/cases.md#sn1-apex一个仓库装下一场竞赛)。
-
-上面摘录的是项目方规则和公开实现。独立运行过多少次，仍要逐场核对实际记录。
+- [SN51 Lium](../subnets/lium.md) 仅由团队运营 1 名主验证者，每 15 分钟 SSH 巡检在线显卡；矿工端镜像硬编码了该主验证者公钥，外部机器无法自行抽检矿工。其余约 11 个持有许可的席位运行轻量审计器 `sn51-auditor`，直接从 `lium.io` 接口拉取官方已验证结果写链。链上多行一致权重并不代表多次独立探测。[^lium]
+- SN53 engy 在官方仓库 `docs/SN53_ONE_PAGER.md` 中写明，现网生产环境未启用任何逐响应推理证明（`TOPLOC` 流水线已移除），仅靠机器准入审核与网关日志结算；社区轻量验证者无需 GPU，只校验主验证者的 `sr25519` 签名并原样转发权重，详见 [四名验证者的算例](decentralisation.md#四名验证者做了几次评测)。[^engy]
+- [SN64 Chutes](../subnets/chutes.md) 自 2026 年 10 月起强制校验 Intel TDX 与 NVIDIA GPU 远程证明（`sek8s`），但承载计分与网关路由的 `chutes-api` 仓库已在 2026 年 9 月 3 日归档；最后公开版本按 24 小时实例存活时长计分，网关主动剥离普通调用的 `logprobs`，且 `cllmv` 逐 token 校验在 `tee=True` 实例上失败后仅记日志警告。[^chutes]
+- [SN3 Teutonic](../subnets/teutonic.md) 与 [SN120 Affine](../subnets/affine.md) 在链上均启用 `Null` 共识，全网仅子网主 1 个席位持有验证许可。外部研究者能用公开状态文件逐项复算 [Teutonic 第 60 轮滚动权重](../subnets/teutonic.md#从第-60-轮追到链上)与 [Affine 换题复评结果](../subnets/affine.md#第-191-轮与第-282-轮)，但若要从头重跑 LoRA 训练或 `Split B` 留出集损失，仍须取得完整提交载荷与同等 H100/B200 算力。
+- SN68 NOVA 的每轮蛋白靶点与反应库由起始区块哈希确定性派生，矿工用 Drand 时间锁加密提交后，多名在线验证者各自在 GPU 上运行 Boltz-2 与 BoltzGen，再通过分数共享接口取全网均值定胜负，属于少数由多台验证者真正重复运行推理模型的子网。[^nova]
+- SN15 ORO 规定由多名验证者各自运行并取有效运行的平均通过率（2026 年 10 月 22 日起按单题通过或失败计分），重算整轮结果需取得当轮隐藏题单与有效运行清单；SN1 Apex 则将任务和评测器打包进同一公开仓库，无损压缩还原结果可在任意本地机器逐字节核验，见 [SN1 单仓库竞赛](../subnets/cases.md#sn1-apex一个仓库装下一场竞赛)。[^oro]
 
 ## 好的评测有什么共同点
 
-1. 输入由提交之后才确定的公开随机数选出。
-2. 评测程序公开、固定版本、能离线跑。
-3. 每轮公开输入、输出和分数，保存足够久。
-4. 资源限制用确定性计量（指令数、操作数），不用墙钟时间。
-5. 出错时能区分是矿工的错、网络的错还是裁判的错，分别处理。
-6. 发奖规则写明平局、重复提交和撤销怎么算。
+1. 评测输入由截标后才揭晓的公开随机源（如收盘区块哈希或 Drand 轮次）确定性派生。
+2. 评测程序开源、锁定版本与依赖哈希，支持断网离线复现。
+3. 每轮归档完整输入、矿工原始输出与中间得分，保留期足以供外部抽检。
+4. 资源上限采用确定性计量（字节数、指令数、固定 token 窗口），不直接拿墙钟耗时定胜负。
+5. 出错时分清责任在矿工、网络还是裁判，分别约定重试或剔除规则。
+6. 发奖规则预先写明平局破平、同构去重和事故回滚办法。
 
 ## 成本
 
-评测比干活还贵，子网就运转不下去。常见的省法有三种：抽查加重罚；让矿工提交便于核对的证明；把评测集中到一方，用公开重算来约束它。三种都有代价，没有哪种在主网被证明通用。
+一旦评测开销接近甚至超过干活本身，多验证者全量重跑就难以为继。主网子网目前主要采取三条降本路线：
+
+| 降本路线 | 主网代表子网 | 省掉了什么 | 转移后的信任与风险边界 |
+|---|---|---|---|
+| 高频抽查配重罚 | SN51 Lium（15 分钟硬件端口巡检、6 小时容器 NAT 测速，违约掉线罚 24 小时租金） | 全天候连续监测开销 | 瞬时抽查仍可能漏过间歇性降级，且依赖中心化巡检入口 |
+| 只验启动证明或主节点签名 | SN64 Chutes、SN4 Targon（核验 TDX/SEV-SNP 与 GPU 远程证明）；SN53 engy（轻量节点验主节点签名） | 验证者逐次重跑大模型推理的 GPU 成本 | 信任锚点转移到镜像签名根密钥或单一主网关 |
+| 单方评测配公开重算记录 | SN3 Teutonic、SN120 Affine（启用 `Null` 共识，公开留出集得分、标准误与权重明细） | 多验证者重复重训与评测的冗余算力 | 子网主握有单点停机与改规权限 |
+
+三条路线各有明显取舍，还没有哪一种在主网上证明通用。
 
 ## 作者的判断
 
-选子网时，“我能不能在自己的机器上把上一轮的分数重算出来”是最有区分度的一个问题。
-[^affine]: 项目方：[第 219 轮与第 221 轮题单](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L373-L379)、[重放工具的限制](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L411-L417)。
-[^lium]: 项目方：[Lium 检测频率](https://docs.lium.io/validators)、[社区审核的数据来源](https://github.com/Datura-ai/sn51-auditor/blob/8747140bece10a6a79f871d0c81909cb06bc0bae/README.md#L1-L4)。
-[^engy]: 项目方：[现有材料和计划](https://github.com/hanlinai/engy/blob/ba18a8aa3b4f0eaa3d0dc374f5f12b4f4a1833ef/README.md#L20-L28)、[核对结果的步骤](https://github.com/hanlinai/engy/blob/ba18a8aa3b4f0eaa3d0dc374f5f12b4f4a1833ef/README.md#L115-L126)。
-[^oro]: 项目方：[练习环境](https://docs.oroagents.com/docs/miners/quick-start)、[10 月 22 日更新](https://docs.oroagents.com/docs/resources/changelog)、[有效运行汇总](https://oroagents.com/docs/miners/scoring)。
+选子网时，先看外人能不能在自家机器上把上一轮的分数重算出来。
+
+[^affine]: 项目方：[Affine 第 219 轮与第 221 轮题单](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L373-L379)、[重放工具的限制](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L411-L417)。
+[^template]: 官方历史示例：[归档声明](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/README.md#L1-L6)、[抽样与回填](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/forward.py#L38-L62)、[判题](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/reward.py#L24-L55)、[更新整行](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L319-L364)、[归一化与后续处理](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L234-L280)。新旧接口差异见[官方迁移指南](https://www.bittensor.com/docs/migration)。
+[^lium]: 项目方：[Lium 验证说明](https://docs.lium.io/validators)、[社区审计器 `sn51-auditor` 数据源](https://github.com/Datura-ai/sn51-auditor/blob/8747140bece10a6a79f871d0c81909cb06bc0bae/README.md#L1-L4)。
+[^engy]: 源码：[`hanlinai/engy` `SN53_ONE_PAGER.md`](https://github.com/hanlinai/engy/blob/main/docs/SN53_ONE_PAGER.md)、[`README.md` 核对步骤](https://github.com/hanlinai/engy/blob/ba18a8aa3b4f0eaa3d0dc374f5f12b4f4a1833ef/README.md#L115-L126)。
+[^chutes]: 源码与三方审计：[`chutesai/chutes-api` 归档提交 `3b5609f`（2026-09-03）](https://github.com/chutesai/chutes-api/commits)、[`chutes-api/api/chute/util.py`](https://github.com/chutesai/chutes-api/blob/main/api/chute/util.py)、[zoan.space Chutes 验证审计（2026-11-29）](https://zoan.space/llm-verification/chutes.html)。
+[^nova]: 源码：[`metanova-labs/nova` `VALIDATOR.md`](https://github.com/metanova-labs/nova/blob/main/docs/VALIDATOR.md)。
+[^oro]: 项目方：[ORO 练习环境](https://docs.oroagents.com/docs/miners/quick-start)、[2026-10-22 规则更新](https://docs.oroagents.com/docs/resources/changelog)、[有效运行汇总](https://oroagents.com/docs/miners/scoring)。
