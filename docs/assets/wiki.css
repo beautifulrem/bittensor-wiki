@@ -173,6 +173,11 @@
   color: var(--ink);
 }
 
+/* 没有导语的页面，资料条直接跟着标题。 */
+.vp-doc h1 + .article-meta {
+  margin-top: 14px;
+}
+
 .VPDoc .vp-doc .article-meta + h2 {
   margin-top: 32px;
 }
