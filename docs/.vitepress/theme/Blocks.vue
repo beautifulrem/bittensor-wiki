@@ -48,18 +48,12 @@ const view = computed(() => {
 // 滚到眼前时，积木从底板升到自己的高度。
 const shown = ref(true);
 const grown = useSpring(() => [Number(shown.value)], 90);
-const lift = useSpring(() => [Number(props.lit !== undefined)], 420);
-const last = ref(-1); // 放下时还要记得是哪一块
-watch(
-  () => props.solids.findIndex((solid) => solid.key === props.lit),
-  (index) => index >= 0 && (last.value = index),
-);
+const lift = useSpring(() => props.solids.map((solid) => Number(solid.key === props.lit)), 420);
 const solids = computed(() =>
   props.solids.map((solid, i) => {
     const late = (0.5 * i) / props.solids.length;
     const rise = Math.max(0.12, grown.value[0] * (1 + late) - late);
-    const up = i === last.value ? 0.12 * lift.value[0] : 0;
-    return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + up };
+    return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + 0.12 * (lift.value[i] ?? 0) };
   }),
 );
 
@@ -139,14 +133,19 @@ const canvas = ref<HTMLCanvasElement>();
 const drawn = ref(false);
 const { isDark } = useData();
 let colors: ReturnType<typeof palette>;
-let lamp: Vector = [2, 2.4, 2];
+// 灯跟着指针走。没有指着图时升到高处，黑积木上就不留一团光斑。
+const over = ref(false);
+const near = useSpring(() => [Number(over.value)]);
+let lamp = [0, 0];
 let seen = false;
 let frame = 0;
 function paint() {
   frame = 0;
   if (!canvas.value) return;
   const stripes = Math.min(16, size.value.width / props.stage[0] / 8); // 斜线约 8 像素一条，图小了也数得清
-  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp, stripes }, last.value, lift.value[0]);
+  const light: Vector = [lamp[0], 2.4 + 16 * (1 - near.value[0]), lamp[1]];
+  const high = Math.max(...lift.value);
+  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp: light, stripes }, lift.value.indexOf(high), high);
 }
 function refresh() {
   if (seen) frame ||= requestAnimationFrame(paint);
@@ -178,7 +177,8 @@ function move(event: PointerEvent) {
   }
   const { left, top, width, height } = box.value!.getBoundingClientRect();
   const at = touch(view.value, wide.value, (event.clientX - left) / width, (event.clientY - top) / height, solids.value);
-  lamp = [at.x, 2.4, at.z];
+  lamp = [at.x, at.z];
+  over.value = true;
   const key = props.solids[at.found]?.key;
   emit("update:lit", key);
   if (event.type === "pointerup") emit("pick", key); // 点一下，没有拖动
@@ -191,6 +191,7 @@ function release(event: PointerEvent) {
   if (tapped) move(event);
 }
 function leave(event: PointerEvent) {
+  over.value = false;
   if (event.pointerType === "mouse" && !turn) emit("update:lit", undefined);
 }
 
@@ -223,7 +224,7 @@ onUnmounted(() => {
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
-watch([solids, view], refresh);
+watch([solids, view, near], refresh);
 watch(isDark, () => nextTick(dress));
 </script>
 
