@@ -53,14 +53,7 @@
 | `NetworkRateLimit` | 10,800 块 | 720 块 |
 | `StartCallDelay` | 0 | 0 |
 
-<figure class="diagram">
-  <strong>主网子网名额 · 不含根网</strong>
-  <div class="slabs seats">
-    <span class="said"><i v-for="n in 144"></i></span>
-    <span class="empty"><i v-for="n in 16"></i></span>
-  </div>
-  <figcaption>区块 9,805,628。一格一个名额，已用 144 个，还空 16 个。总网络数 145 含根网，计算 160 个子网名额的使用量时要先减 1。</figcaption>
-</figure>
+总网络数含根网，算名额用了多少要先减 1：区块 9,805,628 已用 144 个，还空 16 个。
 
 ### 质押、验证与信念
 
