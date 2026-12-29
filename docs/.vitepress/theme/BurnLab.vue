@@ -8,14 +8,15 @@ import type { Handle, Mark, Solid } from "./solids";
 
 const burned = ref(50); // 甲扣下的矿工奖励，百分比
 const shares = computed(() => burnShares(burned.value / 100));
+// how 写出算式，left 是甲没扣的那一份
 const versions = [
-  { key: "v421", text: "v421", how: (b: number) => `¼ × ${1 - b} ÷ (¼ × ${1 - b} + ½)` },
-  { key: "v432", text: "v432", how: (b: number) => `${1 - b} ÷ (${1 - b} + 1)` },
+  { key: "v421", text: "v421", how: (left: number) => `¼ × ${left} ÷ (¼ × ${left} + ½)` },
+  { key: "v432", text: "v432", how: (left: number) => `${left} ÷ (${left} + 1)` },
   {
     key: "v440",
     text: "v440 起",
-    how: (b: number) => {
-      const [a, z] = [(1 - b) / (2 - b), 1 / (2 - b)].map((n) => `${show(n)} × 通过 ${show(pass(n, 1 / 3))}`);
+    how: (left: number) => {
+      const [a, z] = [left / (left + 1), 1 / (left + 1)].map((n) => `${show(n)} × 通过 ${show(pass(n, 1 / 3))}`);
       return `甲 ${a}，乙 ${z}，再归一`;
     },
   },
@@ -85,7 +86,7 @@ const handles = computed((): Handle[] => [
     <strong>扣下矿工奖励，分到的 TAO 会少多少？</strong>
     <p class="result">
       扣下 {{ burned }}%，按 {{ chosen.key }}，<span>甲分到 <b>{{ show(shares[chosen.key]) }}</b></span>
-      <small>{{ chosen.how(burned / 100) }}。</small>
+      <small>{{ chosen.how((100 - burned) / 100) }}。</small>
     </p>
     <Blocks
       :solids="solids"
