@@ -47,7 +47,7 @@ const answer = computed(() => {
       <span>{{ row.name }}{{ answer.by }}</span><span><b>{{ answer.says }}</b></span>
       <small aria-live="polite">
         第 {{ row.rank }} 名，{{ row.work }}。{{ answer.more }}。{{ row.note && row.note + "。" }}
-        <a v-if="row.page" :href="`./${row.page}`">看个案</a>
+        <a v-if="row.page" :href="`/subnets/${row.page}/`">看个案</a>
       </small>
     </p>
     <div class="choices" role="group" aria-label="排序">
