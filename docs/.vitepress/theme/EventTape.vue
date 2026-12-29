@@ -139,7 +139,7 @@ const go = (to: number) => (at.value = Math.min(last, Math.max(0, Math.round(to)
 
 <template>
   <section class="events">
-    <h2>这条链出过的事</h2>
+    <h2>主网重大事件与升级记录</h2>
     <div class="now" aria-live="polite">
       <time>{{ current.date }}</time>
       <h3><a :href="current.link">{{ current.title }}</a></h3>
@@ -163,7 +163,7 @@ const go = (to: number) => (at.value = Math.min(last, Math.max(0, Math.round(to)
       />
       <button type="button" :disabled="active === last" @click="go(active + 1)">下一件</button>
     </div>
-    <p class="more"><a href="/events/">事件总表</a>另列了没有单独成页的事。</p>
+    <p class="more">未单独建页的其余链上记录见 <a href="/events/">事件总表</a>。</p>
   </section>
 </template>
 

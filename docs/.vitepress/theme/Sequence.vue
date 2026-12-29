@@ -241,7 +241,7 @@ const room = {
   "--lines": Math.ceil(longest / 24.6),
   "--lines-phone": Math.ceil(longest / 13),
 };
-const NAMES: Record<Span["look"], string> = { harm: "出事", wait: "恢复中", fix: "恢复", calm: "照常", value: "" };
+const NAMES: Record<Span["look"], string> = { harm: "异常或受限", wait: "处置与等待", fix: "恢复或生效", calm: "常规运行", value: "" };
 const legend = (["harm", "wait", "fix", "calm"] as const).filter((look) => spans.some((span) => span.look === look));
 </script>
 
@@ -261,20 +261,20 @@ const legend = (["harm", "wait", "fix", "calm"] as const).filter((look) => spans
       :yaw="-0.09"
       :pitch="PITCH"
       :pad="[narrow ? 14 : 8, 14, 34]"
-      :alt="`${plan.ask}按真实时长画的时间条，内容与下面的表格相同。`"
+      :alt="`${plan.ask}按实际时长比例绘制的事件时间轴，各节点与时间线记录表一一对应。`"
       @drag="(_, value) => (at = value)"
       @pick="jump"
     />
     <Dial
       v-if="steps.length > 2"
       :model-value="Math.max(0, step)"
-      name="逐条看"
+      name="事件步骤"
       :max="steps.length - 1"
       :text="`${step + 1} / ${steps.length}`"
       :spoken="entry || said"
       @update:model-value="show"
     />
-    <div v-if="views.length > 1" class="choices" role="group" aria-label="看哪一段时间">
+    <div v-if="views.length > 1" class="choices" role="group" aria-label="时间视图区间">
       <button v-for="({ name }, i) in views" :key="name" type="button" :aria-pressed="picked === i" @click="zoom(i)">{{ name }}</button>
     </div>
     <figcaption v-if="legend.length || plan.caption">

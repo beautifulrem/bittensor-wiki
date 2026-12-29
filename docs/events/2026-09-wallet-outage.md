@@ -8,17 +8,17 @@ import Facts from "../.vitepress/theme/Facts.vue"
 > **证据**：社群日报、GitHub issue #3159、链上读数  
 > **相关**：[治理与升级](../mechanisms/governance.md)
 
-2026 年 9 月 14 日约 14:35 至 16:27 UTC，运行时 456、457 让多数钱包和兑换平台无法发交易。受影响的包括 Talisman、Taostats、Crucible、Nova、tao.app、TAO.com 和 taoswap。
+2026 年 9 月 14 日约 14:35 至 16:27 UTC，Finney 主网升级至运行时 456 与 457 时因构建漏启 `metadata-hash` 编译特性，导致 Talisman、Taostats、Crucible、Nova、tao.app、TAO.com 及 taoswap 等启用元数据摘要校验的钱包与交易前端在约 112 分钟内无法提交交易。
 
 <Facts :of='[["开始", "约 14:35", "09-14，UTC"], ["恢复", "约 112 分钟后", "运行时 458"], ["点名受影响", "7 个", "钱包和兑换平台"], ["资产损失", "没有", "链照常出块"]]' />
 
-用户在兑换、撤出、转账时看到：
+受影响客户端在兑换、解质押与转账时统一返回节点入池校验错误：
 
 ```text
 1011: Unknown Transaction Validity: UnknownTransaction::CannotLookup
 ```
 
-458 修复了问题。这几个版本没有 GitHub 发布条目。链本身照常出块，资产没有损失。
+同日约 16:27 UTC 上线的运行时 458 补入元数据摘要后恢复正常；运行时 456、457、458 均未建立对应的 GitHub Release 条目，故障期间链本身保持正常出块且无链上资产损失。
 
 ## 经过
 
@@ -34,8 +34,10 @@ import Facts from "../.vitepress/theme/Facts.vue"
 
 Polkadot RFC-0046 引入了 `CheckMetadataHash` 签名扩展（位于 Subtensor `TxExtension` 元组末尾），用来解决 Ledger 等小内存硬件钱包无法解析完整运行时元数据而不得不“盲签”的问题。每笔链上交易在扩展字节中携带 1 字节模式位：
 
-- **`mode = 0`（关闭校验）**：命令行 `btcli` 与部分传统脚本默认发送 `mode = 0`，运行时 `CheckMetadataHash::implicit` 直接返回 `Ok(None)`，交易不受影响；
-- **`mode = 1`（开启校验）**：Ledger 硬件钱包以及默认适配最新签名规范的 Talisman、Taostats、Nova 等客户端发送 `mode = 1`，要求运行时从编译期环境变量中取出 32 字节的元数据默克尔摘要 `Some(metadata_hash)` 拼入签名载荷核验。
+| 扩展模式位 | 发送客户端 | 运行时验签行为 |
+|---|---|---|
+| `mode = 0`（关闭校验） | 命令行 `btcli` 与部分传统脚本默认发送 | `CheckMetadataHash::implicit` 直接返回 `Ok(None)`，交易正常入池 |
+| `mode = 1`（开启校验） | Ledger 硬件钱包及 Talisman、Taostats、Nova 等客户端 | 从编译期环境变量读取 32 字节元数据默克尔摘要 `Some(metadata_hash)` 拼入签名载荷核验 |
 
 Subtensor 的 `runtime/build.rs` 通过条件编译控制摘要注入：只有显式启用 Cargo 特性 `metadata-hash`（调用 `.enable_metadata_hash("TAO", 9)`）时，构建器才会在编译期计算并注入 `RUNTIME_METADATA_HASH`。区块 9,066,680（v456）与 9,066,681（v457）写入链上的两份 WASM 在打包构建时遗漏了 `metadata-hash` 特性，导致内部 `option_env!("RUNTIME_METADATA_HASH")` 求值为 `None`。任何携带 `mode = 1` 的合法签名交易在入池验签阶段读取到空值，立即触发 `TransactionValidityError::Unknown(UnknownTransaction::CannotLookup)`（RPC 错误码 `1011`）被全网节点拒收。维护者随后合入版本升级 PR `#3160`（`release 458`）并在发布构建时重新编入元数据哈希，部署运行时 458 后消除了故障（Issue `#3159` 确认在运行时 458 修复）。
 
@@ -45,10 +47,10 @@ Subtensor 的 `runtime/build.rs` 通过条件编译控制摘要注入：只有�
 
 ## 教训
 
-- 运行时升级立刻对所有人生效，第三方钱包没有选择何时跟进的机会。测试网通过不代表第三方客户端通过。
-- 子网上线、活动、大额调仓避开升级当天。发布前看一眼 [GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)。
-- 发布方应当在部署前验证带 metadata hash 校验的签名能通过；应用开发者订阅测试网升级提前跑回归。
-- 备用方案：保留一份能用的官方 `btcli`，第三方钱包出问题时还能操作。
+- Substrate 链上运行时升级单块全网生效，外部硬件钱包与网页客户端没有灰度缓冲窗口，仅靠内部测试网出块正常不足以覆盖生态签名兼容性。
+- 子网重大变更与大额资金调仓宜避开主网运行时升级窗口，操作前可核对链上 `System.LastRuntimeUpgrade` 与 [GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)。
+- 核心发布流水线须在构建阶段强制断言 `CheckMetadataHash`（`mode = 1`）签名交易验签通过，第三方客户端开发者亦应在测试网升级阶段提前执行自动化回归。
+- 运维与持仓人员宜在本地保留配置妥当的官方 `btcli` 命令行环境，以便在第三方网页前端或硬件钱包扩展报错时应急发送交易。
 
 ## 来源
 
