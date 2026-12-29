@@ -22,8 +22,14 @@ const versions = [
   { key: "v505", text: "v505", how: () => "不看扣了多少，两网同价各拿一半" },
 ] as const;
 const show = (n: number) => (100 * n).toFixed(1) + "%";
+const picked = ref("v440"); // 点过的版本，指着别的柱子时先看那一根
 const lit = ref<string>();
-const chosen = computed(() => versions.find(({ key }) => lit.value?.startsWith(key)) ?? versions[2]);
+const find = (name?: string) => versions.find(({ key }) => name?.startsWith(key));
+const chosen = computed(() => find(lit.value) ?? find(picked.value)!);
+function pick(name?: string) {
+  picked.value = find(name)?.key ?? picked.value;
+  lit.value = undefined;
+}
 
 const narrow = useNarrow();
 const TALL = computed(() => (narrow.value ? 4.6 : 3.5));
@@ -31,6 +37,7 @@ const X = (i: number) => -1.2 + i * 1.6;
 const LEFT = -3.55; // 甲的矿工奖励
 const cut = useSpring(() => [burned.value / 100], 800);
 const drawn = useSpring(() => versions.map(({ key }) => shares.value[key]), 340);
+const front = useSpring(() => versions.map((version) => Number(version === chosen.value)), 420);
 const solids = computed((): Solid[] => {
   const b = cut.value[0];
   const pile = { x: LEFT, z: 0, w: 1.4, d: 1.4 };
@@ -39,7 +46,7 @@ const solids = computed((): Solid[] => {
     { ...pile, key: "burned", y: (1 - b) * TALL.value + 0.05, h: b * TALL.value - 0.05, tone: 1 },
     ...versions.flatMap(({ key }, i): Solid[] => {
       const h = Math.max(0.02, drawn.value[i] * TALL.value);
-      const slab = { x: X(i), z: 0, w: 1.25, d: 1.4 };
+      const slab = { x: X(i), z: 0.4 * front.value[i], w: 1.25, d: 1.4 }; // 看的那一根往前站
       return [
         { ...slab, key: key + "甲", h, blue: 1 },
         { ...slab, key: key + "乙", y: h + 0.05, h: TALL.value - h - 0.05, tone: 0.5 },
@@ -52,10 +59,10 @@ const marks = computed((): Mark[] => [
   ...versions.map(({ key, text }, i): Mark => ({
     key,
     at: [X(i), 0, 1.3],
+    blue: key === chosen.value.key,
     text: show(shares.value[key]),
     note: text,
     side: "bottom",
-    blue: true,
   })),
 ]);
 const handles = computed((): Handle[] => [
@@ -81,7 +88,6 @@ const handles = computed((): Handle[] => [
       <small>{{ chosen.how(burned / 100) }}。</small>
     </p>
     <Blocks
-      v-model:lit="lit"
       :solids="solids"
       :marks="marks"
       :handles="handles"
@@ -90,8 +96,13 @@ const handles = computed((): Handle[] => [
       :pitch="0.3"
       :pad="[10, 12, 60]"
       alt="左边是甲的矿工奖励，斜线是被扣下的部分。右边四根柱子是四个版本的分配结果，蓝色是甲，灰色是乙。"
+      @update:lit="lit = $event"
+      @pick="pick"
       @drag="(_, value) => (burned = value)"
     />
+    <div class="choices" role="group" aria-label="按哪个版本算">
+      <button v-for="{ key, text } in versions" :key="key" type="button" :aria-pressed="picked === key" @click="pick(key)">{{ text }}</button>
+    </div>
     <label class="dial">
       <span>甲扣下的矿工奖励</span>
       <input v-model.number="burned" v-fill type="range" min="0" max="100" :aria-valuetext="`${burned}%`" />
