@@ -126,7 +126,7 @@ const cursor = useSpring(() => [at.value], 420);
   <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
     <strong>还是这三个子网，换一条规则，谁领先？</strong>
     <p class="result">
-      <span>按「{{ era.name }}」，</span><b>{{ headline }}</b>
+      <span>按「{{ era.name }}」，</span><span><b>{{ headline }}</b></span>
       <small>{{ shift }}</small>
     </p>
     <Blocks
@@ -176,9 +176,6 @@ const cursor = useSpring(() => [at.value], 420);
 </template>
 
 <style scoped>
-.result :is(span, b) {
-  display: inline-block;
-}
 .rail {
   position: relative;
   display: grid;
@@ -235,9 +232,6 @@ const cursor = useSpring(() => [at.value], 420);
   background: var(--blue);
 }
 @media (max-width: 720px) {
-  .result :is(span, b) {
-    display: block;
-  }
   .formula {
     min-height: 3.2em;
   }

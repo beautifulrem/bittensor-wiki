@@ -152,8 +152,8 @@ function reset() {
   <figure class="lab">
     <strong>下一次减半在哪一天？</strong>
     <p class="result">
-      <template v-if="when === Infinity">第{{ TIMES[next] }}次减半<b>不会到来</b></template>
-      <template v-else>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }} <b>{{ spell(when) }}</b></template>
+      <template v-if="when === Infinity"><span>第{{ TIMES[next] }}次减半</span><b>不会到来</b></template>
+      <template v-else><span>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }}</span> <b>{{ spell(when) }}</b></template>
       <small v-if="pointed">{{ pointed }}</small>
       <small v-else-if="when === Infinity">
         每天新发 {{ state.dailyGross.toLocaleString() }}，回收 {{ removed.toLocaleString() }}，已发数量停在 {{ wan(amount) }}。
@@ -201,20 +201,5 @@ function reset() {
 <style scoped>
 .vp-doc figure.lab {
   --tall-phone: 225px;
-}
-.lab .choices .back {
-  margin: 0 -10px 0 auto;
-  padding-inline: 10px;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .result b {
-    display: block;
-  }
-  .lab .choices .back {
-    flex: none;
-  }
 }
 </style>

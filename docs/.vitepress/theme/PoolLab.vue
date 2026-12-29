@@ -174,7 +174,7 @@ const outside = computed(() => {
   <figure class="lab">
     <strong>这笔兑换能拿到多少？</strong>
     <p class="result">
-      {{ buying ? "投入" : "卖出" }} {{ paid }}，拿到 <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
+      <span>{{ buying ? "投入" : "卖出" }} {{ paid }}，拿到</span> <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
       <small v-if="trade">
         均价比现价{{ buying ? "贵" : "低" }} {{ (state.slippage * 100).toFixed(1) }}%。按现价本可拿到
         {{ ideal.toFixed(2) }}，斜线是差的 {{ (ideal - state.amountOut).toFixed(2) }}。
@@ -239,9 +239,6 @@ const outside = computed(() => {
   --tall-phone: 210px;
 }
 @media (max-width: 720px) {
-  .result b {
-    display: block;
-  }
   .formula {
     min-height: 3.2em;
   }

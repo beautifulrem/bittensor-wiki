@@ -113,9 +113,4 @@ const marks = computed((): Mark[] => [
   --tall: 370px;
   --tall-phone: 225px;
 }
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
 </style>

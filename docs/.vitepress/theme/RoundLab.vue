@@ -63,14 +63,3 @@ const marks = computed((): Mark[] => [
     <figcaption>下面的方条是显卡，上面的蓝块是它保管的那部分参数，高低是示意，不是实测。实际改动经过对象存储中转。</figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  display: inline-block;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
-</style>

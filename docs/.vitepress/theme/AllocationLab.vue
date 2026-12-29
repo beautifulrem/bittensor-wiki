@@ -106,7 +106,7 @@ const handles = computed((): Handle[] => {
   <figure class="lab allocation">
     <strong>三个子网分 0.5 TAO，丙能拿多少？</strong>
     <p class="result">
-      丙的价格占 {{ show(third.share) }}，分到 <b>{{ show(third.finalShare) }}</b>
+      <span>丙的价格占 {{ show(third.share) }}，分到</span> <b>{{ show(third.finalShare) }}</b>
       <small v-if="told.share">
         {{ told.name }}的占比是门槛的 {{ (told.share / told.bar).toFixed(2) }} 倍，通过 {{ show(told.passed) }}，本块得
         {{ told.tao.toFixed(5) }} TAO。
@@ -150,18 +150,5 @@ const handles = computed((): Handle[] => {
 figure.lab.allocation {
   --tall: 380px;
   --tall-phone: 210px;
-}
-.lab .choices .back {
-  flex: none;
-  margin: 0 -10px 0 auto;
-  padding-inline: 10px;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .result b {
-    display: block;
-  }
 }
 </style>

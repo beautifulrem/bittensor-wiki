@@ -179,19 +179,4 @@ const handles = computed((): Handle[] => [
   --tall: 366px;
   --tall-phone: 212px;
 }
-.VPDoc .vp-doc .lab table {
-  display: table;
-  width: 100%;
-}
-.VPDoc .vp-doc .lab table tr > :nth-child(n) {
-  min-width: 0;
-  padding: 9px 6px 9px 0;
-  background: none;
-  box-shadow: none;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
 </style>

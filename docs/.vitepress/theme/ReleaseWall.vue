@@ -101,7 +101,7 @@ onMounted(() => {
   <figure class="lab" style="--tall: 300px; --tall-phone: 240px">
     <strong>{{ releases.length }} 次发布，哪一天发了哪一版？</strong>
     <p class="result">
-      <b>{{ chosen.name }}</b> <span>{{ chosen.date }} 发布</span>
+      <b>{{ chosen.name }}</b> {{ chosen.date }}&nbsp;发布
       <small>
         <span aria-live="polite">{{ missed ? "没有这个版本。日期写成 2026-09-01，版本号写成 v452。" : "" }}</span>
         <template v-if="!missed">
@@ -136,13 +136,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.result :is(b, span) {
-  display: inline-block;
-}
 .result a {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
   white-space: nowrap;
 }
 input[type="search"] {

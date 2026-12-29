@@ -44,7 +44,7 @@ const answer = computed(() => {
   <figure class="lab board">
     <strong>分得多的子网，奖励给了多少人？</strong>
     <p class="result">
-      <span>{{ row.name }}{{ answer.by }}</span><b>{{ answer.says }}</b>
+      <span>{{ row.name }}{{ answer.by }}</span><span><b>{{ answer.says }}</b></span>
       <small aria-live="polite">
         第 {{ row.rank }} 名，{{ row.work }}。{{ answer.more }}。{{ row.note && row.note + "。" }}
         <a v-if="row.page" :href="`./${row.page}`">看个案</a>
@@ -90,14 +90,6 @@ const answer = computed(() => {
 }
 .result small {
   min-height: 3.2em;
-}
-.result :is(span, b) {
-  display: inline-block;
-}
-.result a {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .head,
 .rows button {
@@ -194,9 +186,6 @@ button[aria-pressed="true"] .track:not(.whole) .bar {
 @media (max-width: 720px) {
   .result small {
     min-height: 4.8em;
-  }
-  .result :is(span, b) {
-    display: block;
   }
   .board {
     --columns: 65px minmax(0, 1fr) 38px minmax(0, 1fr) 42px;

@@ -132,7 +132,7 @@ const handles = computed((): Handle[] => [
 </script>
 
 <template>
-  <figure class="lab bonds">
+  <figure class="lab" style="--tall: 350px; --tall-phone: 240px">
     <strong>质押移过来以后，分红几轮才跟上？</strong>
     <p class="result">
       第 {{ round }} 轮，丙分到 <b>{{ show(now[version][2]) }}</b>
@@ -174,10 +174,3 @@ const handles = computed((): Handle[] => [
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-figure.lab.bonds {
-  --tall: 350px;
-  --tall-phone: 240px;
-}
-</style>

@@ -159,7 +159,7 @@ onMounted(() => {
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><i class="own"></i>单独成页<i></i>只写在下表。{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
+    <figcaption><span class="key"><i></i>单独成页</span><span class="key"><i class="calm"></i>只写在下表。</span>{{ type === ALL ? `${narrow ? "长短" : "高低"}是收录条数。` : "收细的不属于这一类。" }}</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />
@@ -181,7 +181,6 @@ figure.record {
 }
 .record .result a {
   margin-left: 14px;
-  color: var(--blue);
   font-weight: 600;
 }
 .record .choices {
@@ -191,19 +190,6 @@ figure.record {
   flex: 1 1 auto;
   padding-inline: 4px;
   font-size: 14px;
-}
-
-figcaption i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin: 0 6px 0 14px;
-  background: color-mix(in srgb, var(--ink) 38%, var(--paper));
-  vertical-align: -1px;
-}
-figcaption .own {
-  margin-left: 0;
-  background: var(--ink);
 }
 
 /* 年份停在左边，直到这一年翻完。 */
@@ -222,12 +208,7 @@ figcaption .own {
   font-variant-numeric: tabular-nums;
 }
 .vp-doc .rows :deep(table) {
-  display: table;
-  width: 100%;
   margin: 26px 0 0;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: visible;
 }
 .rows :deep(thead) {
   position: absolute;

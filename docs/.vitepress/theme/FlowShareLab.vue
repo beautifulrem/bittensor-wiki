@@ -117,14 +117,3 @@ function drag(key: string, value: number) {
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.result span {
-  display: inline-block;
-}
-@media (max-width: 720px) {
-  .result span {
-    display: block;
-  }
-}
-</style>

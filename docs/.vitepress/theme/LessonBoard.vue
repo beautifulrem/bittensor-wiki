@@ -100,9 +100,9 @@ function open(key?: string) {
   <figure class="lab lessons" style="--tall: 370px; --tall-phone: 270px">
     <strong>哪次事件教得最多，教给了谁？</strong>
     <p class="result">
-      <template v-if="event">{{ event }} 留下 <b>{{ total }} 条教训</b></template>
-      <template v-else-if="chosen">写给{{ chosen }}的有 <b>{{ total }} 条</b></template>
-      <template v-else>{{ events[0][0] }} 教得最多，<b>{{ events[0][1] }} 条</b></template>
+      <template v-if="event">{{ event }} 留下 <b>{{ total }}&nbsp;条教训</b></template>
+      <template v-else-if="chosen">写给{{ chosen }}的有 <b>{{ total }}&nbsp;条</b></template>
+      <template v-else>{{ events[0][0] }} 教得最多，<b>{{ events[0][1] }}&nbsp;条</b></template>
       <small v-if="pointed">{{ pointed.text }}（{{ pointed.from.join("、") }}）</small>
       <small v-else>共 {{ lessons.length }} 条，一格一条，越高表示同一来源教得越多。{{ chosen ? `下面只列出这 ${total} 条。` : "点一格跳到原文。" }}</small>
     </p>
@@ -138,9 +138,6 @@ function open(key?: string) {
 }
 .lessons .result small {
   min-height: 3.2em;
-}
-.result b {
-  display: inline-block;
 }
 @media (max-width: 720px) {
   .lessons .choices button {

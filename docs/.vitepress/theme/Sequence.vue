@@ -309,26 +309,4 @@ const legend = (["harm", "wait", "fix", "calm"] as const).filter((look) => spans
     -webkit-line-clamp: 2;
   }
 }
-figcaption i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
-  background: var(--ink);
-  vertical-align: -1px;
-}
-.key {
-  display: inline-block;
-  margin-right: 14px;
-}
-figcaption .fix {
-  background: var(--blue);
-}
-figcaption .calm {
-  background: color-mix(in srgb, var(--ink) 38%, var(--paper));
-}
-figcaption .wait {
-  border: 2px solid var(--ink);
-  background: none;
-}
 </style>
