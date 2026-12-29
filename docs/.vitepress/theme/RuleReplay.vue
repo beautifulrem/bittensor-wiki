@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import Dial from "./Dial.vue";
-import { dragWithin, useSpring } from "./motion";
+import { dragWithin, keyTo, useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { eras, pass, replay, type Subnet } from "./rules";
 import type { Handle, Mark, Solid } from "./solids";
@@ -114,10 +114,8 @@ const drag = (i: string, value: number) => (subnets.value[+i][era.value.read] = 
 const go = (i: number) => (at.value = Math.min(eras.length - 1, Math.max(0, i)));
 const rail = dragWithin((x) => go(Math.floor(x * eras.length)));
 function key(event: KeyboardEvent) {
-  const to = { ArrowRight: at.value + 1, ArrowDown: at.value + 1, ArrowLeft: at.value - 1, ArrowUp: at.value - 1, Home: 0, End: 99 }[event.key];
-  if (to === undefined) return;
-  event.preventDefault();
-  go(to);
+  const to = keyTo(event, { value: at.value, min: 0, max: eras.length - 1, step: 1 });
+  if (to !== undefined) go(to);
 }
 const cursor = useSpring(() => [at.value], 420);
 </script>

@@ -522,7 +522,7 @@
     transition: none !important;
   }
 
-  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices) {
+  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices), .handle {
     display: none;
   }
 
