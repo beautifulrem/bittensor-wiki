@@ -10,17 +10,19 @@ SN4 Targon 是全网排放份额排名第三的机密计算云子网（2026 年 
 
 自 2026 年 11 月起，矿工机器不再手动安装宿主机环境，统一刷入由 Manifold 签名的专用操作系统 **TargonOS**（刷机过程擦除整机磁盘）。准入机器须开启 UEFI、TPM 2.0 以及 CPU 硬件可信执行环境（Intel TDX 或 AMD EPYC Genoa/Bergamo 的 SEV-SNP）；GPU 节点要求整机 **8 卡**起配，支持 H100 SXM、H200、B200、B300 与 RTX PRO 6000 Blackwell（如 8× H200 要求至少 1.9 TiB 内存与 192 线程，8× B300 要求至少 3.9 TiB 内存），另设纯 CPU 机密池。[^targonos]
 
-租户工作负载通过三层硬件机制与物理机主隔离（注：官网同时售卖的裸金属 Bare Metal 机型**不具备**机密计算保护）：[^arch]
+租户工作负载通过三层硬件机制与物理机主隔离（官网同时售卖的裸金属 Bare Metal 机型**不具备**机密计算保护）：[^arch]
 
-1. **CPU 内存加密**：客户租用的是完整机密虚拟机（非共享内核容器），运行在 Intel TDX Trust Domain 或 AMD SEV-SNP 内，虚拟机内存由 CPU 硬件密钥加密，宿主机系统与物理机主无法窥探明文。
-2. **CPU↔GPU 总线与显存加密**：在 Hopper 与 Blackwell 显卡上启用 NVIDIA Confidential Computing（PPCIE），加密虚拟机与显卡之间跨越 PCIe 总线的数据流及显存。
-3. **启动度量与远程证明释放密钥**：TargonOS 与虚拟机每次启动时测量完整启动链，生成 CPU Quote 与显卡硬件证明（配套开源库 `targon-nvidia-attest`），提交给闭源控制面 `tower.targon.com` 与密钥代理服务（KBS）；只有硬件签名与预期度量全部匹配时，服务端才下发磁盘解密密钥。
+| 隔离层级 | 硬件组件与密码学流程 |
+|---|---|
+| CPU 内存加密 | 租户独占完整机密虚拟机（非共享内核容器），运行于 Intel TDX Trust Domain 或 AMD SEV-SNP 内，内存由 CPU 硬件密钥加密，宿主机系统与物理机主无法读取明文 |
+| CPU↔GPU 总线与显存加密 | 在 Hopper 与 Blackwell 显卡上开启 NVIDIA Confidential Computing（PPCIE），加密跨 PCIe 总线的数据流与显存 |
+| 启动度量与远程证明释放密钥 | TargonOS 与虚拟机启动时测量完整启动链，生成 CPU Quote 与显卡硬件证明（配套开源库 `targon-nvidia-attest`）交由闭源控制面 `tower.targon.com` 与密钥代理服务（KBS）核验，匹配后方下发磁盘解密密钥 |
 
-链上交互极其精简：矿工仅在 `7777` 端口运行一个轻量 Go 进程，向质押达标（`min_stake = 1,000`）的验证者返回名下机密节点 IP 列表；验证者自身也必须运行在 AMD SEV-SNP 承载的 `vali-cpu` 机密虚拟机内，拉取矿工硬件证明并经 `tower.targon.com` 核验。激励计算仓库 `manifold-inc/targon` 以 MIT 协议开源，但虚拟机编排层与 `tower.targon.com` 证明及调参后台均为闭源。[^arch]
+链上交互仅保留基础寻址与设权：矿工仅在 `7777` 端口运行一个轻量 Go 进程，向质押达标（`min_stake = 1,000`）的验证者返回名下机密节点 IP 列表；验证者自身也必须运行在 AMD SEV-SNP 承载的 `vali-cpu` 机密虚拟机内，拉取矿工硬件证明并经 `tower.targon.com` 核验。激励计算仓库 `manifold-inc/targon` 以 MIT 协议开源，但虚拟机编排层与 `tower.targon.com` 证明及调参后台均为闭源。[^arch]
 
 ## 硬件池定价公式与文档偏差
 
-尽管早期规划过矿工自主挂单的订单簿，现行 `weights.go` 的 `MinerBid` 结构中并无矿工出价字段。验证者每轮设权前从 `tower.targon.com` 拉取各硬件池的三项参数——目标卡数 `target_cards`、目标单卡时薪 `target_price` 与单卡最高时薪 `max_price`（均以美分计），按以下固定预算公式计算在线达标卡数 `N` 的单卡时薪：[^formula]
+尽管早期规划过矿工自主挂单的订单簿，现行 `weights.go` 的 `MinerBid` 结构中并无矿工出价字段。验证者每轮设权前从 `tower.targon.com` 拉取各硬件池的三项参数（目标卡数 `target_cards`、目标单卡时薪 `target_price` 与单卡最高时薪 `max_price`，均以美分计），按固定池预算公式计算在线达标卡数 `N` 的单卡时薪：[^formula]
 
 ```text
 单池小时总预算 pool = target_price × target_cards
@@ -30,7 +32,7 @@ SN4 Targon 是全网排放份额排名第三的机密计算云子网（2026 年 
 
 式中 `1.2` 小时对应默认 360 块（72 分钟）tempo。若全部硬件池申领总额超出当轮子网矿工排放美元池，全体矿工同比例缩减；反之未申领完的剩余权重（`65,535 − sumScores`）按后台下发的 `BurnDistribution` 打入指定销毁席位（如 `UID 28, 15, 243`），因此链上销毁率反映的是“未用完的补贴预算容量”，而非机密虚拟机的空置率。
 
-这里存在一处官方文档与源码的算术偏差：`docs/miner/miner.md` 写明“只要池内在线卡数低于 `target_cards`，每张卡都能拿到上限 `max_price`”；但代入上式可知，触顶临界卡数实为 **`N* = (target_price × target_cards) / max_price`**，远早于 `target_cards` 就会停止发放 `max_price` 并进入总预算摊薄区间。例如在目标 128 卡、目标价 `$6.50`、上限 `$9.75` 的 B300 池中，在线超过 `128 × 6.50 / 9.75 ≈ 85.3` 张卡（即第 11 台八卡机入网）后，单卡时薪就开始从 `$9.75` 向下稀释。[^formula]
+官方文档与源码在此处存在算术偏差：`docs/miner/miner.md` 写明“只要池内在线卡数低于 `target_cards`，每张卡都能拿到上限 `max_price`”；但按 `min(pool / N, max_price)` 公式求解，触顶临界卡数实为 **`N* = (target_price × target_cards) / max_price`**，远早于 `target_cards` 就会停止发放 `max_price` 并进入总预算摊薄区间。例如在目标 128 卡、目标价 `$6.50`、上限 `$9.75` 的 B300 池中，在线超过 `128 × 6.50 / 9.75 ≈ 85.3` 张卡（即第 11 台八卡机入网）后，单卡时薪就开始从 `$9.75` 向下稀释。[^formula]
 
 ### 区块 9,828,582 的实时池配置与矿工集中度
 

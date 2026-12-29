@@ -8,7 +8,7 @@ SN51 Lium 是全网排放份额排名第一的 GPU 算力出租子网（2026 年
 
 ## 协调端与算力端双层架构
 
-机主接入分为无显卡的轻量协调进程（Provider）与挂载物理 NVIDIA 显卡的算力主机（Executor）两层。协调进程持有子网 `hotkey` 与后台门户通信；机主也可以直接用邮箱或 Google 账号在 `provider.lium.io` 托管接入官方集中式协调服务器（Central Provider Server），无需自建链上钱包或暴露 `Axons` 端点。验证者计分时优先从后台接口 `ValidatorPortalAPI.get_opted_in_miners` 拉取机器连接信息，仅在链上付费注册了 UID 而未在后台登记机器的席位拿不到分数——这解释了为何链上 63 个有激励的外部席位中有 32 个未发布活跃 `Axons`。[^arch]
+机主接入分为无显卡的轻量协调进程（Provider）与挂载物理 NVIDIA 显卡的算力主机（Executor）两层。协调进程持有子网 `hotkey` 与后台门户通信；机主也可以直接用邮箱或 Google 账号在 `provider.lium.io` 托管接入官方集中式协调服务器（Central Provider Server），无需自建链上钱包或暴露 `Axons` 端点。验证者计分时优先从后台接口 `ValidatorPortalAPI.get_opted_in_miners` 拉取机器连接信息，仅在链上付费注册了 UID 而未在后台登记机器的席位拿不到分数，因此链上 63 个有激励的外部席位中有 32 个未发布活跃 `Axons`。[^arch]
 
 算力主机的准入与补贴资格在源码 `const.py` 中设有分层硬门槛：[^hw]
 
