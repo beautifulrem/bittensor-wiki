@@ -8,9 +8,9 @@ import type { Handle, Mark, Solid } from "./solids";
 
 // 各名次的示例：现价是 TAO / alpha，池深是 TAO
 const RANKS = [
-  { name: "80 名", price: 0.0015, pool: 200 },
-  { name: "60 名", price: 0.0039, pool: 500 },
   { name: "48 名", price: 0.0056, pool: 600 },
+  { name: "60 名", price: 0.0039, pool: 500 },
+  { name: "80 名", price: 0.0015, pool: 200 },
 ];
 const TOP = 110_000;
 const customers = ref(0);
@@ -35,10 +35,11 @@ const plots = computed(() =>
     return { ...rank, ...book, need, paid: book.ownerNetUsd >= 0 && book.minerNetUsd >= 0 };
   }),
 );
+const asked = computed(() => plots.value[2]); // 标题问的第 80 名
 // 还不够开支的名次各要多少，超出滑杆的单独说
 const wanting = computed(() => {
   const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}要 ${usd(Math.ceil(need))}`).join("，");
-  const unpaid = plots.value.filter((plot) => !plot.paid).reverse();
+  const unpaid = plots.value.filter((plot) => !plot.paid);
   const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
   return [near.length ? text(near) + "，团队和矿工才都够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
 });
@@ -47,7 +48,7 @@ const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
 const usd = (n: number) => (n < -0.5 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 
 // 三块地用同一把美元尺子。每块地后排是矿工，前排是团队，左边是收入，右边是成本。
-const TALL = 1.7 / 1e5; // 每美元的高度
+const TALL = 1.55 / 1e5; // 每美元的高度
 const X = (i: number) => -0.95 + i * 1.85;
 const ROWS = [
   { key: "miner", name: "矿工", z: -0.52, share: 0.8 },
@@ -126,8 +127,8 @@ const handles = computed((): Handle[] => [
   <figure class="lab">
     <strong>子网跌到第 80 名，还付得起成本吗？</strong>
     <p class="result">
-      <span>{{ customers ? `客户每月付 ${usd(customers)}` : "没有客户" }}，</span><template v-if="plots[0].paid"><b>第 80 名也够了</b></template
-      ><template v-else>第 80 名{{ { 都缺: "两边都不够", 团队缺: "团队不够", 矿工缺: "矿工不够" }[short(plots[0])] }}</template>
+      <span>{{ customers ? `客户每月付 ${usd(customers)}` : "没有客户" }}，</span><template v-if="asked.paid"><b>第 80 名也够了</b></template
+      ><template v-else>第 80 名{{ { 都缺: "两边都不够", 团队缺: "团队不够", 矿工缺: "矿工不够" }[short(asked)] }}</template>
       <small>{{ pointed ?? (wanting || "三个名次的团队和矿工都付得起成本。") }}</small>
     </p>
     <Blocks
@@ -135,10 +136,10 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[6.6, 2.84, 1.94]"
+      :stage="[6.6, 2.2, 1.94]"
       :yaw="-0.3"
       :pitch="0.36"
-      :pad="[24, 4, 46]"
+      :pad="[24, 6, 42]"
       alt="左边立尺是客户付款，标着各名次够开支的数。右边三块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
       @drag="(_, value) => (customers = value)"
     />
@@ -186,7 +187,8 @@ const handles = computed((): Handle[] => [
 
 <style scoped>
 .vp-doc figure.lab {
-  --tall-phone: 216px;
+  --tall: 366px;
+  --tall-phone: 212px;
 }
 .VPDoc .vp-doc .lab table {
   display: table;
