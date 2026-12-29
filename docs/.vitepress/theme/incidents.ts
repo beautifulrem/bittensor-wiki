@@ -77,7 +77,7 @@ export const sequences: Record<string, Sequence> = {
     start: "2021-11-02",
     spans: [
       { lane: 0, from: "2021-01-03", to: "2021-05 中旬", look: "calm", text: "Kusanagi", say: "Kusanagi 在运行" },
-      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "已经停摆 {}，没有网络在运行" },
+      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "停摆了 {}，没有网络在运行" },
       { lane: 1, from: "2021-11-02", to: "2023-03-20", look: "fix", text: "Nakamoto，从区块 0 重新数起", short: "Nakamoto", say: "停了*约五个半月*，换 Nakamoto 运行" },
       { lane: 2, from: "2023-03-20", to: "2023-07-01", look: "fix", text: "Finney", say: "Finney 在运行，就是现在的主网" },
     ],
@@ -91,7 +91,7 @@ export const sequences: Record<string, Sequence> = {
     lead: "三个网络合计，TAO／块：",
     spans: [
       { lane: 0, from: "06-14", to: "06-15 14:45:12", look: "value", text: "1 TAO", say: "每块 *1 TAO*" },
-      { lane: 0, from: "06-15 14:45:12", to: "06-15 15:11:36", look: "value", text: "0 TAO", short: "0", say: "每块 *0 TAO*，26 分钟后恢复", size: 0 },
+      { lane: 0, from: "06-15 14:45:12", to: "06-15 15:11:36", look: "value", text: "0 TAO", short: "0", say: "每块 *0 TAO*，一共持续 26 分钟", size: 0 },
       { lane: 0, from: "06-15 15:11:36", to: "06-15 16:43:48", look: "value", text: "1 TAO，92 分钟", short: "1 TAO", say: "每块 *1 TAO*" },
       { lane: 0, from: "06-15 16:43:48", to: "07-04 22:11:36", look: "value", text: "0.1 TAO，19 天 5 小时", short: "0.1 TAO", say: "每块 *0.1 TAO*", size: 0.1 },
       { lane: 0, from: "07-04 22:11:36", to: "07-07", look: "value", text: "1 TAO", say: "每块 *1 TAO*" },
@@ -147,8 +147,8 @@ export const sequences: Record<string, Sequence> = {
     start: "07-13 20:27",
     calm: "卖了 *10 小时*，中途没有办法暂停",
     spans: [
-      { lane: 0, from: "06-18 06:28", to: "07-13 10:27", look: "harm", text: "潜伏 25 天", short: "潜伏", say: "攻击者已经潜伏 {}", size: 0.5 },
-      { lane: 1, from: "07-13 10:27", to: "07-13 20:27", look: "harm", text: "连续卖出 10 小时", short: "10 小时", say: "已经卖了 {}，没有办法暂停" },
+      { lane: 0, from: "06-18 06:28", to: "07-13 10:27", look: "harm", text: "潜伏 25 天", short: "潜伏", say: "攻击者潜伏了 {}", size: 0.5 },
+      { lane: 1, from: "07-13 10:27", to: "07-13 20:27", look: "harm", text: "连续卖出 10 小时", short: "10 小时", say: "卖了 {}，没有办法暂停" },
       { lane: 2, from: "07-13 10:27", to: "07-14 10:27", look: "calm", text: "切断连接、轮换凭证，24 小时内", short: "24 小时内处置", size: 0.5 },
       { lane: 2, from: "07-14 10:27", to: "07-21", look: "wait", text: "等报告", say: "卖出已经停止，报告还没公开" },
       { lane: 2, from: "07-21", to: "07-23", look: "fix", text: "公开", say: "报告已经公开" },
@@ -176,7 +176,7 @@ export const sequences: Record<string, Sequence> = {
     ask: "哪一刻才算恢复？",
     start: "10-14 17:18:36",
     spans: [
-      { lane: 0, from: "10-09 15:23:12", to: "10-14 16:30:12", look: "harm", text: "121 小时没有新的承诺", short: "121 小时", say: "已经 {} 没有新的承诺" },
+      { lane: 0, from: "10-09 15:23:12", to: "10-14 16:30:12", look: "harm", text: "121 小时没有新的承诺", short: "121 小时", say: "距上一次承诺 {}" },
       { lane: 0, from: "10-14 16:30:12", to: "10-14 17:18:36", look: "wait", text: "等揭示 48 分钟", short: "等揭示", say: "提交了 {}，还没揭示" },
       { lane: 0, from: "10-14 23:36", look: "fix", text: "又一次承诺" },
       { lane: 1, from: "10-12 03:23:24", to: "10-14 17:18:36", look: "calm", text: "公开权重：旧的 32 项", short: "旧 32 项", say: "公开的仍是旧的 32 项" },

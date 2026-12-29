@@ -69,8 +69,9 @@ const now = computed(() => {
 const words = computed(() => say(at.value, view.value).replaceAll(" ", "\u00a0").split("*")); // 只在标点处换行
 const said = computed(() => words.value.join("").replaceAll("\u00a0", " "));
 const entry = computed(() => {
-  const { time, text } = steps[step.value] ?? {};
-  return !text || said.value.includes(text) ? "" : `${time}　${plan.lead ?? ""}${text}`; // 大字已经说过的不重复
+  if (step.value < 0) return `第一条记录在 ${steps[0].time}`;
+  const { time, text } = steps[step.value];
+  return said.value.includes(text) ? "" : `${time}　${plan.lead ?? ""}${text.replaceAll(" → ", "\u00a0→\u00a0")}`; // 大字已经说过的不重复
 });
 
 // 左右是时间，前后分道。只有一道时字印在正面，多道时印在顶面，前面的积木挡不住。
@@ -109,7 +110,7 @@ const solids = computed((): Solid[] => [
     const rim = { ...block, y: h, h: 0.08 };
     const thick = Math.min(0.06, w / 3);
     return [
-      { ...block, key, tone: 0.5 },
+      { ...block, key, h: h - 0.06, tone: 0.5 }, // 顶面让给黑边，两者不重叠
       ...[-1, 1].flatMap((side): Solid[] => [
         { ...rim, key: `${key} x${side}`, x: x + (side * (w - thick)) / 2, w: thick },
         { ...rim, key: `${key} z${side}`, z: Z(lane) + (side * (DEEP - thick)) / 2, d: thick, w: w - 2 * thick },
@@ -321,6 +322,7 @@ figcaption i {
 }
 .key {
   display: inline-block;
+  margin-right: 14px;
 }
 figcaption .fix {
   background: var(--blue);
@@ -331,8 +333,5 @@ figcaption .calm {
 figcaption .wait {
   border: 2px solid var(--ink);
   background: none;
-}
-figcaption span:not(:first-child) {
-  margin-left: 14px;
 }
 </style>
