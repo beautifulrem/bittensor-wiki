@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Plot from "../.vitepress/theme/Plot.vue";
+import PriceLab from "../.vitepress/theme/PriceLab.vue"
 </script>
 
 # 子网生命周期
@@ -35,16 +35,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 
 新注册的锁定金进入本子网的兑换池，成为初始 TAO。旧资料说的“注销时退款”只涉及特定时期注册的子网，见下文的两个区块分界。
 
-<figure class="diagram">
-  <strong>注册后锁定金的回落 · TAO</strong>
-  <Plot :to="4" :step="0.1" :start="2" :top="200"
-    :solids="[{ f: (d) => Math.max(1, 200 - 50 * d), tone: 'paid' }]"
-    :x="[[0, '刚注册'], [1, '1 天'], [2, '2 天'], [3, '3 天'], [4, '4 天']]"
-    :y="[[100, '100'], [200, '200']]"
-    :say="(d) => `第 ${d} 天，${Math.max(1, Math.round(200 - 50 * d))} TAO`"
-  />
-  <figcaption>假设上次支付 100 TAO，之后无人注册。报价翻倍后线性回落，最低 1 TAO。主网还要间隔 1.5 天才能再注册。</figcaption>
-</figure>
+<PriceLab />
 
 ## 注册时链上会建立什么
 
