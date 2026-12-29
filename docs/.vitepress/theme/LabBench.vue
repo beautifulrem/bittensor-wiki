@@ -304,6 +304,7 @@ nav a:focus-visible {
     display: none;
   }
   .stage {
+    min-height: 620px;
     margin-inline: -24px;
   }
 }
