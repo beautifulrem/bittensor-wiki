@@ -128,7 +128,7 @@ onMounted(() => {
         </a>
       </nav>
     </header>
-    <p class="how">一块是一篇文章，越长读得越久，按每分钟 400 字估算。灰色的还没打开过。</p>
+    <p class="how">每格对应一篇文章，横宽按每分钟 400 字折算阅读时长；灰色表示本机尚未访问。</p>
     <div class="board">
       <Blocks
         :lit="lit"
@@ -139,7 +139,7 @@ onMounted(() => {
         :yaw="narrow ? -0.1 : 0.08"
         :pitch="narrow ? 0.62 : 0.7"
         :pad="narrow ? [4, 4, 10] : [4, 8, 6]"
-        alt="七条阅读路线，每条是一排积木。一块是一篇文章，长度是阅读时间。"
+        alt="七条阅读路线排成七行，单格对应一篇文章，横宽代表预计阅读时长。"
         @drag="(_, value) => walk(value)"
         @pick="pick"
         @update:lit="lit = $event ?? lit"
@@ -148,7 +148,7 @@ onMounted(() => {
       <section class="here">
         <h2>{{ shown.ask }}</h2>
         <p>{{ shown.says }}</p>
-        <a :href="shown.href">读{{ shown.name }}，约 {{ shown.long }} 分钟</a>
+        <a :href="shown.href">阅读《{{ shown.name }}》，约 {{ shown.long }} 分钟</a>
       </section>
     </div>
     <section class="route">
@@ -158,7 +158,7 @@ onMounted(() => {
         <li v-for="stair in route.stairs" :key="stair.key" :class="{ now: shown.key === stair.key }">
           <a :href="stair.href" @pointerenter="lit = stair.key" @pointerleave="lit = undefined" @focus="stand(stair)">
             <b>{{ stair.ask }}</b>
-            <small>{{ stair.name }}，{{ stair.long }} 分钟{{ seen.includes(stair.path) ? "，打开过" : "" }}</small>
+            <small>{{ stair.name }} · {{ stair.long }} 分钟{{ seen.includes(stair.path) ? " · 已读" : "" }}</small>
           </a>
         </li>
       </ol>

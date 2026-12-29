@@ -35,7 +35,7 @@ function split(): Thing {
     { name: "子网主", count: 18, x: 2.6, look: { tone: 1 } },
   ];
   return {
-    note: "每块是 1 枚 alpha，一共 100 枚，按默认比例分。",
+    note: "100 alpha 按默认 41% / 41% / 18% 拆分：矿工 41、验证者 41、子网主 18（单个立方体代表 1 alpha）。",
     pieces: parts.flatMap(({ count, x, look }) => pile(count, [3, 3], 0.62, x, () => look)),
     marks: parts.map(({ name, count, x, look }) => ({ at: [x, 0, 1], text: `${name} ${count}`, side: "bottom", blue: !!look.blue })),
   };
@@ -46,13 +46,13 @@ function sales(): Thing {
   const X = (i: number) => (i - 3.5) * 0.88;
   const h = (tao: number) => tao * 0.26;
   return {
-    note: "池里有 100 TAO 和 1,000 alpha，每次卖 100 枚 alpha。黑色是照开盘价该得的 TAO，蓝色是实际换回的。",
+    note: "初始储备 100 TAO 与 1,000 alpha，连续八次各卖出 100 alpha：黑柱为按初始现价折算的 10 TAO，蓝柱为扣除滑点后实际换回的 TAO。",
     pieces: got.flatMap((tao, i) => [
-      { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10), tell: "照开盘价 10 TAO" },
+      { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10), tell: "按初始现价折算 10 TAO" },
       { x: X(i), z: 0.85, w: 0.8, d: 1.2, h: h(tao), blue: 1, tell: `第 ${i + 1} 次换回 ${tao.toFixed(2)} TAO` },
     ]),
     marks: [
-      { at: [X(0), h(10), -1.35], text: "照开盘价 10" },
+      { at: [X(0), h(10), -1.35], text: "初始现价 10" },
       { at: [X(0), 0, 1.5], text: got[0].toFixed(2), note: "第 1 次", side: "bottom", blue: true },
       { at: [X(7), 0, 1.5], text: got[7].toFixed(2), note: "第 8 次", side: "bottom", blue: true },
     ],
@@ -67,13 +67,13 @@ function seats(): Thing {
   const at = (uid: number) => ({ x: ((uid % 16) - 7.5) * 0.4, z: (Math.floor(uid / 16) - 7.5) * 0.3 });
   const { x, z } = at(best);
   return {
-    note: `SN64 有 ${uids} 个 UID，区块 ${network.block.toLocaleString("en-US")} 时只有 ${paid.length} 个拿到激励，其余都是零。`,
+    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，SN64 已注册 ${uids} 个 UID，仅 ${paid.length} 个席位获得非零激励，其余灰柱均为零。`,
     pieces: range(uids).map((uid) => {
       const share = shares.get(uid) ?? 0;
-      const tell = `UID ${uid} ${share ? `占 ${((share / sum) * 100).toFixed(1)}%` : "没有激励"}`;
+      const tell = `UID ${uid} ${share ? `激励占 ${((share / sum) * 100).toFixed(1)}%` : "激励为 0"}`;
       return { ...at(uid), w: 0.37, d: 0.27, h: 0.1 + (share / most) * 2.7, blue: Number(share > 0), tone: share ? 0 : 0.5, tell };
     }),
-    marks: [{ at: [x, 2.8, z], text: `最高的占 ${((most / sum) * 100).toFixed(1)}%`, blue: true }],
+    marks: [{ at: [x, 2.8, z], text: `头名占 ${((most / sum) * 100).toFixed(1)}%`, blue: true }],
   };
 }
 function cliff(): Thing {
@@ -81,7 +81,7 @@ function cliff(): Thing {
   const h = (share: number) => share * 4.6;
   const dividend = (n: number) => settle(n, true, 1, 1).modern[2];
   return {
-    note: `评分不动，丙的质押从 40% 加到 60%。Yuma 3 第一轮里，49% 时他分到 ${(dividend(49) * 100).toFixed(0)}% 的分红，51% 时是 ${(dividend(51) * 100).toFixed(0)}%。`,
+    note: `评分矩阵固定，验证者丙的质押占比从 40% 增至 60%：Yuma 3 首轮结算中，49% 质押对应 ${(dividend(49) * 100).toFixed(0)}% 分红，升至 51% 时跃升为 ${(dividend(51) * 100).toFixed(0)}%。`,
     pieces: range(21).flatMap((i) => [
       { x: X(40 + i), z: -0.7, w: 0.31, d: 1.1, h: h((40 + i) / 100), tell: `质押 ${40 + i}%` },
       { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1, tell: `质押 ${40 + i}%，分红 ${(dividend(40 + i) * 100).toFixed(0)}%` },
@@ -101,7 +101,7 @@ function queue(): Thing {
   const h = (tao: number) => 0.12 + (tao / first) * 2.7;
   const last = at(47);
   return {
-    note: `主网区块 ${network.block.toLocaleString("en-US")}，${list.length} 个子网按每天分到的 TAO 排队，每块积木是一个子网。`,
+    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，${list.length} 个非根子网按折算日排放量降序排列，蓝柱标出第 48 名价格门槛位置。`,
     pieces: list.map(({ netuid, name, tao }, i) => ({
       ...at(i),
       w: 0.39,
@@ -119,11 +119,11 @@ function queue(): Thing {
 }
 function gap(): Thing {
   return {
-    note: "每块是一个子网名额。子网指南写的比主网上的少。",
+    note: "主网非根子网名额上限已扩至 160 个，官方子网指南仍滞后记为 128 个，蓝色标出新增的 32 个槽位。",
     pieces: pile(160, [8, 4], 0.6, 0, (i) => ({ blue: Number(i >= 128) })),
     marks: [
       { at: [-2.4, 1.2, -1.2], text: "文档 128", side: "left" },
-      { at: [-2.4, 2.7, -1.2], text: "多 32", side: "left", blue: true },
+      { at: [-2.4, 2.7, -1.2], text: "新增 32", side: "left", blue: true },
       { at: [0, 3, -1.2], text: "链上 160" },
     ],
   };
@@ -135,7 +135,7 @@ function eras(): Thing {
     ["2023-10-02", "根网投票"],
     ["2025-02-13", "平滑价格"],
     ["2025-11-04", "净流入"],
-    ["2026-06-23", "回到价格"],
+    ["2026-06-23", "价格与门槛"],
   ];
   const [from, to] = [day(starts[0][0]), day("2026-12-26")];
   const X = (date: number) => ((date - from) / (to - from) - 0.5) * 7;
@@ -144,7 +144,7 @@ function eras(): Thing {
     return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.6, blue: Number(i === starts.length - 1) };
   });
   return {
-    note: "子网之间分 TAO 的主要依据换过五次。每级台阶是一套规则，越宽用得越久，蓝色是现在这套。",
+    note: "子网间 TAO 排放分配历经六代规则更替，各阶横宽对应主网生效时长，蓝色为现行带成熟度折扣的价格门槛模型。",
     pieces: parts.map(({ name, date, x, w, h, blue }) => ({ x, z: 0, w, d: 2.6, h, blue, tone: blue ? 0 : 0.5, tell: `${name}，${date} 起` })),
     marks: parts.map(({ name, x, h, blue }) => ({ at: [x, h, -1.3], text: name, blue: !!blue })),
   };

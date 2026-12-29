@@ -123,7 +123,7 @@ onMounted(() => (seen.value = opened()));
         :yaw="0"
         :pitch="0.92"
         :pad="[2, 14, 6]"
-        alt="全部文章的积木图。一排是一章，一块是一篇，长度是阅读时间。"
+        alt="全站文章分布图。每行对应一章，单格对应一篇条目，横宽代表预计阅读时长。"
         @update:lit="lit = $event ?? lit"
         @pointerleave="$event.pointerType === 'mouse' && (lit = undefined)"
         @pick="enter"
@@ -131,11 +131,11 @@ onMounted(() => (seen.value = opened()));
       <section class="about">
         <template v-if="shown">
           <h2><a :href="shown.link">{{ shown.text }}</a></h2>
-          <small>{{ shown.group }}，约 {{ shown.long }} 分钟{{ seen.includes(shown.link) ? "，打开过" : "" }}</small>
+          <small>{{ shown.group }} · 约 {{ shown.long }} 分钟{{ seen.includes(shown.link) ? " · 已读" : "" }}</small>
           <p>{{ shown.lead }}</p>
         </template>
         <p v-else>
-          一排是一章，一块是一篇，越长读得越久。灰色的还没打开过。现行参数<a href="/mechanisms/parameters/">按 {{ facts.date }} 的主网核对，运行时 {{ facts.version }}</a>，各篇的核对日写在页首。
+          每行对应一章，单格横宽代表文章阅读时长，灰色表示本机尚未访问。现行链上参数<a href="/mechanisms/parameters/">基准为 {{ facts.date }} 主网快照（运行时 {{ facts.version }}）</a>，各篇独立核对日期标于页首资料栏。
         </p>
       </section>
     </div>
@@ -157,7 +157,7 @@ onMounted(() => (seen.value = opened()));
         </a>
       </section>
       <p v-if="!found.length">
-        标题、小节和导语里都没有。<button type="button" @click="openSearch(query)">在正文里搜“{{ query }}”</button>
+        标题、小节与导语均未命中。<button type="button" @click="openSearch(query)">在全文索引中搜索“{{ query }}”</button>
       </p>
     </nav>
   </main>

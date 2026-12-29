@@ -74,9 +74,9 @@ const marks = computed((): Mark[] => {
 <template>
   <main class="missing">
     <header>
-      <h1>没有这一页</h1>
-      <p><code>{{ asked }}</code> 不在目录里。</p>
-      <p>{{ near.length ? "地址相近的文章：" : "可以从这几篇读起：" }}</p>
+      <h1>页面不存在</h1>
+      <p><code>{{ asked }}</code> 未收录在当前目录中。</p>
+      <p>{{ near.length ? "路径相近的条目：" : "推荐起始条目：" }}</p>
       <ul>
         <li v-for="{ link, text } in offered" :key="link"><a :href="link">{{ text }}</a></li>
       </ul>

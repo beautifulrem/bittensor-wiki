@@ -20,9 +20,9 @@ const cuts = shallowRef(subnets.map((s) => cut(s.paid, s.owned)));
 const find = (test: (pieces: (typeof cuts.value)[number]) => boolean) => cuts.value.findIndex(test);
 const most = Math.max(...cuts.value.map((pieces) => pieces.length));
 const examples = [
-  { label: "人人有份", row: find((pieces) => pieces.length === most) },
-  { label: "一人全拿", row: find((pieces) => pieces.length === 1 && !pieces[0].owned) },
-  { label: "全部销毁", row: find((pieces) => pieces.every((piece) => piece.owned)) },
+  { label: "分散激励", row: find((pieces) => pieces.length === most) },
+  { label: "单席独占", row: find((pieces) => pieces.length === 1 && !pieces[0].owned) },
+  { label: "全额截留", row: find((pieces) => pieces.every((piece) => piece.owned)) },
 ].filter((example) => example.row >= 0);
 
 const row = ref(Math.max(0, subnets.findIndex((s) => s.netuid === 64)));
@@ -358,10 +358,10 @@ function jump(to: number) {
     <div class="readout">
       <p class="subnet">{{ nameOf(row) }}</p>
       <p aria-live="polite">
-        每天分到{{ daily(row) }}。{{ seats[row] }} 个 UID 里{{
-          reading.paid > 1 ? `有 ${reading.paid} 个拿到激励，最高的一个占 ${percent(reading.top)}` : "只有 1 个拿到激励，独占全部"
+        折算日排放{{ daily(row) }}。已注册 {{ seats[row] }} 个 UID 中，{{
+          reading.paid > 1 ? `${reading.paid} 个席位获得非零激励，头名占 ${percent(reading.top)}` : "仅 1 个席位获得激励，占比 100%"
         }}。<template v-if="reading.owned >= 0.0005"
-          >其中 {{ percent(reading.owned) }} 归子网主名下，会被销毁或回收。</template
+          >其中 {{ percent(reading.owned) }} 指向子网主关联席位，按子网配置销毁或回收。</template
         >
       </p>
     </div>
@@ -382,7 +382,7 @@ function jump(to: number) {
     </div>
     <div class="controls">
       <label>
-        <span>换一个子网</span>
+        <span>切换子网</span>
         <input
           v-fill
           type="range"
@@ -402,23 +402,22 @@ function jump(to: number) {
       >
         {{ example.label }}
       </button>
-      <button type="button" :aria-pressed="close" @click="close = !close">拉近看</button>
+      <button type="button" :aria-pressed="close" @click="close = !close">拉近视角</button>
     </div>
     <p class="live">
       <template v-if="live.on">
-        主网区块 {{ live.block.toLocaleString("en-US") }}<template v-if="live.latest">，最近结算的是 {{ live.latest }}，已按新激励重切</template>。
+        主网区块 {{ live.block.toLocaleString("en-US") }}<template v-if="live.latest">，最近完成结算：{{ live.latest }}，已按最新激励重切</template>。
       </template>
-      <template v-else-if="live.block">已停止更新，停在主网区块 {{ live.block.toLocaleString("en-US") }}。</template>
-      <template v-else>未连接主网，显示区块 {{ network.block.toLocaleString("en-US") }} 的快照。</template>
+      <template v-else-if="live.block">已暂停同步，停在主网区块 {{ live.block.toLocaleString("en-US") }}。</template>
+      <template v-else>未连接主网节点，显示区块 {{ network.block.toLocaleString("en-US") }} 的静态快照。</template>
       <button type="button" @click="live.on ? disconnect() : connect()">
         {{ live.on ? "停止实时更新" : "连接主网" }}
       </button>
     </p>
-    <p v-if="failed" class="live">这台设备没有可用的显卡加速，积木图没有显示。</p>
+    <p v-if="failed" class="live">当前设备未启用 WebGL 硬件加速，三维沙盘已省略。</p>
     <p class="source">
-      一块积木是一个子网，共 {{ subnets.length }} 个，越高表示每天分到的 TAO 越多。链按激励把它切开，切面多大，这个
-      UID 就分得多少。拖动可以转着看，点一块会拉近。带斜纹的归子网主名下，其余归矿工。只看机制 0，TAO 和归属取自区块
-      {{ network.block.toLocaleString("en-US") }}。
+      每座柱体对应一个非根子网（共 {{ subnets.length }} 个），柱高反映单日 TAO 排放量，顶面按各 UID 所得激励比例切分；斜纹区块归属子网主关联席位，其余归属外部矿工。画布支持拖拽旋转与点击放大。数据取自机制 0 在主网区块
+      {{ network.block.toLocaleString("en-US") }} 的快照。
     </p>
   </div>
 </template>

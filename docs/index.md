@@ -1,6 +1,6 @@
 ---
 layout: home
-title: 读懂 Bittensor
+title: Bittensor 中文维基
 ---
 
 <script setup lang="ts">

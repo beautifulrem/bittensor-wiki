@@ -24,9 +24,14 @@ const most = computed(() => Math.max(...rows.map(amount)));
 const written = (one: Row) => (byCap.value ? `${one.cap}K` : one.daily.toFixed(1));
 const percent = (top: number) => (top === 100 ? "100%" : top.toFixed(1) + "%");
 const share = ({ cuts }: Row) => (cuts.length > 1 ? "两机制" : cuts.length ? percent(cuts[0].top) : "无");
-const people = ({ cuts }: Row) => (cuts.length ? `给了 ${cuts.map(({ keys }) => keys).join(" 和 ")} 个外部收款者` : "没有外部收款者");
+const people = ({ cuts }: Row) =>
+  cuts.length > 1
+    ? `两套机制分属 ${cuts.map(({ keys }) => keys).join(" 与 ")} 个外部收款冷钥`
+    : cuts.length
+      ? `共 ${cuts[0].keys} 个外部收款冷钥`
+      : "无外部收款冷钥";
 const leader = ({ cuts }: Row) =>
-  cuts.length > 1 ? `头名各拿 ${cuts.map(({ top }) => percent(top)).join("、")}` : cuts.length ? `头名拿走外部激励的 ${percent(cuts[0].top)}` : "没有头名";
+  cuts.length > 1 ? `头名各占 ${cuts.map(({ top }) => percent(top)).join("、")}` : cuts.length ? `头名占外部激励的 ${percent(cuts[0].top)}` : "无外部激励席位";
 const told = (one: Row) => (one.cuts.length ? `${people(one)}，${leader(one)}` : people(one));
 // 标题答当前排序问的那一项，其余写在小字里
 const answer = computed(() => {
@@ -42,19 +47,19 @@ const answer = computed(() => {
 
 <template>
   <figure class="lab board">
-    <strong>分得多的子网，奖励给了多少人？</strong>
+    <strong>代表性子网的每日排放、市值与外部矿工头名集中度</strong>
     <p class="result">
       <span>{{ row.name }}{{ answer.by }}</span><span><b>{{ answer.says }}</b></span>
       <small aria-live="polite">
         第 {{ row.rank }} 名，{{ row.work }}。{{ answer.more }}。{{ row.note && row.note + "。" }}
-        <a v-if="row.page" :href="`/subnets/${row.page}/`">看个案</a>
+        <a v-if="row.page" :href="`/subnets/${row.page}/`">子网专篇</a>
       </small>
     </p>
     <div class="choices" role="group" aria-label="排序">
       <button v-for="({ name }, key) in orders" :key="key" type="button" :aria-pressed="order === key" @click="sort(key)">{{ name }}</button>
     </div>
     <p class="head" aria-hidden="true">
-      <span></span><span>{{ byCap ? "市值 τ" : "TAO／天" }}</span><span></span><span>外部头名占多少</span>
+      <span></span><span>{{ byCap ? "市值 τ" : "TAO／天" }}</span><span></span><span>外部头名占比</span>
     </p>
     <TransitionGroup tag="div" name="row" class="rows">
       <button
@@ -80,7 +85,7 @@ const answer = computed(() => {
         <span class="value">{{ share(one) }}</span>
       </button>
     </TransitionGroup>
-    <figcaption>左列算整个子网。右列只看外部矿工，蓝色是头名，斜线全归子网主。Affine 的两机制按 9∶1 画，Minos 没有比例，各半画。</figcaption>
+    <figcaption>左列统计整网排放或市值；右列仅统计外部矿工激励（蓝色为头名占比，斜纹表示全部归入子网主关联席位）。Affine 双机制按 9∶1 预算权重绘制，Minos 未公开权重按各半绘制。</figcaption>
   </figure>
 </template>
 

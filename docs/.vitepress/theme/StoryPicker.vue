@@ -61,7 +61,7 @@ async function choose(i: number, event: MouseEvent) {
 
 <template>
   <section class="questions" id="阅读路线">
-    <h2>先挑一个问题</h2>
+    <h2>专题阅读路线</h2>
     <template v-for="(story, i) in stories" :key="story.id">
       <h3 :style="{ order: i * 3 }">
         <button type="button" :aria-expanded="i === open" :aria-controls="'steps-' + story.id" @click="choose(i, $event)">

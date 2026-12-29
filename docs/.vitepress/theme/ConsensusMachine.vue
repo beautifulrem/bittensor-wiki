@@ -9,10 +9,10 @@ import { consensus } from "./yuma";
 
 const VALIDATORS = [..."甲乙丙丁"];
 const MINERS = [..."ABCDE"];
-const HONEST = [0.3, 0.25, 0.2, 0.15, 0.1]; // 照实打分时四个人意见一致
+const HONEST = [0.3, 0.25, 0.2, 0.15, 0.1]; // 诚实评测时四名验证者打分一致
 const OTHER_STAKE = [30, 28, 24];
 const MINER_BUDGET = 147.6; // 每个 tempo 发 360 枚 alpha，矿工分 41%。
-const E = 4; // 出钱买票的矿工
+const E = 4; // 试图合谋抬分的矿工 E
 
 const narrow = useNarrow();
 const bribed = ref([false, false, false, true]);
@@ -42,13 +42,13 @@ const amount = computed(() => {
 });
 const reason = computed(() => {
   const cap = state.value.caps[E];
-  if (!bought.value) return "四个人照实打分，没有分数被削掉。点一块积木或一个名字，买通他。";
-  if (bid.value === 10) return "被买通的人也给 E 打 10%，和照实打分一样。";
+  if (!bought.value) return "四名验证者如实提交权重，无评分超出共识上限。点击验证者按钮或图中柱体可切换合谋席位。";
+  if (bid.value === 10) return "合谋验证者给矿工 E 的权重仍为 10%，与诚实评分一致，矿工份额不变。";
   if (bid.value / 100 > cap)
-    return `被买通的人给 E 打 ${bid.value}%，共识只认 ${whole(cap)}，斜线部分作废。支持的质押够到一半才算数。`;
+    return `合谋验证者给矿工 E 报 ${bid.value}%，共识上限按半数质押截断为 ${whole(cap)}，斜纹超额部分不计入结算。`;
   if (half.value)
-    return `支持的质押刚好一半，${bid.value}% 算数，但另一半仍给 E 打 10%，所以 E 只分到 ${share(state.value.incentive[E])}。`;
-  return `支持的质押过了一半，${bid.value}% 全部算数。一个 tempo 多拿 ${(MINER_BUDGET * (state.value.incentive[E] - honest.value)).toFixed(1)} 枚 alpha。`;
+    return `合谋质押恰好占 50%，${bid.value}% 报价进入共识，其余 50% 质押仍给 10%，加权后矿工 E 分得 ${share(state.value.incentive[E])}。`;
+  return `合谋质押超过 50% 阈值，${bid.value}% 报价全额计入共识，矿工 E 单轮 tempo 较诚实评分多得 ${(MINER_BUDGET * (state.value.incentive[E] - honest.value)).toFixed(1)} 枚 alpha。`;
 });
 
 // 一张评分表：每列一名矿工，每行一名验证者。每行垫一块灰板，厚度是质押，黑块的高度是分数，被买通的行排到最后面。
@@ -129,11 +129,11 @@ const marks = computed((): Mark[] => {
     ...VALIDATORS.flatMap((name, i): Mark[] =>
       stake[i] < (narrow.value ? 0.22 : 0.1) ? [] : [{ key: "n" + i, at: [EDGE, 0, rows[i].z], text: `${name} ${whole(stake[i])}`, side: "left" }],
     ),
-    { key: "half", at: [SIDE + 0.3, 0, MID], text: narrow.value ? "一半" : "一半质押", side: "right" },
-    { key: "cap", at: [X(E) + WIDE / 2 + 0.1, PLATE + caps[E], Math.max(...agreed) - 0.3], text: "共识", note: whole(cap[E]), side: "right", blue: true },
+    { key: "half", at: [SIDE + 0.3, 0, MID], text: narrow.value ? "半数线" : "50% 质押线", side: "right" },
+    { key: "cap", at: [X(E) + WIDE / 2 + 0.1, PLATE + caps[E], Math.max(...agreed) - 0.3], text: "共识上限", note: whole(cap[E]), side: "right", blue: true },
     ...(i === undefined
       ? []
-      : [{ key: "vote", at: [X(j), PLATE + tall[j][i] + (j === E ? 0.45 : 0.1), rows[i].z] as Vector, text: `${VALIDATORS[i]}给 ${MINERS[j]} 打 ${whole(scores[j][i])}` }]),
+      : [{ key: "vote", at: [X(j), PLATE + tall[j][i] + (j === E ? 0.45 : 0.1), rows[i].z] as Vector, text: `${VALIDATORS[i]} 给矿工 ${MINERS[j]} 权重 ${whole(scores[j][i])}` }]),
   ];
 });
 const handles = computed((): Handle[] => {
@@ -149,7 +149,7 @@ const handles = computed((): Handle[] => {
       min: 5,
       max: 60,
       step: 1,
-      name: "丁的质押",
+      name: "丁的质押占比",
       text: percent.value + "%",
     });
   if (first >= 0)
@@ -161,7 +161,7 @@ const handles = computed((): Handle[] => {
       min: 10,
       max: 100,
       step: 1,
-      name: "给 E 打的分",
+      name: "给矿工 E 的权重",
       text: bid.value + "%",
     });
   return list;
@@ -180,10 +180,10 @@ function pick(key?: string) {
 <template>
   <section class="machine band" aria-labelledby="machine-title">
     <header>
-      <h2 id="machine-title">矿工 E 想买票，要买多少才有用？</h2>
+      <h2 id="machine-title">半数质押门槛与合谋抬分截断</h2>
       <p class="result" aria-live="polite">
-        <template v-if="bought">买通{{ amount }} 的质押，<br />E 从 {{ share(honest) }} 变成 </template>
-        <template v-else>没人被买通，<br />E 分到 </template>
+        <template v-if="bought">合谋质押占{{ amount }}，<br />矿工 E 份额由 {{ share(honest) }} 变为 </template>
+        <template v-else>无验证者合谋，<br />矿工 E 分得 </template>
         <b>{{ share(state.incentive[E]) }}</b>
       </p>
       <p>{{ reason }}</p>
@@ -197,14 +197,14 @@ function pick(key?: string) {
       :stage="[8.3, TALL, 6.8]"
       :yaw="0.34"
       :pitch="narrow ? 0.72 : 0.56"
-      :pad="narrow ? [20, 16, 40] : [56, 16, 44]"
-      alt="四行是验证者，五列是矿工。每行的厚度是质押，黑块的高度是分数，够到共识的扣着蓝盖，高出共识的部分画成斜线。前排蓝条的长度是五名矿工的奖励占比。"
+      :pad="narrow ? [38, 16, 40] : [56, 16, 44]"
+      alt="四行对应四名验证者，五列对应五名矿工。行厚代表质押权重，柱高代表提交评分，蓝盖标出共识上限，斜纹部分被截断，前排蓝条长度对应五名矿工的奖励占比。"
       @drag="pull"
       @pick="pick"
     />
     <div class="desk">
       <fieldset>
-        <legend>买通谁</legend>
+        <legend>合谋验证者</legend>
         <button
           v-for="(name, i) in VALIDATORS"
           :key="name"
@@ -218,11 +218,11 @@ function pick(key?: string) {
         </button>
       </fieldset>
       <label>
-        <span>丁的质押 <output>{{ percent }}%</output></span>
+        <span>丁的质押占比 <output>{{ percent }}%</output></span>
         <input v-model.number="percent" v-fill type="range" min="5" max="60" />
       </label>
       <label>
-        <span>给 E 打的分 <output>{{ bid }}%</output></span>
+        <span>给矿工 E 的权重 <output>{{ bid }}%</output></span>
         <input v-model.number="bid" v-fill type="range" min="10" max="100" :disabled="!bought" />
       </label>
     </div>

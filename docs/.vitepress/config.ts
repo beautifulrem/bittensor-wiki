@@ -13,7 +13,7 @@ const order = sections.flatMap(({ items }) => items).filter(({ link }) => !/^\/(
 export default defineConfig({
   lang: "zh-CN",
   title: "Bittensor 中文 Wiki",
-  description: "从一次结算读懂 Bittensor 的评分、分红和子网经济。",
+  description: "基于主网源码与归档区块的 Bittensor 激励共识、代币经济与子网技术维基。",
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
   scrollOffset: { selector: ".landing", padding: 20 },

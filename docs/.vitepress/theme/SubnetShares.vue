@@ -9,24 +9,24 @@ import { fitView, type Handle, type Mark, type Solid } from "./solids";
 
 // 名称和数量与首页沙盘同一快照，业务说明取自《头部子网一览》。
 const WORK: Record<number, string> = {
-  51: "GPU 出租",
-  64: "模型推理",
-  4: "机密计算",
-  120: "模型改进",
-  8: "交易竞赛",
+  51: "GPU 算力租赁",
+  64: "无服务器模型推理",
+  4: "机密计算云",
+  120: "强化学习与模型评测",
+  8: "量化交易竞赛",
   53: "可验证推理",
   44: "原视频分析，转向智能体",
   107: "基因分析竞赛",
   3: "模型训练竞赛",
   114: "原上下文压缩，现为应用",
-  75: "存储",
+  75: "去中心化对象存储",
   56: "训练与压缩锦标赛",
   15: "智能体代码竞赛",
-  9: "多方合练大模型",
+  9: "流水线并行大模型训练",
   110: "绿电 GPU 推理",
   135: "长约 GPU 算力",
-  28: "大模型接口网关",
-  68: "药物分子筛选竞赛",
+  28: "多模型推理网关",
+  68: "药物分子与纳米抗体筛选",
   92: "小型决策模型推理",
   93: "创作者广告投放",
   35: "直播授课",
@@ -164,14 +164,14 @@ function cancel() {
 
 <template>
   <section class="shares">
-    <h2>每天新发 3,600&nbsp;枚&nbsp;TAO，<br />分给了谁？</h2>
+    <h2>全网每日 3,600&nbsp;TAO<br />排放份额分布</h2>
     <div class="reading" aria-live="polite">
       <p class="result">
-        {{ chosen ? `前 ${chosen + 1} 个子网` : "第 1 名" }}拿走 <b>{{ percent(end(chosen)) }}</b>，<template v-if="chosen < subnets.length - 1">其余 {{ subnets.length - chosen - 1 }} 个分剩下的</template><template v-else>另外 {{ without }} 个不足 0.01 TAO</template>
+        {{ chosen ? `前 ${chosen + 1} 个子网` : "第 1 名子网" }}合计占 <b>{{ percent(end(chosen)) }}</b>，<template v-if="chosen < subnets.length - 1">其余 {{ subnets.length - chosen - 1 }} 个子网共分剩余份额</template><template v-else>另有 {{ without }} 个子网日排放不足 0.01 TAO</template>
       </p>
       <p>
-        第 {{ chosen + 1 }} 名 {{ nameOf(current) }}{{ WORK[current.netuid] && "，" + WORK[current.netuid] }}，每天
-        {{ current.tao }} TAO，占 {{ percent(current.tao) }}。
+        第 {{ chosen + 1 }} 名 {{ nameOf(current) }}{{ WORK[current.netuid] && "（" + WORK[current.netuid] + "）" }}，日排放
+        {{ current.tao }} TAO，占全网 {{ percent(current.tao) }}。
       </p>
     </div>
     <Blocks
@@ -185,7 +185,7 @@ function cancel() {
       :yaw="shape.yaw"
       :pitch="shape.pitch"
       :pad="shape.pad"
-      :alt="`${subnets.length} 个子网按份额从大到小排成一根长条，每块的长度是它分到的 TAO。`"
+      :alt="`${subnets.length} 个子网按排放份额由大到小排成长条，单段长度对应日排放 TAO 数量。`"
       @drag="(_, value) => (chosen = value - 1)"
       @pointerdown.capture="press"
       @pointermove="drag.pointermove"
@@ -210,10 +210,8 @@ function cancel() {
       </li>
     </ol>
     <p class="source">
-      主网区块 {{ network.block.toLocaleString("en-US") }} 的快照，按这一块的速度折算成一天。发放量不等于客户收入。<a
-        href="/subnets/overview/"
-        >头部子网一览</a
-      >另比较了市值和矿工收入。
+      按主网区块 {{ network.block.toLocaleString("en-US") }} 单块速率折算日额。链上排放属于协议增发补贴，不等同于外部客户收入；市值与外部矿工集中度对比见
+      <a href="/subnets/overview/">头部子网一览</a>。
     </p>
   </section>
 </template>
