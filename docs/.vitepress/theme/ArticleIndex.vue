@@ -106,7 +106,7 @@ onMounted(() => (seen.value = opened()));
 </script>
 
 <template>
-  <div class="index" @keydown="move">
+  <main class="index" @keydown="move">
     <div class="desk">
       <h1 id="全部目录">全部目录</h1>
       <div class="box">
@@ -158,7 +158,7 @@ onMounted(() => (seen.value = opened()));
         标题、小节和导语里都没有。<button type="button" @click="openSearch(query)">在正文里搜“{{ query }}”</button>
       </p>
     </nav>
-  </div>
+  </main>
 </template>
 
 <style scoped>

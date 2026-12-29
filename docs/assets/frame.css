@@ -266,6 +266,12 @@ button:focus-visible {
   }
 }
 
+/* 整页工具里各项的落点：从别处点进来停在页面开头 */
+.spot {
+  position: absolute;
+  top: -68px;
+}
+
 /* 阅读进度压在顶栏下沿 */
 .reading-bar.on-nav {
   position: fixed;

@@ -8,7 +8,7 @@ import SubnetShares from "./SubnetShares.vue";
 </script>
 
 <template>
-  <div class="home" id="top">
+  <main class="home" id="top">
     <NetworkField>
       <div class="intro">
         <h1 id="读懂-bittensor">Bittensor 中文维基</h1>
@@ -27,5 +27,5 @@ import SubnetShares from "./SubnetShares.vue";
     <ConsensusMachine />
     <EventTape />
     <StoryPicker />
-  </div>
+  </main>
 </template>

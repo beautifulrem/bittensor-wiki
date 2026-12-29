@@ -8,6 +8,7 @@ import { opened } from "./opened";
 import { lengthOf } from "./minutes";
 import type { Handle, Mark, Solid } from "./solids";
 import { stories } from "./stories";
+import { stay } from "./travel";
 
 // 短的路线排在后面，右上角空出来写说明。
 const routes = stories
@@ -111,7 +112,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="map">
+  <main class="map">
+    <i v-for="{ id } in tabs" :id="id" :key="id" class="spot" />
     <header>
       <h1>阅读指南</h1>
       <nav aria-label="选择阅读路线">
@@ -120,7 +122,7 @@ onMounted(() => {
           :key="tab.id"
           :href="'#' + tab.id"
           :aria-current="route === tab || undefined"
-          @click="start(tab)"
+          @click="start(tab), stay()"
         >
           {{ tab.label }}<small>{{ tab.total }} 分钟</small>
         </a>
@@ -161,7 +163,7 @@ onMounted(() => {
         </li>
       </ol>
     </section>
-  </div>
+  </main>
 </template>
 
 <style scoped>

@@ -3,6 +3,7 @@ import { useData } from "vitepress";
 import { defineAsyncComponent, onMounted, ref, watch, type Component } from "vue";
 import Blocks from "./Blocks.vue";
 import type { Solid } from "./solids";
+import { stay } from "./travel";
 
 // 小图里的一块：左右、前后、宽、深、高，再加颜色和离地高度。整体缩小，斜线才看得清。
 const b = (x: number, z: number, w: number, d: number, h: number, look: Partial<Solid> = {}): Solid => ({
@@ -140,13 +141,15 @@ function step(event: KeyboardEvent) {
   }[event.key];
   if (to === undefined || !labs[to]) return;
   event.preventDefault();
+  stay();
+  location.replace("#" + labs[to].id); // 浏览器跳到锚点时会丢掉焦点，所以后聚焦
   (list.value!.children[to] as HTMLElement).focus();
-  location.replace("#" + labs[to].id);
 }
 </script>
 
 <template>
-  <div class="bench VPDoc">
+  <main class="bench VPDoc">
+    <i v-for="{ id } in labs" :id="id" :key="id" class="spot" />
     <div class="vp-doc">
       <slot name="heading" />
       <nav ref="list" aria-label="选择计算器" @keydown="step">
@@ -158,6 +161,7 @@ function step(event: KeyboardEvent) {
           @pointerenter="near = lab.id"
           @pointerleave="near = undefined"
           @focus="load[lab.id]"
+          @click="stay"
         >
           <Blocks
             aria-hidden="true"
@@ -177,7 +181,7 @@ function step(event: KeyboardEvent) {
       <div class="try"><slot :name="shown" /></div>
       <component :is="views[shown]" :key="shown" />
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
