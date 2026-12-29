@@ -71,6 +71,10 @@ export async function readArticles() {
       }
     }
   }
-  for (const section of sections) section.text = `${section.text} ${extra.get(section) ?? ""}`.replace(/\s+/g, " ").trim();
+  for (const section of sections)
+    section.text = `${section.text} ${extra.get(section) ?? ""}`
+      .replace(/\s+/g, " ")
+      .replace(/，(?=[，。])|(?<![^。\s])，/g, "") // 空格子不留逗号
+      .trim();
   return { sections, leads, targets, terms: readTerms(srcDir) };
 }
