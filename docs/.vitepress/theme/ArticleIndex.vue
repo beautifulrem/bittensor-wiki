@@ -134,7 +134,7 @@ onMounted(() => (seen.value = opened()));
           <p>{{ shown.lead }}</p>
         </template>
         <p v-else>
-          一排是一章，一块是一篇，越长读得越久。灰色的还没打开过。全部文章<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>。
+          一排是一章，一块是一篇，越长读得越久。灰色的还没打开过。现行参数<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>，各篇的核对日写在页首。
         </p>
       </section>
     </div>
