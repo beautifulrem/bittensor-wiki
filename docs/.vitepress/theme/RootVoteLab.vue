@@ -70,7 +70,7 @@ const handles = computed((): Handle[] => [
   <figure class="lab" style="--tall: 370px; --tall-phone: 270px">
     <strong>大验证者只给丙 0.1% 的票，丙能多拿多少？</strong>
     <p class="result">
-      第一人占 {{ first }}% 质押，<span>给 0.1% 就让丙变成 <b>{{ times.toFixed(times < 10 ? 1 : 0) }} 倍</b></span>
+      第一人占 {{ first }}% 质押，<span>给 0.1% 就让丙变成 <b>{{ times.toFixed(times < 1.05 ? 2 : times < 10 ? 1 : 0) }} 倍</b></span>
       <small>这点票只让加权分多 {{ show(results[1].score - results[0].score, 2) }}，支持度却从 {{ show(results[0].support, 0) }} 到 100%。</small>
     </p>
     <Blocks
