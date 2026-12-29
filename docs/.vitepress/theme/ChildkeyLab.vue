@@ -106,7 +106,7 @@ const handles = computed((): Handle[] => [
       :stage="[8.1, 1.2, 5.2]"
       :yaw="-0.15"
       :pitch="narrow ? 0.95 : 0.7"
-      :pad="[narrow ? 8 : 32, 26, 36]"
+      :pad="[narrow ? 8 : 32, 26, narrow ? 50 : 40]"
       alt="三根横梁。前两根的长度是老陈和小周的投票权重，过了 1,000 的门槛就立起来。第三根是小周这一轮的分红，抽成切成斜线。"
       @drag="(_, value) => (lent = value)"
     />

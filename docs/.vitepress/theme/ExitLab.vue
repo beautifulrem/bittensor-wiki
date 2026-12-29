@@ -113,7 +113,7 @@ const handles = computed((): Handle[] => [
       :stage="[6.5, 2, 2.4]"
       :yaw="-0.3"
       :pitch="0.34"
-      :pad="[16, 22, 48]"
+      :pad="[16, 36, 48]"
       alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
       @drag="(_, value) => (chosen = value)"
     />

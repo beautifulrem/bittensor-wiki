@@ -170,7 +170,7 @@ function reset() {
       :stage="[WIDE, TALL, DEEP + 0.4]"
       :yaw="-0.34"
       :pitch="0.42"
-      :pad="[16, 0, 46]"
+      :pad="[16, 24, 46]"
       alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
       @drag="(_, value) => (day = value)"
     />
