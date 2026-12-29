@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { issuanceSchedule } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -173,11 +174,7 @@ function reset() {
       alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
       @drag="(_, value) => (day = value)"
     />
-    <label class="dial">
-      <span>每天移除</span>
-      <input v-model.number="removed" v-fill type="range" min="0" max="3600" step="50" :aria-valuetext="`${removed} TAO`" />
-      <output>{{ removed.toLocaleString() }} TAO</output>
-    </label>
+    <Dial v-model="removed" name="每天移除" :max="3600" :step="50" :text="`${removed.toLocaleString()} TAO`" />
     <div class="choices" role="group" aria-label="移除的 TAO 怎样记账">
       <button type="button" :aria-pressed="!recycle" @click="recycle = false">销毁（现行）</button>
       <button type="button" :aria-pressed="recycle" @click="recycle = true">回收（旧规则）</button>

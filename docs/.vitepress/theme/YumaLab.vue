@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { settle } from "./yuma";
 import { useNarrow } from "./narrow";
@@ -104,11 +105,7 @@ const handles = computed((): Handle[] => [
       alt="两排积木，左边是矿工 A，右边是矿工 B。宽是验证者的质押，高是评分，蓝色计入奖励，斜线被削去。"
       @drag="(_, value) => (percent = value)"
     />
-    <label class="dial">
-      <span>丙的质押占比</span>
-      <input v-model.number="percent" v-fill type="range" min="5" max="65" :aria-valuetext="handles[0].text" />
-      <output>{{ percent }}%</output>
-    </label>
+    <Dial v-model="percent" name="丙的质押占比" :min="5" :max="65" :text="percent + '%'" :spoken="handles[0].text" />
     <div class="choices" role="group" aria-label="丙的质押占比">
       <button v-for="n in [20, 49, 50, 51]" :key="n" type="button" :aria-pressed="percent === n" @click="percent = n">
         {{ n }}%

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
 
@@ -126,11 +127,7 @@ function point(key?: string) {
       @update:lit="point"
       @drag="(_, value) => (percent = value)"
     />
-    <label class="dial">
-      <span>机制 0 占预算</span>
-      <input v-model.number="percent" v-fill type="range" min="25" max="75" :aria-valuetext="`${percent}%`" />
-      <output>{{ percent }}%</output>
-    </label>
+    <Dial v-model="percent" name="机制 0 占预算" :min="25" :max="75" :text="percent + '%'" />
     <div class="choices">
       <button v-for="(name, i) in 'AB'" :key="name" type="button" :aria-pressed="who === i" @click="who = i">矿工 {{ name }}</button>
       <button type="button" class="go" @click="byMiner = !byMiner">{{ byMiner ? "按机制排开" : "合到矿工名下" }}</button>

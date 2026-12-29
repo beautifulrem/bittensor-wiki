@@ -2,6 +2,7 @@
 import { useData } from "vitepress";
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { coarse, unfold, type Span } from "./incidents";
 import LinkedRows from "./LinkedRows.vue";
 import { useSpring } from "./motion";
@@ -263,19 +264,15 @@ const legend = (["harm", "wait", "fix", "calm"] as const).filter((look) => spans
       @drag="(_, value) => (at = value)"
       @pick="jump"
     />
-    <label v-if="steps.length > 2" class="dial">
-      <span>逐条看</span>
-      <input
-        v-fill
-        type="range"
-        min="0"
-        :max="steps.length - 1"
-        :value="Math.max(0, step)"
-        :aria-valuetext="entry || said"
-        @input="show(+($event.target as HTMLInputElement).value)"
-      />
-      <output>{{ step + 1 }} / {{ steps.length }}</output>
-    </label>
+    <Dial
+      v-if="steps.length > 2"
+      :model-value="Math.max(0, step)"
+      name="逐条看"
+      :max="steps.length - 1"
+      :text="`${step + 1} / ${steps.length}`"
+      :spoken="entry || said"
+      @update:model-value="show"
+    />
     <div v-if="views.length > 1" class="choices" role="group" aria-label="看哪一段时间">
       <button v-for="({ name }, i) in views" :key="name" type="button" :aria-pressed="picked === i" @click="zoom(i)">{{ name }}</button>
     </div>

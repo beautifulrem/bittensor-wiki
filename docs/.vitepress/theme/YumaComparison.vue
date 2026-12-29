@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -121,11 +122,7 @@ function walk(key = "") {
       @drag="(_, value) => (stake = value)"
       @pick="walk"
     />
-    <label class="dial">
-      <span>丙的质押</span>
-      <input v-model.number="stake" v-fill type="range" min="1" :max="MOST" step="0.1" :aria-valuetext="spoken" />
-      <output>{{ stake.toFixed(1) }}%</output>
-    </label>
+    <Dial v-model="stake" name="丙的质押" :min="1" :max="MOST" :step="0.1" :text="stake.toFixed(1) + '%'" :spoken="spoken" />
     <div class="choices" role="group" aria-label="半数前后">
       <button v-for="edge in around" :key="edge.stake" type="button" :aria-pressed="stake === edge.stake" @click="stake = edge.stake">
         {{ edge.stake }}%

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import LinkedRows from "./LinkedRows.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -145,19 +146,14 @@ onMounted(() => {
       @pick="pick"
       @drag="slide"
     />
-    <label class="dial">
-      <span>按时间翻看</span>
-      <input
-        v-fill
-        type="range"
-        min="0"
-        :max="list.length - 1"
-        :value="list.indexOf(picked)"
-        :aria-valuetext="`${current.year}-${current.time}，${current.text}`"
-        @input="picked = list[+($event.target as HTMLInputElement).value]"
-      />
-      <output>{{ list.indexOf(picked) + 1 }} / {{ list.length }}</output>
-    </label>
+    <Dial
+      :model-value="list.indexOf(picked)"
+      name="按时间翻看"
+      :max="list.length - 1"
+      :text="`${list.indexOf(picked) + 1} / ${list.length}`"
+      :spoken="`${current.year}-${current.time}，${current.text}`"
+      @update:model-value="picked = list[$event]"
+    />
     <div class="choices" role="group" aria-label="按类型筛选">
       <button v-for="name in types" :key="name" type="button" :aria-pressed="type === name" @click="filter(name)">
         {{ name }} {{ count(name) }}

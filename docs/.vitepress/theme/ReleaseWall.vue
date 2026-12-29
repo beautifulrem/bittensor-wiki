@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { data as releases } from "../releases.data";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Mark, Solid } from "./solids";
@@ -121,11 +122,7 @@ onMounted(() => {
       alt="每一列是一个月，每块积木是一次发布，按日期从下往上叠。突出来的是重要版本，斜线没有在主网运行，蓝色是选中的。"
       @update:lit="point"
     />
-    <label class="dial">
-      <span>逐个翻看</span>
-      <input v-model.number="at" v-fill type="range" min="0" :max="releases.length - 1" step="1" :aria-valuetext="`${chosen.name}，${chosen.date}`" />
-      <output>{{ at + 1 }} / {{ releases.length }}</output>
-    </label>
+    <Dial v-model="at" name="逐个翻看" :max="releases.length - 1" :text="`${at + 1} / ${releases.length}`" :spoken="`${chosen.name}，${chosen.date}`" />
     <div class="choices" role="group" aria-label="看哪几个月">
       <button v-for="item in spans" :key="item.name" type="button" :aria-pressed="span === item" @click="view(item)">{{ item.name }}</button>
       <input v-model="asked" type="search" placeholder="版本号或 2026-09-01" aria-label="输入版本号，或输入日期查那天为止最新的版本" @input="find(false)" @change="find(true)" />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { burnShares, pass } from "./rules";
 import { useNarrow } from "./narrow";
@@ -103,11 +104,7 @@ const handles = computed((): Handle[] => [
     <div class="choices" role="group" aria-label="按哪个版本算">
       <button v-for="{ key, text } in versions" :key="key" type="button" :aria-pressed="picked === key" @click="pick(key)">{{ text }}</button>
     </div>
-    <label class="dial">
-      <span>甲扣下的矿工奖励</span>
-      <input v-model.number="burned" v-fill type="range" min="0" max="100" :aria-valuetext="`${burned}%`" />
-      <output>{{ burned }}%</output>
-    </label>
+    <Dial v-model="burned" name="甲扣下的矿工奖励" :max="100" :text="burned + '%'" />
     <figcaption>
       甲乙平滑价格相同，乙没有扣款。每根柱子合计 100%，灰色归乙。v421 里甲的根比例为 1/4，乙为 1/2。v440 的门槛按 1/3、指数 3
       计算。v505 两网仍要过同一道门槛，结果相同。

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { dragWithin, useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { eras, pass, replay, type Subnet } from "./rules";
@@ -165,16 +166,8 @@ const cursor = useSpring(() => [at.value], 420);
     <p class="formula">{{ told }}</p>
     <details>
       <summary>改烧毁和未成熟资金的假设</summary>
-      <label class="dial">
-        <span>乙扣下的矿工奖励</span>
-        <input v-model.number="subnets[1].burned" v-fill type="range" min="0" max="0.95" step="0.05" :aria-valuetext="show(subnets[1].burned)" />
-        <output>{{ show(subnets[1].burned) }}</output>
-      </label>
-      <label class="dial">
-        <span>丙的未成熟资金</span>
-        <input v-model.number="subnets[2].immature" v-fill type="range" min="0" max="0.95" step="0.05" :aria-valuetext="show(subnets[2].immature)" />
-        <output>{{ show(subnets[2].immature) }}</output>
-      </label>
+      <Dial v-model="subnets[1].burned" name="乙扣下的矿工奖励" :max="0.95" :step="0.05" :text="show(subnets[1].burned)" />
+      <Dial v-model="subnets[2].immature" name="丙的未成熟资金" :max="0.95" :step="0.05" :text="show(subnets[2].immature)" />
       <div class="choices"><button type="button" :disabled="!changed" @click="subnets = original()">恢复原例</button></div>
       <p class="note">三网根比例相同。门槛取第 2 名，主网先后取第 32、48 名。时期条各格等宽，日期是规则起始日。</p>
     </details>

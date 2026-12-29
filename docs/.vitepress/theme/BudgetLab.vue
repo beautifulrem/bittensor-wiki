@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
@@ -78,16 +79,8 @@ function set(key: string, value: number) {
       alt="两条长台。前面一条是全网 360 块新发的 180 TAO，后面一条是这个子网铸出的 360 枚 alpha。蓝块是分给子网和矿工的那份。"
       @drag="set"
     />
-    <label class="dial">
-      <span>子网占全网 TAO</span>
-      <input :value="subnet" v-fill type="range" min="0" max="40" @input="set('subnet', +($event.target as HTMLInputElement).value)" />
-      <output>{{ subnet }}%</output>
-    </label>
-    <label class="dial">
-      <span>矿工占本网 alpha</span>
-      <input :value="miner" v-fill type="range" min="0" max="60" @input="set('miner', +($event.target as HTMLInputElement).value)" />
-      <output>{{ miner }}%</output>
-    </label>
+    <Dial :model-value="subnet" name="子网占全网 TAO" :max="40" :text="subnet + '%'" @update:model-value="set('subnet', $event)" />
+    <Dial :model-value="miner" name="矿工占本网 alpha" :max="60" :text="miner + '%'" @update:model-value="set('miner', $event)" />
     <figcaption>都按 360 块合计，每块发 0.5 TAO、铸 1 枚 alpha。两条长台各是一整笔预算，单位不同，长度不能互相比较。</figcaption>
   </figure>
 </template>

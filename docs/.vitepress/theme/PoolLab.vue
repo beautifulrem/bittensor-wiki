@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { simulatePool, swap } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -192,11 +193,7 @@ const outside = computed(() => {
       alt="池子的俯视积木图。左右长度是 TAO 储备，前后长度是 alpha 储备，角点沿兑换曲线移动。"
       @drag="(_, value) => (trade = value)"
     />
-    <label class="dial">
-      <span>卖 alpha ／ 投 TAO</span>
-      <input v-model.number="trade" v-fill type="range" :min="range.min" :max="range.max" step="1" :aria-valuetext="paid" />
-      <output>{{ paid }}</output>
-    </label>
+    <Dial v-model="trade" name="卖 alpha ／ 投 TAO" v-bind="range" :text="paid" />
     <div class="choices" role="group" aria-label="TAO 与 alpha 的权重">
       <button
         v-for="preset in presets"
@@ -215,21 +212,9 @@ const outside = computed(() => {
     </p>
     <details>
       <summary>改储备、权重和费用</summary>
-      <label class="dial">
-        <span>TAO 储备</span>
-        <input :value="open.tao" v-fill type="range" min="20" max="1000" step="10" @input="resize({ tao: +($event.target as HTMLInputElement).value })" />
-        <output>{{ open.tao }}</output>
-      </label>
-      <label class="dial">
-        <span>alpha 储备</span>
-        <input :value="open.alpha" v-fill type="range" min="200" max="10000" step="100" @input="resize({ alpha: +($event.target as HTMLInputElement).value })" />
-        <output>{{ open.alpha.toLocaleString() }}</output>
-      </label>
-      <label class="dial">
-        <span>TAO 权重</span>
-        <input v-model.number="weight" v-fill type="range" min="0.1" max="0.9" step="0.05" />
-        <output>{{ (weight * 100).toFixed(1) }}%</output>
-      </label>
+      <Dial :model-value="open.tao" name="TAO 储备" :min="20" :max="1000" :step="10" :text="String(open.tao)" @update:model-value="resize({ tao: $event })" />
+      <Dial :model-value="open.alpha" name="alpha 储备" :min="200" :max="10000" :step="100" :text="open.alpha.toLocaleString()" @update:model-value="resize({ alpha: $event })" />
+      <Dial v-model="weight" name="TAO 权重" :min="0.1" :max="0.9" :step="0.05" :text="`${(weight * 100).toFixed(1)}%`" />
       <label><input v-model="chargeFee" type="checkbox" /> 扣除输入侧兑换费（33 / 65,535）</label>
       <label><input v-model="tax" type="checkbox" /> 先经历一年 18% 池税：两边储备同乘 0.82，现价不变</label>
       <p>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { allocate } from "./economy";
 import { useSpring } from "./motion";
 import type { Handle, Mark, Solid } from "./solids";
@@ -124,16 +125,8 @@ const handles = computed((): Handle[] => {
       alt="三个子网各有两根柱子。黑柱是折扣后的价格占比，蓝柱是最终份额，横杆是价格门槛。"
       @drag="drag"
     />
-    <label class="dial">
-      <span>丙的慢线价格</span>
-      <input v-model.number="price" v-fill type="range" min="1" max="8" step="0.1" :aria-valuetext="handles[0].text" />
-      <output>{{ (price / 100).toFixed(3) }} TAO</output>
-    </label>
-    <label class="dial">
-      <span>丙的未成熟比例</span>
-      <input v-model.number="immature" v-fill type="range" min="0" max="100" :aria-valuetext="handles[1].text" />
-      <output>{{ immature }}%</output>
-    </label>
+    <Dial v-model="price" name="丙的慢线价格" :min="1" :max="8" :step="0.1" :text="handles[0].text" />
+    <Dial v-model="immature" name="丙的未成熟比例" :max="100" :text="handles[1].text" />
     <div class="choices">
       <button type="button" :aria-pressed="freezeBar" @click="freezeBar = !freezeBar">门槛先不刷新</button>
       <button type="button" class="back" @click="reset">恢复原例</button>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
+import Dial from "./Dial.vue";
 import { swap, withdraw } from "./economy";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -116,16 +117,8 @@ const handles = computed((): Handle[] => [
       alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
       @drag="(_, value) => (chosen = value)"
     />
-    <label class="dial">
-      <span>池里的 TAO</span>
-      <input v-model.number="chosen" v-fill type="range" :min="LEAST" :max="MOST" step="1" :aria-valuetext="size" />
-      <output>{{ size }}</output>
-    </label>
-    <label class="dial">
-      <span>验证者抽成</span>
-      <input v-model.number="take" v-fill type="range" min="0" max="18" :aria-valuetext="`${take}%`" />
-      <output>{{ take }}%</output>
-    </label>
+    <Dial v-model="chosen" name="池里的 TAO" :min="LEAST" :max="MOST" :text="size" />
+    <Dial v-model="take" name="验证者抽成" :max="18" :text="take + '%'" />
     <details>
       <summary>逐步算一遍，或加上费用</summary>
       <label><input v-model="exactSharePool" type="checkbox" /> 按 v602 份额池顺序结算：先给验证者铸抽成的新份额，再摊余下分红</label>
