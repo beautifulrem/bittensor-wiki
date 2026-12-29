@@ -34,7 +34,7 @@ export default defineConfig({
     },
     plugins: [
       {
-        name: "wiki-labels", // 默认主题里写死的英文读屏名称
+        name: "wiki-labels", // 默认主题里写死的英文读屏名称和顶栏顺序
         enforce: "pre",
         transform(code, id) {
           if (!/theme-default\/components\/VP\w+\.vue$/.test(id)) return;
@@ -44,6 +44,9 @@ export default defineConfig({
             "mobile navigation": "打开菜单",
             "extra navigation": "更多",
             ">Pager<": ">上一篇和下一篇<",
+            // 搜索画在栏目右边，Tab 的顺序也要跟着
+            '<VPNavBarSearch class="search" />': "",
+            '<VPNavBarMenu class="menu" />': '<VPNavBarMenu class="menu" /><VPNavBarSearch class="search" />',
           }).reduce((text, [english, chinese]) => text.replace(english, chinese), code);
         },
       },
