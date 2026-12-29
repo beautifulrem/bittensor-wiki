@@ -52,18 +52,21 @@ const reason = computed(() => {
 });
 
 // 一张评分表：每列一名矿工，每行一名验证者。每行垫一块灰板，厚度是质押，黑块的高度是分数，被买通的行排到最后面。
-// 每列一把蓝色的刀停在共识高度，前排蓝块是这名矿工分到的奖励。灰板左边空出一截，放丁的把手。
+// 够到共识的黑块扣一片蓝盖，盖子以上的分数作废。前排蓝条的长度是这名矿工分到的奖励，灰槽全长是 100%。
+// 灰板两边各空出一截，画半数线，左边还放丁的把手。
 const TALL = 3.3;
 const DEEP = 4.8; // 四行合起来的厚度，也就是全部质押
 const BACK = -3.4;
 const FRONT = BACK + DEEP;
 const MID = BACK + DEEP / 2;
-const PAID = FRONT + 0.95; // 前排奖励
+const PAID = FRONT + 0.3; // 奖励从这里往前伸
+const LONG = 1.7; // 全部奖励的长度
+const LID = 0.07;
 const PLATE = 0.14; // 灰板的高度
 const WIDE = 1.16;
 const X = (j: number) => (j - 1.6) * 1.3;
-const SIDE = X(E) + WIDE / 2;
 const EDGE = X(0) - WIDE / 2 - 1.1;
+const SIDE = X(E) + WIDE / 2 + 0.5;
 const drawn = useSpring(() => {
   const { stake, scores, caps, incentive } = state.value;
   const order = [3, 2, 1, 0].sort((a, b) => Number(bribed.value[b]) - Number(bribed.value[a]));
@@ -74,7 +77,7 @@ const shape = computed(() => {
   const at = drawn.value.map((n) => Math.max(0, n));
   return {
     caps: at.slice(0, 5).map((n) => n * TALL),
-    rewards: at.slice(5, 10).map((n) => n * TALL),
+    rewards: at.slice(5, 10).map((n) => n * LONG),
     rows: VALIDATORS.map((_, i) => ({ z: BACK + (at[14 + i] + at[10 + i] / 2) * DEEP, d: at[10 + i] * DEEP })),
     tall: MINERS.map((_, j) => at.slice(18 + j * 4, 22 + j * 4).map((n) => n * TALL)),
   };
@@ -82,24 +85,27 @@ const shape = computed(() => {
 
 const solids = computed(() => {
   const { caps, rewards, rows, tall } = shape.value;
+  const { scores, caps: cap } = state.value;
+  const half = { z: MID, d: 0.07, h: PLATE + 0.02 };
   return [
     ...rows.map(({ z, d }, i): Solid => ({ key: "p" + i, x: (EDGE + SIDE) / 2, z, w: SIDE - EDGE, d: Math.max(0.02, d - 0.06), h: PLATE, tone: 0.5 })),
     ...MINERS.flatMap((_, j) => [
       ...rows.flatMap(({ z, d }, i): Solid[] => {
-        const over = Math.max(0, tall[j][i] - caps[j]);
-        const slid = Math.min(1, over / 0.6); // 削得多的滑开得远
-        const size = { x: X(j), w: WIDE, d: Math.max(0.02, d - 0.06) };
+        const kept = Math.min(tall[j][i], caps[j]);
+        const lid = cap[j] > 0 && scores[j][i] >= cap[j] ? LID : 0;
+        // 三段同名，指着时一起抬起
+        const size = { key: `v${i}-${j}`, x: X(j), z, w: WIDE, d: Math.max(0.02, d - 0.06) };
         return [
-          { key: `v${i}-${j}`, z, ...size, h: Math.min(tall[j][i], caps[j]), y: PLATE },
-          { key: `c${i}-${j}`, z: z - 0.3 * slid, ...size, h: over, y: PLATE + caps[j] + 0.16 * slid, tone: 1 },
+          { ...size, h: kept, y: PLATE },
+          { ...size, h: lid, y: PLATE + kept, blue: 1 },
+          { ...size, h: tall[j][i] - kept, y: PLATE + kept + lid, tone: 1 },
         ];
       }),
-      { key: "front" + j, x: X(j) + 0.03, z: FRONT + 0.04, w: WIDE + 0.06, d: 0.08, h: 0.08, y: PLATE + caps[j] - 0.04, blue: 1 },
-      { key: "side" + j, x: X(j) + WIDE / 2 + 0.03, z: MID, w: 0.06, d: DEEP, h: 0.08, y: PLATE + caps[j] - 0.04, blue: 1 },
-      { key: "e" + j, x: X(j), z: PAID, w: WIDE, d: 1.2, h: PLATE, tone: 0.5 },
-      { key: "r" + j, x: X(j), z: PAID, w: WIDE, d: 1.2, h: rewards[j], y: PLATE, blue: 1 },
+      { key: "e" + j, x: X(j), z: PAID + LONG / 2, w: WIDE, d: LONG, h: 0.06, tone: 0.5 },
+      { key: "r" + j, x: X(j), z: PAID + rewards[j] / 2, w: WIDE, d: Math.max(0.01, rewards[j]), h: Math.min(0.34, rewards[j] * 4), y: 0.06, blue: 1 },
     ]),
-    { key: "half", x: (EDGE + SIDE + 0.6) / 2, z: MID, w: SIDE + 0.6 - EDGE, d: 0.09, h: PLATE + 0.09 },
+    { key: "half", x: EDGE + 0.45, w: 0.9, ...half },
+    { key: "half", x: SIDE - 0.05, w: 0.7, ...half },
   ];
 });
 
@@ -107,11 +113,13 @@ const lit = ref<string>();
 const marks = computed((): Mark[] => {
   const { caps, rows, tall } = shape.value;
   const { incentive, stake, scores, caps: cap } = state.value;
-  const [, i, j] = lit.value?.match(/^[vc](\d)-(\d)/)?.map(Number) ?? [];
+  // 标签跟着最靠前的、够到共识的那一行
+  const agreed = rows.filter((_, i) => scores[E][i] >= cap[E]).map(({ z, d }) => z + d / 2);
+  const [, i, j] = lit.value?.match(/^v(\d)-(\d)/)?.map(Number) ?? [];
   return [
     ...MINERS.map((name, j): Mark => ({
       key: "m" + j,
-      at: [X(j), 0, PAID + 0.6],
+      at: [X(j), 0, PAID + LONG],
       text: name,
       note: share(incentive[j]),
       side: "bottom",
@@ -121,8 +129,8 @@ const marks = computed((): Mark[] => {
     ...VALIDATORS.flatMap((name, i): Mark[] =>
       stake[i] < (narrow.value ? 0.22 : 0.1) ? [] : [{ key: "n" + i, at: [EDGE, 0, rows[i].z], text: `${name} ${whole(stake[i])}`, side: "left" }],
     ),
-    { key: "half", at: [SIDE + 0.6, 0, MID], text: narrow.value ? "一半" : "一半质押", side: "right" },
-    { key: "cap", at: [SIDE + 0.12, PLATE + caps[E], FRONT], text: "共识", note: whole(cap[E]), side: "right", blue: true },
+    { key: "half", at: [SIDE + 0.3, 0, MID], text: narrow.value ? "一半" : "一半质押", side: "right" },
+    { key: "cap", at: [X(E) + WIDE / 2 + 0.1, PLATE + caps[E], Math.max(...agreed) - 0.3], text: "共识", note: whole(cap[E]), side: "right", blue: true },
     ...(i === undefined
       ? []
       : [{ key: "vote", at: [X(j), PLATE + tall[j][i] + (j === E ? 0.45 : 0.1), rows[i].z] as Vector, text: `${VALIDATORS[i]}给 ${MINERS[j]} 打 ${whole(scores[j][i])}` }]),
@@ -135,7 +143,7 @@ const handles = computed((): Handle[] => {
   if (bribed.value[3])
     list.push({
       key: "stake",
-      at: [EDGE + 0.6, PLATE, rows[3].z + rows[3].d / 2],
+      at: [EDGE + 0.45, PLATE, rows[3].z + rows[3].d / 2],
       along: [0, 0, DEEP / 100],
       value: percent.value,
       min: 5,
@@ -164,7 +172,7 @@ function toggle(i: number) {
   bribed.value = bribed.value.map((on, n) => (n === i ? !on : on));
 }
 function pick(key?: string) {
-  if (/^[vc]/.test(key ?? "")) toggle(+key![1]);
+  if (key?.startsWith("v")) toggle(+key[1]);
   lit.value = undefined;
 }
 </script>
@@ -186,11 +194,11 @@ function pick(key?: string) {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[7.8, TALL, 6.8]"
+      :stage="[8.3, TALL, 6.8]"
       :yaw="0.34"
       :pitch="narrow ? 0.72 : 0.56"
       :pad="narrow ? [20, 16, 40] : [56, 16, 44]"
-      alt="四行是验证者，五列是矿工。每行的厚度是质押，黑块的高度是分数，高出共识的部分被削掉。前排蓝色是五名矿工的奖励占比。"
+      alt="四行是验证者，五列是矿工。每行的厚度是质押，黑块的高度是分数，够到共识的扣着蓝盖，高出共识的部分画成斜线。前排蓝条的长度是五名矿工的奖励占比。"
       @drag="pull"
       @pick="pick"
     />
