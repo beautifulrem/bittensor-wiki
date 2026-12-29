@@ -411,12 +411,16 @@
   font-size: 15px;
 }
 
-/* 退后的块混进底色，不用透明度，免得叠住的侧面和字都看不清 */
-.diagram[data-lit] :is(.slabs > span, .bars > div, .columns > span):not(.lit) i {
-  --face: color-mix(in srgb, var(--tone) 18%, var(--paper));
+/* 同一排里别的块混进底色，不用透明度，免得叠住的侧面和字都看不清 */
+.diagram :is(.slabs, .bars, .columns):has(> .lit) > :not(.lit) i {
+  --face: color-mix(in srgb, var(--tone) var(--fade, 18%), var(--paper));
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
   --side: color-mix(in srgb, var(--face) 84%, var(--ink));
   color: var(--ink);
+}
+
+.dark .diagram {
+  --fade: 45%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -429,11 +433,11 @@
   }
 
   /* 指到时颜色立刻变，移开才慢慢退回 */
-  .diagram[data-lit] :is(.slabs, .bars, .columns) i {
+  .diagram :is(.slabs, .bars, .columns):has(> .lit) i {
     transition-duration: .2s, 0s;
   }
 
-  .diagram[data-lit] :is(.slabs, .bars, .columns) i::before, .diagram[data-lit] :is(.slabs, .bars, .columns) i::after {
+  .diagram :is(.slabs, .bars, .columns):has(> .lit) i::before, .diagram :is(.slabs, .bars, .columns):has(> .lit) i::after {
     transition-duration: 0s;
   }
 }
@@ -539,5 +543,28 @@
 
   .diagram .bars b[data-tip]::after {
     margin-left: 0;
+  }
+}
+
+/* 打印：只留文章和画好的图，图和表格的一行不跨页，标题不单独留在页底 */
+@media print {
+  *, ::before, ::after {
+    transition: none !important;
+  }
+
+  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices) {
+    display: none;
+  }
+
+  figure, tr, pre {
+    break-inside: avoid;
+  }
+
+  .lab figcaption i {
+    print-color-adjust: exact; /* 图例的色块不能丢 */
+  }
+
+  h2, h3, h4 {
+    break-after: avoid;
   }
 }

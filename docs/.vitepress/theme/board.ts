@@ -75,8 +75,8 @@ export const LENS = 2.3; // 焦距，以画面高度为 1，相当于约 25 度�
 const MARGIN = 3;
 const TALLEST = 4;
 
-const shared = `#version 300 es
-precision highp float;
+// CLOSE 是 1 时画文章里的近景：积木少而大，影子和斜线画得更细；首页的沙盘是 0。
+const shared = `precision highp float;
 precision highp sampler2D;
 uniform sampler2D blocks;
 uniform vec2 board;
@@ -129,15 +129,17 @@ float fade(vec2 p) { return 1.0 - smoothstep(reach * 0.62, reach, distance(p, fo
 float heightAt(vec2 p, float wide) {
   return textureLod(relief, p / board * 0.5 + 0.5, log2(max(wide * texels, 1.0))).r * ${TALLEST}.0;
 }
-// 朝太阳走，离得越远看得越宽，所以影子贴着物体时锐利，远处变软。
+// 朝太阳走，离得越远看得越宽，所以影子贴着物体时锐利，远处变软。近景每步不超过看的宽度，窄的积木也不会漏掉。
 float sunlight(vec3 p) {
   float lit = 1.0, t = 0.03;
-  for (int i = 0; i < 16; i++) {
+  // 每个像素错开起点，影子的边才不会跟着步子起伏
+  if (CLOSE == 1) t *= 1.0 + 0.17 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
+  for (int i = 0; i < 16 + 16 * CLOSE; i++) {
     vec3 q = p + sun * t;
     if (q.y > ${TALLEST}.0) break;
     float wide = 0.2 * t;
     lit = min(lit, smoothstep(-1.0, 1.0, (q.y - heightAt(q.xz, wide)) / wide));
-    t *= 1.36;
+    t *= CLOSE == 1 ? 1.17 : 1.36;
   }
   return lit;
 }
@@ -187,22 +189,23 @@ void main() {
   float open = max(sky(from, normal), 0.14); // 被压在下面的积木也看得出颜色
   float bounce = (1.0 - n.y) * 0.5 * open;
 
-  vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), look.y); // 白积木略暗，才能和白底分开
+  float tone = look.y + 1.1 * dark * look.y * (1.0 - look.y); // 深色页面上灰的再暗一档，才能和白的分开
+  vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), tone); // 白积木略暗，才能和白底分开
   if (look.y > 0.5) {
     float line = (at.x + at.y + at.z) * stripes;
     float soft = fwidth(line);
     float stripe = smoothstep(0.5 - soft, 0.5, abs(fract(line) - 0.5) + 0.12);
-    base = mix(base, ink, 0.75 * mix(stripe, 0.35, clamp(soft - 0.2, 0.0, 1.0))); // 细到分不清时取平均的灰
+    base = mix(base, ink, (CLOSE == 1 ? 0.92 : 0.75) * mix(stripe, 0.35, clamp(soft - 0.2, 0.0, 1.0))); // 细到分不清时取平均的灰
   }
   base = mix(base, mix(blue, paper, 0.4 * look.y), look.x);
-  base = mix(base, vec3(1.0), 0.14 * look.z);
+  base = mix(base, vec3(1.0), (CLOSE == 1 ? 0.06 : 0.14) * look.z);
 
   vec3 r = reflect(-v, n);
   float rim = pow(1.0 - max(dot(n, v), 0.0), 5.0);
   vec3 toLamp = lamp - at;
   float shine = pow(max(dot(normalize(toLamp), r), 0.0), 26.0) / (1.0 + 0.25 * dot(toLamp, toLamp));
   float gloss = 0.045 + 0.5 * rim;
-  vec3 light = base * (mix(1.75, 0.95, dark) * lit + open * mix(0.62, 0.3, dark) * (0.55 + 0.45 * n.y) + 0.34 * bounce * (1.0 - dark));
+  vec3 light = base * (mix(1.75, 0.95, dark) * lit + open * mix(0.62, 0.3, dark) * (0.55 + 0.45 * n.y) + mix(0.34, 0.65 * float(CLOSE), dark) * bounce);
   light += (gloss * studio(r) * (0.35 + 0.65 * open) + 0.5 * shine) * mix(1.0, 0.5, dark);
   light = light / (1.0 + 0.18 * light);
   float seen = fade(at.xz);
@@ -279,7 +282,7 @@ export function palette(element: Element, dark: boolean) {
   return { ink: color("--ink"), paper: color("--paper"), blue: color("--blue"), dark };
 }
 
-export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: number) {
+export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: number, close = 0) {
   const gl = canvas.getContext("webgl2", {
     antialias: true,
     powerPreference: "high-performance",
@@ -300,7 +303,7 @@ export function createBoard(canvas: HTMLCanvasElement, columns: number, rows: nu
       [gl!.FRAGMENT_SHADER, fragment],
     ] as const) {
       const shader = gl!.createShader(type)!;
-      gl!.shaderSource(shader, source);
+      gl!.shaderSource(shader, `#version 300 es\n#define CLOSE ${close}\n` + source);
       gl!.compileShader(shader);
       gl!.attachShader(made, shader);
     }

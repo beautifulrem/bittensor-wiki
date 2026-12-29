@@ -1,4 +1,6 @@
-import { onMounted, onUnmounted, shallowRef, watch } from "vue";
+import { onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+
+export const printing = ref(false); // 打印时没有下一帧，弹簧和图都要当场画好
 
 // 弹簧跟随一组目标值。中途改目标时保留当前位置和速度，所以拖到一半可以随时反向。
 export function useSpring(target: () => number[], stiffness = 190) {
@@ -29,8 +31,8 @@ export function useSpring(target: () => number[], stiffness = 190) {
 
   onMounted(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    watch(target, (goal) => {
-      if (still.matches || goal.length !== value.value.length) {
+    watch([target, printing], ([goal]) => {
+      if (still.matches || printing.value || goal.length !== value.value.length) {
         cancelAnimationFrame(frame);
         frame = 0;
         speed = goal.map(() => 0);

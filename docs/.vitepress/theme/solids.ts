@@ -26,7 +26,7 @@ export interface Handle {
   key: string;
   at: Vector;
   along: Vector; // 数值加 1 时，把手在图里移动多少
-  stops?: Vector[]; // 间隔不均匀时，从最小值起每个数值所在的位置
+  stops?: Vector[]; // 走曲线或间隔不均匀时，从最小值起每一步所在的位置
   value: number;
   min: number;
   max: number;
@@ -132,7 +132,7 @@ export function paintSolids(
   if (!shared) {
     const canvas = document.createElement("canvas");
     canvas.addEventListener("webglcontextlost", () => (shared = undefined));
-    shared = { canvas, board: createBoard(canvas, 14, 8) };
+    shared = { canvas, board: createBoard(canvas, 14, 8, 1) };
   }
   const { canvas, board } = shared;
   if (!board) return false;

@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
-import { useSpring } from "./motion";
+import { printing, useSpring } from "./motion";
 import { faces, fitView, paintSolids, touch, type Handle, type Mark, type Solid } from "./solids";
 
 const props = withDefaults(
@@ -23,13 +23,22 @@ const props = withDefaults(
 const emit = defineEmits<{ "update:lit": [key?: string]; pick: [key?: string]; drag: [key: string, value: number] }>();
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
+const box = ref<HTMLElement>();
 const size = ref({ width: 688, height: 400 });
 const wide = computed(() => size.value.width / size.value.height);
-const turned = ref([0, 0]);
-const pose = useSpring(() => [
-  clamp(props.yaw + turned.value[0], -1.2, 1.2),
-  clamp(props.pitch + turned.value[1], 0.18, 1.35),
-], 260);
+const turned = ref([0, 0]); // 比默认的角度多转了多少
+// 扁长的场地转多了会缩成一条，字也挤在一起，越方的才能转得越多。左右两侧都看得到
+const most = computed(() => {
+  const [w, , d] = props.stage;
+  const side = Math.max(clamp(1.35 - 0.45 * Math.max(w / d, d / w), 0.4, 0.9), Math.abs(props.yaw) + 0.15);
+  return [[-side - props.yaw, side - props.yaw], [Math.max(-0.25, 0.18 - props.pitch), 0.25]];
+});
+const within = (n: number, i: number, over = 0) => clamp(n, most.value[i][0] - over, most.value[i][1] + over);
+// 到头以后还能再拉动一点，松手就退回来
+const pose = useSpring(
+  () => turned.value.map((n, i) => [props.yaw, props.pitch][i] + within(n, i) + (n - within(n, i)) * 0.25),
+  600,
+);
 const view = computed(() => {
   const { width, height } = size.value;
   const [side, top, bottom] = props.pad;
@@ -39,18 +48,12 @@ const view = computed(() => {
 // 滚到眼前时，积木从底板升到自己的高度。
 const shown = ref(true);
 const grown = useSpring(() => [Number(shown.value)], 90);
-const lift = useSpring(() => [Number(props.lit !== undefined)], 420);
-const last = ref(-1); // 放下时还要记得是哪一块
-watch(
-  () => props.solids.findIndex((solid) => solid.key === props.lit),
-  (index) => index >= 0 && (last.value = index),
-);
+const lift = useSpring(() => props.solids.map((solid) => Number(solid.key === props.lit)), 420);
 const solids = computed(() =>
   props.solids.map((solid, i) => {
     const late = (0.5 * i) / props.solids.length;
     const rise = Math.max(0.12, grown.value[0] * (1 + late) - late);
-    const up = i === last.value ? 0.12 * lift.value[0] : 0;
-    return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + up };
+    return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + 0.12 * (lift.value[i] ?? 0) };
   }),
 );
 
@@ -60,10 +63,15 @@ const spot = (at: Vector) => {
 };
 // 印在积木上的字顺着左右方向的棱倾斜
 const lean = ({ at, side }: Mark) => (side === "on" ? { rotate: slope({ at, along: [1, 0, 0] }) } : undefined);
+// 这一点离图的左上角多少像素
+function pixels(at: Vector) {
+  const { x, y } = project(view.value, wide.value, at);
+  return [x * size.value.width, y * size.value.height];
+}
 // 把手的数值加 1 时在屏幕上走过的像素
 function travel({ at, along }: Pick<Handle, "at" | "along">) {
-  const [a, b] = [at, at.map((n, i) => n + along[i]) as Vector].map((p) => project(view.value, wide.value, p));
-  return [(b.x - a.x) * size.value.width, (b.y - a.y) * size.value.height];
+  const [from, to] = [at, at.map((n, i) => n + along[i]) as Vector].map(pixels);
+  return [to[0] - from[0], to[1] - from[1]];
 }
 const slope = (handle: Pick<Handle, "at" | "along">) => {
   const [dx, dy] = travel(handle);
@@ -73,33 +81,32 @@ function set({ key, min, max, step }: Handle, value: number) {
   const next = clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
-let held: { x: number; y: number; value: number; off: number[] } | undefined; // off 是按下的点离把手中心多远
+// 按下后把手该在的地方，图上的把手跟着弹簧走，会慢一点。指针减去 off 就是把手的中心
+let held: { at: Vector; value: number; off: number[] } | undefined;
 function grab(event: PointerEvent, handle: Handle) {
   if (event.button) return;
   (event.currentTarget as Element).setPointerCapture(event.pointerId);
-  const { x, y } = project(view.value, wide.value, handle.at);
-  const box = canvas.value!.getBoundingClientRect();
-  const off = [event.clientX - box.left - x * box.width, event.clientY - box.top - y * box.height];
-  held = { x: event.clientX, y: event.clientY, value: handle.value, off };
+  const { at, value } = handle;
+  const [x, y] = pixels(at);
+  held = { at, value, off: [event.clientX - x, event.clientY - y] };
 }
 function pull(event: PointerEvent, handle: Handle) {
   if (!held) return;
+  const { at, value, off } = held;
+  const gap = (from: Vector) => {
+    const [x, y] = pixels(from);
+    return [event.clientX - off[0] - x, event.clientY - off[1] - y];
+  };
   if (handle.stops) {
-    const box = canvas.value!.getBoundingClientRect();
-    const far = handle.stops.map((stop) => {
-      const { x, y } = project(view.value, wide.value, stop);
-      return Math.hypot(event.clientX - box.left - held!.off[0] - x * box.width, event.clientY - box.top - held!.off[1] - y * box.height);
-    });
-    set(handle, handle.min + far.indexOf(Math.min(...far)));
+    const far = handle.stops.map((stop) => Math.hypot(...gap(stop)));
+    set(handle, handle.min + far.indexOf(Math.min(...far)) * handle.step);
     return;
   }
-  const [dx, dy] = travel(handle); // 每次重算方向，把手沿曲线走时也跟手
-  const along = (event.clientX - held.x) * dx + (event.clientY - held.y) * dy;
-  const value = clamp(held.value + along / (dx * dx + dy * dy), handle.min, handle.max);
-  // held 只随把手前进，拖过头的部分留着，退回来时把手仍在指针下
-  const moved = value - held.value;
-  held = { ...held, x: held.x + moved * dx, y: held.y + moved * dy, value };
-  set(handle, value);
+  const { along, min, max } = handle;
+  const [[x, y], [dx, dy]] = [gap(at), travel({ at, along })];
+  const next = clamp(value + (x * dx + y * dy) / (dx * dx + dy * dy), min, max);
+  held = { at: at.map((n, i) => n + along[i] * (next - value)) as Vector, value: next, off };
+  set(handle, next);
 }
 function key(event: KeyboardEvent, handle: Handle) {
   const { value, min, max, step } = handle;
@@ -126,46 +133,49 @@ const canvas = ref<HTMLCanvasElement>();
 const drawn = ref(false);
 const { isDark } = useData();
 let colors: ReturnType<typeof palette>;
-let lamp: Vector = [2, 2.4, 2];
+// 灯跟着指针走。没有指着图时升到高处，黑积木上就不留一团光斑。
+const over = ref(false);
+const near = useSpring(() => [Number(over.value)]);
+let lamp = [0, 0];
 let seen = false;
 let frame = 0;
 function paint() {
   frame = 0;
   if (!canvas.value) return;
   const stripes = Math.min(16, size.value.width / props.stage[0] / 8); // 斜线约 8 像素一条，图小了也数得清
-  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp, stripes }, last.value, lift.value[0]);
+  const light: Vector = [lamp[0], 2.4 + 16 * (1 - near.value[0]), lamp[1]];
+  const high = Math.max(...lift.value);
+  drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp: light, stripes }, lift.value.indexOf(high), high);
 }
 function refresh() {
-  if (seen) frame ||= requestAnimationFrame(paint);
+  if (printing.value) paint();
+  else if (seen) frame ||= requestAnimationFrame(paint);
 }
-// 还没滚到的图，打印时也要长好
-function finish() {
-  shown.value = true;
-  grown.value = [1];
-  paint();
-}
+// 纸上总是浅色，还没滚到的图也要长好
 function dress() {
-  colors = palette(canvas.value!, isDark.value);
+  if (printing.value) shown.value = true;
+  colors = palette(canvas.value!, isDark.value && !printing.value);
   refresh();
 }
 
-let turn: { x: number; y: number; from: number[]; on: boolean } | undefined;
+let turn: { x: number; y: number; on: boolean } | undefined;
 function press(event: PointerEvent) {
-  if (!event.button) turn = { x: event.clientX, y: event.clientY, from: turned.value, on: false };
+  if (!event.button) turn = { x: event.clientX, y: event.clientY, on: false };
 }
 function move(event: PointerEvent) {
-  const box = canvas.value!.getBoundingClientRect();
   if (turn) {
     const [dx, dy] = [event.clientX - turn.x, event.clientY - turn.y];
-    if (!turn.on && Math.abs(dx) < 6) return;
-    if (!turn.on) canvas.value!.setPointerCapture(event.pointerId);
-    turn.on = true;
-    const mouse = event.pointerType === "mouse";
-    turned.value = [turn.from[0] - dx * 0.006, turn.from[1] + (mouse ? dy * 0.004 : 0)];
+    const mouse = event.pointerType === "mouse"; // 手指上下划是翻页，只有鼠标能上下转
+    if (turn.on) turned.value = [dx * -0.006, mouse ? dy * 0.004 : 0].map((n, i) => within(turned.value[i] + n, i, 0.3));
+    else if ((mouse ? Math.hypot(dx, dy) : Math.abs(dx)) < 6) return;
+    else canvas.value!.setPointerCapture(event.pointerId);
+    turn = { x: event.clientX, y: event.clientY, on: true };
     return;
   }
-  const at = touch(view.value, wide.value, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, solids.value);
-  lamp = [at.x, 2.4, at.z];
+  const { left, top, width, height } = box.value!.getBoundingClientRect();
+  const at = touch(view.value, wide.value, (event.clientX - left) / width, (event.clientY - top) / height, solids.value);
+  lamp = [at.x, at.z];
+  over.value = true;
   const key = props.solids[at.found]?.key;
   emit("update:lit", key);
   if (event.type === "pointerup") emit("pick", key); // 点一下，没有拖动
@@ -174,9 +184,11 @@ function move(event: PointerEvent) {
 function release(event: PointerEvent) {
   const tapped = turn && !turn.on && event.type === "pointerup";
   turn = undefined;
+  turned.value = turned.value.map((n, i) => within(n, i));
   if (tapped) move(event);
 }
 function leave(event: PointerEvent) {
+  over.value = false;
   if (event.pointerType === "mouse" && !turn) emit("update:lit", undefined);
 }
 
@@ -188,7 +200,7 @@ onMounted(() => {
   resize = new ResizeObserver(([{ contentRect: { width, height } }]) => {
     if (!width) return;
     const ratio = Math.min(devicePixelRatio, 2);
-    size.value = { width, height };
+    size.value = { width: box.value!.clientWidth, height };
     canvas.value!.width = width * ratio;
     canvas.value!.height = height * ratio;
     if (seen) paint();
@@ -200,21 +212,20 @@ onMounted(() => {
     refresh();
   }, { threshold: [0, 0.35] });
   sight.observe(canvas.value!);
-  addEventListener("beforeprint", finish);
 });
 onUnmounted(() => {
   resize?.disconnect();
   sight?.disconnect();
-  removeEventListener("beforeprint", finish);
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
-watch([solids, view], refresh);
+watch([solids, view, near], refresh);
 watch(isDark, () => nextTick(dress));
+watch(printing, dress);
 </script>
 
 <template>
-  <div class="blocks" :class="{ rising: grown[0] < 0.8 }">
+  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 }" :style="{ '--wide': wide }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
@@ -237,6 +248,7 @@ watch(isDark, () => nextTick(dress));
       @pointerup="release"
       @pointercancel="release"
       @pointerleave="leave"
+      @dblclick="turned = [0, 0]"
     ></canvas>
     <span
       v-for="mark in marks"
@@ -280,12 +292,15 @@ svg {
   width: 100%;
   height: 100%;
 }
+/* 画布比图宽，伸进外框两边的留白，影子在那里慢慢淡出 */
 canvas {
+  left: calc(var(--bleed, 0px) * -1);
+  width: calc(100% + var(--bleed, 0px) * 2);
   cursor: grab;
   touch-action: pan-y;
-  /* 影子伸到画布边上时淡出，不留一条直边 */
+  --edge: calc(var(--bleed, 0px) + 16px);
   mask:
-    linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000) intersect,
+    linear-gradient(90deg, #0000, #000 var(--edge) calc(100% - var(--edge)), #0000) intersect,
     linear-gradient(#0000, #000 16px calc(100% - 16px), #0000);
 }
 canvas:active {
@@ -308,6 +323,12 @@ polygon {
 }
 .side {
   fill: var(--face);
+}
+.dark .top {
+  fill: var(--face); /* 底色深，顶面要最亮 */
+}
+.dark .side {
+  fill: color-mix(in srgb, var(--face) 70%, var(--paper));
 }
 .cut:not(.blue) {
   fill: var(--hatch);
@@ -412,6 +433,17 @@ polygon {
   }
   .handle::after {
     inset: 16px 14px;
+  }
+}
+/* 纸的宽度和屏幕不同，保持画好时的长宽比，积木才不会压扁 */
+@media print {
+  .blocks {
+    height: auto;
+    aspect-ratio: var(--wide);
+    print-color-adjust: exact; /* 不然字的白边会被加深 */
+  }
+  .handle {
+    display: none;
   }
 }
 </style>
