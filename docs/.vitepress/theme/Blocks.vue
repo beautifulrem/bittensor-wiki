@@ -309,6 +309,12 @@ polygon {
 .side {
   fill: var(--face);
 }
+.dark .top {
+  fill: var(--face); /* 底色深，顶面要最亮 */
+}
+.dark .side {
+  fill: color-mix(in srgb, var(--face) 70%, var(--paper));
+}
 .cut:not(.blue) {
   fill: var(--hatch);
   stroke: var(--ink);

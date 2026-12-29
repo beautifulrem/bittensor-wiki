@@ -132,7 +132,7 @@ export function paintSolids(
   if (!shared) {
     const canvas = document.createElement("canvas");
     canvas.addEventListener("webglcontextlost", () => (shared = undefined));
-    shared = { canvas, board: createBoard(canvas, 14, 8) };
+    shared = { canvas, board: createBoard(canvas, 14, 8, 1) };
   }
   const { canvas, board } = shared;
   if (!board) return false;
