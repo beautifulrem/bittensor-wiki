@@ -560,6 +560,10 @@
     break-inside: avoid;
   }
 
+  .lab figcaption i {
+    print-color-adjust: exact; /* 图例的色块不能丢 */
+  }
+
   h2, h3, h4 {
     break-after: avoid;
   }

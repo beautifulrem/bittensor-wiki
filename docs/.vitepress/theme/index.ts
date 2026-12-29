@@ -4,6 +4,7 @@ import DefaultTheme from "vitepress/theme-without-fonts";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import { figures, follow } from "./figures";
 import Layout from "./Layout.vue";
+import { printing } from "./motion";
 import { remember } from "./opened";
 import { smoothTravel } from "./travel";
 import "../../assets/wiki.css";
@@ -24,8 +25,12 @@ function printLight() {
   addEventListener("beforeprint", () => {
     dark = classList.contains("dark");
     classList.remove("dark");
+    printing.value = true;
   });
-  addEventListener("afterprint", () => classList.toggle("dark", dark));
+  addEventListener("afterprint", () => {
+    classList.toggle("dark", dark);
+    printing.value = false;
+  });
 }
 
 export default {

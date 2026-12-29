@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
-import { useSpring } from "./motion";
+import { printing, useSpring } from "./motion";
 import { faces, fitView, paintSolids, touch, type Handle, type Mark, type Solid } from "./solids";
 
 const props = withDefaults(
@@ -148,17 +148,13 @@ function paint() {
   drawn.value = paintSolids(canvas.value, solids.value, view.value, { ...colors, lamp: light, stripes }, lift.value.indexOf(high), high);
 }
 function refresh() {
-  if (seen) frame ||= requestAnimationFrame(paint);
+  if (printing.value) paint();
+  else if (seen) frame ||= requestAnimationFrame(paint);
 }
 // 纸上总是浅色，还没滚到的图也要长好
-function finish() {
-  shown.value = true;
-  grown.value = [1];
-  colors = palette(canvas.value!, false);
-  paint();
-}
 function dress() {
-  colors = palette(canvas.value!, isDark.value);
+  if (printing.value) shown.value = true;
+  colors = palette(canvas.value!, isDark.value && !printing.value);
   refresh();
 }
 
@@ -216,19 +212,16 @@ onMounted(() => {
     refresh();
   }, { threshold: [0, 0.35] });
   sight.observe(canvas.value!);
-  addEventListener("beforeprint", finish);
-  addEventListener("afterprint", dress);
 });
 onUnmounted(() => {
   resize?.disconnect();
   sight?.disconnect();
-  removeEventListener("beforeprint", finish);
-  removeEventListener("afterprint", dress);
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
 watch([solids, view, near], refresh);
 watch(isDark, () => nextTick(dress));
+watch(printing, dress);
 </script>
 
 <template>
