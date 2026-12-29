@@ -24,7 +24,6 @@
   --vp-c-text-2: var(--muted);
   --vp-c-text-3: var(--muted);
   --vp-c-divider: var(--line);
-  --vp-c-gutter: var(--line);
   --vp-c-default-soft: var(--wash);
   --vp-code-color: var(--ink);
   --vp-nav-height: 68px;
@@ -193,7 +192,6 @@
 
 .vp-doc :not(pre) > code {
   padding: 2px 4px;
-  border-radius: 0;
   background: var(--ground);
   line-height: 1;
 }
@@ -206,7 +204,6 @@
 
 .vp-doc div[class*="language-"] {
   margin: 16px 0;
-  border-radius: 0;
   background: var(--ground);
 }
 
@@ -231,7 +228,6 @@
 .vp-doc [class*="language-"] > button.copy {
   top: 6px;
   right: 6px;
-  border-radius: 0;
 }
 
 /* 代码只用墨色，关键字和命令是蓝色，注释是灰色。色值是高亮器写在行内的。 */
@@ -577,21 +573,6 @@
   margin: 1rem auto;
 }
 
-.vp-doc figure img {
-  height: auto;
-}
-
-/* 照片和插图是白底，深色下取负片，蓝色仍是蓝色。 */
-.dark .vp-doc img.negative {
-  filter: invert(1) hue-rotate(180deg);
-  mix-blend-mode: screen;
-}
-
-.dark .vp-doc img[src$=".svg"],
-.dark .vp-doc figure img {
-  background: #fff;
-}
-
 .vp-doc :is(figcaption, .footnotes) {
   color: var(--muted);
   font-size: 14px;
@@ -685,7 +666,6 @@
   --side: color-mix(in srgb, var(--face) 62%, #000);
   padding: 12px 16px;
   border: 0;
-  border-radius: 0;
   background: var(--face);
   color: var(--ink);
   box-shadow: 0 8px var(--side);

@@ -202,11 +202,6 @@
   min-width: 3px;
 }
 
-.diagram .columns > .thin {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: end;
-}
-
 /* 一格一个的名额，分几行排 */
 .diagram .seats {
   --tall: 18px;
@@ -388,17 +383,9 @@
   height: calc(var(--n) * var(--unit));
 }
 
-.diagram .columns > .thin b {
-  background: var(--paper);
-}
-
 .diagram .columns small {
   color: var(--muted);
   font-size: 13px;
-}
-
-.diagram .columns + .axis {
-  margin-top: 2px;
 }
 
 /* 指到一份：抬起来，别的退后，块上的数改报它占几成。 */
@@ -506,25 +493,8 @@
     font-size: 15px;
   }
 
-  /* 刻度挨得太近时错开一行 */
-  .diagram .axis.dense {
-    height: 46px;
-  }
-
-  .diagram .axis.dense span:nth-child(even) {
-    top: 26px;
-  }
-
-  .diagram .axis.dense span:nth-child(even)::before {
-    height: 25px;
-  }
-
   .diagram .seats {
     grid-template-columns: repeat(16, 1fr);
-  }
-
-  .diagram .columns span span {
-    display: none;
   }
 
   .diagram .bars {
@@ -533,7 +503,7 @@
     font-size: 14px;
   }
 
-  .diagram .bars.signed {
+  .diagram .bars.plain {
     --room: 88px;
   }
 

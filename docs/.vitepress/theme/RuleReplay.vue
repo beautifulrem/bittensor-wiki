@@ -56,7 +56,7 @@ const solids = computed((): Solid[] => {
   const bar = asked.value[6];
   const rod = { z: 0, d: 0.16 };
   return [
-    ...names.flatMap((name, i): Solid[] => {
+    ...names.flatMap((_, i): Solid[] => {
       const [said, lost] = [asked.value[i], asked.value[i + 3]].map((n) => Math.max(0, n) * tall.value);
       const slab = { x: X(i) - 0.62, z: 0, w: 1.18, d: 1.3 };
       return [

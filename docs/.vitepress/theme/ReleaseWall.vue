@@ -84,7 +84,7 @@ function hover(event: PointerEvent) {
   if (i >= 0) at.value = i;
 }
 onMounted(() => {
-  if (matchMedia("(max-width: 720px)").matches) span.value = spans[3];
+  if (narrow.value) span.value = spans[3];
   const rows = new Map([...body.value!.querySelectorAll("tr")].map((row) => [row.cells[1]?.textContent, row]));
   watch(
     chosen,

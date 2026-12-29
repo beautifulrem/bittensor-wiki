@@ -153,7 +153,6 @@ svg {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
   background: var(--face);
   box-shadow: 0 0 0 2px var(--paper);
   translate: -50% -50%;
