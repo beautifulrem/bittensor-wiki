@@ -5,7 +5,7 @@ import ReleaseWall from "../.vitepress/theme/ReleaseWall.vue";
 # 运行时版本表
 
 > **状态**：快照（随 GitHub Releases 更新）<br>
-> **核对**：GitHub Releases，2026-12-28，共 148 个版本<br>
+> **核对**：GitHub Releases，2026-12-29，共 148 个版本<br>
 > **相关**：[排放规则变迁](emission-rules.md)、[治理与升级](../mechanisms/governance.md)
 
 GitHub 上全部正式发布，按月排列。日期是发布日，链上启用可能早或晚几小时到几天。v432 之后，发布条目多数对应主网运行时。例外两类：v471、v476、v489、v496、v500 发布后没有在主网运行；455 至 458、472 在主网运行过却没有发布条目。更早的版本没有这个对应关系。
@@ -64,7 +64,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-12-18 | [v600](https://github.com/RaoFoundation/subtensor/releases/tag/v600) | 资金流改按池深平方根排名 |
 | 2026-12-21 | [v601](https://github.com/RaoFoundation/subtensor/releases/tag/v601) | 交易费重新付给出块节点；信念锁 alpha 可担保杠杆做多 |
 | 2026-12-22 | [v602](https://github.com/RaoFoundation/subtensor/releases/tag/v602) | 篮子可直接赎回为 TAO；免费关闭 Gamma 存款 |
-| 2026-12-27 | [v603](https://github.com/RaoFoundation/subtensor/releases/tag/v603) | 修正空头回补与循环 Gamma 的信用流量；加入池深爬坡参数 |
+| 2026-12-27 | [v603](https://github.com/RaoFoundation/subtensor/releases/tag/v603) | 修正空头回补与循环 Gamma 的信用流量；加入默认关闭的池深价格折算并增强 zstd 压缩（区块 9,816,433 生效） |
 
 ## 标签、写入与执行
 

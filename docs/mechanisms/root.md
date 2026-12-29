@@ -1,7 +1,7 @@
 # 根网与篮子
 
-> **状态**：现行（Root Reborn，v441 起，2026-08-03）  
-> **核对**：v602，主网区块 9,805,628（2026-12-26）
+> **状态**：现行（Root Reborn，v441 起，2026-08-03）<br>
+> **核对**：v603，主网区块 9,829,430（2026-12-29）<br>
 > **相关**：[子网内部拆分](emission-split.md)、[根网投票时代](../history/root-voting.md)、[质押与兑换池](staking.md)
 
 根网是 netuid 0，没有矿工。把 TAO 存在根网验证者名下，本金以 TAO 计价，收益来自各子网分出的 alpha。这些 alpha 先留在该验证者的**篮子**里，质押者按份额持有。
@@ -14,7 +14,7 @@
 | 进场 | 付根网注册费，价格随需求浮动，约 72 分钟减半 |
 | 份额单位 | beta（β），数量随收益增加、随领取减少 |
 | 质押权重折算 | 1 根网 TAO 计 0.18 TAO（主网 `TaoWeight`） |
-| 调仓买入项的集中度上限 | 约 12%，分母采用保守估值 |
+| 调仓买入项的集中度上限 | 100%（`65,535/65,535`，2026-12-27 区块 9,814,877 由约 12% 放宽），分母采用保守估值 |
 | 日换手上限 | 10% |
 | 单一持仓占池上限 | 池中 alpha 的 10% |
 | 单笔滑点上限 | 5%（链上 500 bps） |
@@ -173,7 +173,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
 ## 来源
 
 - 官方：[Root Reborn](https://www.bittensor.com/docs/guides/root-reborn)，[Beta tokens](https://www.bittensor.com/docs/concepts/beta-tokens)，[V441](https://www.bittensor.com/releases/v441-upgrade)、[V461](https://www.bittensor.com/releases/v461-upgrade)、[V602](https://www.bittensor.com/releases/v602-upgrade) 发布页
-- 链上：区块 9,805,628 的 `BasketConcentrationCap`、`BasketTradeRefillBlocks`、`BasketTradePriceReferenceMode`、`BasketTradeMaxSlippageBps`、`RootClaimableThreshold[0]`。
+- 链上：区块 9,805,628、9,814,877 与 9,829,430 的 `BasketConcentrationCap`、`BasketTradeRefillBlocks`、`BasketTradePriceReferenceMode`、`BasketTradeMaxSlippageBps`、`RootClaimableThreshold[0]`。
 
 [^falconx]: 三方：[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)，2026-05-13。
 [^buy]: 源码：[v441 直接买入](https://github.com/RaoFoundation/subtensor/blob/v441/pallets/subtensor/src/staking/claim_root.rs#L341-L361)、[v450 目标权重](https://github.com/RaoFoundation/subtensor/blob/v450/pallets/subtensor/src/macros/dispatches.rs#L80-L101)、[v464 按持仓分配](https://github.com/RaoFoundation/subtensor/blob/v464/pallets/subtensor/src/staking/claim_root.rs#L188-L217)、[v468 跳过零估值](https://github.com/RaoFoundation/subtensor/blob/v468/pallets/subtensor/src/staking/claim_root.rs#L245-L258)。
