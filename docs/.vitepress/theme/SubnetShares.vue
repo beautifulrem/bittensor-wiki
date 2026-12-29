@@ -78,6 +78,7 @@ const solids = computed(() => {
 });
 
 const lit = ref<string>();
+const beam = ref<InstanceType<typeof Blocks>>();
 const pointed = computed(() => (lit.value ? parseInt(lit.value) : undefined));
 const marks = computed((): Mark[] => {
   const { rows, tall, deep } = shape.value;
@@ -90,12 +91,13 @@ const marks = computed((): Mark[] => {
   const near = (n: number) => [chosen.value, pointed.value].some((m) => m !== undefined && m !== n && Math.abs(m - n) < (n < 4 ? 1 : 3));
   const from = end(chosen.value);
   if (narrow.value) return [label(0, "s0")]; // 折行后字会压到后一排，名字和数量看上面那行
+  const named = beam.value && beam.value.$el.clientWidth < 1000 ? 2 : 4; // 平板上第三、四块太窄，名字会叠在一起
   const rest: Mark[] =
     pointed.value !== undefined || from > total * 0.8
       ? []
       : [{ key: "rest", at: [spot((from + total) / 2).x, tall, -deep / 2], text: `其余 ${subnets.length - chosen.value - 1} 个`, note: `${Math.round(total - from).toLocaleString("en-US")} TAO` }];
   return [
-    ...subnets.slice(0, 4).flatMap((_, n) => ([chosen.value, pointed.value].includes(n) || near(n) ? [] : [label(n, "s" + n)])),
+    ...subnets.slice(0, named).flatMap((_, n) => ([chosen.value, pointed.value].includes(n) || near(n) ? [] : [label(n, "s" + n)])),
     label(chosen.value, "chosen"),
     ...rest,
     ...(pointed.value === undefined || pointed.value === chosen.value ? [] : [label(pointed.value, "lit")]),
@@ -125,7 +127,6 @@ const handles = computed((): Handle[] => {
   ];
 });
 // 按住长条的任何一处都能横着拖，选中离指针最近的一块。
-const beam = ref<InstanceType<typeof Blocks>>();
 const drag = dragWithin((x, y) => {
   const { stage, yaw, pitch, pad } = shape.value;
   const { clientWidth, clientHeight } = beam.value!.$el;
@@ -296,6 +297,14 @@ li button.lit:not([aria-pressed="true"]) {
   .reading {
     margin-top: 10px;
   }
+  li small {
+    display: none;
+  }
+  li b {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 @media (max-width: 720px) {
   .reading p:last-child {
@@ -305,18 +314,12 @@ li button.lit:not([aria-pressed="true"]) {
     grid-template-rows: repeat(6, auto);
     column-gap: 16px;
   }
-  li:nth-child(n + 13),
-  li small {
+  li:nth-child(n + 13) {
     display: none;
   }
   li button {
     min-height: 40px;
     align-items: center;
-  }
-  li b {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 </style>
