@@ -59,7 +59,7 @@ async function show(link: HTMLAnchorElement, x?: number) {
   const line = lines.find(({ left, right }) => x !== undefined && x >= left && x <= right) ?? lines[0];
   const [top, bottom] = [Math.min(...lines.map((l) => l.top)), Math.max(...lines.map((l) => l.bottom))];
   const { clientWidth: width, clientHeight: height } = document.documentElement;
-  const above = top - (width < 960 ? 50 : 68) - 18;
+  const above = top - document.querySelector(".landing")!.getBoundingClientRect().bottom - 18;
   const below = height - bottom - 24;
   const { offsetWidth, offsetHeight } = card.value;
   const up = offsetHeight > below && above > below;

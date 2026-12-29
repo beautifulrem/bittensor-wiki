@@ -16,6 +16,7 @@ export default defineConfig({
   description: "从一次结算读懂 Bittensor 的评分、分红和子网经济。",
   head: [["link", { rel: "icon", href: "/tau.svg" }]],
   rewrites: (path) => directory(path) + "index.md",
+  scrollOffset: { selector: ".landing", padding: 20 },
   transformPageData({ relativePath, frontmatter }) {
     const at = order.findIndex(({ link }) => link === "/" + directory(relativePath));
     if (at >= 0) Object.assign(frontmatter, { prev: order[at - 1] ?? false, next: order[at + 1] ?? false });

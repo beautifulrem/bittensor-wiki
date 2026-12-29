@@ -243,6 +243,26 @@ button:focus-visible {
   display: none;
 }
 
+/* 量出留在顶部的几条有多高，跳到小节时标题落在它们下面 */
+.landing {
+  position: fixed;
+  top: 0;
+  height: 50px;
+  visibility: hidden;
+}
+
+@media (min-width: 960px) {
+  .landing {
+    height: 112px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .landing {
+    height: 68px;
+  }
+}
+
 /* 阅读进度压在顶栏下沿 */
 .reading-bar.on-nav {
   position: fixed;
