@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { swap, withdraw } from "./economy";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const LEAST = 10;
@@ -11,6 +12,7 @@ const chosen = ref(20);
 const take = ref(10);
 const fee = ref(false);
 const exactSharePool = ref(false);
+const narrow = useNarrow();
 
 const settle = (tao: number) =>
   withdraw(tao, take.value / 100, fee.value, { entryFee: fee.value, exactSharePool: exactSharePool.value });
@@ -26,7 +28,6 @@ const size = computed(() => `${+depth.value.toFixed(1)} TAO`);
 const LEFT = -3.2;
 const ONE = 0.37; // 一枚 alpha 的宽
 const PRICE = 20; // 0.1 TAO 画成 2
-const FOOT = 0.14;
 const BACK = -0.55;
 const FRONT = 0.95;
 const along = 0.064; // 池里 1 TAO 的长度
@@ -45,10 +46,10 @@ const solids = computed(() => {
   const { tao, alpha, prices, won, lost } = scene.value;
   const list: Solid[] = [];
   prices.forEach(({ from, wide, price }, i) => {
-    const place = { x: LEFT + (from + wide / 2) * ONE, z: BACK, w: wide * ONE - 0.03, d: 0.9 };
-    list.push({ key: i + " foot", ...place, h: FOOT });
-    list.push({ key: i + " got", ...place, y: FOOT, h: price * PRICE, blue: 1 });
-    list.push({ key: i + " cut", ...place, y: FOOT + price * PRICE, h: (0.1 - price) * PRICE, tone: 1 });
+    const place = { x: LEFT + (from + wide / 2) * ONE, w: wide * ONE - 0.03 };
+    list.push({ key: i + " got", ...place, z: BACK, d: 0.9, h: price * PRICE, blue: 1 });
+    // 现价那么高的一道薄墙立在后面，露出来的就是少卖的
+    list.push({ key: i + " cut", ...place, z: BACK - 0.52, d: 0.1, h: 0.1 * PRICE, tone: 1 });
   });
   const bar = { z: BACK, w: 0.72, d: 0.9 };
   list.push({ key: "won", x: 1.6, ...bar, h: won * PRICE, blue: 1 }, { key: "lost", x: 2.76, ...bar, h: lost * PRICE, tone: 1 });
@@ -67,14 +68,14 @@ const marks = computed((): Mark[] => {
   const { prices, won, lost } = scene.value;
   const pointed = parseInt(lit.value ?? ""); // 指着哪根柱子就念哪根，平时念第 10 枚
   const nth = pointed < 10 ? pointed : 9;
-  const top = FOOT + 0.1 * PRICE;
+  const top = 0.1 * PRICE;
   return [
     { key: "spot", at: [LEFT + ONE, top, BACK - 0.45], text: nth > 4 ? "现价 0.100" : "" },
     { key: "nth", at: [LEFT + Math.min(nth + 0.5, 7.6) * ONE, top, BACK - 0.45], text: `第 ${nth + 1} 枚 ${prices[nth].price.toFixed(3)}`, blue: true },
     { key: "won", at: [1.6, won * PRICE, BACK - 0.45], text: "分红", note: (position.value.spot - 1).toFixed(3) },
     { key: "lost", at: [2.76, lost * PRICE, BACK - 0.45], text: "滑点", note: (position.value.spot - position.value.tao).toFixed(3) },
     { key: "even", at: [LEFT + even.value * along, 0, FRONT + 0.45], text: "刚好回本", note: even.value.toFixed(1) + " TAO", side: "bottom", blue: true },
-    { key: "pool", at: [LEFT + 72 * along, 0, FRONT + 0.3], text: "池子", note: `${size.value}，${Math.round(depth.value * 10)} alpha`, side: "bottom" },
+    { key: "pool", at: [LEFT + Math.min(84, Math.max(narrow.value ? 74 : 45, scene.value.tao)) * along, 0, FRONT + 0.3], text: "池子", note: `${size.value}，${Math.round(depth.value * 10).toLocaleString()} alpha`, side: "bottom" },
   ];
 });
 const handles = computed((): Handle[] => [
@@ -108,9 +109,9 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[6.5, 2.2, 2.4]"
+      :stage="[6.5, 2, 2.4]"
       :yaw="-0.3"
-      :pitch="0.5"
+      :pitch="0.34"
       :pad="[16, 22, 48]"
       alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
       @drag="(_, value) => (chosen = value)"
@@ -149,6 +150,6 @@ const handles = computed((): Handle[] => [
 
 <style scoped>
 .vp-doc figure.lab {
-  --tall-phone: 250px;
+  --tall-phone: 236px;
 }
 </style>
