@@ -65,7 +65,7 @@ const pick = (key?: string) => key && (at.value = +key[0]);
     <strong>多开几条机制，还剩多少席位？</strong>
     <p class="result">
       {{ tower.n }} 条机制，最多 <b>{{ tower.seats }} 个 UID</b>
-      <small>每个 UID 在 {{ tower.n }} 张评分表里各占一列，<span>{{ tower.n }} × {{ tower.seats }} = 256。</span></small>
+      <small>评分表有 {{ tower.n }} 张，每张最多 {{ tower.seats }} 列，<span>{{ tower.n }} × {{ tower.seats }} = 256。</span></small>
     </p>
     <Blocks
       v-model:lit="lit"
