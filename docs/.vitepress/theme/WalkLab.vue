@@ -43,7 +43,7 @@ const props = withDefaults(
     yaw?: number;
     pitch?: number;
   }>(),
-  { from: 0, inset: 0, tags: () => [], rows: 1, tall: 3, yaw: -0.09, pitch: 0.4 },
+  { from: 0, inset: 0, tags: () => [], rows: 1, tall: 3, pitch: 0.4 },
 );
 const at = defineModel<number>({ required: true });
 
@@ -66,7 +66,7 @@ const solids = computed((): Solid[] => [
   { key: "rail", x: 0, z: front.value, w: wide.value, d: 0.16, h: 0.06 },
 ]);
 const marks = computed((): Mark[] => [
-  ...props.tags.map(({ at, h, row, ...tag }): Mark => ({ key: tag.text, at: [X(at), h * high.value, Z(row) + (tag.side === "on" ? DEEP / 2 - 0.17 : 0)], ...tag })),
+  ...props.tags.map(({ at, h, row, ...tag }, i): Mark => ({ key: "m" + i, at: [X(at), h * high.value, Z(row) + (tag.side === "on" ? DEEP / 2 - 0.17 : 0)], ...tag })),
   ...props.ticks.map(([value, text]): Mark => ({ key: "t" + value, at: [X(value), 0, front.value + 0.3], text, side: "bottom" })),
 ]);
 const handles = computed((): Handle[] => [
@@ -88,7 +88,7 @@ const lit = ref<string>();
 function jump(key?: string) {
   const bar = props.bars[Number(key?.slice(1))];
   const { from, inset, step } = props;
-  if (bar) at.value = from + inset + Math.round(((bar.from + bar.to) / 2 - from - inset) / step) * step;
+  if (bar) at.value = +(from + inset + Math.round(((bar.from + bar.to) / 2 - from - inset) / step) * step).toFixed(6);
 }
 </script>
 
@@ -102,7 +102,7 @@ function jump(key?: string) {
       :marks="marks"
       :handles="handles"
       :stage="[wide, high, rows * DEEP + 0.6]"
-      :yaw="yaw"
+      :yaw="-0.09"
       :pitch="pitch"
       :pad="[14, 14, 30]"
       :alt="alt"
