@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useData } from "vitepress";
 import { createBoard, cut, LENS, palette, pick, project, type Block, type Vector } from "./board";
 import { follow } from "./live";
@@ -88,6 +88,7 @@ const swell = useSpring(() => {
 
 // 按时间走的动作：开场升起、新区块发放 TAO、结算后重切。
 const events = new Map<number, number>(); // 子网序号对应的结算时刻
+const swaps: number[] = []; // 各子网等着重切的计时
 const SINK = 380;
 const SETTLE = 3600;
 const SWEEP = 2200;
@@ -288,7 +289,7 @@ function connect() {
         live.value.latest = nameOf(n);
         if (still) return swap();
         events.set(n, performance.now());
-        setTimeout(swap, SINK);
+        swaps[n] = window.setTimeout(swap, SINK);
         refresh();
       },
       closed: disconnect,
@@ -332,12 +333,15 @@ onMounted(() => {
   sight.observe(canvas.value!);
   connect();
 });
-onUnmounted(() => {
+onBeforeUnmount(() => {
   resize?.disconnect();
   sight?.disconnect();
   cancelAnimationFrame(frame);
   clearTimeout(rest);
+  swaps.forEach((timer) => clearTimeout(timer));
   disconnect();
+  // 浏览器同时只留十几个绘图环境，不交还会挤掉文章里的图
+  canvas.value!.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
 });
 watch([view, picked, swell, pointer], refresh);
 watch(isDark, () => nextTick(dress));
