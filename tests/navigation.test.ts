@@ -6,7 +6,7 @@ import config from "../docs/.vitepress/config.ts";
 import { readTerms } from "../docs/.vitepress/glossary.ts";
 import { sections } from "../docs/.vitepress/sections.ts";
 import { measure } from "../docs/.vitepress/theme/articles.data.ts";
-import { createSearch, findTerms, nearest } from "../docs/.vitepress/theme/search.ts";
+import { createSearch, excerpt, findTerms, nearest } from "../docs/.vitepress/theme/search.ts";
 
 test("目录与侧栏恰好收录每篇文章一次", () => {
   const pages = readdirSync("docs", { recursive: true, encoding: "utf8" })
@@ -111,6 +111,13 @@ test("搜索先给术语释义，整句找不到时按词放宽", () => {
   assert.equal(search("如何成为授权节点").hits[0].section.link, "/c/");
   assert.equal(search("量子").hits.length, 0);
   assert.deepEqual(nearest("yumma", ["tempo", "yuma", "evm"], (name) => [name]), ["yuma"]);
+});
+
+test("搜索摘要从整句开头起，离得太远才截断", () => {
+  assert.equal(excerpt("预算不变。奖励减半后，矿工收入下降。", ["减半"]), "奖励减半后，矿工收入下降。");
+  assert.equal(excerpt("只有标题命中。", ["减半"]), "只有标题命中。");
+  const far = "从这里开始有一句很长很长的话，没有停下来，直到最后才说到减半。";
+  assert.equal(excerpt(far, ["减半"]), "……没有停下来，直到最后才说到减半。");
 });
 
 test("字数不含脚注和标记，二级标题包括它下面的小节", () => {

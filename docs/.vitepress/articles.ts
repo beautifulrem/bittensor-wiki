@@ -8,7 +8,7 @@ export interface Section {
   link: string; // 文章地址，小节带 #
   title: string;
   page?: string; // 小节所在的文章
-  text: string;
+  text: string; // 表格和图里的字排在段落后面，摘要先取到整句
 }
 type Tokens = ReturnType<Awaited<ReturnType<typeof createMarkdownRenderer>>["parse"]>;
 
@@ -29,6 +29,8 @@ export async function readArticles() {
   const sections: Section[] = [];
   const leads: Record<string, string> = {}; // 每篇和每节的第一段
   const targets = new Set<string>(); // 正文链接指到过的小节
+  const extra = new Map<Section, string>(); // 表格和图里的字
+  const add = (section: Section, text: string) => extra.set(section, (extra.get(section) ?? "") + text);
   for (const file of pages) {
     const path = join(srcDir, file);
     const own = "/" + directory(file);
@@ -38,16 +40,17 @@ export async function readArticles() {
     let at: Section | undefined;
     let page: string | undefined;
     if (title) sections.push((at = { link: own, title, text: "" }));
-    let note = false; // 文末脚注不算正文
+    let aside = false; // 资料栏和文末脚注不算正文
     for (const [i, { type, content, children }] of tokens.entries()) {
-      note ||= type === "footnote_block_open";
+      if (type === "footnote_block_open" || content.includes('class="article-meta"')) aside = true;
+      else if (content.includes("</aside>")) aside = false;
       for (const child of children ?? []) {
         const href = child.type === "link_open" && child.attrGet("class") !== "header-anchor" && child.attrGet("href");
         if (!href || !href.includes("#") || /^[a-z]+:/i.test(href)) continue;
         const { pathname, hash } = new URL(directory(href), "http://wiki" + (href[0] === "#" ? own : "/" + file));
         targets.add(pathname + decodeURIComponent(hash));
       }
-      if (note) continue;
+      if (aside) continue;
       const { tag, attrGet } = tokens[i - 1] ?? {};
       if (type === "inline" && /^h[1-3]$/.test(tag)) {
         const top = tag === "h1";
@@ -57,14 +60,17 @@ export async function readArticles() {
         if (top) page = title;
       } else if (type === "inline" && at) {
         const text = words(children!);
-        if (/^(状态|类型|证据|核对|适用)：/.test(text)) continue; // 资料栏
+        if (/^t[dh]$/.test(tag)) {
+          add(at, text + (tokens[i + 2].type === "tr_close" ? "。" : "，"));
+          continue;
+        }
         at.text += " " + text;
         if (tag === "p") leads[at.link] ??= text;
       } else if (/^html_/.test(type) && at && !/^\s*<(script|style)/.test(content)) {
-        at.text += " " + content.replace(/<[^>]+>|\{\{.*?\}\}/g, " ");
+        add(at, " " + content.replace(/<[^>]+>|\{\{.*?\}\}/g, " "));
       }
     }
   }
-  for (const section of sections) section.text = section.text.replace(/\s+/g, " ").trim();
+  for (const section of sections) section.text = `${section.text} ${extra.get(section) ?? ""}`.replace(/\s+/g, " ").trim();
   return { sections, leads, targets, terms: readTerms(srcDir) };
 }
