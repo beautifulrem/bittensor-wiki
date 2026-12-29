@@ -139,9 +139,10 @@ export function paintSolids(
   const { width, height } = target;
   if (canvas.width < width) canvas.width = width;
   if (canvas.height < height) canvas.height = height;
+  // 蓝色盖过灰色，斜线照留
   board.fill(
-    solids.map(({ w, d, tone = 0 }) => [
-      { uid: 0, share: 1, owned: tone, x: 0.5 - w / SIZE / 2, z: 0.5 - d / SIZE / 2, w: w / SIZE, d: d / SIZE },
+    solids.map(({ w, d, tone = 0, blue = 0 }) => [
+      { uid: 0, share: 1, owned: tone < 1 ? tone * (1 - blue) : tone, x: 0.5 - w / SIZE / 2, z: 0.5 - d / SIZE / 2, w: w / SIZE, d: d / SIZE },
     ]),
   );
   const blocks = solids.map(({ x, z, h, y, blue = 0, loose }) => ({ x, z, height: h, base: y, spread: 0, tint: blue, loose }));
