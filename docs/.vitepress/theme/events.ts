@@ -82,8 +82,8 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
   },
   "2026-09-wallet-outage": {
     fact: "一次运行时升级后，7 个钱包和平台约两小时发不了交易。链照常出块，资产没有损失。",
-    cube: 0.62,
-    bars: [{ value: 7, row: 4, top: "约两小时发不了交易", foot: "7 个钱包和平台", look: "lost" }],
+    cube: 0.72,
+    bars: [{ value: 7, row: 3, top: "约两小时发不了交易", foot: "7 个钱包和平台", look: "lost" }],
   },
   "2026-10-sn100-validator": {
     fact: "子网主验证者两次提交相隔约 121 小时，抽查到的公开权重一直是旧的 32 项，恢复后变成 47 项。",
@@ -94,11 +94,10 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
   },
   "2026-10-sn7-collateral": {
     fact: "有人利用验证者的漏洞，把完成的兑换标成超时，48 分钟里划走矿工押金。周报称只有首位矿工获赔。",
-    cube: 0.75,
     bars: [
-      { value: 1, row: 1, top: "完成或退款", foot: "兑换用户", look: "settled" },
-      { value: 1, row: 1, top: "获赔", foot: "首位矿工", look: "settled" },
-      { value: 1, row: 1, top: "未获赔", foot: "后续矿工", look: "lost" },
+      { value: 1, top: "完成或退款", foot: "兑换用户", look: "settled" },
+      { value: 1, top: "获赔", foot: "首位矿工", look: "settled" },
+      { value: 1, top: "未获赔", foot: "后续矿工", look: "lost" },
     ],
   },
   "2026-11-limit-160": {
