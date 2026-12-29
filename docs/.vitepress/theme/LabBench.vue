@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useData } from "vitepress";
-import { defineAsyncComponent, onMounted, ref, watch, type Component } from "vue";
+import { defineAsyncComponent, onMounted, provide, ref, watch, type Component } from "vue";
 import Blocks from "./Blocks.vue";
-import type { Solid } from "./solids";
+import type { Relay, Solid } from "./solids";
 import { stay } from "./travel";
 
 // 小图里的一块：左右、前后、宽、深、高，再加颜色和离地高度。整体缩小，斜线才看得清。
@@ -115,22 +115,26 @@ const views = Object.fromEntries(
   Object.entries(load).map(([id, get]) => [id, defineAsyncComponent(get as () => Promise<Component>)]),
 );
 
+provide<Relay>("relay", {});
 const { hash } = useData();
 const wanted = ref<Id>("pool"); // 列表里选中的
 const shown = ref<Id>("pool"); // 已经载入、摆在台上的
 const near = ref<Id>();
+const place = (id: Id) => labs.findIndex((lab) => lab.id === id);
+const way = ref(0); // 往下换是 1，往上换是 -1，还没换过是 0
 const list = ref<HTMLElement>();
 async function open() {
   const id = hash.value.slice(1) as Id;
   wanted.value = id in load ? id : "pool";
-  const link = list.value!.children[labs.findIndex((lab) => lab.id === wanted.value)] as HTMLElement;
+  const link = list.value!.children[place(wanted.value)] as HTMLElement;
   list.value!.scrollTo({ left: link.offsetLeft - (list.value!.clientWidth - link.clientWidth) / 2 });
   await load[wanted.value]();
+  way.value = Math.sign(place(wanted.value) - place(shown.value)) || way.value;
   shown.value = wanted.value;
 }
 onMounted(() => watch(hash, open, { immediate: true }));
 function step(event: KeyboardEvent) {
-  const at = labs.findIndex(({ id }) => id === wanted.value);
+  const at = place(wanted.value);
   const to = {
     ArrowDown: at + 1,
     ArrowRight: at + 1,
@@ -158,7 +162,7 @@ function step(event: KeyboardEvent) {
           :key="lab.id"
           :href="'#' + lab.id"
           :aria-current="wanted === lab.id || undefined"
-          @pointerenter="near = lab.id"
+          @pointerenter="(near = lab.id), load[lab.id]()"
           @pointerleave="near = undefined"
           @focus="load[lab.id]"
           @click="stay"
@@ -175,10 +179,11 @@ function step(event: KeyboardEvent) {
           <b>{{ lab.name }}</b>
           <span>{{ lab.ask }}</span>
         </a>
+        <i class="here" :style="{ '--at': place(wanted) }" />
       </nav>
     </div>
-    <div class="vp-doc stage">
-      <div class="try"><slot :name="shown" /></div>
+    <div class="vp-doc stage" :class="{ turned: way }" :style="{ '--way': way }">
+      <div :key="shown" class="try"><slot :name="shown" /></div>
       <component :is="views[shown]" :key="shown" />
     </div>
   </main>
@@ -225,9 +230,37 @@ nav span {
   color: var(--muted);
   font-size: 13px;
 }
-/* 选中的一格和右边的计算器连成一片 */
-.vp-doc nav a[aria-current] {
+/* 选中的一格和右边的计算器连成一片，换的时候底色滑过去 */
+.here {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  width: 100%;
+  height: 72px;
   background: var(--ground);
+  translate: 0 calc(var(--at) * 100%);
+}
+nav b {
+  transition: color 0.2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav {
+    scroll-behavior: smooth;
+  }
+  .here {
+    transition: translate 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* 积木接着动，字从换过去的方向跟上来 */
+  .turned .try,
+  .turned :deep(figure.lab > :not(.blocks)) {
+    animation: follow 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@keyframes follow {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--way) * 14px);
+  }
 }
 nav a[aria-current] b {
   color: var(--blue);
@@ -302,6 +335,12 @@ nav a:focus-visible {
   }
   nav span {
     display: none;
+  }
+  .here {
+    left: 24px;
+    width: 78px;
+    height: 100%;
+    translate: calc(var(--at) * 100%) 0;
   }
   .stage {
     min-height: 620px;

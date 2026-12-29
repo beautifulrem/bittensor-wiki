@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 一张可以转动的积木图。数量由调用方算好，这里只管镜头、绘制、指认和把手。
-import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useData } from "vitepress";
 import { palette, project, type Vector } from "./board";
 import { keyTo, printing, useSpring } from "./motion";
-import { faces, fitView, paintSolids, touch, type Handle, type Mark, type Solid } from "./solids";
+import { blend, faces, fitView, paintSolids, touch, type Handle, type Mark, type Relay, type Solid } from "./solids";
 
 const props = withDefaults(
   defineProps<{
@@ -39,23 +39,47 @@ const pose = useSpring(
   () => turned.value.map((n, i) => [props.yaw, props.pitch][i] + within(n, i) + (n - within(n, i)) * 0.25),
   600,
 );
+// 实验台换计算器时，新图从旧图停下的地方接着动：积木、镜头和它在页面上的高低。
+const relay = inject<Relay>("relay", {});
+const old = relay.last;
+const moved = ref(!old);
+const came = useSpring(() => [Number(moved.value)], 110);
+const drop = ref(0); // 旧图比新图低多少像素
+onMounted(() => {
+  if (old) drop.value = old.middle - middle();
+  moved.value = true;
+});
+onBeforeUnmount(() => {
+  relay.last = { solids: solids.value, view: view.value, height: size.value.height, middle: middle() };
+});
+function middle() {
+  const { top, bottom } = box.value!.getBoundingClientRect();
+  return (top + bottom) / 2;
+}
+
 const view = computed(() => {
   const { width, height } = size.value;
   const [side, top, bottom] = props.pad;
-  return fitView(pose.value[0], pose.value[1], wide.value, props.stage, [side / width, top / height, bottom / height]);
+  const next = fitView(pose.value[0], pose.value[1], wide.value, props.stage, [side / width, top / height, bottom / height]);
+  const [part] = came.value;
+  if (!old || part === 1) return next;
+  const from = { ...old.view, distance: (old.view.distance * height) / old.height }; // 画布高矮不同，积木在屏幕上仍一样大
+  for (const axis of ["yaw", "pitch", "distance", "x", "y", "z"] as const) next[axis] = from[axis] + (next[axis] - from[axis]) * part;
+  return next;
 });
 
 // 滚到眼前时，积木从底板升到自己的高度。
 const shown = ref(true);
 const grown = useSpring(() => [Number(shown.value)], 90);
 const lift = useSpring(() => props.solids.map((solid) => Number(solid.key === props.lit)), 420);
-const solids = computed(() =>
-  props.solids.map((solid, i) => {
+const solids = computed(() => {
+  const next = props.solids.map((solid, i) => {
     const late = (0.5 * i) / props.solids.length;
     const rise = Math.max(0.12, grown.value[0] * (1 + late) - late);
     return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + 0.12 * (lift.value[i] ?? 0) };
-  }),
-);
+  });
+  return old && came.value[0] !== 1 ? blend(old.solids, next, came.value[0]) : next;
+});
 
 const spot = (at: Vector) => {
   const { x, y } = project(view.value, wide.value, at);
@@ -125,7 +149,7 @@ let colors: ReturnType<typeof palette>;
 const over = ref(false);
 const near = useSpring(() => [Number(over.value)]);
 let lamp = [0, 0];
-let seen = false;
+let seen = !!old; // 接着动的图第一帧就要画
 let frame = 0;
 function paint() {
   frame = 0;
@@ -221,7 +245,7 @@ watch(printing, dress);
 </script>
 
 <template>
-  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 }" :style="{ '--wide': wide }">
+  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 || came[0] < 0.9 }" :style="{ '--wide': wide, translate: came[0] === 1 ? undefined : `0 ${(1 - came[0]) * drop}px` }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />

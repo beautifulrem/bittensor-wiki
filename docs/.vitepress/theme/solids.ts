@@ -35,6 +35,11 @@ export interface Handle {
   text: string; // 读屏时念出的当前值
 }
 
+// 一张图撤下时的样子，留给接替它的那张。
+export interface Relay {
+  last?: { solids: Solid[]; view: View; height: number; middle: number };
+}
+
 // 找一个刚好装下整个场地的镜头。场地是地面上居中的长方体，pad 是四边留给文字的比例。
 export function fitView(yaw: number, pitch: number, wide: number, [w, h, d]: Vector, pad: Vector): View {
   const view: View = { yaw, pitch, distance: 20, x: 0, y: h / 2, z: 0, reach: 1e3 };
@@ -103,6 +108,29 @@ export function faces(view: View, wide: number, solids: Solid[]) {
           .join(" "),
       }));
     });
+}
+
+// 从一组积木变到另一组。同色的才互相变，大的对大的：一块可以切成几块，几块也可以并成一块。
+// 对面没有这种颜色时，从原地长出或缩回地面。前面几块的次序和新的一组相同。
+export function blend(old: Solid[], next: Solid[], part: number): Solid[] {
+  const look = ({ tone = 0, blue = 0 }: Solid) => (tone > 0.5 ? "cut" : blue > 0.5 ? "blue" : tone > 0.2 ? "gray" : "ink");
+  const sorted = (list: Solid[]) => {
+    const kinds: Record<string, Solid[]> = {};
+    for (const solid of [...list].sort((a, b) => b.w * b.d * b.h - a.w * a.d * a.h)) (kinds[look(solid)] ??= []).push(solid);
+    return kinds;
+  };
+  const [from, to] = [sorted(old), sorted(next)];
+  const twin = (solid: Solid, own: typeof from, other: typeof from) => {
+    const there = other[look(solid)];
+    return there ? there[own[look(solid)].indexOf(solid) % there.length] : { ...solid, h: 0 };
+  };
+  const mix = (a: Solid, b: Solid, look: Solid): Solid => {
+    const between = (from = 0, to = 0) => from + (to - from) * part;
+    const size = (from?: number, to?: number) => Math.max(0, between(from, to));
+    return { ...look, x: between(a.x, b.x), z: between(a.z, b.z), y: size(a.y, b.y), w: size(a.w, b.w), d: size(a.d, b.d), h: size(a.h, b.h) };
+  };
+  const spare = Object.entries(from).flatMap(([kind, list]) => list.slice(to[kind]?.length ?? 0));
+  return [...next.map((solid) => mix(twin(solid, to, from), solid, solid)), ...spare.map((solid) => mix(solid, twin(solid, from, to), solid))];
 }
 
 // 指针碰到第几块；没碰到时是 -1。同时给出它落在地面的位置，灯光跟着走。
