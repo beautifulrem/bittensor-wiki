@@ -33,14 +33,15 @@ const solids = computed(() =>
     const second = (1 - stake.value[0]) * TALL;
     const [score, weight] = [drawn.value[i * 2] * TALL, drawn.value[i * 2 + 1] * TALL];
     const slab = { z: 0, w: 1.6 * size.value, d: 1.4 };
-    const post = { z: 0.78, d: 0.1 };
+    const post = { key: key + "half", z: 0.78, d: 0.1, blue: 1 };
     return [
       { ...slab, key: key + "second", x: X(i) + SUPPORT.value, h: second },
       { ...slab, key: key + "first", x: X(i) + SUPPORT.value, y: second + 0.05, h: TALL - second - 0.05, tone: vote ? 0 : 0.5 },
       { ...slab, key: key + "weight", x: X(i) + WEIGHT.value, h: weight, blue: 1 },
       { ...slab, key: key + "lost", x: X(i) + WEIGHT.value, y: weight + 0.05, h: Math.max(0, score - weight - 0.05), tone: 1 },
-      // 半数线，支持度过了它，共识系数才会高
-      { ...post, key: key + "half", x: X(i) + SUPPORT.value, w: 1.8 * size.value, y: TALL / 2 - 0.05, h: 0.1, loose: true },
+      // 半数线是立在柱子前的门框，支持度过了它，共识系数才会高
+      { ...post, x: X(i) + SUPPORT.value, w: 1.9 * size.value, y: TALL / 2 - 0.05, h: 0.1, loose: true },
+      ...[-0.9, 0.9].map((x) => ({ ...post, x: X(i) + SUPPORT.value + x * size.value, w: 0.1 * size.value, h: TALL / 2 - 0.05 })),
     ];
   }),
 );
@@ -81,12 +82,12 @@ const handles = computed((): Handle[] => [
       :yaw="-0.18"
       :pitch="0.28"
       :pad="[10, 30, 52]"
-      alt="左右两组，每组左柱是支持度，右柱是丙的折算权重。左组第一人一票不给，右组给 0.1%。横杆是半数线，斜线是被共识系数扣掉的部分。"
+      alt="左右两组，每组左柱是支持度，右柱是丙的折算权重。左组第一人一票不给，右组给 0.1%。蓝框是半数线，斜线是被共识系数扣掉的部分。"
       @drag="(_, value) => (first = value)"
     />
     <p class="formula"><span v-for="(group, i) in groups" :key="group.key">{{ sum(i) }}</span></p>
     <figcaption>
-      支持度柱下段是第二人的质押，他全票投丙。上段是第一人的，一票不给时为灰色，不算数。横杆是半数线（κ 为 0.5），ρ 为 10。斜线是乘共识系数时丢掉的部分。折算权重还要和其他子网一起归一化。
+      支持度柱下段是第二人的质押，他全票投丙。上段是第一人的，一票不给时为灰色，不算数。蓝框的横杆是半数线（κ 为 0.5），ρ 为 10。斜线是乘共识系数时丢掉的部分。折算权重还要和其他子网一起归一化。
     </figcaption>
   </figure>
 </template>
