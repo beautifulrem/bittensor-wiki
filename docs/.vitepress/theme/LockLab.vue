@@ -27,9 +27,12 @@ const tags = computed(() => {
   return kind.value === kinds[0]
     ? [
         { at: 5, h: 0.98, text: "还锁着的" },
-        { at: top, h: 0.7, side: "right" as const, text: `第 ${Math.round(top)} 天最高，${show(kind.value.belief(top))}`, blue: true },
+        { at: top, h: 0.7, side: "right" as const, text: `信念值第 ${Math.round(top)} 天最高，${show(kind.value.belief(top))}`, blue: true },
       ]
-    : [{ at: 5, h: 1, text: "还锁着的" }];
+    : [
+        { at: 5, h: 1, text: "还锁着的" },
+        { at: 200, h: 0.5, row: 1, side: "on" as const, text: "信念值", pale: day.value >= 220 },
+      ];
 });
 </script>
 

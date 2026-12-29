@@ -27,7 +27,7 @@ const tags = computed(() =>
   filled.value.map((amount, tray) => {
     const at = (tray + 0.5) * FULL;
     if (amount === FULL) return { at, h: 1, text: "1 rao", blue: true };
-    return amount ? { at: tray * FULL + amount / 2, h: 1, text: `${amount} 亿，凑不满` } : { at, h: 0.06, text: "空" };
+    return amount ? { at: tray * FULL + amount / 2, h: 1, text: `${amount} 亿${amount < 2 ? "" : "，凑不满"}` } : { at, h: 0.06, text: "空" };
   }),
 );
 </script>
