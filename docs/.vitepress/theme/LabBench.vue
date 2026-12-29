@@ -3,6 +3,7 @@ import { useData } from "vitepress";
 import { defineAsyncComponent, onMounted, ref, watch, type Component } from "vue";
 import Blocks from "./Blocks.vue";
 import type { Solid } from "./solids";
+import { stay } from "./travel";
 
 // 小图里的一块：左右、前后、宽、深、高，再加颜色和离地高度。整体缩小，斜线才看得清。
 const b = (x: number, z: number, w: number, d: number, h: number, look: Partial<Solid> = {}): Solid => ({
@@ -21,6 +22,8 @@ const load = {
   compare: () => import("./YumaComparison.vue"),
   childkey: () => import("./ChildkeyLab.vue"),
   business: () => import("./BusinessLab.vue"),
+  sandwich: () => import("./SandwichLab.vue"),
+  short: () => import("./ShortLab.vue"),
 };
 type Id = keyof typeof load;
 const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
@@ -89,6 +92,24 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
     ask: "跌到第 80 名，还够付电费吗？",
     solids: [b(-1.1, 0, 1.6, 2, 2.2), b(1.1, 0, 1.6, 2, 1.1, blue), b(1.1, 0, 1.6, 2, 1, { ...cut, y: 1.12 })],
   },
+  {
+    id: "sandwich",
+    name: "抢跑",
+    ask: "有人抢先买，会少拿多少？",
+    solids: [
+      b(-1.5, 0, 1, 2, 1.6),
+      b(0, 0, 1.4, 2, 1.3, blue),
+      b(0, 0, 1.4, 2, 0.7, { ...cut, y: 1.32 }),
+      b(1.5, 0, 1, 2, 1.6),
+      b(1.5, 0, 1, 2, 0.5, { ...blue, y: 1.62 }),
+    ],
+  },
+  {
+    id: "short",
+    name: "做空",
+    ask: "七天后买回来，是赚是亏？",
+    solids: [b(-0.4, -0.65, 3.2, 1, 1.1, gray), b(-0.8, 0.65, 2.4, 1, 1.1), b(0.8, 0.65, 0.76, 1, 1.1, blue)],
+  },
 ];
 const views = Object.fromEntries(
   Object.entries(load).map(([id, get]) => [id, defineAsyncComponent(get as () => Promise<Component>)]),
@@ -120,13 +141,15 @@ function step(event: KeyboardEvent) {
   }[event.key];
   if (to === undefined || !labs[to]) return;
   event.preventDefault();
+  stay();
+  location.replace("#" + labs[to].id); // 浏览器跳到锚点时会丢掉焦点，所以后聚焦
   (list.value!.children[to] as HTMLElement).focus();
-  location.replace("#" + labs[to].id);
 }
 </script>
 
 <template>
-  <div class="bench VPDoc">
+  <main class="bench VPDoc">
+    <i v-for="{ id } in labs" :id="id" :key="id" class="spot" />
     <div class="vp-doc">
       <slot name="heading" />
       <nav ref="list" aria-label="选择计算器" @keydown="step">
@@ -138,6 +161,7 @@ function step(event: KeyboardEvent) {
           @pointerenter="near = lab.id"
           @pointerleave="near = undefined"
           @focus="load[lab.id]"
+          @click="stay"
         >
           <Blocks
             aria-hidden="true"
@@ -157,7 +181,7 @@ function step(event: KeyboardEvent) {
       <div class="try"><slot :name="shown" /></div>
       <component :is="views[shown]" :key="shown" />
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -180,14 +204,14 @@ nav {
   grid-template: auto auto / 96px 1fr;
   align-content: center;
   column-gap: 8px;
-  height: 84px;
+  height: 72px;
   padding: 0 8px 0 4px;
   color: var(--ink);
   line-height: 1.4;
   text-decoration: none;
 }
 nav .blocks {
-  --tall: 84px;
+  --tall: 72px;
   --tall-phone: 48px;
   grid-row: 1 / 3;
   pointer-events: none;
@@ -222,8 +246,11 @@ nav a:focus-visible {
   background: var(--ground);
 }
 .VPDoc .stage :deep(figure.lab) {
-  --tall: 400px;
   margin: 0;
+}
+/* 控件最少的两个，图画大些，把台面占满 */
+.stage :deep(figure.lab[style]) {
+  --tall: min(470px, 38vw) !important;
 }
 /* 先读要做什么，再看结果 */
 .try {
@@ -277,10 +304,8 @@ nav a:focus-visible {
     display: none;
   }
   .stage {
+    min-height: 620px;
     margin-inline: -24px;
-  }
-  .VPDoc .stage :deep(figure.lab) {
-    --tall: 360px;
   }
 }
 @media (max-width: 720px) {

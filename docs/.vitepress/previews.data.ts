@@ -1,5 +1,5 @@
 import { readArticles } from "./articles.ts";
-import { sections as chapters } from "./sections.ts";
+import { chapterOf } from "./sections.ts";
 
 export interface Preview {
   title: string;
@@ -18,10 +18,10 @@ export default {
     const { sections, leads, targets, terms } = await readArticles();
     const pages = sections
       .filter(({ link, page }) => !page || targets.has(link))
-      .map(({ link, title, page }): [string, Preview] => {
-        const chapter = chapters.find(({ items }) => items.some((item) => item.link === link))?.text;
-        return [link, { title, side: page ?? chapter, text: short(leads[link]) }];
-      });
+      .map(({ link, title, page }): [string, Preview] => [
+        link,
+        { title, side: page ?? chapterOf(link)?.text, text: short(leads[link]) },
+      ]);
     const words = terms.map(({ link, names, english, text }): [string, Preview] => [
       link,
       { title: names.join("、"), side: english, text },

@@ -33,7 +33,7 @@ function escape() {
     <button class="menu" type="button" :aria-expanded="open" aria-controls="VPSidebarNav" @click="$emit('open-menu')">
       章节
     </button>
-    <button class="search" type="button" aria-label="搜索" @click="openSearch">
+    <button class="search" type="button" aria-label="搜索" @click="openSearch()">
       <span class="vp-icon DocSearch-Search-Icon" />
     </button>
     <button

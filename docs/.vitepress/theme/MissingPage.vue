@@ -2,11 +2,11 @@
 // 找不到页面时，把整个目录摆成十二摞，一块是一篇。指着一块，上面的就让开，点一下打开那一篇。
 import { useRoute, useRouter } from "vitepress";
 import { computed, ref, watch } from "vue";
-import { sections } from "../sections";
+import { chapterOf, sections } from "../sections";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { articles } from "./place";
-import { nearest, query } from "./search";
+import { nearest, openSearch } from "./search";
 import type { Mark, Solid } from "./solids";
 
 const route = useRoute();
@@ -19,9 +19,7 @@ const offered = computed(() => (near.value.length ? near.value : sections[0].ite
 const chosen = ref("");
 watch(
   near,
-  ([best]) => {
-    chosen.value = (sections.find(({ items }) => items.some(({ link }) => link === best?.link)) ?? sections[0]).text;
-  },
+  ([best]) => (chosen.value = (chapterOf(best?.link) ?? sections[0]).text),
   { immediate: true },
 );
 const chapter = computed(() => sections.find(({ text }) => text === chosen.value)!);
@@ -29,8 +27,7 @@ const chapter = computed(() => sections.find(({ text }) => text === chosen.value
 const lit = ref<string>();
 function point(link?: string) {
   lit.value = matchMedia("(hover: hover)").matches ? link : undefined; // 触屏上一篇太薄，只选到章
-  const group = sections.find(({ items }) => items.some((item) => item.link === link));
-  if (group) chosen.value = group.text;
+  chosen.value = chapterOf(link)?.text ?? chosen.value;
 }
 // 鼠标点一下就打开。触屏点一摞是选章，从下面的清单打开。
 const router = useRouter();
@@ -72,11 +69,6 @@ const marks = computed((): Mark[] => {
     ...(i === sections.length - 1 ? [] : [{ key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" } as Mark]),
   ];
 });
-
-function search() {
-  query.value = word.value;
-  dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
-}
 </script>
 
 <template>
@@ -89,7 +81,7 @@ function search() {
         <li v-for="{ link, text } in offered" :key="link"><a :href="link">{{ text }}</a></li>
       </ul>
       <p class="ways">
-        <button type="button" @click="search">{{ word ? `搜索“${word}”` : "搜索全站" }}</button>
+        <button type="button" @click="openSearch(word)">{{ word ? `搜索“${word}”` : "搜索全站" }}</button>
         <a href="/directory/">全部目录</a>
         <a href="/">首页</a>
       </p>

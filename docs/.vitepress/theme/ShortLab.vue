@@ -96,6 +96,6 @@ const handles = computed((): Handle[] => [
         {{ item.name }} {{ item.cost }}
       </button>
     </div>
-    <figcaption>卖出所得、计息本金和两个按钮的数字取自上面的旧例。利息按 18% 计七天，窄到画不出，已从赚亏里扣掉。</figcaption>
+    <figcaption>卖出所得、计息本金和两个按钮的数字取自《做空与借贷》里的旧例。利息按 18% 计七天，窄到画不出，已从赚亏里扣掉。</figcaption>
   </figure>
 </template>

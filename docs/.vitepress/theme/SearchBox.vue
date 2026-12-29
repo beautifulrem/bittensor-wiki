@@ -3,8 +3,9 @@ import { inBrowser } from "vitepress";
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import type { Library } from "../search.data";
 import type { Section } from "../articles.ts";
+import { opened } from "./opened";
 import { articles, total, usePlace } from "./place";
-import { createSearch, cut, excerpt, findTerms, nearest, nearTerms, query, recent } from "./search";
+import { createSearch, cut, excerpt, findTerms, nearest, nearTerms, query } from "./search";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -30,12 +31,12 @@ const missing = computed(() => !!asked.value && !!library.value && !found.value.
 
 // 还没输入时，列出最近读过的、同一章的和几个计算器。
 const suggestions = computed((): Row[] => {
-  const pages = (links: string[], side: string) =>
-    articles.filter(({ link }) => links.includes(link)).map(({ link, text }) => ({ link, title: text, side }));
-  const read = recent().filter((link) => link !== path.value).slice(0, 4);
-  const near = chapter.value?.items.map(({ link }) => link).filter((link) => link !== path.value && !read.includes(link));
+  const others = articles.filter(({ link }) => link !== path.value);
+  const read = opened().flatMap((path) => others.filter(({ link }) => link === path)).slice(0, 4);
+  const near = others.filter((page) => chapter.value?.items.includes(page) && !read.includes(page)).slice(0, 5);
+  const list = (pages: typeof others, side = "") => pages.map(({ link, text }) => ({ link, title: text, side }));
   const labs = (library.value?.labs ?? []).map(({ id, name, ask }) => ({ link: "/lab/#" + id, title: name, side: "计算器", text: ask }));
-  return [...pages(read, "最近读过"), ...pages(near?.slice(0, 5) ?? [], chapter.value?.text ?? ""), ...labs];
+  return [...list(read, "最近读过"), ...list(near, chapter.value?.text), ...labs];
 });
 const rows = computed((): Row[] => {
   if (!asked.value) return suggestions.value;

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineLoader } from "vitepress";
+import { directory } from "../articles.ts";
 
 export interface Article {
   size: number; // 正文字数
@@ -54,7 +55,7 @@ export default defineLoader({
   load(files) {
     return Object.fromEntries(
       files.map((file) => [
-        "/" + relative(docs, file).replace(/(index)?\.md$/, "").replace(/([^/])$/, "$1/"),
+        "/" + directory(relative(docs, file)),
         measure(readFileSync(file, "utf8")),
       ]),
     );

@@ -1,7 +1,7 @@
 ---
 layout: home
 title: 交互试算
-description: 八个可以改数的计算器：兑换池、退出、减半、份额、Yuma、质押过半、委托和经营。
+description: 十个可以改数的计算器：兑换池、退出、减半、份额、Yuma、质押过半、委托、经营、抢跑和做空。
 ---
 
 <script setup lang="ts">
@@ -52,6 +52,16 @@ import LabBench from "./.vitepress/theme/LabBench.vue"
 <template #business>
 
 把客户付款从 0 往上拖，看第 60 名和第 80 名各要付到多少才够开支。算法见 [最低订单额](analysis/new-subnet-economics.md#反推两边都能维持运营的最低订单额)。
+
+</template>
+<template #sandwich>
+
+把攻击者先投的 TAO 拖到 200，再拖回 0，看受害者少拿多少。算法见 [三明治攻击](mechanisms/mev-and-orders.md#三明治攻击手算例)。
+
+</template>
+<template #short>
+
+拖动买回要花的 TAO，找到从赚变亏的那一处。利息的算法见 [七天利息](mechanisms/lending.md#七天利息为什么差-004-tao)。
 
 </template>
 </LabBench>

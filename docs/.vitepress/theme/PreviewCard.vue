@@ -109,14 +109,11 @@ function key(event: KeyboardEvent) {
   if (event.key === "Escape" && content.value) hide();
 }
 
+const listeners = Object.entries({ pointerover: over, pointerdown: press, focusin: focus, focusout: blur, keydown: key });
 const route = useRoute();
 watch(() => route.path, hide);
 onMounted(() => {
-  document.addEventListener("pointerover", over);
-  document.addEventListener("pointerdown", press);
-  document.addEventListener("focusin", focus);
-  document.addEventListener("focusout", blur);
-  document.addEventListener("keydown", key);
+  for (const [name, run] of listeners) document.addEventListener(name, run as EventListener);
   tap = async (event) => {
     const link = byTouch.value && !event.defaultPrevented ? find(event.target) : undefined;
     if (!link || link === source) return;
@@ -128,11 +125,7 @@ onMounted(() => {
   };
 });
 onUnmounted(() => {
-  document.removeEventListener("pointerover", over);
-  document.removeEventListener("pointerdown", press);
-  document.removeEventListener("focusin", focus);
-  document.removeEventListener("focusout", blur);
-  document.removeEventListener("keydown", key);
+  for (const [name, run] of listeners) document.removeEventListener(name, run as EventListener);
   tap = undefined;
 });
 </script>

@@ -40,8 +40,7 @@ function entries(source: string, year: string): Entry[] {
   });
 }
 
-declare const data: { events: (Entry & { year: string })[]; steps: Record<string, Entry[]> };
-export { data };
+export declare const data: { events: (Entry & { year: string })[]; steps: Record<string, Entry[]> };
 
 export default {
   watch: ["../../events/*.md"],

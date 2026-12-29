@@ -3,7 +3,10 @@ import type { Section } from "../articles.ts";
 import type { Term } from "../glossary.ts";
 
 export const query = shallowRef(""); // 关掉再打开时还在，404 页也会预先填好
-export const openSearch = () => dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+export function openSearch(word = query.value) {
+  query.value = word;
+  dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+}
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 
@@ -126,10 +129,4 @@ export function excerpt(text: string, words: string[]) {
       ? text.slice(start, at).replace(/^([”）\s]|（[^）]*） )+/, "") // 上一句的出处写在句号后面
       : "……" + text.slice(at - 14, at).replace(/^[^，、；：）]*[，、；：）]+\s*|^[\w.,]*\s*/, "");
   return before + text.slice(at, at + 90 - before.length);
-}
-
-// 最近读过的几篇，最新的在前
-export const recent = (): string[] => JSON.parse(localStorage.getItem("wiki:recent") ?? "[]");
-export function remember(link: string) {
-  localStorage.setItem("wiki:recent", JSON.stringify([link, ...recent().filter((other) => other !== link)].slice(0, 6)));
 }

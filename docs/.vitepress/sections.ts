@@ -135,3 +135,6 @@ export const sections = [
     ],
   },
 ];
+
+// 一篇文章属于哪一章
+export const chapterOf = (link?: string) => sections.find(({ items }) => items.some((item) => item.link === link));

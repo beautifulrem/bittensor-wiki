@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import DefaultTheme, { useSidebar } from "vitepress/theme-without-fonts";
-import { defineAsyncComponent, onMounted, watch } from "vue";
+import { defineAsyncComponent, onMounted } from "vue";
 import { usePlace } from "./place";
 import PreviewCard from "./PreviewCard.vue";
 import { loading, trackReading } from "./reading";
 import ReadingBar from "./ReadingBar.vue";
 import ScreenChapters from "./ScreenChapters.vue";
-import { remember } from "./search";
 import SiteFooter from "./SiteFooter.vue";
 
 const MissingPage = defineAsyncComponent(() => import("./MissingPage.vue"));
-const { path, chapter, at } = usePlace();
+const { chapter, at } = usePlace();
 const { hasSidebar } = useSidebar();
 trackReading();
 onMounted(() => {
-  watch(path, (link) => at.value >= 0 && remember(link), { immediate: true });
   // 指到搜索按钮就先取索引，打开时不用等
   const warm = () => (import("./SearchBox.vue"), import("../search.data"));
   document.querySelector(".VPNavBarSearch")?.addEventListener("pointerenter", warm, { once: true });

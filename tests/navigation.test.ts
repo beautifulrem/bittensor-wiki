@@ -83,13 +83,14 @@ test("宽表在手机上按内容堆叠、提首列或滚动", async () => {
   assert.ok(numbers.includes('<td class="tight">0.08</td>'));
 });
 
-test("术语只在正文第一次出现时连到术语表，标题、链接和表格里不标", async () => {
+test("术语只在正文第一次出现时连到术语表，标题、链接、资料栏和表格里不标", async () => {
   const md = await createMarkdownRenderer("docs", config.markdown);
   const html = md.render("# 许可\n\n[许可](x.md) 与许可，许可。质押权重高于权重。\n\n| 抽成 |\n|---|\n| 抽成 |");
   assert.deepEqual(
     [...html.matchAll(/class="term"[^>]*>(.+?)</g)].map(([, word]) => word),
     ["许可", "质押权重"],
   );
+  assert.doesNotMatch(md.render("# 标题\n\n> **状态**：许可\n\n导语"), /class="term"/);
   const table = md.render("| 用词 |\n|---|\n| 慢线、快线 |", { relativePath: "reference/glossary/index.md" });
   assert.ok(table.includes('<tr id="慢线">'));
 });

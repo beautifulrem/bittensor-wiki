@@ -18,6 +18,12 @@ if (!import.meta.env.SSR)
     true,
   );
 
+// 在页内换一项时画面不动。路由会在下一帧滚到地址里的锚点，紧跟着滚回来。
+export function stay() {
+  const top = scrollY;
+  requestAnimationFrame(() => scrollTo(0, top));
+}
+
 // 换页时新文章直接接管页面，边进场边能点。往后翻从下方进来，往前翻从上方进来。
 export function smoothTravel(router: Router) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");

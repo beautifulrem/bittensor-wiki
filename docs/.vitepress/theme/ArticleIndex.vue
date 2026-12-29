@@ -7,7 +7,8 @@ import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import { opened } from "./opened";
-import { minutes } from "./minutes";
+import { readingTime } from "./minutes";
+import { cut, openSearch } from "./search";
 import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
@@ -24,7 +25,7 @@ const pages = sections.flatMap(({ text: group, items }) => {
     .map(({ text, link }) => {
       const { size, lead, parts } = data[link];
       const asks = asked.filter(([, , href]) => href.split("#")[0] === link).map(([ask]) => ask);
-      const long = minutes(size);
+      const long = readingTime(size);
       if (end + long > ROOM) [end, deep] = [0, deep + 1];
       end += long;
       return { link, text, group, x: end - long / 2, z: deep, long, lead, inside: [...asks, ...parts.map(([title]) => title)] };
@@ -56,12 +57,6 @@ const groups = computed(() =>
     .map(({ text }) => ({ text, items: found.value.filter(({ group }) => group === text) }))
     .filter(({ items }) => items.length),
 );
-// 把一段文字按匹配的词切开，奇数段是匹配的部分。
-function split(text: string) {
-  if (!words.value.length) return [text];
-  const any = words.value.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  return text.split(new RegExp(`(${any})`, "gi"));
-}
 
 const lit = ref<string>();
 const shown = computed((): Page | undefined => pages.find(({ link }) => link === lit.value) ?? (words.value.length ? found.value[0] : undefined));
@@ -80,9 +75,10 @@ const solids = computed(() => {
   });
 });
 
+// 章名顺着各排写在地上，转到头也不会叠在一起。一个字约占 label 的六分之一
 const marks = computed(() =>
   shelves.map(({ text, z }): Mark => ({
-    key: text, at: [X(0), 0.15, Z(z) + 0.1], text, side: "left", blue: text === shown.value?.group,
+    key: text, at: [X(0) - (text.length / 2 + 1.1) * (label.value / 6), 0.1, Z(z)], text, side: "on", blue: text === shown.value?.group,
   })),
 );
 
@@ -107,16 +103,11 @@ function clear() {
   query.value = "";
   box.value!.focus();
 }
-// 全文搜索框打开时会读取上次的词，先把当前的词放进去。
-function searchAll() {
-  sessionStorage.setItem("vitepress:local-search-filter", query.value);
-  document.querySelector<HTMLElement>(".DocSearch-Button")!.click();
-}
 onMounted(() => (seen.value = opened()));
 </script>
 
 <template>
-  <div class="index" @keydown="move">
+  <main class="index" @keydown="move">
     <div class="desk">
       <h1 id="全部目录">全部目录</h1>
       <div class="box">
@@ -160,15 +151,15 @@ onMounted(() => (seen.value = opened()));
           @focus="lit = page.link"
           @blur="lit = undefined"
         >
-          <template v-for="(part, i) in split(page.text)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template>
-          <small v-if="words.length"><template v-for="(part, i) in split(page.hint)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template></small>
+          <component :is="i % 2 ? 'mark' : 'span'" v-for="(part, i) in cut(page.text, words)" :key="i">{{ part }}</component>
+          <small v-if="words.length"><component :is="i % 2 ? 'mark' : 'span'" v-for="(part, i) in cut(page.hint, words)" :key="i">{{ part }}</component></small>
         </a>
       </section>
       <p v-if="!found.length">
-        标题、小节和导语里都没有。<button type="button" @click="searchAll">在正文里搜“{{ query }}”</button>
+        标题、小节和导语里都没有。<button type="button" @click="openSearch(query)">在正文里搜“{{ query }}”</button>
       </p>
     </nav>
-  </div>
+  </main>
 </template>
 
 <style scoped>
