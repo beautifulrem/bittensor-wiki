@@ -114,7 +114,7 @@ onMounted(() => {
     <Blocks
       :solids="solids"
       :marks="marks"
-      :stage="[camera[1], camera[3] * camera[2], 1]"
+      :stage="[camera[1], camera[3] * camera[2], 1.3]"
       :yaw="-0.16"
       :pitch="0.26"
       :pad="[14, 8, 28]"
