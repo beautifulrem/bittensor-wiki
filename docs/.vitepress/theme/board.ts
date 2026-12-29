@@ -167,11 +167,12 @@ centroid in vec3 at, local;
 in vec3 half_, normal;
 flat in vec3 look;
 out vec4 color;
-// 摄影棚：头顶斜挂两条长灯带，倒影随镜头在积木之间滑动。
+// 摄影棚：头顶斜挂两条长灯带，倒影随镜头在积木之间滑动。近景的面大，灯带要宽而淡，不然黑面上会切出一块灰。
 float studio(vec3 r) {
   if (r.y < 0.02) return 0.0;
   vec2 hit = at.xz - focus + r.xz * (9.0 - at.y) / r.y;
   float across = hit.x * 0.8 + hit.y * 0.6;
+  if (CLOSE == 1) return 0.25 + 0.6 * exp(-0.03 * (across + 7.0) * (across + 7.0)) * smoothstep(0.02, 0.3, r.y);
   float strips = 1.7 - smoothstep(1.7, 2.6, abs(across + 9.0)) - 0.7 * smoothstep(0.8, 1.5, abs(across + 2.5));
   return 0.25 + 2.2 * strips * smoothstep(0.02, 0.3, r.y);
 }
@@ -190,14 +191,14 @@ void main() {
   float bounce = (1.0 - n.y) * 0.5 * open;
 
   float tone = look.y + 1.1 * dark * look.y * (1.0 - look.y); // 深色页面上灰的再暗一档，才能和白的分开
-  vec3 base = mix(ink, paper * mix(0.8, 1.0, dark), tone); // 白积木略暗，才能和白底分开
+  vec3 dye = mix(ink, blue, look.x);
+  vec3 base = mix(dye, paper * mix(0.8, 1.0, dark), tone); // 白积木略暗，才能和白底分开
   if (look.y > 0.5) {
     float line = (at.x + at.y + at.z) * stripes;
     float soft = fwidth(line);
     float stripe = smoothstep(0.5 - soft, 0.5, abs(fract(line) - 0.5) + 0.12);
-    base = mix(base, ink, (CLOSE == 1 ? 0.92 : 0.75) * mix(stripe, 0.35, clamp(soft - 0.2, 0.0, 1.0))); // 细到分不清时取平均的灰
+    base = mix(base, dye, (CLOSE == 1 ? 0.92 : 0.75) * mix(stripe, 0.35, clamp(soft - 0.2, 0.0, 1.0))); // 细到分不清时取平均的灰
   }
-  base = mix(base, mix(blue, paper, 0.4 * look.y), look.x);
   base = mix(base, vec3(1.0), (CLOSE == 1 ? 0.06 : 0.14) * look.z);
 
   vec3 r = reflect(-v, n);
