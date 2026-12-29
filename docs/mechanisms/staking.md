@@ -81,7 +81,8 @@ v600 可以给各子网单独定兑换费率，v601 又把全网后备值改成�
 `btcli` 的质押命令默认带 5% 的价格保护，超过就整笔失败。v447 已能在同一个 hotkey 下限价换子网，v448 又增加了同时更换 hotkey 和子网的限价移动。自己拼交易时要用 `*_limit` 系列，普通的 `add_stake` 没有价格上限。
 
 ```bash
-btcli query quote-stake --netuid 1 --amount-tao 100 --json   # 先报价
+# 先报价
+btcli query quote-stake --netuid 1 --amount-tao 100 --json
 btcli tx add-stake --hotkey <ss58> --netuid 1 --amount-tao 100 --dry-run
 btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 ```
@@ -153,13 +154,13 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 
 质押交易在公开交易池等待时可能遭三明治抢跑。`btcli` 默认启用 MEV 防护（`pallet-shield`，v3.3.0 起，使用每块轮换的 ML-KEM-768 后量子公钥加密载体），出块节点在构块时解密并同块执行内层调用。它只隐藏交易池明文、不锁定池价，仍须配合 `*_limit` 价格保护使用；测试网未运行解密端，调用时需加 `--no-mev-shield`。
 
-链上同时提供 `pallet-limit-orders`，支持离线签名或链上 `authorize_order` 授权的限价买单、止盈单、止损单，以及 `v448` 基于单次消费产出记录（`LinkedOutputs`）的多腿联动与止盈/止损互斥，由链下中继单笔或批量净额撮合。中继停机时订单不会自动成交。三级密钥轮换、三明治算例、联动状态转换与批量净额对冲细节见 [MEV 防护与链上限价单](mev-and-orders.md)。
+链上同时提供 `pallet-limit-orders`，支持离线签名或链上 `authorize_order` 授权的限价买单、止盈单、止损单，以及 `v448` 基于单次消费产出记录（`LinkedOutputs`）的多腿联动与止盈/止损互斥，由链下中继单笔或批量净额撮合。中继停机时订单不会自动成交。三级密钥轮换、三明治算例、联动状态转换与批量净额对冲细节见 [MEV 防护与限价单](mev-and-orders.md)。
 
 ## 父子 hotkey
 
 [切换老陈的委托比例](../start/roles.md#父子委托childkey怎样借权重怎样分账)，可以看到两人各自离许可门槛有多远，以及 110 枚分红怎样沿权重来源分回去。
 
-验证者可以把某个子网上的质押权重按比例借给最多 5 个 childkey，alpha 不移动。常见用途有两个：每个子网用不同的热钥匙，一把泄露只影响一个子网；把权重借给实际运行验证者的人。
+验证者可以把某个子网上的质押权重按比例借给最多 5 个 childkey，alpha 不移动。常见用途有两个：每个子网用不同的 hotkey，一个泄露只影响一个子网；把权重借给实际运行验证者的人。
 
 - 手动设置替换整组子节点。没有独立的设置频率限制，启用子网代币后要等一段时间，块数取本子网 tempo 和 `PendingChildKeyCooldown` 的较小值。未启用子网代币时立即生效。
 - childkey 抽成 0 至 18%，默认 0，上调每 216,000 块一次。

@@ -28,7 +28,7 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
   "2024-07-pypi-theft": {
     fact: "PyPI 上的 bittensor 6.12.2 藏有窃取密钥的代码。起诉状列出三波盗取，合计 61,793.90 TAO。",
     bars: [
-      { value: 1031, top: "1,031", foot: "5 月 30 日", look: "lost" },
+      { value: 1030.9, top: "1,030.9", foot: "5 月 30 日", look: "lost" },
       { value: 28368, top: "28,368", foot: "6 月 1 日", look: "lost" },
       { value: 32395, top: "32,395", foot: "7 月 2 日", look: "lost" },
     ],

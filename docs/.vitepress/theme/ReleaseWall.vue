@@ -6,7 +6,7 @@ import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Mark, Solid } from "./solids";
 
-const idle = new Set(["v471", "v476", "v489", "v496", "v500"]); // 发布了但没在主网运行
+const idle = new Set(["v430", "v431", "v471", "v476", "v489", "v496", "v500"]); // 发布了但没在主网运行
 const FIRST = 2024 * 12 + 4; // 第一列是 2024 年 5 月
 const column = (date: string) => +date.slice(0, 4) * 12 + +date.slice(5, 7) - 1 - FIRST;
 const COLUMNS = column(releases[releases.length - 1].date) + 1;
@@ -104,7 +104,7 @@ onMounted(() => {
       <small>
         <span aria-live="polite">{{ missed ? "没有这个版本。日期写成 2026-09-01，版本号写成 v452。" : "" }}</span>
         <template v-if="!missed">
-          {{ chosen.note ?? "没有列入重要版本" }}{{ idle.has(chosen.name) && !chosen.note?.includes("未在主网") ? "，没有在主网运行" : "" }}。当月第 {{ nth }} 个。<a
+          {{ chosen.note ?? "没有列入重要版本" }}{{ idle.has(chosen.name) && !/仅发布|未在主网/.test(chosen.note ?? "") ? "，没有在主网运行" : "" }}。当月第 {{ nth }} 个。<a
             :href="`https://github.com/RaoFoundation/subtensor/releases/tag/${chosen.name}`"
             >看发布页</a
           >

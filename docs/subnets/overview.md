@@ -37,6 +37,27 @@ import SubnetBoard from "../.vitepress/theme/SubnetBoard.vue";
 
 </details>
 
+<details>
+<summary>首页前 24 名里另外 11 个子网做什么</summary>
+
+首页用的是另一个区块，名单不完全相同。以下只记业务，资料读于 12 月 29 日。
+
+| 子网 | 做什么 | 资料 |
+|---|---|---|
+| SN9 iota | 多方合练大模型 | 官方：[IOTA](https://iota.macrocosmos.ai/) |
+| SN110 Green Compute | 绿电 GPU 推理 | 三方：[OpenTAO](https://opentao.ai/beginner/subnets/110-green-compute) |
+| SN135 Layer 1 | 长约 GPU 算力 | 三方：[社群日报 12-09](http://1t1b.ai/2026-12-09/) |
+| SN28 SayGM | 大模型接口网关 | 三方：[Chutes 的接入说明](https://chutes.ai/news/chutes-models-are-now-on-saygm) |
+| SN68 NOVA | 药物分子筛选竞赛 | 官方：[Metanova Labs](https://www.metanova-labs.ai/) |
+| SN92 REAX | 小型决策模型推理 | 三方：[SubnetRadar](https://subnetradar.com/subnet/92) |
+| SN93 Bitcast | 创作者广告投放 | 官方：[Bitcast](https://bitcast.network/) |
+| SN35 TTedu | 直播授课 | 三方：[SubnetRadar](https://subnetradar.com/subnet/35) |
+| SN5 Hone | 编程题与训练数据 | 官方：[验证者代码](https://github.com/hone-subnet-org/hone-subnet)；三方：[SubnetRadar](https://subnetradar.com/research/subnets/5) |
+| SN34 Yugos | 模型路由竞赛 | 官方：[Yugos](https://github.com/BitMind-AI/yugos) |
+| SN116 Carbon | 物理仿真竞赛 | 官方：[Carbon](https://github.com/carbonphysicsai/Carbon) |
+
+</details>
+
 ## 矿工奖励到了谁手里
 
 上图右列和下表读各机制最近写入的 `Incentive`，只取非零项。排除子网主 hotkey 及同一子网主 coldkey 名下的其他 UID，余下称为**外部**。每行先数外部 UID，再按 coldkey 合并。头名占比等于最大外部 coldkey 的激励除以外部激励之和。这里能看到评分分布，实际到账还受押金等因素影响。[^scope]

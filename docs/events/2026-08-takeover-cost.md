@@ -3,7 +3,7 @@ import Facts from "../.vitepress/theme/Facts.vue";
 import TakeoverLab from "../.vitepress/theme/TakeoverLab.vue";
 </script>
 
-# 2026-08 接管成本下降与当天补救
+# 2026-08 接管成本下降与补救
 
 > **证据**：官方发布页及其测算  
 > **相关**：[信念锁与易主](../mechanisms/conviction.md)

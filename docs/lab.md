@@ -16,7 +16,7 @@ import LabBench from "./.vitepress/theme/LabBench.vue"
 </template>
 <template #pool>
 
-按两次“成交，再来一笔”，比较第二笔 40 TAO 少换多少 alpha。算法见 [一次兑换的两种算法](mechanisms/alpha-pool.md#一次兑换的两种算法)。
+按两次“成交”，比较第二笔 40 TAO 少换多少 alpha。算法见 [一次兑换的两种算法](mechanisms/alpha-pool.md#一次兑换的两种算法)。
 
 </template>
 <template #exit>

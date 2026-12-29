@@ -59,7 +59,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 - 免疫期短于评分周期的子网不要进。（[UID 注册](../mechanisms/uid-registration.md)）
 - 先在本地跑通评测，再付注册费。停机也不退。（[角色](../start/roles.md)）
 - 按最坏情况算账。领先者也可能亏损。（[Apex](../subnets/cases.md)）
-- 查清[链上注册押金](../mechanisms/collateral.md)如何释放、被淘汰后怎样抵扣重注册。SN7 为兑换业务另收担保金，要分开查用户退款和矿工获赔。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 查清[链上注册押金](../mechanisms/collateral.md)如何释放、被淘汰后怎样抵扣重注册。SN7 为兑换业务另收押金，要分开查用户退款和矿工获赔。（[SN7](../events/2026-10-sn7-collateral.md)）
 - 不要把全部机器放在一个子网，主导团队可能突然离开。（[Covenant](../events/2026-04-covenant-exit.md)）
 - 承诺成果时把自己的 hotkey 混进哈希，防止被抄走。（[提交揭示](../mechanisms/commit-reveal.md)）
 - 赚到的 alpha 及时决定去留。持有等于押注这个团队。（[护城河与退出](../analysis/moat-and-exit.md)）

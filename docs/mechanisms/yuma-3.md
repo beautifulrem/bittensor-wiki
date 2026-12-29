@@ -2,7 +2,7 @@
 import MoveLab from "../.vitepress/theme/MoveLab.vue"
 </script>
 
-# Yuma 3：先记评分，分红时再乘质押
+# Yuma 3 的分红
 
 > **状态**：现行，v3.1.0 于 2025-05-28 发布。v602 新建子网默认开启
 > **核对**：v3.1.0、v602 的稀疏结算分支及主网区块 9,805,628
