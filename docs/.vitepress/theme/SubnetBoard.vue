@@ -10,6 +10,10 @@ const orders = {
   cap: { name: "按市值", of: (row: Row) => row.cap },
 };
 const order = ref<keyof typeof orders>("daily");
+function sort(key: keyof typeof orders) {
+  order.value = key;
+  picked.value = sorted.value[0].name;
+}
 const sorted = computed(() => [...rows].sort((a, b) => orders[order.value].of(b) - orders[order.value].of(a)));
 const picked = ref(rows[0].name);
 const row = computed(() => rows.find(({ name }) => name === picked.value)!);
@@ -20,26 +24,34 @@ const most = computed(() => Math.max(...rows.map(amount)));
 const written = (one: Row) => (byCap.value ? `${one.cap}K` : one.daily.toFixed(1));
 const percent = (top: number) => (top === 100 ? "100%" : top.toFixed(1) + "%");
 const share = ({ cuts }: Row) => (cuts.length > 1 ? "两机制" : cuts.length ? percent(cuts[0].top) : "无");
-const told = ({ cuts }: Row) =>
-  cuts.length > 1
-    ? `两个机制各有 ${cuts.map(({ keys }) => keys).join("、")} 个外部收款者，头名各拿 ${cuts.map(({ top }) => percent(top)).join("、")}`
-    : cuts.length
-      ? `${cuts[0].keys} 个外部收款者，头名拿走外部激励的 ${percent(cuts[0].top)}`
-      : "没有外部收款者";
+const people = ({ cuts }: Row) => (cuts.length ? `给了 ${cuts.map(({ keys }) => keys).join(" 和 ")} 个外部收款者` : "没有外部收款者");
+const leader = ({ cuts }: Row) =>
+  cuts.length > 1 ? `头名各拿 ${cuts.map(({ top }) => percent(top)).join("、")}` : cuts.length ? `头名拿走外部激励的 ${percent(cuts[0].top)}` : "没有头名";
+const told = (one: Row) => (one.cuts.length ? `${people(one)}，${leader(one)}` : people(one));
+// 标题答当前排序问的那一项，其余写在小字里
+const answer = computed(() => {
+  const one = row.value;
+  const daily = `每天 ${one.daily.toFixed(1)} TAO`;
+  return {
+    daily: { by: ` ${daily}，`, says: people(one), more: leader(one) },
+    top: { by: "\u00a0", says: one.cuts.length ? leader(one) : people(one), more: one.cuts.length ? `${daily}，${people(one)}` : daily },
+    cap: { by: "\u00a0", says: `市值 ${one.cap}K TAO`, more: `${daily}，${people(one)}` },
+  }[order.value];
+});
 </script>
 
 <template>
   <figure class="lab board">
     <strong>分得多的子网，奖励给了多少人？</strong>
     <p class="result">
-      <span>{{ row.name }}</span> <b>{{ byCap ? `市值 ${row.cap}K TAO` : `每天 ${row.daily.toFixed(1)} TAO` }}</b>
+      <span>{{ row.name }}{{ answer.by }}</span><b>{{ answer.says }}</b>
       <small aria-live="polite">
-        第 {{ row.rank }} 名，{{ row.work }}。{{ told(row) }}。{{ row.note && row.note + "。" }}
+        第 {{ row.rank }} 名，{{ row.work }}。{{ answer.more }}。{{ row.note && row.note + "。" }}
         <a v-if="row.page" :href="`./${row.page}`">看个案</a>
       </small>
     </p>
     <div class="choices" role="group" aria-label="排序">
-      <button v-for="({ name }, key) in orders" :key="key" type="button" :aria-pressed="order === key" @click="order = key">{{ name }}</button>
+      <button v-for="({ name }, key) in orders" :key="key" type="button" :aria-pressed="order === key" @click="sort(key)">{{ name }}</button>
     </div>
     <p class="head" aria-hidden="true">
       <span></span><span>{{ byCap ? "市值 τ" : "TAO／天" }}</span><span></span><span>外部头名占多少</span>
@@ -68,7 +80,7 @@ const told = ({ cuts }: Row) =>
         <span class="value">{{ share(one) }}</span>
       </button>
     </TransitionGroup>
-    <figcaption>左列算整个子网。右列只看外部矿工，蓝色是头名，黑色是其余，斜线全归子网主。Affine 的两机制按 9∶1 画，Minos 没有比例，各半画。</figcaption>
+    <figcaption>左列算整个子网。右列只看外部矿工，蓝色是头名，斜线全归子网主。Affine 的两机制按 9∶1 画，Minos 没有比例，各半画。</figcaption>
   </figure>
 </template>
 
@@ -181,7 +193,10 @@ button[aria-pressed="true"] .track:not(.whole) .bar {
 }
 @media (max-width: 720px) {
   .result small {
-    min-height: 6.4em;
+    min-height: 4.8em;
+  }
+  .result :is(span, b) {
+    display: block;
   }
   .board {
     --columns: 65px minmax(0, 1fr) 38px minmax(0, 1fr) 42px;
