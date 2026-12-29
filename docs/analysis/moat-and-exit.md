@@ -47,7 +47,25 @@ SN3 在 2026 年先后出现三个训练项目。3 月的 [Covenant-72B](../subn
 
 ### 18% 比较的是哪一个数
 
-按 v602，假设子网已满一年，池外有 10,000 枚 alpha，协议持有 1,500，已销毁量为 500。合格数量为 8,000，18% 对应 1,440。比较的是排名第一的 hotkey 已经累积的**信念值**。恰好 1,440 不会换主。若两人分别有 1,100 和 900，合计超过 1,440，也没有一人单独过线。[^change]
+按 v602，假设子网已满一年，池外有 10,000 枚 alpha，协议持有 1,500，已销毁量为 500。比较的是排名第一的 hotkey 已经累积的**信念值**，恰好等于门槛不会换主。[^change]
+
+<figure class="diagram">
+  <strong>两个人加起来过线，算不算？</strong>
+  <b>10,000 枚扣掉协议持有的 1,500 和已销毁的 500</b>
+  <div class="slabs">
+    <span class="rest" style="flex-grow: 80"><i>合格 8,000</i></span>
+    <span class="cut" style="flex-grow: 15"><i></i></span>
+    <span class="cut" style="flex-grow: 5"><i></i></span>
+  </div>
+  <b>门槛是 8,000 的 18%，即 1,440</b>
+  <div class="bars" style="--tall: 40px; --room: 80px">
+    <div style="--end: 55"><span>第一人</span><i class="said" style="--size: 55"></i><b>1,100</b></div>
+    <div style="--end: 45"><span>第二人</span><i class="said" style="--size: 45"></i><b>900</b></div>
+    <div style="--end: 100"><span>相加</span><i class="empty" style="--size: 100">不算</i><b>2,000</b></div>
+    <u style="--at: 72"></u>
+  </div>
+  <figcaption>虚线是 1,440。两人都没有单独越过，不会换主。</figcaption>
+</figure>
 
 通过门槛后还要检查领先者归属等条件。见[信念锁的版本差别](../mechanisms/conviction.md#易主条件)。
 

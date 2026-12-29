@@ -17,12 +17,15 @@
 以 Khala 一行为例，11 月新发 `3,600 × 30 = 108,000` TAO，按每天收盘价折合约 2,180 万美元。收入则来自 SubConnect 11 月 4 日按团队数据做的年化估计。按 `7,000 万 × 30 / 365` 折合约 575 万美元，报告列 580 万。把报告中的两个约数相除得到 3.76。这一行没有给出客户在 11 月的实付总额。[^src]
 
 <figure class="diagram">
-  <strong>2026 年 11 月增发与 30 天收入估计 · 万美元</strong>
-  <div class="bars">
-    <div style="--end: 100"><span>增发</span><i class="paid" style="--size: 100"></i><b>2,180</b></div>
-    <div style="--end: 26.606"><span>估计收入</span><i class="said" style="--size: 26.606"></i><b>580</b></div>
+  <strong>增发是收入的几倍，几份报告为什么差这么多？</strong>
+  <div class="bars signed" style="--tall: 34px; --room: 76px">
+    <div style="--end: 1.69"><span>收入</span><i class="said" style="--size: 1.69"></i><b>1</b></div>
+    <div style="--end: 6.37"><span>Khala</span><i class="paid" style="--size: 6.37"></i><b>3.76</b></div>
+    <div style="--end: 11.86"><span>Own Your Mind<br>子网自报</span><i class="paid" style="--size: 11.86"></i><b>约 7</b></div>
+    <div style="--end: 37.29"><span>Cyber Capital</span><i class="paid" style="--size: 37.29"></i><b>约 22</b></div>
+    <div style="--end: 100"><span>Own Your Mind<br>可核实</span><i class="paid" style="--size: 100"></i><b>约 59</b></div>
   </div>
-  <figcaption>Khala 用团队自报的年化数字折算收入。按图中约数，增发估值约为估计收入的 3.76 倍。</figcaption>
+  <figcaption>黑块是一份收入，蓝条是各家报告里的同期增发。只认第三方能核实的收入，倍数最高。</figcaption>
 </figure>
 
 收入数字几乎都来自团队自报或自有页面。以下几种情况都曾被计入：
