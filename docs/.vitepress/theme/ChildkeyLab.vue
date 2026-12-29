@@ -2,13 +2,16 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const OWN = { 老陈: 1600, 小周: 300 };
 const GATE = 1000;
 const GROSS = 110; // 小周这一轮的毛分红
+const MOST = 1300; // 全数对调，小周 1,600，老陈 300
 const lent = ref(800);
 const sameOwner = ref(false);
+const narrow = useNarrow();
 const parent = computed(() => OWN.老陈 - lent.value);
 const child = computed(() => OWN.小周 + lent.value);
 const passed = computed(() => child.value >= GATE);
@@ -23,8 +26,8 @@ const pools = computed(() => {
 });
 const f = (n: number) => (+n.toFixed(2)).toLocaleString();
 
-const UNIT = 0.0039; // 一枚 alpha 的长度
-const X = (n: number) => n * UNIT - 3.05;
+const UNIT = 0.0047; // 一枚 alpha 的长度
+const X = (n: number) => n * UNIT - 3.45;
 const LANE = [-1.9, 0, 1.9];
 const DEEP = 1.35;
 const size = useSpring(() => [lent.value], 800);
@@ -63,10 +66,9 @@ const marks = computed((): Mark[] => {
     under("fee", (OWN.小周 + cut) / 2, { text: f(fee.value), note: "抽成" }),
     under("lentPay", (cut + child.value) / 2, { text: f(fromLent.value - fee.value), note: "老陈", blue: true }),
   ].filter(({ key }) => key !== "fee" || fee.value);
+  const rows = [["老陈", f(parent.value)], ["小周", f(child.value)], ["分红", passed.value ? f(GROSS) : "0"]];
   return [
-    { key: "parent", at: [X(-70), 0.3, LANE[0]], text: "老陈", note: f(parent.value), side: "left" },
-    { key: "child", at: [X(-70), 0.3, LANE[1]], text: "小周", note: f(child.value), side: "left" },
-    { key: "pay", at: [X(-70), 0.3, LANE[2]], text: "分红", note: passed.value ? f(GROSS) : "0", side: "left" },
+    ...rows.map(([text, n], i): Mark => ({ key: "row" + i, at: [X(-70), 0.3, LANE[i]], text, note: narrow.value ? undefined : n, side: "left" })),
     { key: "gate", at: [X(GATE), 1.42, LANE[0] - 0.8], text: "门槛 1,000" },
     ...(passed.value ? split : [under("none", child.value / 2, { text: "没到门槛" })]),
   ];
@@ -78,7 +80,7 @@ const handles = computed((): Handle[] => [
     along: [-UNIT, 0, 0],
     value: lent.value,
     min: 0,
-    max: OWN.老陈,
+    max: MOST,
     step: 10,
     name: "拖动老陈借出的权重",
     text: `借出 ${f(lent.value)}，小周有 ${f(child.value)}，老陈剩 ${f(parent.value)}`,
@@ -100,16 +102,16 @@ const handles = computed((): Handle[] => [
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[8.8, 1.2, 5.2]"
+      :stage="[8.1, 1.2, 5.2]"
       :yaw="-0.15"
-      :pitch="0.85"
-      :pad="[8, 30, 34]"
+      :pitch="0.6"
+      :pad="[32, 24, 38]"
       alt="三根横梁。前两根的长度是老陈和小周的投票权重，过了 1,000 的门槛就立起来。第三根是小周这一轮的分红，抽成切成斜线。"
       @drag="(_, value) => (lent = value)"
     />
     <label class="dial">
       <span>老陈借出的权重</span>
-      <input v-model.number="lent" v-fill type="range" min="0" :max="OWN.老陈" step="10" :aria-valuetext="handles[0].text" />
+      <input v-model.number="lent" v-fill type="range" min="0" :max="MOST" step="10" :aria-valuetext="handles[0].text" />
       <output>{{ +((lent / OWN.老陈) * 100).toFixed(1) }}%</output>
     </label>
     <div class="choices">
@@ -136,6 +138,6 @@ const handles = computed((): Handle[] => [
 
 <style scoped>
 figure.lab.childkey {
-  --tall-phone: 260px;
+  --tall-phone: 232px;
 }
 </style>
