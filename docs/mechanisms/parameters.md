@@ -4,20 +4,20 @@
 > **核对**：主网 9,829,430，测试网 8,767,776，均为 v603（2026-12-29 15:20:12 UTC）<br>
 > **相关**：[官方文档与代码不一致处](../reference/docs-vs-code.md)、[治理与升级](governance.md)
 
-全网参数由管理密钥修改，子网参数大部分由子网主修改。1 天 = 7,200 块。重新读取用 `tools/params.py`，单个子网用 `btcli query subnet-hyperparameters --netuid <n>`。
+本页汇总 subtensor 运行时 `v603` 在 Finney 主网（区块 9,829,430）与测试网（区块 8,767,776）的链上实测存储参数及新建子网默认超参数（按每块 12 秒折算，1 天约 7,200 块）。全局参数由链级管理密钥（`sudo`）修改，子网级超参数除少数根权限保留项外由各子网主调整；批量刷新全网快照可运行仓库内的 `tools/params.py`，查询单网配置可执行 `btcli query subnet-hyperparameters --netuid <n>`。
 
 ## 跨工具读数对齐与缓存刷新
 
 `tools/params.py` 适合查看近期参数。它先取高度，再并发查询各项，没有把那个高度传给每次查询。输出顶部的区块号标记了读取起点，单靠它无法保证所有行来自同一状态。脚本也没有列出本页全部字段，例如 `PriceGateEnabled` 需要另查。[^gatefield]
 
-| 要复核的结论 | 应取的状态 | 可以怎样交叉检查 |
+| 核查目标 | 应锁定的链上状态 | 交叉核验方法 |
 |---|---|---|
 | 在某块配置了什么 | 固定同一网络、区块和运行时版本 | 用[归档节点示例](#子网实际采用的共识)中的同一个区块视图查各开关 |
 | 本块净增多少 | 同一条链上的本块与父块 | 取[两个发行计数之差](../reference/block-audit.md#先核发行量)，再检查有无回收 |
 | 某行评分为什么有效 | 结算前的许可、行更新时间和目标注册块 | 对照[结算后的写回](yuma.md#哪些票会被排除)，不能直接套新许可 |
 | 一次规则升级在哪块生效 | 写入代码的块及随后执行新代码的块 | 对照[升级事件与版本记录](governance.md#一次升级三个可核对的信号) |
 
-例如下表中的 `EmissionBarRank = 48` 是配置，`EmissionGateBar ≈ 0.5119%` 是缓存值。即使从同一区块重新排序，得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
+例如全网参数中的 `EmissionBarRank = 48` 是配置项，`EmissionGateBar ≈ 0.5119%` 是缓存值。即使从同一区块重新排序，得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
 
 [^gatefield]: 源码：[v602 价格与流量开关的读取位置](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L437-L455)。实际查询字段见仓库根目录下的 `tools/params.py`。
 
@@ -28,7 +28,7 @@
 | 存储项 | 主网 | 测试网 | 说明 |
 |---|---:|---:|---|
 | `TotalIssuance`，TAO | 11,883,645.06 | 18,821,097.18 | 决定减半（主网累计已销毁 `TotalTaoBurned` 达 13,415.64 TAO） |
-| 实际每块发行 | 0.5 | 按发行量算 | `BlockEmission` 存储仍是旧值 1，不要用 |
+| 实际每块发行 | 0.5 | 按发行量算 | `BlockEmission` 存储仍是旧值 1，现行铸币不再读取 |
 | `TaoWeight` | 0.18 | 0.018 | 根网 TAO 折算 |
 | `SubnetMovingAlpha` | 0.0003 | 0.000003 | 慢线速度 |
 | `EmissionBarRank` | 48 | 32 | 价格门槛名次 |
@@ -110,7 +110,7 @@
 
 ## 子网实际采用的共识
 
-先读 `SubnetEpochConsensus`。值为 Null 时，直接按 [Null](null.md) 结算。值为 Yuma 时才看 `Yuma3On`，关对应 Yuma 2，开对应 Yuma 3。最后才看 `LiquidAlphaOn`。三个字段能同时读到，执行时有先后顺序。[^branch]
+三个配置存储项虽可同时读取，执行时则按严格优先级分流：先读 `SubnetEpochConsensus`，值为 `Null` 时直接走 [Null](null.md) 结算；值为 `Yuma` 时再看 `Yuma3On`（关闭走 Yuma 2，开启走 Yuma 3），且仅在 Yuma 3 分支下才会继续检查 `LiquidAlphaOn`。[^branch]
 
 | 区块 9,829,430 的配置 | 非根子网数 | 其中已启动 | 其中打开 Liquid Alpha 标志 |
 |---|---:|---:|---:|
@@ -123,7 +123,7 @@
 <details>
 <summary>用归档节点复算版本分布</summary>
 
-把下面的代码保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。脚本先输出 `spec_version`，再按 `(共识类型, Yuma3On, LiquidAlphaOn)` 汇总非根子网数量。这里统计配置，单次结算是否实际启用动态更新率还要查共识向量。
+将示例脚本保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。脚本先输出 `spec_version`，再按 `(共识类型, Yuma3On, LiquidAlphaOn)` 汇总非根子网数量。这里统计配置，单次结算是否实际启用动态更新率还要查共识向量。
 
 ```python
 import asyncio
@@ -163,7 +163,7 @@ asyncio.run(count_modes())
 
 ## 子网参数
 
-下表列出新建子网的默认参数。多数参数的改动间隔是 2 个 tempo（改 `tempo` 本身固定间隔 360 块，自动锁开关没有间隔限制），结算前最后 10 块不能改。
+新建子网的默认超参数中，多数项目的调参冷却间隔为 2 个 tempo（修改 `tempo` 本身固定间隔 360 块，自动锁开关无间隔限制），且在结算前最后 10 个区块的冻结窗内禁止修改。
 
 ### 子网主可改
 
@@ -188,7 +188,7 @@ asyncio.run(count_modes())
 | `alpha_low`、`alpha_high` | 45,875、58,982 | 除以 65,535 后约 0.7、0.9，只用于动态更新率 |
 | `alpha_sigmoid_steepness` | 1,000 | 计算曲线时除以 100 |
 | `transfers_enabled` | 开 | alpha 转让 |
-| `recycle_or_burn` | burn | 退回奖励怎么处理 |
+| `recycle_or_burn` | burn | 子网主关联席位扣回奖励的移除模式 |
 | `owner_cut_auto_lock_enabled` | 关 | 子网主分成自动锁定 |
 | `owner_immune_neuron_limit` | 1 | 至多 10 |
 | `collateral_lock_share` / `drain_ratio` | 0 / 1 | 见 [注册押金](collateral.md) |

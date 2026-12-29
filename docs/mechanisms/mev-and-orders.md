@@ -10,7 +10,7 @@ import SandwichLab from "../.vitepress/theme/SandwichLab.vue";
 
 dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池里的明文大单容易遭到三明治抢跑。Bittensor 在运行时提供两套互补工具：`pallet-shield`（MEV Shield）用每块轮换的 ML-KEM-768 后量子公钥在交易池阶段隐藏交易内容；`pallet-limit-orders` 允许用户离线签名或链上授权限价买单、止盈单、止损单与多腿联动订单，由链下中继批量撮合并对冲残差。
 
-| 机制 | 模块 | 核心能力 | 谁执行解密或撮合 | 局限 |
+| 机制 | 模块 | 核心能力 | 解密与撮合执行方 | 局限 |
 |---|---|---|---|---|
 | MEV Shield | `pallet-shield` | 隐藏待入块交易内容，防止基于交易池的抢跑 | 当前槽位出块节点在构块时解密并同块打包 | 不保证成交价，仍须配合 `*_limit` 滑点保护；测试网未跑解密端 |
 | 链上限价单 | `pallet-limit-orders` | 限价买、止盈、止损、单次净额批撮合与多腿联动 | 链下中继调用 `execute_orders` / `execute_batched_orders` | 依赖中继在线提交，中继停机不会自动成交 |
@@ -21,7 +21,7 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 
 由于 Subtensor 将所有普通交易的交易池优先级统一固定为 `1`（小费不提升优先级），2026 年主网上曾出现利用 Substrate 特权调度类排序的抢跑机器人：攻击者直接或通过 `Multisig::as_multi_threshold_1` 包装提交静态标注为 `DispatchClass::Operational` 的特权或废弃调用，在入池阶段获得 `10,000,000,000` 顶格优先级排在所有未加密质押交易之前，入块执行时再以 `BadOrigin` 或 `Deprecated` 失败并仅付出约 0.00009 TAO 手续费。Rao Foundation 于 2026 年 11 月发布运行时 `v492`（PR `#3341`，安全公告 `GHSA-hrpf-79hq-r2qq`），将 `Operational` 顶格优先级严格限定为当前链上 `Sudo` 密钥签名者，其余账户一律降回 `1`；但公开交易池里的未加密大单本身仍暴露交易意图与滑点空间。[^mev-bg]
 
-### 三明治攻击手算例
+### 三明治攻击算例 {#三明治攻击手算例}
 
 假设某子网兑换池初始储备为 `1,000 TAO` 和 `10,000 alpha`（现价 `0.10 TAO/alpha`），忽略 0.05% 兑换费。受害者提交一笔 `100 TAO` 的普通 `add_stake`（无 `limit_price`）。若无人抢跑，受害者应得 `10,000 × 100 / (1,000 + 100) = 909.0909 alpha`（均价 `0.1100 TAO/alpha`）。若攻击者抢先买入 `100 TAO` 并在受害者之后立刻卖出：
 
@@ -51,7 +51,7 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 3. `NextKey <- AuthorKeys[next_next_author]`（面向客户端的公钥，对应 `N + 2` 块出块者，有效期上限 `NextKeyExpiresAt = now + 3`）。
 4. `AuthorKeys[current_author] <- announced_key`（在轮换完成后写入，确保前一步读取一致）。
 
-三级流水线把客户端加密与提交窗口从单个出块周期拉长到 2 个区块（约 12 至 24 秒），减少跨块边界时的密钥失效。设出块者序列按槽位依次为 A、B、C、D、E，密钥推进过程如下表：
+三级流水线把客户端加密与提交窗口从单个出块周期拉长到 2 个区块（约 12 至 24 秒），减少跨块边界时的密钥失效。设出块者序列按槽位依次为 A、B、C、D、E，连续四个区块的密钥推进状态依次为：
 
 | 当前区块 | 出块者 | `CurrentKey`（本块解密用） | `PendingKey`（过期块） | `NextKey`（客户端加密用，过期块） |
 |---:|---|---|---|---|
@@ -93,7 +93,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 ### 订单结构与三种触发类型
 
-链上不持久化完整订单明文，只在 `Orders` 映射中按 `OrderId`（`VersionedOrder` 编码的 `blake2_256` 哈希）记录执行终态。V1 载荷 `Order` 与 `v448` 新增的 V2 载荷 `OrderV2` 共用以下核心字段：[^lo-struct]
+链上不持久化完整订单明文，只在 `Orders` 映射中按 `OrderId`（`VersionedOrder` 编码的 `blake2_256` 哈希）记录执行终态。V1 载荷 `Order` 与 `v448` 新增的 V2 载荷 `OrderV2` 共用九组核心字段：[^lo-struct]
 
 | 字段 | 含义与编码单位 |
 |---|---|
@@ -126,7 +126,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 | 明确成交 20 | 80 | 20 | `Fulfilled`，订单完成 |
 
 <figure class="diagram">
-  <strong>前两笔成交后，订单只剩最后一段</strong>
+  <strong>100 TAO 限价单分批成交 30 与 50 后的 20 TAO 尾量核对</strong>
   <div class="slabs">
     <span class="said" style="flex-grow: 3"><i>第一笔 30</i></span>
     <span class="said" style="flex-grow: 5"><i>第二笔 50</i></span>
@@ -138,7 +138,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 第三笔若填 21，超过余量。若填 0，也不满足正数条件。若省去部分数量，含义是一次执行原始订单的全部金额，已有部分成交的订单不能这样收尾。这三种请求都会触发 `IncorrectPartialFillAmount`。第二笔即使成交价更好，买到了更多 alpha，也不会增加剩余的 20 TAO。
 
-最后还要查时间。订单到期字段按毫秒时间戳比较。执行时刻恰好等于截止值，仍通过这一项检查。晚 1 毫秒就会报 `OrderExpired`。先前已成交的 80 TAO 不会因为余下部分到期而撤销。这里的时钟与[按块计算的结算周期](../start/one-tempo.md)不同。
+最后还要核验有效期：订单到期字段按毫秒级时间戳（区别于[按区块计数的结算周期](../start/one-tempo.md)）比较，执行时刻恰好等于截止值仍可通过校验，晚 1 毫秒即返回 `OrderExpired`，而此前已成交的 80 TAO 不会因剩余部分过期而回滚。
 
 [^fills]: 源码：[v602 截止时间、部分成交条件与余量校验](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1166-L1234)、[累计状态写法](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1333-L1352)、[买卖两侧的输入单位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L1390-L1430)。
 
@@ -172,7 +172,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 ### 批量净额撮合算例
 
-沿用前文的兑换池（1,000 TAO、10,000 alpha，现价 0.10 TAO/alpha，忽略 0.05% 池兑换费与订单 `fee_rate = 0`）。中继在同一批 `execute_batched_orders` 中提交三笔已满足价格条件的订单：买单甲 60 TAO、买单乙 40 TAO（买方净额合计 100 TAO），以及卖单丙 400 alpha（按现价 0.10 折合 40 TAO）。
+设兑换池储备为 1,000 TAO 与 10,000 alpha（现价 0.10 TAO/alpha，忽略 0.05% 池兑换费与订单 `fee_rate = 0`）。中继在同一批 `execute_batched_orders` 中提交三笔已满足价格条件的订单：买单甲 60 TAO、买单乙 40 TAO（买方净额合计 100 TAO），以及卖单丙 400 alpha（按现价 0.10 折合 40 TAO）。
 
 1. 买方合计 100 TAO 高于卖方折合的 40 TAO，由买方主导，净残差 `net_tao = 100 − 40 = 60` TAO。
 2. 仅 60 TAO 净残差进入兑换池，换得 `10,000 × 60 / (1,000 + 60) = 566.0377` alpha。
@@ -183,6 +183,13 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 | 买单甲 | 买 60 TAO（占买方 60%） | 579.6226 alpha | 545.4545 alpha | +34.1681 alpha（+6.26%） |
 | 买单乙 | 买 40 TAO（占买方 40%） | 386.4151 alpha | 363.6364 alpha | +22.7787 alpha（+6.26%） |
 | 卖单丙 | 卖 400 alpha（对冲侧） | 40.0000 TAO | 38.4615 TAO（单独撞池） | +1.5385 TAO（零滑点） |
+
+<details>
+<summary>边界情形：买卖净额完全对冲时的零滑点交割</summary>
+
+沿用同一座 `1,000 TAO`、`10,000 alpha` 兑换池（现价 `0.10 TAO/alpha`），若同一批 `execute_batched_orders` 内买单合计恰好为 `80 TAO`、卖单合计恰好为 `800 alpha`，卖方 `800 alpha` 按当前现价 `0.10` 折合 `80 TAO`，与买方 `80 TAO` 在模块中间账户内部一比一对冲清零，净残差为 `0`：当次批撮合向兑换池换出的代币为 `0`，池内储备与 `0.10 TAO/alpha` 边际现价均保持不变，买卖双方全部按现价零滑点成交。
+
+</details>
 
 ## 常用查询与提交选项
 
@@ -201,15 +208,6 @@ expires_at = sub.substrate.query("MevShield", "NextKeyExpiresAt").value
 lo_enabled = sub.substrate.query("LimitOrders", "LimitOrdersEnabled").value
 print(f"NextKey bytes={len(next_key) if next_key else 0}, expires_at={expires_at}, LimitOrdersEnabled={lo_enabled}")
 ```
-
-## 自测练习
-
-<details>
-<summary>练习：沿用上文批量净额撮合的兑换池（1,000 TAO、10,000 alpha，现价 0.10 TAO/alpha）。若同一批里买单合计恰好为 80 TAO，卖单合计恰好为 800 alpha，这次批撮合会向兑换池换出多少代币？成交后兑换池现价是多少？</summary>
-
-向兑换池换出的代币为 `0`，成交后池中现价保持 `0.10 TAO/alpha` 完全不变。因为卖方 `800 alpha` 按当前现价 `0.10` 折合 `80 TAO`，与买方 `80 TAO` 刚好在模块中间账户内部一比一对冲清零，净残差为 `0`，无需触碰兑换池储备，买卖双方全部实现零滑点成交。
-
-</details>
 
 ## 来源
 

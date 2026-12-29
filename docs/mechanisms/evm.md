@@ -45,7 +45,7 @@ btcli evm balance -w <wallet>
 
 `v3.3.0-361` 起并存两套质押预编译：`v602` 保留 `0x801`（V1）兼容旧合约，新合约应使用 `0x805`（V2）。两套接口都把**直接调用方的镜像账户**当作 `coldkey`：EOA 用户直调时仓位记在用户镜像名下；智能合约调预编译时扣合约镜像的余额，质押仓位也归合约镜像，参数中的 `hotkey` 仅指定目标验证者。[^caller]
 
-| 操作 | 读哪个数 | 数值 |
+| 调用操作 | 金额读取位置 | 传参数值 |
 |---|---|---|
 | V1 加仓 0.25 TAO | 调用附带的 `msg.value` | `250,000,000,000,000,000` wei |
 | V2 加仓 0.25 TAO | 参数 `amount_rao` | `250,000,000` rao |
@@ -76,7 +76,7 @@ btcli evm balance -w <wallet>
 
 ## 预编译合约
 
-`v602` 共注册 41 个预编译地址，包含 20 个标准/密码学预编译与 21 个 subtensor 专属预编译（`0x800` 至 `0x814`）。标准区有一处地址移位需特别留意：**`0x06` 被 Frontier 的 `Dispatch`（SCALE 编码 `RuntimeCall` 转发器）占用**，以太坊原本在 `0x06` 的椭圆曲线点加 `Bn128Add` 移到了 **`0x09`**；此外 `0x0b` 至 `0x11` 自 `v473` 起提供 7 个 EIP-2537 `BLS12-381` 预编译，`0x402` 与 `0x403` 分别提供 `Ed25519Verify` 与 `Sr25519Verify`。[^precompiles]
+`v602` 共注册 41 个预编译地址，包含 20 个标准/密码学预编译与 21 个 subtensor 专属预编译（`0x800` 至 `0x814`）。标准预编译区中，**`0x06` 被 Frontier 的 `Dispatch`（SCALE 编码 `RuntimeCall` 转发器）占用**，以太坊原本设于 `0x06` 的椭圆曲线点加 `Bn128Add` 顺延移至 **`0x09`**；此外 `0x0b` 至 `0x11` 自 `v473` 起提供 7 个 EIP-2537 `BLS12-381` 预编译，`0x402` 与 `0x403` 分别提供 `Ed25519Verify` 与 `Sr25519Verify`。[^precompiles]
 
 | 地址 | 接口与模块 | 权限类别 | 用途 |
 |---|---|---|---|
@@ -101,9 +101,9 @@ btcli evm balance -w <wallet>
 
 ## 委托调用防护
 
-2026-08-29（运行时 `452`，PR #3130）之前，`0x06`（`Dispatch`）及上表全部“有状态签名”预编译均未拦截 `DELEGATECALL` 与 `CALLCODE`。这两种字节码保留上一层调用帧的 `context.caller`，恶意合约只需诱导用户发一笔普通零金额交互（或通过代币回调获得约 `6,000 gas`），就能冒用调用者镜像身份转走 TAO、移动质押或写入持久化 `Proxy` 代理。
+2026-08-29（运行时 `452`，PR #3130）之前，`0x06`（`Dispatch`）及全部标为“有状态签名”的预编译地址均未拦截 `DELEGATECALL` 与 `CALLCODE`。这两种字节码保留上一层调用帧的 `context.caller`，恶意合约只需诱导用户发一笔普通零金额交互（或通过代币回调获得约 `6,000 gas`），就能冒用调用者镜像身份转走 TAO、移动质押或写入持久化 `Proxy` 代理。
 
-修复后，预编译入口在命中已注册地址时先检查 `accepts_foreign_frame` 白名单：只有无状态密码学预编译和上表标为“只读”的预编译允许跨帧调用；所有会以调用方身份派发链上交易的预编译一旦发现 `code_address != context.address`，立即回滚并报错 `"Cannot be called with DELEGATECALL or CALLCODE"`。开发者编写包装预编译的代理合约时，必须显式用 `CALL` 并自行校验外层调用者权限。完整时间线见 [2026-08 EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。
+修复后，预编译入口在命中已注册地址时先检查 `accepts_foreign_frame` 白名单：只有无状态密码学预编译和标为“只读”的查询预编译允许跨帧调用；所有会以调用方身份派发链上交易的预编译一旦发现 `code_address != context.address`，立即回滚并报错 `"Cannot be called with DELEGATECALL or CALLCODE"`。开发者编写包装预编译的代理合约时，必须显式用 `CALL` 并自行校验外层调用者权限。完整时间线见 [2026-08 EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。
 
 ## 来源
 
