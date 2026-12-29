@@ -39,7 +39,7 @@ const marks = computed((): Mark[] => {
   const front = FRONT + DEEP / 2;
   return [
     { key: "sold", at: [X(SOLD / 2), HIGH, BACK], text: `卖出得 ${SOLD}`, side: "on" },
-    { key: "cost", at: [X(Math.min(SOLD, spent) / 2), HIGH / 2, front], text: `买回花 ${cost.value}`, side: "on", pale: true },
+    { key: "cost", at: [X(spent / 2), HIGH / 2, front], text: `买回花 ${cost.value}`, side: "on", pale: true },
     {
       key: "net",
       at: [X((SOLD + spent) / 2), 0, front],
@@ -68,7 +68,7 @@ const handles = computed((): Handle[] => [
   <figure class="lab" style="--tall: 310px; --tall-phone: 175px">
     <strong>做空 5,000 枚，七天后买回来，是赚是亏？</strong>
     <p class="result">
-      买回花 {{ cost }} TAO，<template v-if="net >= 0">赚 <b>{{ net.toFixed(2) }}</b></template><template v-else>亏 <b>{{ (-net).toFixed(2) }}</b></template>
+      买回花 {{ cost }} TAO，<template v-if="net >= 0">赚 <b>{{ net.toFixed(2) }}</b></template><template v-else>亏 {{ (-net).toFixed(2) }}</template>
       <small>
         {{ SOLD }} − {{ cost }} − 利息 {{ INTEREST.toFixed(2) }} = {{ net < 0 ? "−" : "" }}{{ Math.abs(net).toFixed(2) }}。每枚平均卖
         {{ (SOLD / COUNT).toFixed(4) }}，买回 {{ (cost / COUNT).toFixed(4) }}。
