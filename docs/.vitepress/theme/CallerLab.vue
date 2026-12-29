@@ -6,9 +6,9 @@ import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const modes = [
-  { name: "CALL", says: "合约", told: "预编译看到的调用者是合约，只能动合约自己的钱。" },
-  { name: "DELEGATECALL", says: "用户", told: "调用者的名字原样带过去。预编译以为是用户本人下令，钱就被转走。" },
-  { name: "452 之后", says: "用户", told: "能代发签名交易的预编译拒绝这类调用，请求停在门外。" },
+  { name: "CALL", says: "合约", told: "预编译读取到的调用者为合约地址，仅能动用合约自身资产。" },
+  { name: "DELEGATECALL", says: "用户", told: "外层调用者地址被原样透传，预编译将其视作用户本人签名并划转用户资产。" },
+  { name: "452 之后", says: "用户", told: "可代发签名交易的预编译直接拦截委托调用上下文，请求在入口处被拒绝。" },
 ];
 const at = ref(1);
 const mode = computed(() => modes[at.value]);
@@ -23,8 +23,8 @@ const caller = computed(() => (here.value < 50 ? "用户" : mode.value.says));
 const result = computed(() => {
   if (here.value < 45) return ["用户调用了一份陌生合约", ""];
   if (fixed.value) return ["预编译", "拒绝执行"];
-  if (!arrived.value) return ["合约调用预编译，署名", caller.value];
-  return stolen.value ? ["预编译转走了", "用户的钱"] : ["预编译只能动", "合约的钱"];
+  if (!arrived.value) return ["合约调用预编译，透传身份：", caller.value];
+  return stolen.value ? ["预编译划走了", "用户资产"] : ["预编译仅能动用", "合约资产"];
 });
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -69,8 +69,8 @@ const marks = computed((): Mark[] => [
   { key: "contract", at: [0, 0, 1.5], text: "陌生合约", side: "bottom" },
   { key: "precompile", at: [road(100), 0, 1.5], text: "预编译", note: "能转账、质押", side: "bottom" },
   { key: "name", at: [road(moved.value[0]), 1.04 + 0.2 * moved.value[2], 0.55], text: `调用者：${caller.value}` },
-  { key: "money", at: [road(50 * moved.value[1]) + ASIDE * moved.value[1], 1.36, PILE - 0.4], text: "用户的钱", blue: true },
-  { key: "own", at: [-ASIDE, 1.36 + 0.25 * moved.value[3], PILE - 0.4], text: "合约的钱" },
+  { key: "money", at: [road(50 * moved.value[1]) + ASIDE * moved.value[1], 1.36, PILE - 0.4], text: "用户资产", blue: true },
+  { key: "own", at: [-ASIDE, 1.36 + 0.25 * moved.value[3], PILE - 0.4], text: "合约资产" },
 ]);
 const handles = computed((): Handle[] => [
   {
@@ -81,18 +81,18 @@ const handles = computed((): Handle[] => [
     min: 0,
     max: stop.value,
     step: 1,
-    name: "拖动这次调用",
-    text: `${result.value.join("")}，调用者写着${caller.value}`,
+    name: "拖动调用进度",
+    text: `${result.value.join("")}，当前调用者为${caller.value}`,
   },
 ]);
 </script>
 
 <template>
   <figure class="lab" style="--tall: 340px; --tall-phone: 230px">
-    <strong>用户只调用了合约，钱怎么会被转走？</strong>
+    <strong>EVM 委托调用（DELEGATECALL）上下文透传与预编译拦截</strong>
     <p class="result">
       {{ result[0] }}<b>{{ result[1] }}</b>
-      <small>{{ here < 45 ? "这时调用者确实是用户本人。" : mode.told }}</small>
+      <small>{{ here < 45 ? "此阶段位于外部合约入口，调用者即发起交易的用户本人。" : mode.told }}</small>
     </p>
     <Blocks
       :solids="solids"
@@ -102,13 +102,13 @@ const handles = computed((): Handle[] => [
       :yaw="-0.16"
       :pitch="0.6"
       :pad="[8, 24, 46]"
-      alt="用户、陌生合约和预编译依次排开。一块积木代表这次调用，从用户走到预编译。后排两堆积木是用户和合约的钱。"
+      alt="用户、陌生合约与预编译依次排开。移动方块表示本次调用的上下文传递过程，后排两组立方体分别代表用户资产与合约资产。"
       @drag="drag"
     />
-    <div class="choices" role="group" aria-label="合约用哪种方式调用预编译">
+    <div class="choices" role="group" aria-label="预编译调用模式">
       <button v-for="({ name }, i) in modes" :key="name" type="button" :aria-pressed="at === i" @click="send(i)">{{ name }}</button>
-      <button type="button" class="go" @click="send()">重放这次调用</button>
+      <button type="button" class="go" @click="send()">重放调用过程</button>
     </div>
-    <figcaption>钱的数量为示意。公告没有报告实际被利用的案例。</figcaption>
+    <figcaption>资产柱体数量仅作示意；官方安全公告未报告主网实际被利用的案例。</figcaption>
   </figure>
 </template>

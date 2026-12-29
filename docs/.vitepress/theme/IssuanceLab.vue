@@ -137,7 +137,7 @@ const handles = computed((): Handle[] => [
     min: PAST[0][0],
     max: END,
     step: 10,
-    name: "发到哪一天",
+    name: "推演目标日期",
     text: `${spell(day.value)}，已发 ${wan(amount.value)}`,
   },
 ]);
@@ -150,16 +150,16 @@ function reset() {
 
 <template>
   <figure class="lab">
-    <strong>下一次减半在哪一天？</strong>
+    <strong>TAO 阶梯减半周期与销毁、回收双账本推演</strong>
     <p class="result">
-      <template v-if="when === Infinity"><span>第{{ TIMES[next] }}次减半</span><b>不会到来</b></template>
-      <template v-else><span>第{{ TIMES[next] }}次减半{{ next ? "约在" : "是" }}</span> <b>{{ spell(when) }}</b></template>
+      <template v-if="when === Infinity"><span>第{{ TIMES[next] }}次减半</span><b>不再触发</b></template>
+      <template v-else><span>第{{ TIMES[next] }}次减半{{ next ? "预计落在" : "发生于" }}</span> <b>{{ spell(when) }}</b></template>
       <small v-if="pointed">{{ pointed }}</small>
       <small v-else-if="when === Infinity">
-        每天新发 {{ state.dailyGross.toLocaleString() }}，回收 {{ removed.toLocaleString() }}，已发数量停在 {{ wan(amount) }}。
+        每日新铸 {{ state.dailyGross.toLocaleString() }} TAO、回收冲减 {{ removed.toLocaleString() }} TAO，累计发行计数停留在 {{ wan(amount) }}。
       </small>
       <small v-else>
-        {{ spell(day) }}{{ day ? "约发到" : "已发" }} {{ wan(amount) }}，离门槛还差 {{ wan(state.gapToNext) }}<template v-if="late > 1">。回收让减半晚了 {{ long(late) }}</template>。
+        {{ spell(day) }}{{ day ? "预计累计发行" : "累计已发" }} {{ wan(amount) }}，距下一门槛差 {{ wan(state.gapToNext) }}<template v-if="late > 1">；回收记账使触发日推迟 {{ long(late) }}</template>。
       </small>
     </p>
     <Blocks
@@ -171,29 +171,29 @@ function reset() {
       :yaw="-0.34"
       :pitch="0.42"
       :pad="[16, 24, 46]"
-      alt="减半阶梯。左右是日期，每级的高度是每块新发的 TAO，正面的面积是发出的总量。蓝色已发，灰色未发，斜线是被移除的部分。"
+      alt="减半阶梯：横轴为日期，各阶高度对应单块新铸 TAO，正面面积对应累计发行总量；蓝色为已发行，灰色为待发行，斜纹为移除额度。"
       @drag="(_, value) => (day = value)"
     />
-    <Dial v-model="removed" name="每天移除" :max="3600" :step="50" :text="`${removed.toLocaleString()} TAO`" />
-    <div class="choices" role="group" aria-label="移除的 TAO 怎样记账">
+    <Dial v-model="removed" name="每日移除量" :max="3600" :step="50" :text="`${removed.toLocaleString()} TAO`" />
+    <div class="choices" role="group" aria-label="移除 TAO 的记账方式">
       <button type="button" :aria-pressed="!recycle" @click="recycle = false">销毁（现行）</button>
       <button type="button" :aria-pressed="recycle" @click="recycle = true">回收（旧规则）</button>
       <button type="button" class="back" @click="reset">复位</button>
     </div>
     <details>
-      <summary>档位和两本账怎么算</summary>
+      <summary>减半档位与双账本核算公式</summary>
       <p>
-        档位：剩余比例 1 − {{ wan(amount) }} ÷ 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%，取倒数再求以 2 为底的对数，得
-        {{ state.residual.toFixed(4) }}，向下取整为 {{ state.stage }}。每块发 1 ÷ 2<sup>{{ state.stage }}</sup> =
+        剩余未发占比为 1 − {{ wan(amount) }} ÷ 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%，取倒数后求以 2 为底的对数得
+        {{ state.residual.toFixed(4) }}，向下取整为档位 n = {{ state.stage }}，单块铸造 1 ÷ 2<sup>{{ state.stage }}</sup> =
         {{ state.blockEmission }} TAO。
       </p>
       <p>
-        每天的变化：余额总量 <code>Balances.TotalIssuance</code> {{ signed(state.dailyCirculatingNet) }}，减半计数
-        <code>SubtensorModule.TotalIssuance</code> {{ signed(state.dailyIssuanceAdvance) }}。
+        按此速率折算，流通账本 <code>Balances.TotalIssuance</code> 每日净变动 {{ signed(state.dailyCirculatingNet) }} TAO，减半判定计数
+        <code>SubtensorModule.TotalIssuance</code> 每日净推进 {{ signed(state.dailyIssuanceAdvance) }} TAO。
       </p>
     </details>
     <figcaption>
-      斜线是池税、根网注册费等移除的 TAO。销毁的仍算已发，回收的要重新发一遍。按每天 7,200 块连续推算，起点是 2021-11-02 的 Nakamoto。
+      斜纹段对应池税与根网注册费等移除的 TAO：销毁模式保留在累计发行计数内，回收模式冲减发行计数并推迟减半。按每日 7,200 块连续推算，起点为 2021-11-02 Nakamoto 创世快照。
     </figcaption>
   </figure>
 </template>

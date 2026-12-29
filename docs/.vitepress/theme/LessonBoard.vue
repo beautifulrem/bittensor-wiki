@@ -16,7 +16,7 @@ const chosen = ref<string>(); // 一个事件或一个角色
 const event = computed(() => (roles.includes(chosen.value!) ? undefined : chosen.value));
 const lit = ref<string>();
 const pointed = computed(() => (lit.value ? lessons[+lit.value] : undefined));
-const about = computed(() => chosen.value ?? events[0][0]); // 没有选时看教得最多的那次事件
+const about = computed(() => chosen.value ?? events[0][0]); // 未选时默认展示关联经验最多的事件
 const raised = computed(() => lessons.map(({ from, role }) => role === about.value || from.includes(about.value)));
 const shown = computed(() => raised.value.map((on) => on || !chosen.value));
 const total = computed(() => shown.value.filter(Boolean).length);
@@ -98,13 +98,13 @@ function open(key?: string) {
 
 <template>
   <figure class="lab lessons" style="--tall: 370px; --tall-phone: 270px">
-    <strong>哪次事件教得最多，教给了谁？</strong>
+    <strong>按参与角色与事件来源归类的工程经验分布</strong>
     <p class="result">
-      <template v-if="event">{{ event }} 留下 <b>{{ total }}&nbsp;条教训</b></template>
-      <template v-else-if="chosen">写给{{ chosen }}的有 <b>{{ total }}&nbsp;条</b></template>
-      <template v-else>{{ events[0][0] }} 教得最多，<b>{{ events[0][1] }}&nbsp;条</b></template>
+      <template v-if="event">{{ event }} 归纳出 <b>{{ total }}&nbsp;条经验</b></template>
+      <template v-else-if="chosen">面向{{ chosen }}的共 <b>{{ total }}&nbsp;条</b></template>
+      <template v-else>{{ events[0][0] }} 关联经验最多，共 <b>{{ events[0][1] }}&nbsp;条</b></template>
       <small v-if="pointed">{{ pointed.text }}（{{ pointed.from.join("、") }}）</small>
-      <small v-else>共 {{ lessons.length }} 条，一格一条，越高表示同一来源教得越多。{{ chosen ? `下面只列出这 ${total} 条。` : "点一格跳到原文。" }}</small>
+      <small v-else>共 {{ lessons.length }} 条，每格对应一条，柱高表示同一来源关联的条目总数。{{ chosen ? `当前已过滤显示匹配的 ${total} 条。` : "点击单格可定位至正文对应条目。" }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -114,7 +114,7 @@ function open(key?: string) {
       :yaw="-0.1"
       :pitch="1"
       :pad="[4, 20, 6]"
-      alt="每排是一类读者，每块积木是一条教训，高度是同一来源一共有几条。指着一块，同一来源的都变蓝。"
+      alt="每排对应一类参与角色，每格对应一条经验记录，柱高表示同一来源关联的总条数。悬停单格时同源条目同步标蓝。"
       @pick="open"
     />
     <div class="choices" role="group" aria-label="按事件看">

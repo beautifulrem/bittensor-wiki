@@ -39,13 +39,13 @@ const plots = computed(() =>
 const asked = computed(() => plots.value[2]); // 标题问的第 80 名
 // 还不够开支的名次各要多少，超出滑杆的单独说
 const wanting = computed(() => {
-  const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}要 ${usd(Math.ceil(need))}`).join("，");
+  const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}需 ${usd(Math.ceil(need))}`).join("，");
   const unpaid = plots.value.filter((plot) => !plot.paid);
   const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
-  return [near.length ? text(near) + "，两边才够。" : "", far.length ? text(far) + "，超出滑杆。" : ""].join("");
+  return [near.length ? text(near) + " 方可双向收支平衡。" : "", far.length ? text(far) + "（超出当前滑杆上限）。" : ""].join("");
 });
 const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
-  ownerNetUsd >= 0 ? "矿工缺" : minerNetUsd >= 0 ? "团队缺" : "都缺";
+  ownerNetUsd >= 0 ? "矿工亏损" : minerNetUsd >= 0 ? "团队亏损" : "双向亏损";
 const usd = (n: number) => (n < -0.5 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 
 // 三块地用同一把美元尺子。每块地后排是矿工，前排是团队，左边是收入，右边是成本。
@@ -91,7 +91,7 @@ const pointed = computed(() => {
     who === "miner"
       ? ["矿工", plot.minerSubsidyUsd, plot.minerExternalUsd, plot.minerNetUsd]
       : ["团队", plot.ownerSubsidyUsd, plot.ownerExternalUsd, plot.ownerNetUsd];
-  return `第 ${plot.name}的${name}：补贴 ${usd(subsidy)}，客户 ${usd(sales)}，付完成本${net < 0 ? "缺" : "余"} ${usd(Math.abs(net))}。`;
+  return `第 ${plot.name}${name}：补贴变现 ${usd(subsidy)}，客户分成 ${usd(sales)}，扣除月成本后${net < 0 ? "亏损" : "结余"} ${usd(Math.abs(net))}。`;
 });
 const marks = computed((): Mark[] => [
   { key: "pay", at: [SOURCE, 0, 0.95], text: "客户付款", note: usd(customers.value), side: "bottom" },
@@ -103,7 +103,7 @@ const marks = computed((): Mark[] => [
     key: plot.name,
     at: [X(i), 0, 0.95],
     text: plot.name,
-    note: plot.paid ? "都够" : short(plot),
+    note: plot.paid ? "收支平衡" : short(plot),
     side: "bottom",
     blue: plot.paid,
   })),
@@ -126,11 +126,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab">
-    <strong>子网跌到第 80 名，还付得起成本吗？</strong>
+    <strong>第 48、60、80 名子网的补贴变现与外部订单平衡线</strong>
     <p class="result">
-      <span>{{ customers ? `客户每月付 ${usd(customers)}` : "没有客户" }}，</span><template v-if="asked.paid"><b>第 80 名也够了</b></template
-      ><template v-else>第 80 名{{ { 都缺: "两边都不够", 团队缺: "团队不够", 矿工缺: "矿工不够" }[short(asked)] }}</template>
-      <small>{{ pointed ?? (wanting || "三个名次的团队和矿工都付得起成本。") }}</small>
+      <span>{{ customers ? `客户月付 ${usd(customers)}` : "无外部订单" }}，</span><template v-if="asked.paid"><b>第 80 名亦达收支平衡</b></template
+      ><template v-else>第 80 名{{ { 双向亏损: "团队与矿工均亏损", 团队亏损: "团队未回本", 矿工亏损: "矿工未回本" }[short(asked)] }}</template>
+      <small>{{ pointed ?? (wanting || "三档排名的团队与矿工收入均已覆盖月度成本。") }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -141,7 +141,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.3"
       :pitch="0.36"
       :pad="[24, 6, 42]"
-      alt="左边立尺是客户付款，标着各名次够开支的数。右边三块地，每块后排是矿工、前排是团队。每对积木左边是收入，下面一截是补贴，上面一截是客户付的，右边是成本，斜线是每月的缺口。"
+      alt="左侧立尺表示客户月付款及各名次收支平衡点。右侧三组分别对应第 48、60、80 名，每组后排为矿工、前排为团队；左柱下方为补贴变现、上方为客户收入，右柱为月成本，斜线为月度缺口。"
       @drag="(_, value) => (customers = value)"
     />
     <Dial v-model="customers" name="客户每月付款" :max="TOP" :step="1000" :text="usd(customers)" />
@@ -150,7 +150,7 @@ const handles = computed((): Handle[] => [
       <button type="button" :aria-pressed="halved" @click="halved = true">减半后 0.5 枚</button>
     </div>
     <details>
-      <summary>改成本，看三个名次的账</summary>
+      <summary>调整运营成本与三档排名收支明细</summary>
       <Dial v-model="minerCost" name="矿工月成本" :min="5000" :max="120000" :step="5000" :text="usd(minerCost)" />
       <Dial v-model="ownerCost" name="团队月成本" :min="5000" :max="40000" :step="5000" :text="usd(ownerCost)" />
       <table>
@@ -169,7 +169,7 @@ const handles = computed((): Handle[] => [
       </table>
     </details>
     <figcaption>
-      每对积木左边是收入，上面一截是客户付的，右边是成本，斜线是缺口。1&nbsp;TAO 按 165 美元算，客户付款 80% 给矿工，20% 归团队。假设每天卖出后有买盘把池子补回原样，否则收入更低。
+      每组左柱为月度收入（上方深色段为客户付款），右柱为月度成本，斜线为收支缺口。1&nbsp;TAO 按 165 美元折算，外部收入按矿工 80%、团队 20% 切分；模型假设每日抛售变现后有等量买盘补回池深，否则实际变现额更低。
     </figcaption>
   </figure>
 </template>

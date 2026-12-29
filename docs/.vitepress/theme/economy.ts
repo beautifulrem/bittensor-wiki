@@ -197,7 +197,7 @@ export interface WithdrawOptions {
   exactSharePool?: boolean;
 }
 
-// 一个结算周期。小林买入时付了 1 TAO，退出时假设池子等权，现价 0.1 TAO/alpha。
+// 一个结算周期。质押者买入时投入 1 TAO，退出时假设池子等权，现价 0.1 TAO/alpha。
 export function withdraw(
   depth: number,
   take: number,

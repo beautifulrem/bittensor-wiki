@@ -75,8 +75,8 @@ const marks = computed((): Mark[] => {
     { key: "nth", at: [LEFT + Math.min(nth + 0.5, 7.6) * ONE, top, BACK - 0.45], text: `第 ${nth + 1} 枚 ${prices[nth].price.toFixed(3)}`, blue: true },
     { key: "won", at: [1.6, won * PRICE, BACK - 0.45], text: "分红", note: (position.value.spot - 1).toFixed(3) },
     { key: "lost", at: [2.76, lost * PRICE, BACK - 0.45], text: "滑点", note: (position.value.spot - position.value.tao).toFixed(3) },
-    { key: "even", at: [LEFT + even.value * along, 0, FRONT + 0.45], text: "刚好回本", note: even.value.toFixed(1) + " TAO", side: "bottom", blue: true },
-    { key: "pool", at: [LEFT + Math.min(84, Math.max(narrow.value ? 74 : 45, scene.value.tao)) * along, 0, FRONT + 0.3], text: "池子", note: `${size.value}，${Math.round(depth.value * 10).toLocaleString()} alpha`, side: "bottom" },
+    { key: "even", at: [LEFT + even.value * along, 0, FRONT + 0.45], text: "回本线", note: even.value.toFixed(1) + " TAO", side: "bottom", blue: true },
+    { key: "pool", at: [LEFT + Math.min(84, Math.max(narrow.value ? 74 : 45, scene.value.tao)) * along, 0, FRONT + 0.3], text: "池储备", note: `${size.value}，${Math.round(depth.value * 10).toLocaleString()} alpha`, side: "bottom" },
   ];
 });
 const handles = computed((): Handle[] => [
@@ -88,7 +88,7 @@ const handles = computed((): Handle[] => [
     min: LEAST,
     max: MOST,
     step: 1,
-    name: "池里的 TAO 储备",
+    name: "池内 TAO 储备",
     text: `${size.value}，换回 ${position.value.tao.toFixed(3)} TAO`,
   },
 ]);
@@ -96,13 +96,13 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab">
-    <strong>卖出 {{ position.alpha.toFixed(2) }} 枚，能拿回投入的 1 TAO 吗？</strong>
+    <strong>兑换池储备深度对卖出 {{ position.alpha.toFixed(2) }} 枚 alpha 滑点与回本线的影响</strong>
     <p class="result">
-      换回 <b>{{ position.tao.toFixed(3) }} TAO</b>，<template v-if="Math.abs(gain) < 1e-9">刚好回本</template
-      ><template v-else>{{ gain > 0 ? "赚" : "亏" }} {{ Math.abs(gain).toFixed(3) }}</template>
+      换回 <b>{{ position.tao.toFixed(3) }} TAO</b>，<template v-if="Math.abs(gain) < 1e-9">恰好回本</template
+      ><template v-else>{{ gain > 0 ? "净增" : "净损" }} {{ Math.abs(gain).toFixed(3) }} TAO</template>
       <small>
-        按现价值 {{ position.spot.toFixed(3) }}。越往后卖的越便宜，斜线是差的
-        {{ (position.spot - position.tao).toFixed(3) }}，{{ gain < -1e-9 ? "比分红还多" : gain < 1e-9 ? "和分红一样多" : "比分红少" }}。
+        按边际现价折算为 {{ position.spot.toFixed(3) }} TAO；大单滑点损耗
+        {{ (position.spot - position.tao).toFixed(3) }} TAO，{{ gain < -1e-9 ? "已超出当期分红" : gain < 1e-9 ? "恰好抵消当期分红" : "低于当期分红" }}。
       </small>
     </p>
     <Blocks
@@ -114,29 +114,29 @@ const handles = computed((): Handle[] => [
       :yaw="-0.3"
       :pitch="0.34"
       :pad="[16, 36, 48]"
-      alt="后排每根柱子是卖出的一枚 alpha，蓝色是成交价，斜线是比现价少的部分。右边两根比较分红和滑点。前排长条是池子，越长越深。"
+      alt="后排单柱对应逐枚卖出的 alpha（蓝段为边际成交价，斜纹为相对现价的滑点损耗），右侧双柱对比当期分红与总滑点，前排长条代表兑换池深度。"
       @drag="(_, value) => (chosen = value)"
     />
-    <Dial v-model="chosen" name="池里的 TAO" :min="LEAST" :max="MOST" :text="size" />
+    <Dial v-model="chosen" name="池内 TAO 储备" :min="LEAST" :max="MOST" :text="size" />
     <Dial v-model="take" name="验证者抽成" :max="18" :text="take + '%'" />
     <details>
-      <summary>逐步算一遍，或加上费用</summary>
-      <label><input v-model="exactSharePool" type="checkbox" /> 按 v602 份额池顺序结算：先给验证者铸抽成的新份额，再摊余下分红</label>
-      <label><input v-model="fee" type="checkbox" /> 进出两步都扣兑换费（33 / 65,535）</label>
+      <summary>分步结算明细与兑换费开关</summary>
+      <label><input v-model="exactSharePool" type="checkbox" /> 按 v602 份额池顺序结算（先向验证者增发抽成份额，再向全池分摊余下分红）</label>
+      <label><input v-model="fee" type="checkbox" /> 入场与退出均计收兑换费（33 / 65,535）</label>
       <p>
-        入场换得 {{ position.initial.toFixed(5) }} 枚。验证者毛分红 50 枚，抽走
-        {{ position.validatorTakeAlpha.toFixed(2) }}，余下 {{ position.nominatorAlpha.toFixed(2) }} 按
-        {{ position.shareDenominator.toFixed(2) }} 份分摊，小林得 {{ position.reward.toFixed(5) }}，合计
+        入场换得 {{ position.initial.toFixed(5) }} 枚；验证者毛分红 50 枚，抽成划出
+        {{ position.validatorTakeAlpha.toFixed(2) }} 枚，余下 {{ position.nominatorAlpha.toFixed(2) }} 枚按
+        {{ position.shareDenominator.toFixed(2) }} 份分摊，该质押者获配 {{ position.reward.toFixed(5) }} 枚，持仓合计
         {{ position.alpha.toFixed(5) }} 枚。
       </p>
       <p>
-        退出扣费 {{ position.fee.toFixed(5) }} 枚，送入池中 {{ sold.toFixed(5) }} 枚。换回
+        退出扣费 {{ position.fee.toFixed(5) }} 枚后送入池中 {{ sold.toFixed(5) }} 枚，换回
         {{ +depth.toFixed(2) }} × {{ sold.toFixed(3) }} ÷（{{ +(depth * 10).toFixed(1) }} + {{ sold.toFixed(3) }}）=
         {{ position.tao.toFixed(5) }} TAO。
       </p>
     </details>
     <figcaption>
-      验证者的份额池结算前有 1,000 枚 alpha。两边等权，退出前现价固定为 0.1，只算一次完整退出，不含网络费和取整。
+      设该验证者份额池结算前存量 1,000 枚 alpha，兑换池双边等权、退出前边际现价固定为 0.1 TAO / alpha，按单笔全额赎回推算（不含链上交易费与定点取整）。
     </figcaption>
   </figure>
 </template>

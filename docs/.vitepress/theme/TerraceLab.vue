@@ -27,7 +27,7 @@ const budget: Part = {
       { key: "root", name: "根网", amount: 19.44 },
       { key: "local", name: "本地分红", amount: 128.16, parts: [
         { key: "rest", name: "其余验证者", amount: 78.16 },
-        { key: "hers", name: "小林选的验证者", amount: 50, parts: [
+        { key: "hers", name: "目标验证者", amount: 50, parts: [
           { key: "take", name: "抽成", amount: 5 },
           { key: "stakers", name: "质押者", amount: 45 },
         ] },
@@ -117,14 +117,14 @@ const of = (part: Placed, whole: Placed) => `${+((part.amount / whole.amount) * 
 
 <template>
   <figure class="lab" style="--tall: 360px; --tall-phone: 220px">
-    <strong>360 枚 alpha，一层层切给谁？</strong>
+    <strong>单轮 360 枚 alpha 从子网总预算到质押者的逐层切分</strong>
     <p class="result">
       {{ chosen.name }} <b>{{ chosen.amount }} 枚</b>
       <small v-if="chosen.up && chosen.up.up">
-        占「{{ chosen.up.name }}」那 {{ chosen.up.amount }} 枚的 {{ of(chosen, chosen.up) }}，占全部 360 枚的 {{ of(chosen, all[0]) }}。<template v-if="chosen.key === 'stakers'">小林占其中 1%，是 0.45 枚。</template>
+        占上级「{{ chosen.up.name }}」（{{ chosen.up.amount }} 枚）的 {{ of(chosen, chosen.up) }}，占单轮总预算 360 枚的 {{ of(chosen, all[0]) }}。<template v-if="chosen.key === 'stakers'">持仓占该池 1% 的质押者获配 0.45 枚。</template>
       </small>
-      <small v-else-if="chosen.up">占全部 360 枚的 {{ of(chosen, all[0]) }}。</small>
-      <small v-else>先切成三份。点任何一块，看它还能怎么切。</small>
+      <small v-else-if="chosen.up">占单轮总预算 360 枚的 {{ of(chosen, all[0]) }}。</small>
+      <small v-else>首层按矿工、子网主、验证者三方切分；点击任一模块可展开或收起下级拆分。</small>
     </p>
     <Blocks
       @update:lit="lit = $event"
@@ -134,14 +134,14 @@ const of = (part: Placed, whole: Placed) => `${+((part.amount / whole.amount) * 
       :yaw="0.3"
       :pitch="0.5"
       :pad="[16, 40, 26]"
-      alt="底层长条是 360 枚 alpha。往上每一层都压在它所属的那份上面，宽度按同一把尺子画。"
+      alt="底层长条代表单轮 360 枚 alpha 总预算，向上各层依次拆分为下级归属份额，各层宽度统一按枚数等比绘制。"
       @pick="toggle"
     />
-    <div class="choices" role="group" aria-label="再切哪一份">
+    <div class="choices" role="group" aria-label="展开或收起各层级拆分">
       <button v-for="part in cuts" :key="part.key" type="button" :aria-pressed="open.has(part.key) && visible(part)" @click="toggle(part.key)">
-        切{{ part.name }} {{ part.amount }}
+        {{ part.name }} {{ part.amount }}
       </button>
     </div>
-    <figcaption>每层都按同一比例画。</figcaption>
+    <figcaption>各层横宽统一按枚数等比缩放，上级模块宽度恒等于其下级子项之和。</figcaption>
   </figure>
 </template>

@@ -18,10 +18,10 @@ const percent = (n: number) => Math.round(n * 100) + "%";
 
 <template>
   <figure class="lab diagram">
-    <strong>差值 d 能把更新率推动多少？</strong>
+    <strong>Liquid Alpha 共识差值 d 对债券更新率的推升曲线</strong>
     <p class="result">
-      {{ at.name }}，从 <b>{{ real(0) }}</b> 到 <b>{{ real(1) }}</b>
-      <small>设定的上下界是 {{ percent(at.low) }} 和 {{ percent(at.high) }}，斜率 k = {{ at.k }}。</small>
+      {{ at.name }}配置下，更新率区间为 <b>{{ real(0) }}</b> 至 <b>{{ real(1) }}</b>
+      <small>上下界参数设为 {{ percent(at.low) }} 与 {{ percent(at.high) }}，斜率 k = {{ at.k }}。</small>
     </p>
     <Plot
       :to="1" :step="0.01" :start="0.5" :top="100"
@@ -37,6 +37,6 @@ const percent = (n: number) => Math.round(n * 100) + "%";
     <div class="choices" role="group" aria-label="上下界和斜率">
       <button v-for="setup in setups" :key="setup.name" type="button" :aria-pressed="at === setup" @click="at = setup">{{ setup.name }}</button>
     </div>
-    <figcaption>最下一层到下界，灰色到上界，蓝色的顶边是实际更新率。SN2 和 SN15 用主网区块 9,805,628 的设定。不开动态速率时固定为 10%。</figcaption>
+    <figcaption>深色底层对应配置下界，浅灰顶边对应配置上界，蓝色曲线为实际生效更新率（关闭动态调速时固定为 10%）；SN2 与 SN15 参数取自主网区块 9,805,628。</figcaption>
   </figure>
 </template>

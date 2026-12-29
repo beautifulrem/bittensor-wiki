@@ -63,7 +63,7 @@ const marks = computed((): Mark[] => [
         : []),
     ];
   }),
-  ...(none.value[0] > 0.5 ? [{ key: "none", at: [PAID.value, TALL / 2, 0], text: "没人分到", side: "on" } as Mark] : []),
+  ...(none.value[0] > 0.5 ? [{ key: "none", at: [PAID.value, TALL / 2, 0], text: "均无获配", side: "on" } as Mark] : []),
 ]);
 const handles = computed((): Handle[] =>
   names.map((name, i) => ({
@@ -86,14 +86,14 @@ function drag(key: string, value: number) {
 
 <template>
   <figure class="lab" style="--tall: 380px; --tall-phone: 270px">
-    <strong>每天净流入多少，能换来多少排放？</strong>
+    <strong>TaoFlow 净质押流入均值与零下限截断分配</strong>
     <p class="result">
       {{ names[chosen] }}净{{ flow < 0 ? "流出" : "流入" }} {{ Math.abs(flow) }}，<span>分到 <b>{{ Math.round(shares[chosen] * 3600).toLocaleString() }} TAO／天</b></span>
-      <small v-if="flow < 0">负数先截成零，流出多少都一样，这一轮分不到。</small>
+      <small v-if="flow < 0">负向净流在公式中统一截断为 0，当轮不获配入池 TAO。</small>
       <small v-else-if="shares[chosen]">
-        占正数合计的 {{ show(shares[chosen]) }}。每净流入 1 TAO，对应 {{ Math.round((shares[chosen] * 3600) / flow) }} TAO 的排放。
+        占正净流总和的 {{ show(shares[chosen]) }}；每净流入 1 TAO 对应获配约 {{ Math.round((shares[chosen] * 3600) / flow) }} TAO 排放。
       </small>
-      <small v-else>刚好为零也没有份额。</small>
+      <small v-else>净流入为 0 时当轮亦不获配份额。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -103,17 +103,17 @@ function drag(key: string, value: number) {
       :yaw="-0.16"
       :pitch="0.24"
       :pad="[8, 6, 8]"
-      alt="三个子网各有一根柱子。板子是零线，立在上面的是净流入，挂在下面的斜线柱是净流出。最右边的蓝色一摞是各网分到的份额。"
+      alt="左侧三柱对应甲、乙、丙每日净资金流：水平基准板为零线，上方柱体为净流入，下方斜纹柱体为净流出；最右侧蓝色堆叠柱体为三网获配份额。"
       @update:lit="point"
       @drag="drag"
     />
-    <div class="choices" role="group" aria-label="情形">
+    <div class="choices" role="group" aria-label="预设场景">
       <button v-for="preset in presets" :key="preset.name" type="button" :aria-pressed="same(preset.flows)" @click="flows = [...preset.flows]">
         {{ preset.name }}
       </button>
     </div>
     <figcaption>
-      板子是零线，净流入在上，净流出挂在下面，单位 TAO／天。右边一摞合计 100%。下限为 0，指数为 1，按全网每天 3,600 TAO 折算。假设流量已稳定足够久，平滑均值等于每天的净额。
+      水平隔板标示零线，上方为每日净流入、下方为每日净流出（单位 TAO／天），右侧蓝色堆叠柱总高为 100%。按零下限、指数 1 及全网日产 3,600 TAO 推算稳态均值（即平滑均值已收敛至每日净流）。
     </figcaption>
   </figure>
 </template>

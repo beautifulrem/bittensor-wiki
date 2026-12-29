@@ -13,9 +13,9 @@ const TEMPO = 360;
 const OPEN = 2 * TEMPO + 1;
 const LOST = 3 * TEMPO + 1;
 const pulses = [
-  { name: "脉冲按时到", at: OPEN },
-  { name: "第 180 块才到", at: OPEN + 179 },
-  { name: "没来", at: Infinity },
+  { name: "首块准时到达", at: OPEN },
+  { name: "第 180 块到达", at: OPEN + 179 },
+  { name: "全程缺失", at: Infinity },
 ];
 const pulse = shallowRef(pulses[0]);
 const sent = ref(1); // 第 40 轮第几块提交
@@ -80,8 +80,8 @@ const marks = computed((): Mark[] => {
         ? { key: "box", at: [x, top + 0.13, -0.55], text: "评分写入", blue: true }
         : { key: "box", at: [x, top, -0.85], text: "整批删除" },
     arrived.value && opened.value
-      ? { key: "pulse", at: [X(pulse.value.at) + WIDE, 0.7, RAIL + 0.35], text: "签名到了", side: "right" }
-      : { key: "pulse", at: [X(OPEN) + WIDE / 2, 0.3, RAIL], text: "等签名" },
+      ? { key: "pulse", at: [X(pulse.value.at) + WIDE, 0.7, RAIL + 0.35], text: "脉冲上链", side: "right" }
+      : { key: "pulse", at: [X(OPEN) + WIDE / 2, 0.3, RAIL], text: "等待脉冲" },
     { key: "rail", at: [X(530), 0.3, RAIL], text: "Drand", side: "on" },
   ];
 });
@@ -102,15 +102,15 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure ref="root" class="lab" style="--tall: 320px; --tall-phone: 220px">
-    <strong>第 40 轮交的评分，什么时候公开？</strong>
+    <strong>第 40 轮提交的 Drand 时间锁密文等待与自动揭示窗口</strong>
     <p class="result">
       <template v-if="!over">第 {{ 40 + Math.floor((now - 1) / TEMPO) }} 轮，已封存约 {{ about(at) }} 块</template>
-      <b v-else-if="opened">第 42 轮第 {{ stop - OPEN + 1 }} 块打开</b>
-      <template v-else>等到第 43 轮，还没打开就删了</template>
-      <small v-if="!over">在第 40 轮的任何一块提交，都归第 40 批。</small>
-      <small v-else-if="pulse.at === OPEN">等了约 {{ about(at) }} 块，合 {{ waited(at) }}。早交多等，晚交少等，打开的时刻一样。</small>
-      <small v-else-if="opened">等了约 {{ about(at) }} 块。第 1 块取出时签名没到，留在队里逐块重试。</small>
-      <small v-else>整个第 42 轮都在重试。第 43 轮第 1 块起，第 40 批过期，这张评分作废。</small>
+      <b v-else-if="opened">第 42 轮第 {{ stop - OPEN + 1 }} 块自动解密</b>
+      <template v-else>第 43 轮届满未解密，整批过期清除</template>
+      <small v-if="!over">第 40 轮内任意高度提交的密文统一归入第 40 批队列。</small>
+      <small v-else-if="pulse.at === OPEN">累计封存约 {{ about(at) }} 块（{{ waited(at) }}）；同轮早交或晚交均在同一高度统一解密。</small>
+      <small v-else-if="opened">累计封存约 {{ about(at) }} 块；第 42 轮首块尚未读到目标脉冲，密文留在队列逐块重试直至脉冲写入。</small>
+      <small v-else>第 42 轮全程未读到目标脉冲；进入第 43 轮首块后，第 40 批密文逾期清除。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -120,18 +120,18 @@ const handles = computed((): Handle[] => [
       :yaw="0.22"
       :pitch="0.44"
       :pad="[6, 26, 30]"
-      alt="四块平台是第 40 到 43 轮，前面一条是 Drand 的时钟，在第 42 轮开头缺一块。黑色箱子是加密的评分，从提交的位置往右走，缺的签名落下时打开，露出蓝色的分数。"
+      alt="后排四块基座对应第 40 至 43 轮，前排轨道对应 Drand 脉冲时钟（第 42 轮首块设签名槽位）；黑色立方体代表加密权重，自提交高度向右推进，待目标脉冲落槽后自动开启并释放蓝色权重柱。"
       @drag="(_, value) => (sent = value)"
     />
-    <PlayBar :at="Math.round(at)" :end="stop - sent" :playing="playing" name="提交后过了多少块" :text="waited(at)" @seek="seek" @toggle="toggle" />
-    <Dial v-model="sent" name="第 40 轮第几块提交" :min="1" :max="TEMPO" :text="`第 ${sent} 块`" />
-    <div class="choices" role="group" aria-label="Drand 脉冲何时上链">
+    <PlayBar :at="Math.round(at)" :end="stop - sent" :playing="playing" name="入队后经过区块数" :text="waited(at)" @seek="seek" @toggle="toggle" />
+    <Dial v-model="sent" name="第 40 轮入队块号" :min="1" :max="TEMPO" :text="`第 ${sent} 块`" />
+    <div class="choices" role="group" aria-label="Drand 脉冲入链时点">
       <button v-for="p in pulses" :key="p.name" type="button" :aria-pressed="pulse === p" @click="pulse = p">
         {{ p.name }}
       </button>
     </div>
     <figcaption>
-      周期 360 块，延迟 2 轮，每块按 12 秒计。后排是子网的轮次，前排是 Drand 的时钟，三个分数是示意。解开以后还要过业务校验，不通过也会丢弃。
+      按单轮 360 块、揭示延迟 2 轮、出块间隔 12 秒推算。后排对应子网轮次，前排对应 Drand 脉冲轨道（三根蓝色权重柱为示意）；密文解开后仍须通过热钥匹配与许可校验方可写入权重表。
     </figcaption>
   </figure>
 </template>

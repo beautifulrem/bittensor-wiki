@@ -37,18 +37,18 @@ const solids = computed((): Solid[] => [
 ]);
 const marks = computed((): Mark[] => [
   ...nodes.map((name, node): Mark => ({ key: name, at: [X(node), 0, 1.05], text: `机房${name}`, note: "8 张显卡，一份模型", side: "bottom" })),
-  ...(at.value < STEPS ? [] : [{ key: "sent", at: [0, 0.2, 0.4], text: "改动" } as Mark]),
+  ...(at.value < STEPS ? [] : [{ key: "sent", at: [0, 0.2, 0.4], text: "伪梯度" } as Mark]),
 ]);
 </script>
 
 <template>
   <figure class="lab" style="--tall: 320px; --tall-phone: 240px">
-    <strong>两个机房各练各的，怎样还是同一个模型？</strong>
+    <strong>分布式训练节点的本地多步更新与跨机房伪梯度同步</strong>
     <p class="result">
-      <template v-if="merged">交换改动后，<span>两份模型<b>重新一致</b></span></template>
-      <template v-else-if="at">各自练到第 {{ at }} 步，<span>两份模型<b>已经不同</b></span></template>
-      <template v-else>开始时，<span>两份模型<b>完全一样</b></span></template>
-      <small>{{ merged ? "两边都从共同起点减去平均改动，再开始下一轮。" : at < STEPS ? "机房内的显卡靠高速互联协作，机房之间不通信。" : "练满 30 步，机房之间才传一次压缩过的改动。" }}</small>
+      <template v-if="merged">伪梯度聚合后，<span>两份模型权重<b>重新对齐</b></span></template>
+      <template v-else-if="at">本地更新第 {{ at }} 步，<span>两份模型权重<b>各自偏离起点</b></span></template>
+      <template v-else>轮次起点，<span>两份模型权重<b>完全一致</b></span></template>
+      <small>{{ merged ? "两侧节点从共同起点减去聚合后的平均伪梯度，进入下一轮本地训练。" : at < STEPS ? "机房内部多卡通过高速互联并行计算，跨机房节点间暂不通信。" : "满 30 步本地更新后，各机房上传一次稀疏压缩伪梯度。" }}</small>
     </p>
     <Blocks
       :solids="solids"
@@ -57,9 +57,9 @@ const marks = computed((): Mark[] => [
       :yaw="-0.2"
       :pitch="0.34"
       :pad="[8, 8, 46]"
-      alt="两个机房各有八张显卡，每张卡上压着一块蓝色的模型参数。练得越久，两边的高低差得越多，交换之后又一样高。"
+      alt="两侧机房各设八张显卡，上方蓝色柱高代表各卡分片的参数偏移幅值；本地步数越多两侧偏差越大，伪梯度聚合同步后重新恢复一致。"
     />
-    <Dial v-model="at" name="这一轮走到哪里" :max="STEPS + 1" :text="merged ? '交换之后' : `第 ${at} 步`" />
-    <figcaption>下面的方条是显卡，上面的蓝块是它保管的那部分参数，高低是示意，不是实测。实际改动经过对象存储中转。</figcaption>
+    <Dial v-model="at" name="本轮训练步数" :max="STEPS + 1" :text="merged ? '聚合同步后' : `第 ${at} 步`" />
+    <figcaption>基座横条代表 GPU 卡，顶部蓝块代表该卡分片持有的参数偏移幅值（高度为示意）；跨机房伪梯度实际经对象存储中转。</figcaption>
   </figure>
 </template>

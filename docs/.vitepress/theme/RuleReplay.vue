@@ -23,7 +23,7 @@ const leads = (n: number, paid: number[]) => n > 0 && Math.max(...paid) - n < 1e
 const winners = computed(() => names.filter((_, i) => leads(now.value.paid[i], now.value.paid)));
 const headline = computed(() => {
   const best = show(Math.max(...now.value.paid), 1);
-  return ["没有子网分得到", `${winners.value[0]}领先，拿 ${best}`, `${winners.value.join("、")}并列，各拿 ${best}`, `三网一样多，各拿 ${best}`][winners.value.length];
+  return ["无子网获配份额", `${winners.value[0]}居首，占 ${best}`, `${winners.value.join("、")}并列，各占 ${best}`, `三网均分，各占 ${best}`][winners.value.length];
 });
 
 const reads = {
@@ -35,13 +35,13 @@ const read = computed(() => reads[era.value.read]);
 const changed = computed(() => JSON.stringify(subnets.value) !== JSON.stringify(original()));
 // 和上一条规则相比，谁升得最多，谁降得最多
 const shift = computed(() => {
-  if (!at.value) return "两位有全部质押的验证者都按这个比例投。";
+  if (!at.value) return "持有全部质押的验证者均按该比例投票。";
   const before = history.value[at.value - 1].paid;
   const moves = now.value.paid.map((n, i) => n - before[i]);
   const say = (i: number, verb: string) => `${names[i]}从 ${show(before[i], 1)} ${verb}到 ${show(now.value.paid[i], 1)}`;
-  if (!winners.value.length) return "三网的净流入都不是正数，没有可分的比例。";
-  if (Math.max(...moves) < 0.0005) return "和上一条规则的结果一样。";
-  return `换规则后，${say(moves.indexOf(Math.max(...moves)), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
+  if (!winners.value.length) return "三网净流入均非正值，当轮无有效分配基数。";
+  if (Math.max(...moves) < 0.0005) return "与前一代公式计算结果一致。";
+  return `规则切换后，${say(moves.indexOf(Math.max(...moves)), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
 });
 
 const narrow = useNarrow();
@@ -77,7 +77,7 @@ const told = computed(() => {
   const { said, paid, bar } = now.value;
   const { cut, gated } = era.value;
   const kept = cut && subnets.value[i][cut] ? ` × (1 − ${show(subnets.value[i][cut])})` : "";
-  const gate = gated ? `，门槛 ${show(bar, 1)}，通过 ${show(pass(said[i], bar), 1)}，归一后分到 ${show(paid[i], 1)}` : "，直接按占比分";
+  const gate = gated ? `，门槛 ${show(bar, 1)}，通过系数 ${show(pass(said[i], bar), 1)}，归一后获配 ${show(paid[i], 1)}` : "，直接按占比分配";
   return `${names[i]}：${read.value.unit(subnets.value[i][era.value.read])}${kept}，占 ${show(said[i], 1)}${gate}。`;
 });
 const marks = computed((): Mark[] =>
@@ -122,7 +122,7 @@ const cursor = useSpring(() => [at.value], 420);
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
-    <strong>还是这三个子网，换一条规则，谁领先？</strong>
+    <strong>同一组样本子网在七代排放公式下的份额重排</strong>
     <p class="result">
       <span>按「{{ era.name }}」，</span><span><b>{{ headline }}</b></span>
       <small>{{ shift }}</small>
@@ -136,7 +136,7 @@ const cursor = useSpring(() => [at.value], 420);
       :yaw="-0.24"
       :pitch="0.34"
       :pad="[8, 14, 44]"
-      alt="三个子网各有两根柱子。左柱是当前规则认的占比，斜线是被扣掉的，右柱是分到的份额，横杆是价格门槛。"
+      alt="三个子网各设两柱：左柱代表当期规则计入的有效占比（斜纹为扣减部分），右柱代表最终获配份额，横杆标示价格门槛。"
       @drag="drag"
     />
     <div
@@ -163,13 +163,13 @@ const cursor = useSpring(() => [at.value], 420);
     </div>
     <p class="formula">{{ told }}</p>
     <details>
-      <summary>改烧毁和未成熟资金的假设</summary>
-      <Dial v-model="subnets[1].burned" name="乙扣下的矿工奖励" :max="0.95" :step="0.05" :text="show(subnets[1].burned)" />
+      <summary>烧毁比例与未成熟资金参数</summary>
+      <Dial v-model="subnets[1].burned" name="乙截留的矿工奖励" :max="0.95" :step="0.05" :text="show(subnets[1].burned)" />
       <Dial v-model="subnets[2].immature" name="丙的未成熟资金" :max="0.95" :step="0.05" :text="show(subnets[2].immature)" />
       <div class="choices"><button type="button" :disabled="!changed" @click="subnets = original()">恢复原例</button></div>
-      <p class="note">三网根比例相同。门槛取第 2 名，主网先后取第 32、48 名。时期条各格等宽，日期是规则起始日。</p>
+      <p class="note">设三网根比例相同，算例价格门槛取第 2 名（主网先后取第 32、48 名）；底部时期条等宽排列，标注各代公式启用年月。</p>
     </details>
-    <figcaption>数字是教学假设。每组左柱是当前规则认的占比，右柱是分到的份额，斜线是被扣掉的，横杆是价格门槛。有柱子超过 60% 时整组等比缩小。</figcaption>
+    <figcaption>基准数值用于同口径跨代对比。每组左柱表示当期公式计入的有效权重占比（斜纹为扣减部分），右柱表示最终获配份额，横杆标示价格门槛；单柱超过 60% 时整组等比缩放。</figcaption>
   </figure>
 </template>
 

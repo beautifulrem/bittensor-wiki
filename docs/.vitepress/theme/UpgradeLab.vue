@@ -29,7 +29,7 @@ const tags = computed(() =>
           { at: i + 0.5, h: 0.32, text: `v${run}`, side: "on" as const, pale: run === 602 },
           { at: i + 0.5, h: 1, text: `存 v${code}`, blue: code === 602 },
         ]
-      : [{ at: i + 0.5, h: 0.05, text: "还没出" }],
+      : [{ at: i + 0.5, h: 0.05, text: "待出块" }],
   ),
 );
 </script>
@@ -37,12 +37,12 @@ const tags = computed(() =>
 <template>
   <WalkLab
     v-model="at"
-    title="代码写进去了，这一块用的是新版吗？"
-    alt="四块积木是相邻四个区块。下半截是这一块执行的版本，盖子是链上存着的代码。盖子在 9,781,144 变成 602，下半截晚一块才变。"
+    title="运行时代码写入块与新版本首次执行块的单块延迟"
+    alt="四根柱体对应相邻四个区块。下半段为该区块实际执行的运行时版本，顶盖为链上存储的代码版本；顶盖在 9,781,144 块变为 v602，实际执行顺延至下一块生效。"
     :to="4"
     :step="1"
     :inset="0.5"
-    name="看到第几块"
+    name="观测区块"
     :text="`区块 ${now.id}，执行 v${now.run}，存着 v${now.code}`"
     :bars="bars"
     :tags="tags"
@@ -52,8 +52,8 @@ const tags = computed(() =>
   >
     <template #result>
       第 {{ now.id }} 块执行 <b v-if="now.run === 602">v602</b><template v-else>v601</template>
-      <small>{{ now.run === now.code ? `存着的代码也是 v${now.code}。` : `代码已经写成 v${now.code}，下一块才用上。` }}</small>
+      <small>{{ now.run === now.code ? `链上存储的运行时代码同为 v${now.code}。` : `新代码 v${now.code} 已在本块写入存储，自下一区块起正式执行。` }}</small>
     </template>
-    下半截是这一块执行的版本，LastRuntimeUpgrade 读到的是它。盖子是链上存着的代码。
+    柱体下段为该块实际执行的运行时版本（对应 LastRuntimeUpgrade 读数），顶盖为块末存储的 WASM 代码版本。
   </WalkLab>
 </template>

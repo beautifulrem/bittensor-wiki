@@ -6,9 +6,9 @@ type Side = "B" | "C" | "none";
 const example = (): Side[] => Array.from({ length: 12 }, (_, i) => (i < 6 ? "B" : i < 9 ? "C" : "none"));
 const votes = ref(example());
 const picks = [
-  { name: "例题 6 + 3", votes: example() },
-  { name: "C 走掉一票", votes: example().map((side, i) => (i === 8 ? "none" : side)) },
-  { name: "9 票都投 B", votes: example().map((side) => (side === "C" ? "B" : side)) },
+  { name: "基准 6 + 3", votes: example() },
+  { name: "C 少一票", votes: example().map((side, i) => (i === 8 ? "none" : side)) },
+  { name: "9 票全投 B", votes: example().map((side) => (side === "C" ? "B" : side)) },
 ];
 const sums = computed(() => ({ A: count("B") + count("C"), B: count("B"), C: count("C") }));
 const enough = (n: number) => n * 3 > votes.value.length * 2; // 严格超过三分之二
@@ -16,7 +16,7 @@ const enough = (n: number) => n * 3 > votes.value.length * 2; // 严格超过三
 const rows: { side: Side; name: string }[] = [
   { side: "B", name: "子块 B" },
   { side: "C", name: "子块 C" },
-  { side: "none", name: "没投" },
+  { side: "none", name: "未投票" },
 ];
 const list = (side: Side) => votes.value.flatMap((vote, i) => (vote === side ? [i] : []));
 
@@ -86,11 +86,11 @@ async function key(event: KeyboardEvent, id: number) {
 
 <template>
   <figure class="lab">
-    <strong>票分在两支上，哪一块能定下来？</strong>
+    <strong>GRANDPA 分叉子块投票向共同父块汇总的终局判定</strong>
     <p class="result" aria-live="polite">
-      <template v-if="enough(sums.A)">A 有 {{ sums.A }} 票，<b>{{ enough(sums.B) ? "A 和 B 都够了" : enough(sums.C) ? "A 和 C 都够了" : "只有 A 够了" }}</b></template>
-      <template v-else>A 只有 {{ sums.A }} 票，还差 {{ 9 - sums.A }} 票</template>
-      <small>投给 B 或 C 的票都算支持它们的父块 A，{{ `${sums.B}\u00a0+\u00a0${sums.C}\u00a0=\u00a0${sums.A}` }}。{{ enough(sums.A) ? "要严格超过 8 票。" : "没超过 8 票，终局停住。" }}</small>
+      <template v-if="enough(sums.A)">父块 A 汇总 {{ sums.A }} 票，<b>{{ enough(sums.B) ? "A 与子块 B 均达终局" : enough(sums.C) ? "A 与子块 C 均达终局" : "仅父块 A 达到终局" }}</b></template>
+      <template v-else>父块 A 仅汇总 {{ sums.A }} 票，距终局门槛还差 {{ 9 - sums.A }} 票</template>
+      <small>投向分叉子块 B 或 C 的选票同时计入共同父块 A（{{ `${sums.B}\u00a0+\u00a0${sums.C}\u00a0=\u00a0${sums.A}` }}）。{{ enough(sums.A) ? "12 票中须严格超过 8 票（2/3）。" : "未严格超过 8 票，终局暂停。" }}</small>
     </p>
     <div ref="field" class="field">
       <div class="row">
@@ -111,7 +111,7 @@ async function key(event: KeyboardEvent, id: number) {
             role="button"
             tabindex="0"
             :data-vote="id"
-            :aria-label="`第 ${id + 1} 票，${side === 'none' ? '没投' : '投给 ' + side}。按上下键改投`"
+            :aria-label="`第 ${id + 1} 票，${side === 'none' ? '未投票' : '投给 ' + side}。按上下键改投`"
             @pointerdown.prevent="grab($event, id)"
             @pointermove="pull"
             @pointerup="drop"
@@ -125,12 +125,12 @@ async function key(event: KeyboardEvent, id: number) {
       </div>
       <span class="line">超过 8 票</span>
     </div>
-    <div class="choices" role="group" aria-label="换一种投法">
+    <div class="choices" role="group" aria-label="预设投票分布">
       <button v-for="pick in picks" :key="pick.name" type="button" :aria-pressed="votes.join() === pick.votes.join()" @click="change(pick.votes)">
         {{ pick.name }}
       </button>
     </div>
-    <figcaption>一块是一票，拖到别的行就改投，点一下也行。A 那行是 B、C 两行的票合起来，没有另外的票。</figcaption>
+    <figcaption>单个立方体代表一票，拖拽或点击可改投其他分支。父块 A 一行汇总子块 B、C 两分支的全部选票，不产生额外票数。</figcaption>
   </figure>
 </template>
 

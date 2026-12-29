@@ -45,8 +45,8 @@ export const eras = [
   { key: "flow", name: "净流入", short: "流入", from: "2025-11-04", read: "flow", cut: undefined, gated: false },
   { key: "burn", name: "价格，扣烧毁", short: "扣烧毁", from: "2026-06-23", read: "price", cut: "burned", gated: false },
   { key: "gate", name: "再加门槛", short: "加门槛", from: "2026-07-27", read: "price", cut: "burned", gated: true },
-  { key: "free", name: "不再扣烧毁", short: "不扣了", from: "2026-12-15", read: "price", cut: undefined, gated: true },
-  { key: "young", name: "扣未成熟资金", short: "扣新钱", from: "2026-12-18", read: "price", cut: "immature", gated: true },
+  { key: "free", name: "不再扣烧毁", short: "取消扣减", from: "2026-12-15", read: "price", cut: undefined, gated: true },
+  { key: "young", name: "扣未成熟资金", short: "未成熟折扣", from: "2026-12-18", read: "price", cut: "immature", gated: true },
 ] as const;
 export type Era = (typeof eras)[number];
 

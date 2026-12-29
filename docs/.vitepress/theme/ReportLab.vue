@@ -73,22 +73,22 @@ const marks = computed((): Mark[] => [
   ...ROW.map((z, m): Mark => ({ key: "row" + m, at: [X(0), 0.2, z], text: "给" + MINERS[m], side: "left" })),
   { key: "甲", at: [PRIZE, 0, ROW[0] + 0.58], ...split(0), side: "bottom", blue: true },
   { key: "乙", at: [PRIZE, drawn.value[4] * TALL, ROW[1] - 0.5], ...split(1), blue: true },
-  { key: "half", at: [X(drawn.value[0]), 0.92 * TALL, ROW[1] - 0.7], text: now.value.total ? "一半" : "", blue: true },
+  { key: "half", at: [X(drawn.value[0]), 0.92 * TALL, ROW[1] - 0.7], text: now.value.total ? "半数线" : "", blue: true },
 ]);
 </script>
 
 <template>
   <figure class="lab">
-    <strong>有人停更，甲还能拿到多少矿工预算？</strong>
+    <strong>上游评测源停更对活跃质押窗口与共识上限的影响</strong>
     <p class="result" aria-live="polite">
-      <template v-if="!stopped.length"><span>四人都在，</span>甲分到 <b>{{ pct(start) }}</b></template>
-      <template v-else-if="!now.total"><span>四人都停更，</span>没有一张票算数</template>
-      <template v-else><span>{{ stopped.join("、") }} 停更，</span>甲从 {{ pct(start) }} {{ now.incentive[0] < start ? "掉到" : "升到" }} <b>{{ pct(now.incentive[0]) }}</b></template>
-      <small v-if="pointed">{{ pointed.name }} 用的是{{ pointed.report }}，给甲 {{ pointed.scores[0] }}，给乙 {{ pointed.scores[1] }}。点一下让它{{ stopped.includes(pointed.name) ? "恢复" : "停更" }}。</small>
+      <template v-if="!stopped.length"><span>四席均在活跃窗口内，</span>甲分到 <b>{{ pct(start) }}</b></template>
+      <template v-else-if="!now.total"><span>四席全部停更，</span>窗口内无有效活跃权重</template>
+      <template v-else><span>{{ stopped.join("、") }} 停更，</span>甲从 {{ pct(start) }} {{ now.incentive[0] < start ? "降至" : "升至" }} <b>{{ pct(now.incentive[0]) }}</b></template>
+      <small v-if="pointed">{{ pointed.name }} 引用{{ pointed.report }}，给甲 {{ pointed.scores[0] }}、给乙 {{ pointed.scores[1] }}；点击可切换为{{ stopped.includes(pointed.name) ? "恢复" : "停更" }}。</small>
       <small v-else-if="now.total">
-        算数的质押有 {{ now.total }} 份，{{ now.high[0] }} 份给甲 0.8，{{ now.high[1] }} 份给乙 0.8。上限是甲 {{ now.caps[0] }}、乙 {{ now.caps[1] }}。
+        活跃窗口内有效质押共 {{ now.total }} 份，其中 {{ now.high[0] }} 份给甲 0.8、{{ now.high[1] }} 份给乙 0.8；截断上限为甲 {{ now.caps[0] }}、乙 {{ now.caps[1] }}。
       </small>
-      <small v-else>点一块积木，让它恢复。</small>
+      <small v-else>点击任意验证者柱体可恢复其活跃权重。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -98,13 +98,13 @@ const marks = computed((): Mark[] => [
       :yaw="-0.2"
       :pitch="0.62"
       :pad="[12, 26, 40]"
-      alt="前排是四名验证者给甲的分，后排是给乙的分，宽度是质押，高度是分数。蓝线立在质押的一半处，超过上限的分画成斜线。右边两根蓝柱是甲和乙分到的矿工预算。"
+      alt="前排为四席验证者给甲的评分，后排为给乙的评分，柱宽对应质押、柱高对应分数；蓝色立板标示活跃质押半数线，斜纹段为超上限截断部分，右侧两根蓝柱为甲、乙获配的矿工激励占比。"
       @pick="toggle($event?.[0])"
     />
-    <div class="choices" role="group" aria-label="让谁停更">
+    <div class="choices" role="group" aria-label="切换停更验证者">
       <button v-for="{ name } in VOTERS" :key="name" type="button" :aria-pressed="stopped.includes(name)" @click="toggle(name)">{{ name }} 停更</button>
     </div>
-    <figcaption>宽度是质押，高度是分数。蓝线立在一半处，压着谁，谁的分就是上限，斜线是削掉的。</figcaption>
+    <figcaption>柱宽对应质押占比，柱高对应提交评分；蓝色基准线标示活跃质押半数位置，斜纹段为超出共识上限的截断部分。</figcaption>
   </figure>
 </template>
 

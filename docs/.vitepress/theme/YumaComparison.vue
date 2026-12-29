@@ -21,10 +21,10 @@ const spoken = computed(() => `质押 ${stake.value}%，Yuma 2 分 ${percent(now
 const jump = (row: number) => ((around[2].shares[row] - around[0].shares[row]) * 100).toFixed(2);
 const why = computed(() =>
   stake.value < 50
-    ? "支持丙的质押不到一半，丙给矿工 A 的 0.9 分被削到 0.2。"
+    ? "丙持有的质押未满半数，给矿工 A 的 0.9 分被截断至 0.2。"
     : stake.value > 50
-      ? "丙一人过半，0.9 分全数保留。甲乙给 B 的 0.8 分反被削到 0.1。"
-      : "刚好一半，丙的 0.9 分和甲乙的 0.8 分都保留。",
+      ? "丙单方质押过半，0.9 分全额保留；甲、乙给矿工 B 的 0.8 分反被截断至 0.1。"
+      : "丙恰好占 50%，丙的 0.9 分与甲、乙的 0.8 分同时保留。",
 );
 
 // 左右是丙的质押，高度是丙的分红。前排 Yuma 2，后排 Yuma 3，最前面一条是质押本身。
@@ -73,7 +73,7 @@ const marks = computed((): Mark[] => {
       { key: "pay" + row, at: [X(at), heights[row] * TALL, z], text: percent(now.value.shares[row]), blue: true },
     ]),
     ...(apart
-      ? [{ key: "cliff", at: [X(50), around[2].shares[1] * TALL + 0.1, ROWS[1]] as Mark["at"], text: "跨过一半", note: `多 ${jump(1)} 个百分点`, side: "left" as const }]
+      ? [{ key: "cliff", at: [X(50), around[2].shares[1] * TALL + 0.1, ROWS[1]] as Mark["at"], text: "跨过半数", note: `增 ${jump(1)} 个百分点`, side: "left" as const }]
       : []),
     // 不到 5% 时把手盖住了这一头，不写名字
     { key: "mine", at: [X(0), 0.2, FRONT], text: stake.value < 5 ? "" : "丙", side: "left" },
@@ -104,10 +104,10 @@ function walk(key = "") {
 
 <template>
   <figure class="lab" style="--tall-phone: 250px">
-    <strong>质押过半，分红怎么变？</strong>
+    <strong>验证者质押跨过 50% 阈值时的两代 Yuma 首轮分红差异</strong>
     <p class="result">
-      <span>丙占 {{ stake }}% 质押，</span><span @pointerenter="lit = 'now0'" @pointerleave="lit = undefined">Yuma 2 分给 <b>{{ percent(now.shares[0]) }}</b>，</span
-      ><span @pointerenter="lit = 'now1'" @pointerleave="lit = undefined">Yuma 3 分给 <b>{{ percent(now.shares[1]) }}</b></span>
+      <span>丙占 {{ stake }}% 质押，</span><span @pointerenter="lit = 'now0'" @pointerleave="lit = undefined">Yuma 2 分得 <b>{{ percent(now.shares[0]) }}</b>，</span
+      ><span @pointerenter="lit = 'now1'" @pointerleave="lit = undefined">Yuma 3 分得 <b>{{ percent(now.shares[1]) }}</b></span>
       <small>{{ why }}</small>
     </p>
     <Blocks
@@ -119,7 +119,7 @@ function walk(key = "") {
       :yaw="-0.55"
       :pitch="0.42"
       :pad="[narrow ? 34 : 60, 20, 24]"
-      alt="两道由积木组成的墙，左右是丙的质押，高度是丙的分红。两道墙都在 50% 处突然升高。"
+      alt="两排按质押比例排列的分红柱体，横轴为丙的质押占比，柱高为丙的首轮分红占比，两排均在 50% 处阶跃上升。"
       @drag="(_, value) => (stake = value)"
       @pick="walk"
     />
@@ -130,7 +130,7 @@ function walk(key = "") {
       </button>
     </div>
     <p class="formula">
-      从 49.9% 到 50.1%，Yuma 2 多分 {{ jump(0) }} 个百分点，Yuma 3 多分 {{ jump(1) }} 个。
+      质押由 49.9% 升至 50.1% 时，Yuma 2 首轮分红增加 {{ jump(0) }} 个百分点，Yuma 3 增加 {{ jump(1) }} 个百分点。
     </p>
     <details>
       <summary>半数前后逐项对照</summary>
@@ -146,8 +146,8 @@ function walk(key = "") {
       </table>
     </details>
     <figcaption>
-      评分不变，乙固定 30%，甲让出的质押全部归丙。原比例 50 / 30 / 20，这里是调整后的第一轮，β = 100%。<a
-        href="/mechanisms/yuma-2/">Yuma 2</a> 先乘质押再记份额，<a href="/mechanisms/yuma-3/">Yuma 3</a> 先记评分再乘质押。
+      保持评分矩阵不变，乙固定占 30% 质押，甲让出的份额全部转归丙（自稳态历史 50 / 30 / 20 迁移后的首个结算轮，β = 100%）。<a
+        href="/mechanisms/yuma-2/">Yuma 2</a> 先乘质押再平滑历史份额，<a href="/mechanisms/yuma-3/">Yuma 3</a> 先平滑评分再乘当轮质押。
     </figcaption>
   </figure>
 </template>

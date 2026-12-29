@@ -93,7 +93,7 @@ const lit = ref<string>();
 const told = computed(() => {
   const n = +(lit.value?.match(/\d+/)?.[0] ?? round.value);
   const shares = n ? history.value[n - 1][version.value] : old.value;
-  return `${n ? `第 ${n} 轮` : "移动之前"}：甲 ${show(shares[0], 1)}，乙 ${show(shares[1], 1)}，丙 ${show(shares[2], 1)}`;
+  return `${n ? `第 ${n} 轮` : "迁移前"}：甲 ${show(shares[0], 1)}，乙 ${show(shares[1], 1)}，丙 ${show(shares[2], 1)}`;
 });
 const marks = computed((): Mark[] => {
   const start = carry.value ? 0 : 1; // 没有旧记录时，名字贴着第 1 轮
@@ -112,7 +112,7 @@ const marks = computed((): Mark[] => {
       { text: "乙", y: second },
       { text: "丙", y: lower / 2, blue: true },
     ].map(({ y, ...look }): Mark => ({ key: look.text, at: [x, y * TALL, DEEP / 2], side: "left", ...look })),
-    ...(carry.value ? [{ key: "old", at: [bygone.value.x, 0, DEEP / 2 + OUT] as Mark["at"], text: "之前", side: "bottom" as const }] : []),
+    ...(carry.value ? [{ key: "old", at: [bygone.value.x, 0, DEEP / 2 + OUT] as Mark["at"], text: "迁移前", side: "bottom" as const }] : []),
     ...[1, 10, 25, 50].map((n): Mark => ({ key: "n" + n, at: [X(n), 0, DEEP / 2 + OUT], text: n === 1 ? "1" : `第 ${n} 轮`, side: "bottom" })),
   ];
 });
@@ -133,11 +133,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 240px">
-    <strong>质押移过来以后，分红几轮才跟上？</strong>
+    <strong>质押迁移后历史债券与分红的多轮收敛</strong>
     <p class="result">
       第 {{ round }} 轮，丙分到 <b>{{ show(now[version][2]) }}</b>
-      <small v-if="carry">丙占 20% 时分到 {{ show(before) }}。照同样的票一直投下去，最后停在 {{ show(settled) }}。</small>
-      <small v-else>没有旧记录，第一轮就是 {{ show(settled) }}，以后不变。</small>
+      <small v-if="carry">迁移前丙占 20% 质押、分红 {{ show(before) }}；维持相同评分矩阵连续结算后渐近收敛至 {{ show(settled) }}。</small>
+      <small v-else>不带入历史债券时，首轮即达稳态值 {{ show(settled) }}，后续轮次保持不变。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -148,29 +148,29 @@ const handles = computed((): Handle[] => [
       :yaw="-0.22"
       :pitch="0.36"
       :pad="[14, 14, 28]"
-      alt="五十片积木，一片是一轮。蓝色是丙的分红，灰色是甲和乙的分红。"
+      alt="五十列薄片对应连续五十轮结算。蓝色为丙的分红占比，灰色为甲与乙的分红占比。"
       @drag="(_, value) => go(value)"
     />
     <div class="choices">
       <button v-for="{ key, name } in versions" :key="key" type="button" :aria-pressed="version === key" @click="version = key">
         {{ name }}
       </button>
-      <button type="button" class="go" @click="play">{{ playing ? "停下" : "连过五十轮" }}</button>
+      <button type="button" class="go" @click="play">{{ playing ? "暂停推演" : "连续推演 50 轮" }}</button>
     </div>
     <Dial v-model="percent" name="丙的质押占比" :min="1" :max="69" :text="percent + '%'" />
     <p class="formula">{{ told }}</p>
     <details>
-      <summary>改历史和扣除比例 β</summary>
-      <label><input v-model="carry" type="checkbox" /> 带入历史：移动前一直按 50 / 30 / 20 投同样的票</label>
+      <summary>历史债券开关与扣除系数 β</summary>
+      <label><input v-model="carry" type="checkbox" /> 带入稳态历史债券（迁移前按 50 / 30 / 20 质押连续提交相同评分）</label>
       <div class="choices" role="group" aria-label="超额评分的扣除比例 β">
         <button v-for="b in [0, 0.5, 1]" :key="b" type="button" :aria-pressed="penalty === b" @click="penalty = b">
           β = {{ b * 100 }}%
         </button>
       </div>
-      <p>这一轮丙在 Yuma 2 里分到 {{ show(now.classic[2]) }}，在 Yuma 3 里分到 {{ show(now.modern[2]) }}。矿工 A 每一轮都拿 {{ show(now.incentive[0]) }}。</p>
+      <p>第 {{ round }} 轮丙在 Yuma 2 中获配 {{ show(now.classic[2]) }}，在 Yuma 3 中获配 {{ show(now.modern[2]) }}；矿工 A 每轮固定获配 {{ show(now.incentive[0]) }}。</p>
     </details>
     <figcaption>
-      教学试算，更新率固定 10%，忽略定点取整。一片是一轮，合计 100%。乙固定占 30%，β 同时用于旧记录和新票。
+      按固定更新率 10% 连续推算（忽略定点取整）。每列薄片对应一轮结算，总高为 100%；乙固定占 30% 质押，β 同时作用于历史债券与当轮评分。
     </figcaption>
   </figure>
 </template>

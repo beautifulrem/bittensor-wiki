@@ -69,11 +69,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 230px">
-    <strong>甲匀一点分数给 Y，奖励会变多少？</strong>
+    <strong>早期论文模型中极小正分对支持度与奖励占比的放大</strong>
     <p class="result">
       甲给 Y {{ given }}，Y 得 <b>{{ show(pay[1]) }}</b>
-      <small v-if="given">支持 Y 的质押从 40% 变成 100%，Y 的排名分从 0.2 变成 {{ +ranks[1].toFixed(4) }}。</small>
-      <small v-else>X 和 Y 的排名分都是 0.2。支持 X 的质押有 60%，支持 Y 的只有 40%。</small>
+      <small v-if="given">给 Y 打正分的质押权重从 40% 升至 100%，Y 的加权排名分从 0.2 变为 {{ +ranks[1].toFixed(4) }}。</small>
+      <small v-else>X 与 Y 的加权排名分均为 0.2；给 X、Y 打正分的质押权重分别为 60% 与 40%。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -83,12 +83,12 @@ const handles = computed((): Handle[] => [
       :yaw="0.24"
       :pitch="0.42"
       :pad="[8, 22, 44]"
-      alt="三组积木，分别是矿工 X、Y、Z。积木的宽是评分者的质押，高是给的分数，蓝色柱子是得到的奖励。"
+      alt="三组柱体分别对应矿工 X、Y、Z。柱宽代表评分验证者的质押占比，柱高代表所给分数，蓝色窄柱表示最终获配奖励占比。"
       @drag="(_, value) => (given = value)"
     />
     <div class="choices" role="group" aria-label="甲给 Y 的分数">
       <button v-for="n in [0, 0.001, 0.1]" :key="n" type="button" :aria-pressed="given === n" @click="given = n">{{ n ? `给 ${n}` : "不给" }}</button>
     </div>
-    <figcaption>每组左边是甲，占六成质押，右边是乙，占四成。积木正面的面积是排名分，没给分的一段垫板是灰的，蓝色是占矿工奖励的比例。</figcaption>
+    <figcaption>每组左侧为占六成质押的验证者甲，右侧为占四成质押的验证者乙。柱体正面面积对应加权排名分，未打正分时底部垫条呈灰色，蓝色窄柱代表获配矿工奖励比例。</figcaption>
   </figure>
 </template>

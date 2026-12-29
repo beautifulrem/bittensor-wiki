@@ -52,7 +52,7 @@ const told = computed(() => {
   const i = lit.value?.startsWith("s") ? +lit.value.slice(1) : undefined;
   if (i === undefined) return `规则：${rule.value.how}。`;
   const cost = rule.value.costs[i];
-  return cost ? `第 ${i + 1} 便宜的子网，约 ${tao(cost)}。` : "这个子网在池里买不够 alpha，出多少钱都过不了线。";
+  return cost ? `成本由低到高第 ${i + 1} 位，约 ${tao(cost)}。` : "该子网池内流通 alpha 不足，无论投入多少 TAO 均无法达到信念门槛。";
 });
 const middle = computed(() => {
   const i = rule.value.costs.findIndex((cost) => cost >= rule.value.median);
@@ -64,9 +64,9 @@ const marks = computed((): Mark[] => [
     Math.abs(level.value[0] - (n / 3) * TALL) < 0.3 ? [] : [{ key: "n" + n, at: [0.1 - edge.value, (n / 3) * TALL, 0], text: ["1,000", "1 万", "10 万"][n - 1], side: "right" }],
   ),
   { key: "median", at: middle.value, text: `中位 ${comma(rule.value.median)}` },
-  { key: "never", at: [spots.value[TOTAL * 3 - 3] - (short.value / deep.value / 2) * size.value + 0.2, TALL, 0], text: "买不到" },
-  { key: "cheap", at: [0.8 - edge.value, 0, front.value], text: "便宜", side: "bottom" },
-  { key: "dear", at: [spots.value[rule.value.costs.length * 3 - 3], 0, front.value], text: "贵", side: "bottom" },
+  { key: "never", at: [spots.value[TOTAL * 3 - 3] - (short.value / deep.value / 2) * size.value + 0.2, TALL, 0], text: "池内不足" },
+  { key: "cheap", at: [0.8 - edge.value, 0, front.value], text: "低成本", side: "bottom" },
+  { key: "dear", at: [spots.value[rule.value.costs.length * 3 - 3], 0, front.value], text: "高成本", side: "bottom" },
 ]);
 const handles = computed((): Handle[] => [
   {
@@ -77,7 +77,7 @@ const handles = computed((): Handle[] => [
     min: 6,
     max: 58,
     step: 1,
-    name: "拖动手里有多少 TAO",
+    name: "接管预算（TAO）",
     text: tao(budget.value),
   },
 ]);
@@ -85,10 +85,10 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 280px">
-    <strong>手里有这么多 TAO，能接管几个子网？</strong>
+    <strong>三版信念锁分母与门槛规则下的全网子网接管成本分布</strong>
     <p class="result">
       按 {{ rule.name }}，<span>{{ tao(budget) }} 能接管 <b>{{ within(rule.costs) }} 个</b></span>
-      <small>{{ TOTAL }} 个子网里有 {{ short }} 个买不到足够的 alpha，其余的成本中位数是 {{ tao(rule.median) }}。</small>
+      <small>{{ TOTAL }} 个样本子网中有 {{ short }} 个因池内 alpha 不足无法接管，其余子网接管成本中位数为 {{ tao(rule.median) }}。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -99,7 +99,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.22"
       :pitch="0.42"
       :pad="[8, 24, 26]"
-      alt="88 根柱子是 88 个子网的接管成本，从左到右由便宜到贵。低于横杆的变蓝，斜线的买不到足够 alpha。"
+      alt="88 根柱体对应 88 个子网按由低到高排列的接管成本。低于预算横杆的标蓝，右侧斜纹柱表示池内 alpha 不足以凑满门槛。"
       @drag="(_, value) => (notch = value)"
     />
     <div class="choices" role="group" aria-label="易主规则">
@@ -107,7 +107,7 @@ const handles = computed((): Handle[] => [
     </div>
     <p class="formula">{{ told }}</p>
     <figcaption>
-      高度按对数，每高三分之一贵十倍。成本读自官方曲线图，区块 8,844,344。每套规则各自从便宜排到贵，同一位置不一定是同一个子网。
+      柱高采用对数刻度，每升高三分之一代表成本放大十倍；数据取自区块 8,844,344 的官方成本曲线。各规则分别独立按成本升序重排，同一序号未必对应同一子网。
     </figcaption>
   </figure>
 </template>

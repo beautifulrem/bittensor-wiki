@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import WalkLab from "./WalkLab.vue";
 
 const FULL = 10; // 十亿个 EVM 最小单位凑成 1 rao，这里以亿计
-const ways = ["一笔转", "拆成两笔"];
+const ways = ["单笔转出", "拆为两笔"];
 const way = ref(ways[0]);
 const total = ref(12);
 // 两格各装 1 rao。一笔转时先装满左格，拆开时两笔各装一格。
@@ -27,7 +27,7 @@ const tags = computed(() =>
   filled.value.map((amount, tray) => {
     const at = (tray + 0.5) * FULL;
     if (amount === FULL) return { at, h: 1, text: "1 rao", blue: true };
-    return amount ? { at: tray * FULL + amount / 2, h: 1, text: `${amount} 亿${amount < 2 ? "" : "，凑不满"}` } : { at, h: 0.06, text: "空" };
+    return amount ? { at: tray * FULL + amount / 2, h: 1, text: `${amount} 亿${amount < 2 ? "" : "，未满 1 rao"}` } : { at, h: 0.06, text: "空" };
   }),
 );
 </script>
@@ -35,12 +35,12 @@ const tags = computed(() =>
 <template>
   <WalkLab
     v-model="total"
-    title="EVM 侧转这么多，原生侧记几个 rao？"
-    alt="两个格子，各要十块积木才装满，每块是一亿个 EVM 最小单位。装满的一格是蓝色，记 1 rao。装不满的是斜线，换算时丢掉。"
+    title="EVM 18 位精度转回原生 9 位 rao 的截断余数"
+    alt="两个容器各需十格装满，单格代表 1 亿个 EVM 最小单位。满十格标蓝并记为 1 rao，不满十格的斜线余数在换算时舍弃。"
     :to="2 * FULL"
     :step="1"
     name="总共转多少亿个 EVM 最小单位"
-    :text="`${total} 亿个最小单位，记 ${rao} rao，丢掉 ${lost} 亿`"
+    :text="`${total} 亿个最小单位，入账 ${rao} rao，舍弃 ${lost} 亿`"
     :bars="bars"
     :tags="tags"
     :ticks="[[0, '0'], [10, '10 亿'], [20, '20 亿']]"
@@ -48,16 +48,16 @@ const tags = computed(() =>
     style="--tall: 185px; --tall-phone: 170px"
   >
     <template #result>
-      {{ total }} 亿个最小单位，记 <b>{{ rao }} rao</b>
+      {{ total }} 亿个最小单位，入账 <b>{{ rao }} rao</b>
       <small>{{
-        !lost ? "没有余数。" : way === ways[0] ? `${lost} 亿凑不满 1 rao，丢掉以后换不回来。` : `两笔各 ${lost / 2} 亿，都凑不满 1 rao，全部丢掉。`
+        !lost ? "无精度截断余数。" : way === ways[0] ? `${lost} 亿个最小单位不足 1 rao，换算时直接向下截断舍弃。` : `拆成两笔后每笔各含 ${lost / 2} 亿尾数，均不足 1 rao，合计舍弃 ${lost} 亿。`
       }}</small>
     </template>
     <template #controls>
-      <div class="choices" role="group" aria-label="怎么转">
+      <div class="choices" role="group" aria-label="转账拆分方式">
         <button v-for="one in ways" :key="one" type="button" :aria-pressed="way === one" @click="way = one">{{ one }}</button>
       </div>
     </template>
-    一块积木是 1 亿个最小单位，十块凑成 1 rao。每一笔单独换算。
+    单格对应 1 亿个 EVM 最小单位，满十格凑成 1 rao；每笔转账独立向下取整。
   </WalkLab>
 </template>

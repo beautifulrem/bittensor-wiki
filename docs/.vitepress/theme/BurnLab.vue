@@ -17,11 +17,11 @@ const versions = [
     key: "v440",
     text: "v440 起",
     how: (left: number) => {
-      const [a, z] = [left / (left + 1), 1 / (left + 1)].map((n) => `${show(n)} × 通过 ${show(pass(n, 1 / 3))}`);
-      return `甲 ${a}，乙 ${z}，再归一`;
+      const [a, z] = [left / (left + 1), 1 / (left + 1)].map((n) => `${show(n)} × 通过系数 ${show(pass(n, 1 / 3))}`);
+      return `甲 ${a}，乙 ${z}，再重新归一化`;
     },
   },
-  { key: "v505", text: "v505", how: () => "不看扣了多少，两网同价各拿一半" },
+  { key: "v505", text: "v505", how: () => "取消烧毁扣减，同价子网均分份额" },
 ] as const;
 const show = (n: number) => (100 * n).toFixed(1) + "%";
 const picked = ref("v440"); // 点过的版本，指着别的柱子时先看那一根
@@ -57,7 +57,7 @@ const solids = computed((): Solid[] => {
   ];
 });
 const marks = computed((): Mark[] => [
-  { key: "pile", at: [LEFT, 0, 1.3], text: "矿工奖励", note: `扣下 ${burned.value}%`, side: "bottom" },
+  { key: "pile", at: [LEFT, 0, 1.3], text: "矿工奖励", note: `截留 ${burned.value}%`, side: "bottom" },
   ...versions.map(({ key, text }, i): Mark => ({
     key,
     at: [X(i), 0, 1.3],
@@ -76,17 +76,17 @@ const handles = computed((): Handle[] => [
     min: 0,
     max: 100,
     step: 1,
-    name: "拖动甲扣下多少矿工奖励",
-    text: `扣下 ${burned.value}%`,
+    name: "调节甲截留的矿工奖励比例",
+    text: `截留 ${burned.value}%`,
   },
 ]);
 </script>
 
 <template>
   <figure class="lab" style="--tall: 370px; --tall-phone: 250px">
-    <strong>扣下矿工奖励，分到的 TAO 会少多少？</strong>
+    <strong>四代排放规则下截留矿工奖励对子网 TAO 份额的影响</strong>
     <p class="result">
-      扣下 {{ burned }}%，按 {{ chosen.key }}，<span>甲分到 <b>{{ show(shares[chosen.key]) }}</b></span>
+      截留 {{ burned }}%，按 {{ chosen.key }}，<span>甲获配 <b>{{ show(shares[chosen.key]) }}</b></span>
       <small>{{ chosen.how((100 - burned) / 100) }}。</small>
     </p>
     <Blocks
@@ -97,18 +97,17 @@ const handles = computed((): Handle[] => [
       :yaw="-0.2"
       :pitch="0.3"
       :pad="[10, 12, 60]"
-      alt="左边是甲的矿工奖励，斜线是被扣下的部分。右边四根柱子是四个版本的分配结果，蓝色是甲，灰色是乙。"
+      alt="左柱代表甲的矿工奖励（斜纹为截留销毁部分），右侧四柱对应四代排放公式的分配比例，蓝色为甲的份额，灰色为乙的份额。"
       @update:lit="lit = $event"
       @pick="pick"
       @drag="(_, value) => (burned = value)"
     />
-    <div class="choices" role="group" aria-label="按哪个版本算">
+    <div class="choices" role="group" aria-label="适用规则版本">
       <button v-for="{ key, text } in versions" :key="key" type="button" :aria-pressed="picked === key" @click="pick(key)">{{ text }}</button>
     </div>
-    <Dial v-model="burned" name="甲扣下的矿工奖励" :max="100" :text="burned + '%'" />
+    <Dial v-model="burned" name="甲截留的矿工奖励" :max="100" :text="burned + '%'" />
     <figcaption>
-      甲乙平滑价格相同，乙没有扣款。每根柱子合计 100%，灰色归乙。v421 里甲的根比例为 1/4，乙为 1/2。v440 的门槛按 1/3、指数 3
-      计算。v505 两网仍要过同一道门槛，结果相同。
+      设甲、乙平滑价格相等且乙未截留矿工奖励，每根柱体总高为 100%（灰色归乙）。v421 中甲、乙根比例分别取 1/4 与 1/2；v440 价格门槛取 1/3（指数 3）；v505 取消烧毁扣减后两网适用相同门槛并平分份额。
     </figcaption>
   </figure>
 </template>

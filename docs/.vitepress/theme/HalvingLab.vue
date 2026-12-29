@@ -20,9 +20,9 @@ const now = computed(() => blocks[at.value]);
 const comma = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const told = computed(() => {
   const { id, budget } = now.value;
-  const day = `照这样一天约 ${comma(budget * 7200)} TAO。`;
-  if (id === 7103975) return `开始时读到 ${comma(known[7103974], 3)}，还差 0.311，发完才越线。${day}`;
-  if (id === 7103976) return `开始时读到 ${comma(known[7103975], 3)}，已经越线。${day}`;
+  const day = `按此速率折算日预算约 ${comma(budget * 7200)} TAO。`;
+  if (id === 7103975) return `块初读数 ${comma(known[7103974], 3)}，距门槛尚差 0.311 TAO，本块按旧档计发后越线。${day}`;
+  if (id === 7103976) return `块初读数 ${comma(known[7103975], 3)}，已跨过 1,050 万枚门槛，切入减半档位。${day}`;
   return day;
 });
 
@@ -51,7 +51,7 @@ const marks = computed((): Mark[] => [
   {
     key: "new",
     at: at.value < 2 ? [X(at.value) + step.value / 2, Y(now.value.after - now.value.budget / 2), 0] : [X(at.value), Y(now.value.after), -0.75],
-    text: `发 ${now.value.budget}`,
+    text: `铸造 ${now.value.budget}`,
     side: at.value < 2 ? "right" : "top",
     blue: true,
   },
@@ -69,17 +69,17 @@ const handles = computed((): Handle[] => [
     min: 0,
     max: blocks.length - 1,
     step: 1,
-    name: "拖到第几个区块",
-    text: `第 ${comma(now.value.id)} 块，发 ${now.value.budget} TAO`,
+    name: "选择观测区块",
+    text: `区块 ${comma(now.value.id)}，单块铸造 ${now.value.budget} TAO`,
   },
 ]);
 </script>
 
 <template>
   <figure class="lab" style="--tall: 310px; --tall-phone: 235px">
-    <strong>从哪一块起，每块只发 0.5？</strong>
+    <strong>累计发行跨过 1,050 万枚门槛时的单块减半触发点</strong>
     <p class="result">
-      第 {{ comma(now.id) }} 块，发 <b>{{ now.budget }} TAO</b>
+      区块 {{ comma(now.id) }}，单块铸造 <b>{{ now.budget }} TAO</b>
       <small>{{ told }}</small>
     </p>
     <Blocks
@@ -90,12 +90,12 @@ const handles = computed((): Handle[] => [
       :yaw="-0.12"
       :pitch="0.36"
       :pad="[8, 26, 32]"
-      alt="十根柱子是相邻区块的发行计数，顶上蓝色的一段是这一块新发的 TAO。越过 1,050 万的横杆后，每块只长原来的一半。"
+      alt="十根柱体对应连续十个区块的块末发行计数，顶部蓝段为当块新铸 TAO；跨过 1,050 万枚横杆后，单块铸造额减半。"
       @drag="(_, value) => (at = value)"
     />
-    <Dial v-model="at" name="走到第几块" :max="blocks.length - 1" :text="comma(now.id)" :spoken="handles[0].text" />
+    <Dial v-model="at" name="观测区块" :max="blocks.length - 1" :text="comma(now.id)" :spoken="handles[0].text" />
     <figcaption>
-      柱高是块末的发行计数，从 1,050 万以下 5.2 TAO 处画起，横杆是 1,050 万。只有表里三块是链上读数，其余按每块的预算推算。计数的净增还受回收等操作影响。
+      柱高对应块末累计发行计数（自 1,050 万枚下方 5.2 TAO 起绘，横杆标示 1,050 万枚门槛）；区块 7,103,974 至 7,103,976 为链上归档实测值，其余相邻区块按单块名义产量外推（实际净增另受同期回收操作影响）。
     </figcaption>
   </figure>
 </template>

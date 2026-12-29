@@ -92,23 +92,23 @@ const handles = computed((): Handle[] => [
     min: root(CAP),
     max: root(LOW),
     step: 0.1,
-    name: "根网切走几枚",
+    name: "根网分流枚数",
     text: `${show(cut.value)} 枚`,
   },
 ]);
 const reasons: Record<Group, string> = {
-  miner: "由拆分向量定下，和子网发过多少 alpha 无关。",
-  local: "验证者的 41 枚先让根网切一块，余下的才归本地验证者和质押者。",
-  root: "从验证者的 41 枚里切。子网发出的 alpha 越多，切得越少。",
-  owner: "由子网主自己写进拆分向量，上限 33%。",
+  miner: "由子网拆分向量直接设定，不受累计已发行 alpha 影响。",
+  local: "验证者槽位的 41 枚先按根网权重占比划出基线分红，余下归本地验证者与质押者。",
+  root: "自验证者槽位的 41 枚中按根网权重比例划出；子网累计已发行 alpha 越多，根网分流越少。",
+  owner: "由子网主写入拆分向量，协议上限为 33%。",
 };
 </script>
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 195px">
-    <strong>新铸 100 枚 alpha，各方拿几枚？</strong>
+    <strong>新铸 100 枚 alpha 在子网三方与根网基线间的切分</strong>
     <p class="result">
-      {{ names[chosen] }}拿 <b>{{ show(share[chosen]) }} 枚</b>
+      {{ names[chosen] }}获配 <b>{{ show(share[chosen]) }} 枚</b>
       <small>{{ reasons[chosen] }}</small>
     </p>
     <Blocks
@@ -120,17 +120,17 @@ const reasons: Record<Group, string> = {
       :yaw="0.26"
       :pitch="0.34"
       :pad="[24, 10, 48]"
-      alt="左边一摞是刚铸出的 100 枚，右边四摞是各方拿到的，一小块是 1 枚。指着任何一块，两头同一方的都会变蓝。"
+      alt="左侧一摞为新铸出的 100 枚 alpha，右侧四摞对应四方获配份额，单个立方体代表 1 枚。悬停任意立方体时，源头与去向的同属份额同步标蓝。"
       @drag="(_, value) => (dial = place((41 * ROOT) / value - ROOT))"
     />
-    <div class="choices" role="group" aria-label="看哪一方的来处">
+    <div class="choices" role="group" aria-label="收益归属方">
       <button v-for="key in groups" :key="key" type="button" :aria-pressed="chosen === key" @click="pinned = key">
         {{ names[key] }}
       </button>
     </div>
     <Dial v-model="dial" name="子网已发出的 alpha" :max="1" :step="0.005" :text="`${Math.round(issued * 100).toLocaleString()} 万`" :spoken="`${Math.round(issued * 100)} 万枚`" />
     <figcaption>
-      一小块 1 枚，一层 10 枚，根网的零头四舍五入成整块。按默认向量和正文的公式计算，根网 TAO 取 577 万。实际分配要看该子网的向量。
+      单个立方体代表 1 枚 alpha，每层 10 枚，根网零头在图示中四舍五入为整格。按默认拆分向量与正文公式计算，根网质押取 577 万 TAO；具体子网的实际比例取决于其链上拆分向量。
     </figcaption>
   </figure>
 </template>

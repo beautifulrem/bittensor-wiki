@@ -60,17 +60,17 @@ watch(shield, () => (arrivals.value = []));
 // 刚来过人就报结果，否则报现在来人会怎样。小字说下一个轮到谁。
 const told = computed(() => {
   const { lost, taken, last, next } = state.value;
-  const then = `再来一个，轮到${who(next).trimEnd()}。`;
+  const then = `下一笔新注册将替换${who(next).trimEnd()}。`;
   if (last === now.value) {
     return lost === last && taken === NEWCOMER
-      ? { text: "", blue: "甲走了，席位给了新人", more: `UID ${NEWCOMER} 换了人，注册费不退。${then}` }
-      : { text: `UID ${taken} 走了，席位给了新人`, blue: "", more: `编号不变，旧的票都清掉。${then}` };
+      ? { text: "", blue: "甲被淘汰，席位转归新节点", more: `UID ${NEWCOMER} 绑定热钥已覆盖，原注册费不予退还。${then}` }
+      : { text: `UID ${taken} 被淘汰，席位转归新节点`, blue: "", more: `UID 编号保留，历史权重记录清零。${then}` };
   }
-  if (next === NEWCOMER && lost === undefined) return { text: "现在来人，", blue: "走的是甲", more: "免疫期过了，首次评分还没来，甲的排放是 0。" };
-  const forecast = { text: `现在来人，走的是 UID ${next}`, blue: "" };
-  if (lost !== undefined) return { ...forecast, more: `甲在第 ${hours(lost)} 小时已经被换掉。` };
-  if (now.value < DAY) return { ...forecast, more: `它在过了免疫期的席位里排放最低。甲还受保护 ${hours(shield.value - now.value)} 小时。` };
-  return { ...forecast, more: shield.value > DAY ? "免疫期撑到了首次评分，甲有了排放。" : `甲拿到了评分，但中间有 ${hours(DAY - shield.value)} 小时没有保护。` };
+  if (next === NEWCOMER && lost === undefined) return { text: "此时若有新注册，", blue: "淘汰顺位首项为甲", more: "免疫期已满而首次评分尚未结算，甲当前排放记为 0。" };
+  const forecast = { text: `此时若有新注册，淘汰顺位首项为 UID ${next}`, blue: "" };
+  if (lost !== undefined) return { ...forecast, more: `甲已在第 ${hours(lost)} 小时被新节点覆盖替换。` };
+  if (now.value < DAY) return { ...forecast, more: `该席位在已过免疫期的节点中排放最低；甲剩余免疫保护 ${hours(shield.value - now.value)} 小时。` };
+  return { ...forecast, more: shield.value > DAY ? "免疫期完整覆盖至首次评分结算，甲已获得非零排放。" : `甲已获得首次评分，但中途曾经历 ${hours(DAY - shield.value)} 小时的无保护空窗。` };
 });
 
 const CELL = 0.8;
@@ -120,11 +120,11 @@ const marks = computed((): Mark[] => {
   const tick = (block: number, text: string): Mark => ({ key: "t" + block, at: [T(block), 0, edge.value + 0.4], text, side: "bottom" });
   const mine = lost === undefined;
   return [
-    ...(mine ? [above(NEWCOMER, next === NEWCOMER ? "甲，下一个走" : "甲", true)] : []),
-    ...(mine && next === NEWCOMER ? [] : [above(next, "下一个走")]),
-    ...(taken !== undefined && taken !== next ? [above(taken, "新人")] : []),
+    ...(mine ? [above(NEWCOMER, next === NEWCOMER ? "甲，待淘汰" : "甲", true)] : []),
+    ...(mine && next === NEWCOMER ? [] : [above(next, "待淘汰")]),
+    ...(taken !== undefined && taken !== next ? [above(taken, "新节点")] : []),
     { key: "guard", at: face(0, shield.value), text: "甲的免疫期", side: "on", pale: true },
-    ...(shield.value < DAY ? [{ key: "gap", at: face(shield.value, DAY), text: "没有保护", side: "on" } as Mark, tick(shield.value, `${hours(shield.value)} 小时`)] : []),
+    ...(shield.value < DAY ? [{ key: "gap", at: face(shield.value, DAY), text: "无保护空窗", side: "on" } as Mark, tick(shield.value, `${hours(shield.value)} 小时`)] : []),
     tick(0, "甲注册"),
     tick(DAY, "24 小时评分"),
   ];
@@ -138,7 +138,7 @@ const handles = computed((): Handle[] => [
     min: 0,
     max: END,
     step: 100,
-    name: "甲注册后过了多久",
+    name: "注册后经过时长",
     text: `${hours(now.value)} 小时，${told.value.text}${told.value.blue}`,
   },
 ]);
@@ -146,13 +146,13 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 325px; --tall-phone: 305px">
-    <strong>席位坐满了，第 {{ hours(now) }} 小时再来一个人，谁走？</strong>
+    <strong>满员子网在第 {{ hours(now) }} 小时的免疫保护与淘汰顺位</strong>
     <p class="result">
       {{ told.text }}<b>{{ told.blue }}</b>
       <small v-if="!pointed">{{ told.more }}</small>
-      <small v-else-if="!pointed.uid">UID 0 归子网主，不参加淘汰。</small>
+      <small v-else-if="!pointed.uid">UID 0 归属子网主，享有豁免保护而不参与淘汰排序。</small>
       <small v-else>
-        {{ who(pointed.uid).trim() }}，{{ now - pointed.born < shield ? `免疫期还剩 ${hours(shield + pointed.born - now)} 小时` : "免疫期已过" }}，{{ pointed.emission ? "上一轮有排放" : "还没有评分，排放是 0" }}。
+        {{ who(pointed.uid).trim() }}：{{ now - pointed.born < shield ? `剩余免疫保护 ${hours(shield + pointed.born - now)} 小时` : "免疫保护已届满" }}，{{ pointed.emission ? "上一轮已有正排放" : "尚未取得首次评分，当前排放为 0" }}。
       </small>
     </p>
     <Blocks
@@ -164,15 +164,15 @@ const handles = computed((): Handle[] => [
       :yaw="-0.12"
       :pitch="narrow ? 0.72 : 0.62"
       :pad="[12, 10, 28]"
-      alt="64 个席位，高低是上一轮的排放。蓝色是刚注册的甲，黑色是后来的新人，提起来的是下一个走的。前沿一条是甲的免疫期。"
+      alt="64 个 UID 席位，柱高表示上一轮排放额。蓝色为新注册节点甲，黑色为后续注册节点，向上抬起的为当前第一顺位待淘汰席位；前沿横条标示甲的免疫期。"
       @drag="(_, value) => (now = value)"
     />
-    <div class="choices" role="group" aria-label="免疫期多长">
+    <div class="choices" role="group" aria-label="免疫期长度">
       <button v-for="n in SHIELDS" :key="n" type="button" :aria-pressed="shield === n" @click="shield = n">免疫期 {{ n.toLocaleString() }} 块</button>
-      <button type="button" class="go" @click="arrive">来一个新人</button>
+      <button type="button" class="go" @click="arrive">注册新节点</button>
     </div>
     <figcaption>
-      假设子网设 64 席，一天评一次分，甲刚错过上次评分。积木高低是上一轮排放，数值为示意。后排左角斜线的是子网主，不参加淘汰。
+      设子网满额 64 席、每 24 小时集中更新一次评分，且节点甲刚错过上一轮评分。柱高对应上一轮排放（数值为示意）；后排左角斜线席位为子网主 UID 0，免于淘汰。
     </figcaption>
   </figure>
 </template>

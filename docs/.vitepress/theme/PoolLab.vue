@@ -66,7 +66,7 @@ function resize(next: Partial<typeof open.value> = {}) {
 }
 function deal() {
   const { amountOut, tao1, alpha1 } = state.value;
-  last.value = `${paid.value} 换到 ${amountOut.toFixed(2)} ${unit.value}`;
+  last.value = `${paid.value} 换出 ${amountOut.toFixed(2)} ${unit.value}`;
   tax.value = false;
   refill({ tao: tao1, alpha: alpha1 });
 }
@@ -114,7 +114,7 @@ const marks = computed((): Mark[] => {
   const { tao1, alpha1, amountOut } = state.value;
   const buy = t1 >= t0;
   return [
-    { key: "tao", at: [X(t1 / 2), 0, Z(0)], text: `池里的 TAO ${tao1.toFixed(1)}`, side: "bottom" },
+    { key: "tao", at: [X(t1 / 2), 0, Z(0)], text: `池内 TAO ${tao1.toFixed(1)}`, side: "bottom" },
     { key: "alpha", at: [X(0), TALL / 2, Z(Math.min(a0, a1) / 2)], text: `alpha ${alpha1.toFixed(0)}`, side: "left" },
     ...(trade.value
       ? [
@@ -122,7 +122,7 @@ const marks = computed((): Mark[] => {
             key: "got",
             at: (buy ? [X(0) - 0.15, 1, Z((a0 + a1) / 2)] : [X(t0) + 0.4, 0.8, Z(a0 / 5)]) as Mark["at"],
             text: amountOut.toFixed(2),
-            note: "拿走",
+            note: "换出",
             side: buy ? ("left" as const) : ("right" as const),
             blue: true,
           },
@@ -164,14 +164,14 @@ const outside = computed(() => {
 
 <template>
   <figure class="lab">
-    <strong>这笔兑换能拿到多少？</strong>
+    <strong>加权恒定乘积池的单笔兑换输出与价格滑点</strong>
     <p class="result">
-      <span>{{ buying ? "投入" : "卖出" }} {{ paid }}，拿到</span> <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
+      <span>{{ buying ? "投入" : "卖出" }} {{ paid }}，换出</span> <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
       <small v-if="trade">
-        均价比现价{{ buying ? "贵" : "低" }} {{ (state.slippage * 100).toFixed(1) }}%。按现价本可拿到
-        {{ ideal.toFixed(2) }}，斜线是差的 {{ (ideal - state.amountOut).toFixed(2) }}。
+        成交均价较入场前现价{{ buying ? "高出" : "折让" }} {{ (state.slippage * 100).toFixed(1) }}%；按无滑点现价折算为
+        {{ ideal.toFixed(2) }}，斜纹标示滑点差额 {{ (ideal - state.amountOut).toFixed(2) }}。
       </small>
-      <small v-else>往右拖角点是投入 TAO，往左拖是卖出 alpha。</small>
+      <small v-else>向右拖动曲线角点模拟投入 TAO 买入，向左拖动模拟卖出 alpha。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -182,7 +182,7 @@ const outside = computed(() => {
       :yaw="-0.5"
       :pitch="0.78"
       :pad="[24, -34, 16]"
-      alt="池子的俯视积木图。左右长度是 TAO 储备，前后长度是 alpha 储备，角点沿兑换曲线移动。"
+      alt="兑换池储备俯视图。横轴长度为 TAO 储备，纵深长度为 alpha 储备，角点沿恒定加权乘积曲线移动。"
       @drag="(_, value) => (trade = value)"
     />
     <Dial v-model="trade" name="卖 alpha ／ 投 TAO" v-bind="range" :text="paid" />
@@ -196,14 +196,14 @@ const outside = computed(() => {
       >
         {{ preset.name }}
       </button>
-      <button type="button" class="go" :disabled="!trade" @click="deal">成交<span>，再来一笔</span></button>
+      <button type="button" class="go" :disabled="!trade" @click="deal">执行兑换<span>并继续</span></button>
     </div>
     <p class="formula note" :aria-live="last ? 'polite' : 'off'">
       <template v-if="last">上一笔 {{ last }}。<button type="button" @click="resize()">恢复开盘储备</button></template>
       <template v-else>{{ formula }}</template>
     </p>
     <details>
-      <summary>改储备、权重和费用</summary>
+      <summary>储备规模、池权重与税费参数</summary>
       <Dial :model-value="open.tao" name="TAO 储备" :min="20" :max="1000" :step="10" :text="String(open.tao)" @update:model-value="resize({ tao: $event })" />
       <Dial :model-value="open.alpha" name="alpha 储备" :min="200" :max="10000" :step="100" :text="open.alpha.toLocaleString()" @update:model-value="resize({ alpha: $event })" />
       <Dial v-model="weight" name="TAO 权重" :min="0.1" :max="0.9" :step="0.05" :text="`${(weight * 100).toFixed(1)}%`" />
@@ -213,14 +213,14 @@ const outside = computed(() => {
         成交前现价 {{ state.spotBefore.toFixed(5) }} TAO / alpha，整笔均价 {{ state.effectivePrice.toFixed(5) }}，成交后现价
         {{ state.spotAfter.toFixed(5) }}。<template v-if="chargeFee">手续费 {{ state.fee.toFixed(5) }}。</template>
       </p>
-      <p v-if="tax">没有池税时，同一笔能换到 {{ settle(false).amountOut.toFixed(2) }} {{ unit }}。</p>
+      <p v-if="tax">未计入池税缩表时，同额输入可换出 {{ settle(false).amountOut.toFixed(2) }} {{ unit }}。</p>
       <p>
-        池外若有 2,000 枚 alpha，按现价值 {{ outside.paper.toFixed(2) }} TAO。一次全部卖回池子，只能换到
+        池外 2,000 枚 alpha 按当前边际现价估值为 {{ outside.paper.toFixed(2) }} TAO；若单笔全额售回池内，实际仅能换出
         {{ outside.real.toFixed(2) }} TAO。
       </p>
     </details>
     <figcaption>
-      按固定权重做实数计算，忽略链上的取整和单笔输入上限（输入侧储备的 1,000 倍）。逐块注资会另调权重，见正文。
+      按固定池权重作连续实数推算，省略链上定点取整与单笔输入上限（输入侧储备的 1,000 倍）；协议逐块配对注资另会动态调整池权重。
     </figcaption>
   </figure>
 </template>

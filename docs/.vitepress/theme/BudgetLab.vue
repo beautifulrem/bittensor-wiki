@@ -18,8 +18,8 @@ const LONG = 8;
 const drawn = useSpring(() => [subnet.value / 100, miner.value / 100], 420);
 // 两笔预算各是一条长台，分出去的那份在台上再垒一层
 const rows = computed(() => [
-  { key: "subnet", z: 1.25, part: drawn.value[0], value: subnet, max: 40, name: "子网分到全网 TAO 的百分之几" },
-  { key: "miner", z: -1.25, part: drawn.value[1], value: miner, max: 60, name: "矿工分到 alpha 的百分之几" },
+  { key: "subnet", z: 1.25, part: drawn.value[0], value: subnet, max: 40, name: "子网占全网 TAO 份额" },
+  { key: "miner", z: -1.25, part: drawn.value[1], value: miner, max: 60, name: "矿工占本网 alpha 比例" },
 ]);
 const DEEP = 1.5;
 const STEP = 0.62;
@@ -61,12 +61,12 @@ function set(key: string, value: number) {
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 205px">
-    <strong>2% 和 41%，分的是同一笔钱吗？</strong>
+    <strong>全网 TAO 配额与子网内部 alpha 预算分账对照</strong>
     <p class="result">
       子网分到 <b>{{ show((TAO * subnet) / 100) }} TAO</b>，矿工分到 <b>{{ show((ALPHA * miner) / 100) }} 枚 alpha</b>
-      <small v-if="moved === 'subnet'">子网份额变了，矿工的 {{ show((ALPHA * miner) / 100) }} 枚没动。TAO 用来配池和买入，不发给矿工。</small>
-      <small v-else-if="moved === 'miner'">矿工比例变了，子网的 {{ show((TAO * subnet) / 100) }} TAO 没动。</small>
-      <small v-else>两笔预算，两种代币。拖动蓝块的边，看另一条动不动。</small>
+      <small v-if="moved === 'subnet'">子网 TAO 份额变动时，矿工侧的 {{ show((ALPHA * miner) / 100) }} 枚 alpha 保持不变；TAO 仅用于注入兑换池或回购，不直接发给矿工。</small>
+      <small v-else-if="moved === 'miner'">矿工内部比例变动时，子网获配的 {{ show((TAO * subnet) / 100) }} TAO 保持不变。</small>
+      <small v-else>全网 TAO 与子网 alpha 分属两本独立预算，拖动任一滑块均不改变另一侧总额。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -81,7 +81,7 @@ function set(key: string, value: number) {
     />
     <Dial :model-value="subnet" name="子网占全网 TAO" :max="40" :text="subnet + '%'" @update:model-value="set('subnet', $event)" />
     <Dial :model-value="miner" name="矿工占本网 alpha" :max="60" :text="miner + '%'" @update:model-value="set('miner', $event)" />
-    <figcaption>都按 360 块合计，每块发 0.5 TAO、铸 1 枚 alpha。两条长台各是一整笔预算，单位不同，长度不能互相比较。</figcaption>
+    <figcaption>按单轮 360 块（每块发行 0.5 TAO、子网铸造 1 枚 alpha）汇总。前后两座基台分别代表 TAO 与 alpha 两套独立账本，计价单位不同，几何长度不可直接折算。</figcaption>
   </figure>
 </template>
 

@@ -119,12 +119,12 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
 
 <template>
   <figure ref="root" class="lab" style="--tall-phone: 260px">
-    <strong>奖励攒了一轮，什么时候到手？</strong>
+    <strong>单轮 360 块待发 alpha 逐块累积与到期一次性结算</strong>
     <p class="result">
-      <template v-if="paid">第 360 块结算，<b>360 枚分到各方名下</b></template>
-      <template v-else><span>第 {{ block }} 块，</span><span>攒了 {{ block }} 枚，谁也没拿到</span></template>
-      <small v-if="paid">矿工的 147.6 枚按评分切开，甲得 57.4，乙得 90.2。</small>
-      <small v-else>链上过了 {{ Math.floor((block * 12) / 60) }} 分钟，评分到了 {{ arrived }} 张。</small>
+      <template v-if="paid">第 360 块触发结算，<b>360 枚一次性划入各方账户</b></template>
+      <template v-else><span>第 {{ block }} 块，</span><span>待发池累积 {{ block }} 枚，尚未结算入账</span></template>
+      <small v-if="paid">矿工槽位的 147.6 枚按共识权重切分，矿工甲获配 57.4 枚、矿工乙获配 90.2 枚。</small>
+      <small v-else>已历链上时间 {{ Math.floor((block * 12) / 60) }} 分钟，累计入链权重选票 {{ arrived }} 张。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -134,12 +134,12 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
       :yaw="0.3"
       :pitch="0.42"
       :pad="[16, 40, 26]"
-      alt="前排 36 格是一轮的 360 块。后排四摞是待发的 alpha，一层是 30 块攒下的，走到第 360 块才变蓝并分开。矮板是验证者交来的评分。"
+      alt="前排 36 格对应一轮 360 个区块；后排四摞为逐块累积的待发 alpha（每层 30 块），至第 360 块结算时标蓝并拆出各矿工份额；中排矮板代表入链权重选票。"
       @drag="(_, value) => seek(value)"
     />
-    <PlayBar :at="block" :end="TEMPO" :playing="playing" name="走到第几块" :text="`${Math.floor((block * 12) / 60)} 分钟`" @seek="seek" @toggle="toggle" />
+    <PlayBar :at="block" :end="TEMPO" :playing="playing" name="轮内区块进度" :text="`${Math.floor((block * 12) / 60)} 分钟`" @seek="seek" @toggle="toggle" />
     <figcaption>
-      播放 {{ SECONDS }} 秒走完链上 {{ chain }} 分钟，快 {{ (chain * 60) / SECONDS }} 倍。一格是 10 块，矮板是验证者交来的评分，到达时刻为示意。排队可能让结算稍晚。金额的算法见下文。
+      动画以 {{ SECONDS }} 秒演示链上 {{ chain }} 分钟（{{ (chain * 60) / SECONDS }} 倍速）；前排每格代表 10 个区块，矮板示意验证者权重入链时点（单块结算名额满载时实际结算块可顺延）。
     </figcaption>
   </figure>
 </template>

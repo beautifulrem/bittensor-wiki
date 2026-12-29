@@ -62,7 +62,7 @@ const pick = (key?: string) => key && (at.value = +key[0]);
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 250px">
-    <strong>多开几条机制，还剩多少席位？</strong>
+    <strong>单子网机制数量与每套机制 UID 席位上限的折算</strong>
     <p class="result">
       {{ tower.n }} 条机制，最多 <b>{{ tower.seats }} 个 UID</b>
       <small>评分表有 {{ tower.n }} 张，每张最多 {{ tower.seats }} 列，{{ tower.n }}&nbsp;×&nbsp;{{ tower.seats }}&nbsp;=&nbsp;256。</small>
@@ -76,10 +76,10 @@ const pick = (key?: string) => key && (at.value = +key[0]);
       :yaw="-0.3"
       :pitch="0.4"
       :pad="[10, 22, 50]"
-      alt="四座积木，正面面积相同。机制从 1 条加到 8 条，积木从 1 层变成 8 层，宽度从 256 个 UID 缩到 32 个。"
+      alt="四组等面积柱体。机制数从 1 条增至 8 条时，层数从 1 层变为 8 层，单层宽度从 256 个 UID 缩减至 32 个。"
       @drag="(_, value) => (at = value)"
       @pick="pick"
     />
-    <figcaption>一层是一条机制的评分表，宽度是 UID 上限。蓝色是 UID 0 到 15，每一层都是这 16 个。不适用于 Null。</figcaption>
+    <figcaption>单层对应一条机制的权重矩阵，层宽对应单机制 UID 上限；蓝色段标出各层共享的 UID 0 至 15（该容量折算约束仅针对 Yuma 子网，不适用于 Null 共识）。</figcaption>
   </figure>
 </template>

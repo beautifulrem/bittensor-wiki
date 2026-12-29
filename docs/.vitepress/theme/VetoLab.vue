@@ -26,12 +26,12 @@ const bars = computed(() =>
 <template>
   <WalkLab
     v-model="at"
-    title="第 500 块公告，延迟 100 块，谁能动手？"
-    alt="两排积木，每块是十个区块。后排是本人可以否决的时段，前排是代理可以执行的时段，从第 600 块开始。"
+    title="延时代理公告期（第 500 至 600 块）的本人否决窗口与到期竞态执行"
+    alt="两排柱体，每格代表十个区块。后排为本人可否决时段，前排为第 600 块起代理可提交执行的时段。"
     :from="FROM"
     :to="LAST"
     :step="1"
-    name="现在是第几块"
+    name="当前区块高度"
     :text="`第 ${at} 块，${gone ? '公告已经移除' : ready ? '本人和代理都能提交' : '只有本人能否决'}`"
     :bars="bars"
     :tags="[
@@ -46,25 +46,25 @@ const bars = computed(() =>
   >
     <template #result>
       <template v-if="gone">第 {{ gone.at }} 块，{{ gone.by === "本人" ? "公告被否决" : "代理提交了调用" }}</template>
-      <template v-else-if="ready">第 {{ at }} 块，<b>谁先提交谁算</b></template>
-      <template v-else>第 {{ at }} 块，只有本人能动</template>
+      <template v-else-if="ready">第 {{ at }} 块，<b>按链上提交先后生效</b></template>
+      <template v-else>第 {{ at }} 块，仅本人可否决</template>
       <small>{{
         gone
           ? gone.by === "本人"
-            ? "公告没了，代理不能再用它。"
-            : "公告用掉了，本人来不及否决。操作成没成，看内层结果。"
+            ? "公告已被本人撤销，代理无法凭该公告执行调用。"
+            : "代理已消耗该公告提交调用；内层操作是否成功另看目标函数返回事件。"
           : ready
-            ? "延迟到了也不会自动执行，要等代理来提交。"
-            : `代理还要等 ${READY - at} 块。`
+            ? "跨过延迟期后不会自动触发，须由代理显式提交 proxy_announced。"
+            : `距代理可执行高度尚余 ${READY - at} 块。`
       }}</small>
     </template>
     <template #controls>
       <div class="choices">
         <button type="button" :disabled="!!gone" @click="gone = { by: '本人', at }">本人否决</button>
         <button type="button" :disabled="!!gone || !ready" @click="gone = { by: '代理', at }">代理执行</button>
-        <button v-if="gone" type="button" @click="gone = undefined">放回公告</button>
+        <button v-if="gone" type="button" @click="gone = undefined">重置公告</button>
       </div>
     </template>
-    一块积木是十个区块，灰色还没到。第 700 块只是图的边，延迟过后没有截止时间。
+    单格对应十个区块，灰色表示尚未到达的区块。第 700 块仅为图示右界，延迟期满后公告无过期上限。
   </WalkLab>
 </template>

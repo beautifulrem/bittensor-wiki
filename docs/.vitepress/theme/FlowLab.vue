@@ -95,7 +95,7 @@ const handles = computed((): Handle[] => {
       min: 25,
       max: 75,
       step: 1,
-      name: "机制 0 分到矿工预算的百分之几",
+      name: "机制 0 占矿工预算比例",
       text: `${percent.value}%`,
     },
   ];
@@ -109,9 +109,9 @@ function point(key?: string) {
 
 <template>
   <figure class="lab" style="--tall: 360px; --tall-phone: 215px">
-    <strong>两场比赛的 410 枚，A 和 B 各分到多少？</strong>
+    <strong>双机制 410 枚矿工预算切分与单名矿工奖励合并</strong>
     <p class="result">
-      {{ "AB"[who] }} 拿到 <b>{{ result.total }} 枚</b>
+      矿工 {{ "AB"[who] }} 合计获配 <b>{{ result.total }} 枚</b>
       <small>{{ result.how }}</small>
     </p>
     <Blocks
@@ -123,7 +123,7 @@ function point(key?: string) {
       :yaw="0.3"
       :pitch="0.52"
       :pad="[18, 6, 30]"
-      alt="四块积木是 A、B 在两套机制里各拿到的 alpha，高度就是枚数。可以按矿工摞成两摞，也可以按机制摞成两摞。"
+      alt="四组柱体分别对应矿工 A、B 在两套机制中获配的 alpha 枚数，柱高等于获配数量，支持按矿工或按机制切换堆叠。"
       @update:lit="point"
       @drag="(_, value) => (percent = value)"
     />
@@ -132,6 +132,6 @@ function point(key?: string) {
       <button v-for="(name, i) in 'AB'" :key="name" type="button" :aria-pressed="who === i" @click="who = i">矿工 {{ name }}</button>
       <button type="button" class="go" @click="byMiner = !byMiner">{{ byMiner ? "按机制排开" : "合到矿工名下" }}</button>
     </div>
-    <figcaption>高度就是枚数，换一种摞法，四块都不变。A、B 在每场比赛里的占比固定，只改两场的预算。</figcaption>
+    <figcaption>柱高对应获配枚数，按矿工或按机制切换堆叠方式不改变四组奖励数额。A、B 在各机制内的得分占比固定，滑杆仅调节两套机制的预算权重。</figcaption>
   </figure>
 </template>

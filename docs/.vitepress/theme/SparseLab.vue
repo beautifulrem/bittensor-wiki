@@ -76,16 +76,16 @@ const part = computed(() => {
 
 <template>
   <figure class="lab" style="--tall: 420px; --tall-phone: 290px">
-    <strong>4,096 处改动，每处都要传吗？</strong>
+    <strong>4,096 维伪梯度分块的 Top-K 稀疏传输与本地残差累积</strong>
     <p class="result">
-      <template v-if="sent < N">只传最大的 <b>{{ sent.toLocaleString() }} 处</b>，占 {{ part }}</template>
-      <template v-else><b>4,096 处</b>全传</template>
+      <template v-if="sent < N">仅传输幅值前 <b>{{ sent.toLocaleString() }} 处</b>，占 {{ part }}</template>
+      <template v-else><b>4,096 处</b>全量传输</template>
       <small v-if="pointed !== undefined">
-        这一处改了 {{ Math.abs(changes[pointed]).toFixed(4) }}，第 {{ (ranks[pointed] + 1).toLocaleString() }} 大，{{ ranks[pointed] < sent ? "本轮传出去" : "留在本地" }}。
+        该分量幅值为 {{ Math.abs(changes[pointed]).toFixed(4) }}（排第 {{ (ranks[pointed] + 1).toLocaleString() }} 位），{{ ranks[pointed] < sent ? "本轮入选传输" : "留存本地残差" }}。
       </small>
-      <small v-else-if="sent === N">没有留在本地的改动。</small>
-      <small v-else-if="round === 1">其余 {{ (N - sent).toLocaleString() }} 处留在本地，乘 0.95 后加进下一轮。</small>
-      <small v-else>第 {{ round }} 轮。上一轮没传的乘 0.95 垫在底下，积几轮就可能选上。</small>
+      <small v-else-if="sent === N">全量传输模式下本地无残差留存。</small>
+      <small v-else-if="round === 1">其余 {{ (N - sent).toLocaleString() }} 处留存本地，按 0.95 衰减后并入下一轮更新。</small>
+      <small v-else>第 {{ round }} 轮：前序未传输分量乘 0.95 后并入本地残差，多轮累积后可跨过 Top-K 阈值。</small>
     </p>
     <Blocks
       ref="blocks"
@@ -94,16 +94,16 @@ const part = computed(() => {
       :yaw="-0.5"
       :pitch="0.62"
       :pad="[8, 4, 8]"
-      alt="64 乘 64 的积木，每块是一处改动，高低是改动的大小。选中的变蓝并高出一截。"
+      alt="64 乘 64 网格共 4,096 根柱体，柱高对应单处伪梯度幅值；本轮入选传输的分量标蓝并抬升。"
       @update:lit="lit = $event"
     />
-    <Dial v-model="exponent" name="传多少处" :max="12" :step="0.25" :text="`${sent.toLocaleString()} 处`" />
+    <Dial v-model="exponent" name="单轮传输分量数" :max="12" :step="0.25" :text="`${sent.toLocaleString()} 处`" />
     <div class="choices">
       <button type="button" :aria-pressed="sorted" @click="sorted = !sorted">按大小重排</button>
       <button type="button" class="go" @click="next">训练下一轮</button>
     </div>
     <figcaption>
-      改动的大小是教学数据，每组 4,096 处和传 64 处是训练报告里的设置。通信还要传位置，处数的比例不能当成字节压缩率。
+      伪梯度幅值按固定随机种子生成，分块维度 4,096 与 Top-64 参数取自 Covenant-72B 训练报告；实际报文还需携带 12-bit 位置索引，入选分量占比不直接等于字节压缩率。
     </figcaption>
   </figure>
 </template>

@@ -6,11 +6,11 @@ import { useNarrow } from "./narrow";
 import { rootVote } from "./rules";
 import type { Handle, Mark, Solid } from "./solids";
 
-// 第一人的质押占比由读者拖动，其余归第二人，第二人全票投丙。左组第一人一票不给，右组给 0.1%。
+// 验证者甲的质押占比可拖动，其余归验证者乙（全票投丙）。左组甲给 0%，右组甲给 0.1%。
 const first = ref(60);
 const groups = [
-  { key: "none", vote: 0, title: "第一人一票不给" },
-  { key: "tiny", vote: 0.001, title: "第一人给 0.1%" },
+  { key: "none", vote: 0, title: "验证者甲给 0%" },
+  { key: "tiny", vote: 0.001, title: "验证者甲给 0.1%" },
 ];
 const results = computed(() => groups.map(({ vote }) => rootVote([first.value / 100, 1 - first.value / 100], [vote, 1])));
 const times = computed(() => results.value[1].weight / results.value[0].weight);
@@ -61,18 +61,19 @@ const handles = computed((): Handle[] => [
     min: 10,
     max: 90,
     step: 1,
-    name: "拖动第一人的质押占比",
-    text: `第一人 ${first.value}%，第二人 ${100 - first.value}%`,
+    name: "拖动验证者甲的质押占比",
+    text: `验证者甲 ${first.value}%，验证者乙 ${100 - first.value}%`,
   },
 ]);
 </script>
 
 <template>
   <figure class="lab" style="--tall: 370px; --tall-phone: 270px">
-    <strong>大验证者只给丙 0.1% 的票，丙能多拿多少？</strong>
+    <strong>根网投票中 0.1% 微票对支持度与折算权重的影响</strong>
     <p class="result">
-      第一人占 {{ first }}% 质押，<span>给 0.1% 就让丙变成 <b>{{ times.toFixed(times < 1.05 ? 2 : times < 10 ? 1 : 0) }} 倍</b></span>
-      <small>这点票只让加权分多 {{ show(results[1].score - results[0].score, 2) }}，支持度却从 {{ show(results[0].support, 0) }} 到 100%。</small>
+      验证者甲占 {{ first }}% 质押，<span>给子网丙 0.1% 正票后折算权重变为 <b>{{ times.toFixed(times < 1.05 ? 2 : times < 10 ? 1 : 0) }} 倍</b></span>
+      <small v-if="first > 50">验证者乙单方仅占 {{ 100 - first }}%（未满半数），甲的 0.1% 微票虽只增加 {{ show(results[1].score - results[0].score, 2) }} 原始分，却把支持度从 {{ show(results[0].support, 0) }} 推升至 100%。</small>
+      <small v-else>验证者乙单方已占 {{ 100 - first }}%（达到或超过半数线），甲再补 0.1% 微票仅把支持度从 {{ show(results[0].support, 0) }} 推至 100%，共识系数增幅有限。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -82,12 +83,12 @@ const handles = computed((): Handle[] => [
       :yaw="-0.18"
       :pitch="0.28"
       :pad="[10, 30, 52]"
-      alt="左右两组，每组左柱是支持度，右柱是丙的折算权重。左组第一人一票不给，右组给 0.1%。蓝框是半数线，斜线是被共识系数扣掉的部分。"
+      alt="左右两组对照，每组左柱为支持度，右柱为子网丙的折算权重。左组验证者甲给 0%，右组给 0.1%；蓝框为 50% 半数线，斜线为共识系数扣减部分。"
       @drag="(_, value) => (first = value)"
     />
     <p class="formula"><span v-for="(group, i) in groups" :key="group.key">{{ sum(i) }}</span></p>
     <figcaption>
-      支持度柱下段是第二人的质押，他全票投丙。上段是第一人的，一票不给时为灰色，不算数。蓝框的横杆是半数线（κ 为 0.5），ρ 为 10。斜线是乘共识系数时丢掉的部分。折算权重还要和其他子网一起归一化。
+      支持度柱下段为全票投丙的验证者乙质押，上段为验证者甲质押（给 0% 时呈灰色，不计入支持度）。蓝框横杆对应半数线（κ = 0.5，ρ = 10），斜线为乘以共识系数后折损的部分；所得折算权重仍需与其他子网归一化。
     </figcaption>
   </figure>
 </template>

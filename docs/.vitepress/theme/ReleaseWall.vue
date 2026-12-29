@@ -99,15 +99,15 @@ onMounted(() => {
 
 <template>
   <figure class="lab" style="--tall: 300px; --tall-phone: 240px">
-    <strong>{{ releases.length }} 次发布，哪一天发了哪一版？</strong>
+    <strong>subtensor 运行时 {{ releases.length }} 次发布与主网激活记录</strong>
     <p class="result">
       <b>{{ chosen.name }}</b> {{ chosen.date }}&nbsp;发布
       <small>
-        <span aria-live="polite">{{ missed ? "没有这个版本。日期写成 2026-09-01，版本号写成 v452。" : "" }}</span>
+        <span aria-live="polite">{{ missed ? "未找到匹配项；可输入版本号（如 v452）或日期（如 2026-09-01）。" : "" }}</span>
         <template v-if="!missed">
-          {{ chosen.note ?? "没有列入重要版本" }}{{ idle.has(chosen.name) && !/仅发布|未在主网/.test(chosen.note ?? "") ? "，没有在主网运行" : "" }}。当月第 {{ nth }} 个。<a
+          {{ chosen.note ?? "常规补丁或维护发布" }}{{ idle.has(chosen.name) && !/仅发布|未在主网/.test(chosen.note ?? "") ? "（未在主网激活）" : "" }}；当月第 {{ nth }} 次发布。<a
             :href="`https://github.com/RaoFoundation/subtensor/releases/tag/${chosen.name}`"
-            >看发布页</a
+            >GitHub 发布页</a
           >
         </template>
       </small>
@@ -119,17 +119,16 @@ onMounted(() => {
       :yaw="-0.16"
       :pitch="0.26"
       :pad="[14, 8, 28]"
-      alt="每一列是一个月，每块积木是一次发布，按日期从下往上叠。突出来的是重要版本，斜线没有在主网运行，蓝色是选中的。"
+      alt="每列对应一个月，单格代表一次版本发布并按日期自下而上堆叠。向前凸出的为重要版本，斜线表示未在主网激活，蓝色为当前选中版本。"
       @update:lit="point"
     />
-    <Dial v-model="at" name="逐个翻看" :max="releases.length - 1" :text="`${at + 1} / ${releases.length}`" :spoken="`${chosen.name}，${chosen.date}`" />
-    <div class="choices" role="group" aria-label="看哪几个月">
+    <Dial v-model="at" name="版本序号" :max="releases.length - 1" :text="`${at + 1} / ${releases.length}`" :spoken="`${chosen.name}，${chosen.date}`" />
+    <div class="choices" role="group" aria-label="时间范围">
       <button v-for="item in spans" :key="item.name" type="button" :aria-pressed="span === item" @click="view(item)">{{ item.name }}</button>
-      <input v-model="asked" type="search" placeholder="版本号或 2026-09-01" aria-label="输入版本号，或输入日期查那天为止最新的版本" @input="find(false)" @change="find(true)" />
+      <input v-model="asked" type="search" placeholder="版本号或 2026-09-01" aria-label="按版本号或截止日期检索发布记录" @input="find(false)" @change="find(true)" />
     </div>
     <figcaption>
-      每列一个月，按日期从下往上叠。突出来的是重要版本，斜线发布后没有在主网运行。日期是发布日，不是主网生效日。截至 2026-12-22，只计 GitHub
-      发布条目。
+      每列对应一个月，按发布日期自下而上堆叠；向前凸出块为重要版本，斜纹块表示发布后未在主网激活。标注日期为 GitHub 发布日而非主网生效日（统计截至 2026-12-27）。
     </figcaption>
   </figure>
   <div ref="body" @pointerover="hover"><slot /></div>

@@ -6,22 +6,22 @@ import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
-const OWN = { 老陈: 1600, 小周: 300 };
+const OWN = { 父方: 1600, 子方: 300 };
 const GATE = 1000;
-const GROSS = 110; // 小周这一轮的毛分红
-const MOST = 1300; // 全数对调，小周 1,600，老陈 300
+const GROSS = 110; // 子方这一轮的毛分红
+const MOST = 1300; // 全数对调，子方 1,600，父方 300
 const lent = ref(800);
 const sameOwner = ref(false);
-const parent = computed(() => OWN.老陈 - lent.value);
-const child = computed(() => OWN.小周 + lent.value);
+const parent = computed(() => OWN.父方 - lent.value);
+const child = computed(() => OWN.子方 + lent.value);
 const passed = computed(() => child.value >= GATE);
 const fromLent = computed(() => (GROSS * lent.value) / child.value); // 借来的权重对应的分红
 const fee = computed(() => (sameOwner.value ? 0 : fromLent.value * 0.1));
 const pools = computed(() => {
   const own = passed.value ? fromLent.value - fee.value : 0;
   return [
-    { name: "老陈", gross: own, take: 0.1 },
-    { name: "小周", gross: passed.value ? GROSS - own : 0, take: 0.05 },
+    { name: "父热钥甲", gross: own, take: 0.1 },
+    { name: "子热钥乙", gross: passed.value ? GROSS - own : 0, take: 0.05 },
   ];
 });
 const f = (n: number) => (+n.toFixed(2)).toLocaleString();
@@ -40,17 +40,17 @@ function beam(key: string, lane: number, from: number, to: number, look: Partial
 const solids = computed((): Solid[] => {
   const [b] = size.value;
   const [on, take] = paid.value;
-  const all = OWN.小周 + b; // 分红和小周的横梁画得一样长，上下对齐就是按权重分
-  const cut = OWN.小周 + take * all;
+  const all = OWN.子方 + b; // 分红和子方的横梁画得一样长，上下对齐就是按权重分
+  const cut = OWN.子方 + take * all;
   const div = { h: 0.06 + 0.8 * on, blue: on, tone: on > 0.5 ? 0 : 0.5 };
   return [
-    beam("keep", 0, 0, OWN.老陈 - b, { h: tall.value[0] }),
-    beam("gone", 0, OWN.老陈 - b, OWN.老陈, { h: 0.08, tone: 0.5 }),
-    beam("own", 1, 0, OWN.小周, { h: tall.value[1] }),
-    beam("lent", 1, OWN.小周, OWN.小周 + b, { h: tall.value[1] }),
-    beam("ownPay", 2, 0, OWN.小周, div),
-    beam("fee", 2, OWN.小周, cut, { h: 0.8 * on, y: 0.3 * on, tone: 1 }),
-    beam("lentPay", 2, on > 0.01 ? cut : OWN.小周, all, div),
+    beam("keep", 0, 0, OWN.父方 - b, { h: tall.value[0] }),
+    beam("gone", 0, OWN.父方 - b, OWN.父方, { h: 0.08, tone: 0.5 }),
+    beam("own", 1, 0, OWN.子方, { h: tall.value[1] }),
+    beam("lent", 1, OWN.子方, OWN.子方 + b, { h: tall.value[1] }),
+    beam("ownPay", 2, 0, OWN.子方, div),
+    beam("fee", 2, OWN.子方, cut, { h: 0.8 * on, y: 0.3 * on, tone: 1 }),
+    beam("lentPay", 2, on > 0.01 ? cut : OWN.子方, all, div),
     // 门框横跨两根横梁
     ...[LANE[0] - 0.8, LANE[1] + 0.8].map((z) => ({ key: "leg" + z, x: X(GATE), z, w: 0.12, d: 0.12, h: 1.3 })),
     { key: "gate", x: X(GATE), z: (LANE[0] + LANE[1]) / 2, w: 0.12, d: 3.5, h: 0.12, y: 1.3 },
@@ -61,42 +61,42 @@ const marks = computed((): Mark[] => {
   const under = (key: string, n: number, look: Partial<Mark>): Mark => ({
     key, at: [X(n), 0, LANE[2] + DEEP / 2], text: "", side: "bottom", ...look,
   });
-  const cut = OWN.小周 + (fee.value / GROSS) * child.value;
+  const cut = OWN.子方 + (fee.value / GROSS) * child.value;
   const split = [
-    under("ownPay", OWN.小周 * 0.4, { text: f(GROSS - fromLent.value), note: "小周", blue: true }),
-    under("fee", (OWN.小周 + cut) / 2, { text: f(fee.value), note: "抽成" }),
-    under("lentPay", (cut + child.value) / 2, { text: f(fromLent.value - fee.value), note: "老陈", blue: true }),
+    under("ownPay", OWN.子方 * 0.4, { text: f(GROSS - fromLent.value), note: "子方", blue: true }),
+    under("fee", (OWN.子方 + cut) / 2, { text: f(fee.value), note: "抽成" }),
+    under("lentPay", (cut + child.value) / 2, { text: f(fromLent.value - fee.value), note: "父方", blue: true }),
   ].filter(({ key }) => key !== "fee" || fee.value);
-  const rows = [["老陈", f(parent.value)], ["小周", f(child.value)], ["分红", passed.value ? f(GROSS) : "0"]];
+  const rows = [["父方", f(parent.value)], ["子方", f(child.value)], ["分红", passed.value ? f(GROSS) : "0"]];
   return [
     ...rows.map(([text, n], i): Mark => ({ key: "row" + i, at: [X(-70), 0.3, LANE[i]], text, note: narrow.value ? undefined : n, side: "left" })),
     { key: "gate", at: [X(GATE), 1.42, LANE[0] - 0.8], text: "门槛 1,000" },
-    ...(passed.value ? split : [under("none", child.value / 2, { text: "没到门槛" })]),
+    ...(passed.value ? split : [under("none", child.value / 2, { text: "未达门槛" })]),
   ];
 });
 const handles = computed((): Handle[] => [
   {
     key: "lent",
-    at: [X(OWN.老陈 - size.value[0]), tall.value[0] + 0.1, LANE[0]],
+    at: [X(OWN.父方 - size.value[0]), tall.value[0] + 0.1, LANE[0]],
     along: [-UNIT, 0, 0],
     value: lent.value,
     min: 0,
     max: MOST,
     step: 10,
-    name: "拖动老陈借出的权重",
-    text: `借出 ${f(lent.value)}，小周有 ${f(child.value)}，老陈剩 ${f(parent.value)}`,
+    name: "拖动父热钥甲借出的权重",
+    text: `借出 ${f(lent.value)}，子热钥乙有 ${f(child.value)}，父热钥甲剩 ${f(parent.value)}`,
   },
 ]);
 </script>
 
 <template>
   <figure class="lab childkey">
-    <strong>老陈借出多少，小周才够门槛？</strong>
+    <strong>父子热钥（childkey）权重借用、准入门槛与分红抽成</strong>
     <p class="result">
-      借出 {{ f(lent) }}，小周有 <b>{{ f(child) }}</b>
-      <small v-if="passed">过了 1,000 的门槛，还要排进前 K 名。老陈自己剩 {{ f(parent) }}，低于门槛。</small>
-      <small v-else-if="parent < GATE">还差 {{ f(GATE - child) }}。老陈剩 {{ f(parent) }}，两人都不到门槛。</small>
-      <small v-else>还差 {{ f(GATE - child) }}。老陈剩 {{ f(parent) }}，仍够门槛。</small>
+      借出 {{ f(lent) }}，子热钥乙合计 <b>{{ f(child) }}</b>
+      <small v-if="passed">已过 1,000 权重门槛（仍需排入前 K 名许可位）；父热钥甲余下 {{ f(parent) }}，低于门槛。</small>
+      <small v-else-if="parent < GATE">距门槛还差 {{ f(GATE - child) }}；父热钥甲余下 {{ f(parent) }}，双方均未达门槛。</small>
+      <small v-else>距门槛还差 {{ f(GATE - child) }}；父热钥甲余下 {{ f(parent) }}，仍高于门槛。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -107,29 +107,29 @@ const handles = computed((): Handle[] => [
       :yaw="-0.15"
       :pitch="narrow ? 0.95 : 0.7"
       :pad="[narrow ? 8 : 32, 26, narrow ? 50 : 40]"
-      alt="三根横梁。前两根的长度是老陈和小周的投票权重，过了 1,000 的门槛就立起来。第三根是小周这一轮的分红，抽成切成斜线。"
+      alt="三根横梁。前两根表示父热钥甲与子热钥乙的投票权重，跨过 1,000 门槛后升起；第三根表示子热钥乙本轮的毛分红，斜线部分为子方抽成。"
       @drag="(_, value) => (lent = value)"
     />
-    <Dial v-model="lent" name="老陈借出的权重" :max="MOST" :step="10" :text="`${+((lent / OWN.老陈) * 100).toFixed(1)}%`" :spoken="handles[0].text" />
+    <Dial v-model="lent" name="父热钥甲借出的权重" :max="MOST" :step="10" :text="`${+((lent / OWN.父方) * 100).toFixed(1)}%`" :spoken="handles[0].text" />
     <div class="choices">
       <button type="button" :aria-pressed="sameOwner" @click="sameOwner = !sameOwner">两个 hotkey 同属一个 coldkey</button>
     </div>
     <p class="formula">
       <template v-if="passed">
-        110 × {{ f(lent) }} ÷ {{ f(child) }} = {{ f(fromLent) }}，{{ sameOwner ? "同一 coldkey 不抽成" : `抽 10% 是 ${f(fee)}` }}。老陈
-        {{ f(fromLent - fee) }}，小周 {{ f(GROSS - fromLent + fee) }}。
+        110 × {{ f(lent) }} ÷ {{ f(child) }} = {{ f(fromLent) }}，{{ sameOwner ? "同一 coldkey 免收子热钥抽成" : `子方抽 10% 得 ${f(fee)}` }}。父热钥甲获配
+        {{ f(fromLent - fee) }}，子热钥乙获配 {{ f(GROSS - fromLent + fee) }}。
       </template>
-      <template v-else>小周至少要借到 700，才能按本例取得普通许可并参加分红。</template>
+      <template v-else>子热钥乙至少需借入 700 权重，方可在本例中满足普通许可门槛并参与分红。</template>
     </p>
     <details>
-      <summary>两份分红怎样进各自的质押池</summary>
-      <p>再假设老陈的验证者抽成是 10%，小周是 5%，两边都不用补押金。剩下的按份额分给全池，验证者自己有份额时也参加。</p>
+      <summary>两份分红进入各自质押池后的二次分配</summary>
+      <p>设父热钥甲的验证者抽成为 10%，子热钥乙为 5%，且两侧均无需回补押金，余下份额按持仓比例向全池质押者分配（验证者自有份额同权参与）。</p>
       <p v-for="pool in pools" :key="pool.name">
-        {{ pool.name }}这边 {{ f(pool.gross) }} 枚，本人抽成 {{ f(pool.gross * pool.take) }}，全池分配
+        {{ pool.name }}池入账 {{ f(pool.gross) }} 枚，验证者抽成 {{ f(pool.gross * pool.take) }}，全池质押者分配
         {{ f(pool.gross * (1 - pool.take)) }}。
       </p>
     </details>
-    <figcaption>代币一直在老陈名下，浅灰是借出权重后留下的位置。毛分红假设为 110 枚 alpha，不计根网质押和其他委托。</figcaption>
+    <figcaption>质押代币始终留在父热钥甲名下，浅灰段表示借出权重后的原位。毛分红设为 110 枚 alpha，不计根网质押与其他委托关系。</figcaption>
   </figure>
 </template>
 

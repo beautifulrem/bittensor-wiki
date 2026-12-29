@@ -49,16 +49,16 @@ const solids = computed((): Solid[] => [
 const lit = ref<string>();
 const said = computed(() => {
   const at = blocks.value.find(({ key }) => lit.value?.startsWith(key)) ;
-  if (!at) return "指着一块积木，看它计入多少分。";
+  if (!at) return "悬停单根评分柱体可查看其截断后计入的权重乘积。";
   const cap = [result.value.capA, result.value.capB][at.row];
   const mine = { 甲: 70 - percent.value, 乙: 30, 丙: percent.value }[at.who];
-  return `${at.who}给 ${at.miner} 打 ${at.score}，${at.score > cap ? `削到 ${cap}` : "不用削"}，计入 ${mine}% × ${Math.min(at.score, cap)}`;
+  return `${at.who}给 ${at.miner} 评分 ${at.score}，${at.score > cap ? `截断至 ${cap}` : "全额保留"}，计入 ${mine}% × ${Math.min(at.score, cap)}`;
 });
 const reason = computed(() => {
   const c = percent.value;
-  if (c < 50) return `给 A 打 0.9 的只有丙，占 ${c}%，不到一半。按第二高的 0.2 算。`;
-  if (c === 50) return "丙正好一半，撑得住 A 的 0.9。甲乙也正好一半，撑得住 B 的 0.8。";
-  return `A 按 0.9 算。给 B 打 0.8 的甲乙只剩 ${100 - c}%，B 降到 0.1。`;
+  if (c < 50) return `给 A 打 0.9 的仅丙一席（占 ${c}%，未满半数），上限按次高分 0.2 截断。`;
+  if (c === 50) return "丙恰好占 50%，维持 A 的 0.9 上限；甲、乙合计亦占 50%，维持 B 的 0.8 上限。";
+  return `A 的上限维持 0.9；给 B 打 0.8 的甲、乙合计降至 ${100 - c}%，B 的上限落至 0.1。`;
 });
 const pay = computed(() => result.value.incentive.map((n) => (100 * n).toFixed(2) + "%"));
 const marks = computed((): Mark[] => [
@@ -67,7 +67,7 @@ const marks = computed((): Mark[] => [
     key: "post" + row,
     at: [left.value[row] + wide.value / 2, TALL * 0.98, -DEEP / 2],
     text: `矿工 ${miner} ${pay.value[row]}`,
-    note: `过半处，按 ${[result.value.capA, result.value.capB][row]} 算`,
+    note: `中位数上限 ${[result.value.capA, result.value.capB][row]}`,
     blue: true,
   })),
 ]);
@@ -88,7 +88,7 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab yuma">
-    <strong>多少质押支持，分数才算数？</strong>
+    <strong>Yuma 共识按半数质押加权中位数截断超额高分</strong>
     <p class="result">
       丙占 {{ percent }}%，矿工 A 得 <b>{{ pay[0] }}</b>
       <small>{{ reason }}</small>
@@ -102,7 +102,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.3"
       :pitch="0.42"
       :pad="[8, 40, 46]"
-      alt="两排积木，左边是矿工 A，右边是矿工 B。宽是验证者的质押，高是评分，蓝色计入奖励，斜线被削去。"
+      alt="左右两组柱体分别对应矿工 A 与矿工 B。柱宽代表验证者质押占比，柱高代表提交评分，蓝色部分计入激励，上方斜纹部分被共识上限截断。"
       @drag="(_, value) => (percent = value)"
     />
     <Dial v-model="percent" name="丙的质押占比" :min="5" :max="65" :text="percent + '%'" :spoken="handles[0].text" />
@@ -112,7 +112,7 @@ const handles = computed((): Handle[] => [
       </button>
     </div>
     <p class="formula">{{ said }}</p>
-    <figcaption>教学试算，忽略定点取整。名字下面是评分。乙固定占 30%，甲和丙合计 70%。蓝色正面的面积之比就是两名矿工的奖励之比。</figcaption>
+    <figcaption>忽略定点取整；标签下方为提交评分。乙固定占 30% 质押，甲与丙合计占 70%，两组蓝色正面面积之比即两名矿工的当轮激励之比。</figcaption>
   </figure>
 </template>
 

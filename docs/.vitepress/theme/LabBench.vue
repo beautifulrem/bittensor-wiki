@@ -30,19 +30,19 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "pool",
     name: "兑换池",
-    ask: "一笔兑换能拿到多少？",
+    ask: "加权池单笔滑点与成交均价",
     solids: [b(-0.6, 0.5, 2.6, 2, 0.7, gray), b(1.4, 0.5, 1.2, 2, 0.7), b(-0.6, -1.1, 2.6, 0.9, 0.7, { ...blue, y: 0.4 })],
   },
   {
     id: "exit",
     name: "退出",
-    ask: "池子变浅，还能收回本金吗？",
+    ask: "解质押滑点与回本临界池深",
     solids: [b(-1, 0, 1.8, 2.4, 2.2, gray), b(1.2, 0, 1.8, 2.4, 0.7, gray), b(1.2, 0, 1.8, 2.4, 0.5, { ...blue, y: 0.72 })],
   },
   {
     id: "issuance",
     name: "减半",
-    ask: "下一次减半还有多远？",
+    ask: "销毁与回收下的减半周期",
     solids: [
       b(-1.4, 0, 1.6, 2, 2.4, blue),
       b(-0.3, 0, 0.5, 2, 1.2, blue),
@@ -54,7 +54,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "allocation",
     name: "份额",
-    ask: "三个子网怎么分 0.5 TAO？",
+    ask: "未成熟折扣与三次方价格门槛",
     solids: [
       b(-1.4, 0, 1.2, 1.8, 2.3, blue),
       b(0, 0, 1.2, 1.8, 0.9, blue),
@@ -66,7 +66,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "yuma",
     name: "Yuma",
-    ask: "一张高票能算多少分？",
+    ask: "半数质押中位数截断与计分",
     solids: [
       b(-1.3, 0, 1.6, 2, 0.7),
       b(0.1, 0, 1, 2, 0.7),
@@ -77,25 +77,25 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "compare",
     name: "过半",
-    ask: "质押过半，分红怎么变？",
+    ask: "质押跨过 50% 时的首轮分红差",
     solids: [b(-1.6, 0, 1, 2, 0.5, gray), b(-0.55, 0, 1, 2, 0.8, gray), b(0.55, 0, 1, 2, 2, blue), b(1.6, 0, 1, 2, 2.4, gray)],
   },
   {
     id: "childkey",
     name: "委托",
-    ask: "借出质押，两人够不够门槛？",
+    ask: "父子热钥出借权重与分红抽成",
     solids: [b(-1.1, 0, 1.7, 2, 1.2), b(1.1, 0, 1.7, 2, 0.6, gray), b(1.1, 0, 1.7, 2, 1.2, { y: 0.63 })],
   },
   {
     id: "business",
     name: "经营",
-    ask: "跌到第 80 名，还够付电费吗？",
+    ask: "不同排名下的外部订单平衡线",
     solids: [b(-1.1, 0, 1.6, 2, 2.2), b(1.1, 0, 1.6, 2, 1.1, blue), b(1.1, 0, 1.6, 2, 1, { ...cut, y: 1.12 })],
   },
   {
     id: "sandwich",
     name: "抢跑",
-    ask: "有人抢先买，会少拿多少？",
+    ask: "同区块抢先买入的滑点损耗",
     solids: [
       b(-1.5, 0, 1, 2, 1.6),
       b(0, 0, 1.4, 2, 1.3, blue),
@@ -107,7 +107,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "short",
     name: "做空",
-    ask: "七天后买回来，是赚是亏？",
+    ask: "借入卖空七天后的利息与损益",
     solids: [b(-0.4, -0.65, 3.2, 1, 1.1, gray), b(-0.8, 0.65, 2.4, 1, 1.1), b(0.8, 0.65, 0.76, 1, 1.1, blue)],
   },
 ];
