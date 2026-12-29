@@ -56,12 +56,12 @@ import Plot from "../.vitepress/theme/Plot.vue";
 <figure class="diagram">
   <strong>两条线都在降，信用流量为什么先升后降？</strong>
   <Plot :to="120" :step="1" :start="33" :top="100"
-    :solids="[{ f: (d) => 100 * Math.exp(-d / 60), tone: 'paid' }, { f: (d) => 100 * Math.exp(-d / 20), tone: 'rest' }]"
+    :solids="[{ f: (d) => 100 * Math.exp(-d / 60), tone: 'rest' }, { f: (d) => 100 * (Math.exp(-d / 60) - Math.exp(-d / 20)), tone: 'paid' }]"
     :x="[[0, '买入'], [30, '30 天'], [60, '60 天'], [90, '90 天'], [120, '120 天']]"
     :y="[[50, '50'], [100, '100']]"
-    :say="(d) => { const [n, u] = [60, 20].map((s) => 100 * Math.exp(-d / s)); return `第 ${d} 天，N ${n.toFixed(2)}，U ${u.toFixed(2)}，差 ${(n - u).toFixed(2)}`; }"
+    :say="(d) => { const [n, u] = [60, 20].map((s) => 100 * Math.exp(-d / s)); return `第 ${d} 天，信用流量 ${(n - u).toFixed(2)}（N ${n.toFixed(2)} − U ${u.toFixed(2)}）`; }"
   />
-  <figcaption>整块的高度是净流入 N，灰色是未成熟的 U，露出来的蓝色就是信用流量，单位 TAO。约第 33 天蓝色最厚，随后又变薄。</figcaption>
+  <figcaption>灰块的高度是净流入 N，蓝块是信用流量 R，露出来的灰色是未成熟的 U。单位 TAO，R 在第 33 天左右到顶。</figcaption>
 </figure>
 
 前一个月 U 比 N 降得快，差值变大；对 `R(t) = 100 × (exp(−t/60) − exp(−t/20))` 求导可知，精确峰值落在 `t = 30 × ln(3) ≈ 32.96` 天，此时 `N ≈ 57.74`、`U ≈ 19.25`、峰值 `R ≈ 38.49` TAO。后来 U 已经很小，N 仍在衰减，差值就开始回落。常说的“约 14 天减半”指 U；第 14 天的 R 约为 29.53，并没有得到 50 TAO 的信用。
