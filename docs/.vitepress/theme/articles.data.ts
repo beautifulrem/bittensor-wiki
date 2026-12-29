@@ -55,7 +55,7 @@ export default defineLoader({
   load(files) {
     return Object.fromEntries(
       files.map((file) => [
-        "/" + directory(relative(docs, file)),
+        "/" + directory(relative(docs, file).replaceAll("\\", "/")),
         measure(readFileSync(file, "utf8")),
       ]),
     );
