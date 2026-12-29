@@ -4,12 +4,13 @@ import ReleaseWall from "../.vitepress/theme/ReleaseWall.vue";
 
 # 运行时版本表
 
-> **核对**：GitHub Releases，2026-12-24，共 147 个版本  
+> **状态**：快照（随 GitHub Releases 更新）<br>
+> **核对**：GitHub Releases，2026-12-28，共 148 个版本<br>
 > **相关**：[排放规则变迁](emission-rules.md)、[治理与升级](../mechanisms/governance.md)
 
 GitHub 上全部正式发布，按月排列。日期是发布日，链上启用可能早或晚几小时到几天。v432 之后，发布条目多数对应主网运行时。例外两类：v471、v476、v489、v496、v500 发布后没有在主网运行；455 至 458、472 在主网运行过却没有发布条目。更早的版本没有这个对应关系。
 
-v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借贷模块、取消烧毁惩罚和矿工下限，12 月 15 日随运行时 506 生效。
+v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借贷模块、取消烧毁惩罚和矿工下限，12 月 15 日随运行时 506 生效。2026-12-27 发布的 v603 是否已在主网激活，核对时暂未查链。
 
 <ReleaseWall>
 
@@ -23,7 +24,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2024-11-25 | [v1.1.9](https://github.com/RaoFoundation/subtensor/releases/tag/v1.1.9) | EVM |
 | 2024-12-16 | [v1.2.2](https://github.com/RaoFoundation/subtensor/releases/tag/v1.2.2) | 提交揭示改为 Drand 时间锁 |
 | 2025-02-13 | [v2.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v2.0.0) | dTAO：子网代币与兑换池 |
-| 2025-05-21 | [v3.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v3.0.0) | 发布说明写明修复严重漏洞 |
+| 2025-05-21 | [v3.0.0](https://github.com/RaoFoundation/subtensor/releases/tag/v3.0.0) | 发布说明写明修复严重漏洞（官方未公开漏洞细节） |
 | 2025-05-28 | [v3.1.0](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0) | Yuma 3 可按子网选择，加入逐对调速的 Liquid Alpha 2.0 |
 | 2025-09-25 | [v3.2.8-320](https://github.com/RaoFoundation/subtensor/releases/tag/v3.2.8-320) | 多机制；恢复子网注销，名额 128 |
 | 2025-11-04 | [v3.2.10-334](https://github.com/RaoFoundation/subtensor/releases/tag/v3.2.10-334) | TaoFlow |
@@ -57,12 +58,13 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-12-05 | [v499](https://github.com/RaoFoundation/subtensor/releases/tag/v499) | 修正多机制 Emission 读数；解除 hotkey 关联 |
 | 2026-12-09 | [v500](https://github.com/RaoFoundation/subtensor/releases/tag/v500) | 后量子账户；换 coldkey 立即生效（未在主网启用，由 v501 取代） |
 | 2026-12-10 | [v501](https://github.com/RaoFoundation/subtensor/releases/tag/v501) | v500 的内容上线 |
-| 2026-12-15 | [v502](https://github.com/RaoFoundation/subtensor/releases/tag/v502) | 加固 |
+| 2026-12-15 | [v502](https://github.com/RaoFoundation/subtensor/releases/tag/v502) | 安全加固（官方未公开细节） |
 | 2026-12-16 | [v508](https://github.com/RaoFoundation/subtensor/releases/tag/v508) | 池税；借贷利率随使用率 |
 | 2026-12-18 | [v509](https://github.com/RaoFoundation/subtensor/releases/tag/v509) | 资金流门槛代码与资金成熟度折扣 |
 | 2026-12-18 | [v600](https://github.com/RaoFoundation/subtensor/releases/tag/v600) | 资金流改按池深平方根排名 |
-| 2026-12-21 | [v601](https://github.com/RaoFoundation/subtensor/releases/tag/v601) | 交易费重新付给出块节点 |
-| 2026-12-22 | [v602](https://github.com/RaoFoundation/subtensor/releases/tag/v602) | 篮子可直接赎回为 TAO |
+| 2026-12-21 | [v601](https://github.com/RaoFoundation/subtensor/releases/tag/v601) | 交易费重新付给出块节点；信念锁 alpha 可担保杠杆做多 |
+| 2026-12-22 | [v602](https://github.com/RaoFoundation/subtensor/releases/tag/v602) | 篮子可直接赎回为 TAO；免费关闭 Gamma 存款 |
+| 2026-12-27 | [v603](https://github.com/RaoFoundation/subtensor/releases/tag/v603) | 修正空头回补与循环 Gamma 的信用流量；加入池深爬坡参数 |
 
 ## 标签、写入与执行
 
@@ -71,7 +73,7 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 ## 全部版本
 
 <details>
-<summary>按月列出的 147 个版本</summary>
+<summary>按月列出的 148 个版本</summary>
 
 | 月份 | 数量 | 版本（日） |
 |---|---:|---|
@@ -104,11 +106,11 @@ v505 于 2026-12-14 打了标签，没有单独的发布条目，内容包括借
 | 2026-09 | 10 | v453（3）、v454（4）、v459（15）、v464（17）、v466（18）、v467（18）、v468（21）、v469（22）、v470（24）、v471（25） |
 | 2026-10 | 11 | v473（5）、v475（7）、v476（8）、v477（8）、v478（13）、v481（19）、v482（21）、v484（23）、v479（26）、v483（26）、v486（26） |
 | 2026-11 | 10 | v488（5）、v489（10）、v490（10）、v491（16）、v492（19）、v493（20）、v494（23）、v495（24）、v496（25）、v497（25） |
-| 2026-12 | 12 | v498（2）、v499（5）、v500（9）、v501（10）、v502（15）、v506（15）、v507（15）、v508（16）、v509（18）、v600（18）、v601（21）、v602（22） |
+| 2026-12 | 13 | v498（2）、v499（5）、v500（9）、v501（10）、v502（15）、v506（15）、v507（15）、v508（16）、v509（18）、v600（18）、v601（21）、v602（22）、v603（27） |
 
 </details>
 
-按年合计：2024 年 5 月起 18 个，2025 年 46 个，2026 年到 12 月 22 日 83 个。
+按年合计：2024 年 5 月起 18 个，2025 年 46 个，2026 年到 12 月 27 日 84 个（其中 2025-11 的 `3.2.14-345` 保留上游 GitHub 标签不带 `v` 的原始拼写）。
 
 </ReleaseWall>
 

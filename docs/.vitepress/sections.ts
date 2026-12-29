@@ -69,6 +69,7 @@ export const sections = [
     items: [
       { text: "排放规则变迁", link: "/history/emission-rules/" },
       { text: "根网投票时代", link: "/history/root-voting/" },
+      { text: "参议院与早期链上治理", link: "/history/senate/" },
       { text: "TaoFlow", link: "/history/taoflow/" },
       { text: "烧毁惩罚", link: "/history/burn-penalty/" },
       { text: "其他已退役的规则", link: "/history/retired/" },
