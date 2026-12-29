@@ -33,9 +33,9 @@ const result = computed(() => {
 });
 
 const UNIT = 0.0098; // 一枚有多高
-const WIDE = 2.6;
-const DEEP = 1.7;
-const X = (tower: number) => -2.85 + tower * 4.75;
+const WIDE = 3;
+const DEEP = 2.2;
+const X = (tower: number) => -2.2 + tower * 4.4;
 const height = useSpring(() => [percent.value], 420);
 const swapped = useSpring(() => [Number(byMiner.value)], 110);
 const pieces = computed(() => {
@@ -45,8 +45,8 @@ const pieces = computed(() => {
   // 换排法时底下两块不动，上面两块互换位置，一高一低跳过去
   return [
     { amount: a0, tower: 0, from: 0 },
-    { amount: a1, tower: 1 - t, from: b1 + (a0 - b1) * t + hop * 640 },
-    { amount: b0, tower: t, from: a0 + (b1 - a0) * t + hop * 160 },
+    { amount: a1, tower: 1 - t, from: b1 + (a0 - b1) * t + hop * 440 },
+    { amount: b0, tower: t, from: a0 + (b1 - a0) * t + hop * 80 },
     { amount: b1, tower: 1, from: 0 },
   ];
 });
@@ -64,15 +64,14 @@ const solids = computed(() =>
   })),
 );
 const marks = computed((): Mark[] => [
-  ...pieces.value.map(({ amount, tower, from }, i): Mark => ({
-    key: "m" + i,
-    // 上面那块的字写在顶上，底下那块的写在旁边
-    at: i % 3 ? [X(tower), (from + amount) * UNIT, -DEEP / 2] : [X(tower) + WIDE / 2, (from + amount / 2) * UNIT, 0],
-    text: String(show(amounts.value[i])),
-    note: byMiner.value ? `机制 ${i % 2}` : `矿工 ${"AB"[i >> 1]}`,
-    side: i % 3 ? "top" : "right",
-    blue: i >> 1 === who.value,
-  })),
+  ...pieces.value.flatMap(({ amount, tower, from }, i): Mark[] => {
+    if (tower % 1 > 0.02 && tower % 1 < 0.98) return []; // 还在换位置，落定了再写
+    const blue = i >> 1 === who.value;
+    // 底下那块够高，字印在正面；上面那块可能很薄，印在顶上
+    const at: Mark["at"] = i % 3 ? [X(tower), (from + amount) * UNIT, 0] : [X(tower), (from + amount / 2) * UNIT, DEEP / 2];
+    const text = `${byMiner.value ? "机制 " + (i % 2) : "矿工 " + "AB"[i >> 1]}：${show(amounts.value[i])}`;
+    return [{ key: "m" + i, at, text, side: "on", pale: blue }];
+  }),
   ...totals.value.map((total, tower): Mark => ({
     key: "t" + tower,
     at: [X(tower), 0, DEEP / 2],
@@ -108,7 +107,7 @@ function point(key?: string) {
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 360px; --tall-phone: 250px">
+  <figure class="lab" style="--tall: 360px; --tall-phone: 215px">
     <strong>两场比赛的 410 枚，A 和 B 各分到多少？</strong>
     <p class="result">
       {{ "AB"[who] }} 拿到 <b>{{ result.total }} 枚</b>
@@ -119,10 +118,10 @@ function point(key?: string) {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[8.6, 2.8, 1.8]"
+      :stage="[7.4, 2.7, 2.2]"
       :yaw="0.3"
-      :pitch="0.36"
-      :pad="[18, 44, 30]"
+      :pitch="0.52"
+      :pad="[18, 10, 30]"
       alt="四块积木是 A、B 在两套机制里各拿到的 alpha，高度就是枚数。可以按矿工摞成两摞，也可以按机制摞成两摞。"
       @update:lit="point"
       @drag="(_, value) => (percent = value)"
