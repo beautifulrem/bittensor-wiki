@@ -115,16 +115,17 @@ export function cut(text: string, words: string[]) {
   return text.split(new RegExp(`(${words.map(escape).join("|")})`, "gi"));
 }
 
-// 命中处的一行字。这句话的开头不远就从开头起，太远就从命中处往前几个字起。
+// 命中处的一行字。这句话的开头不远就从开头起，太远就从命中前十来个字里的停顿处起。
 export function excerpt(text: string, words: string[]) {
   const spots = words.map((word) => fold(text).indexOf(word)).filter((at) => at >= 0);
   if (!spots.length) return text.slice(0, 90);
   const at = Math.min(...spots);
   const start = text.slice(0, at).search(/[^。！？]*$/);
-  if (at - start < 20) return text.slice(start, start + 90).replace(/^[”）\s]+/, "");
-  let from = at - 14;
-  while (from < at && /^\w\w|[，、；：）\s]$/.test(text.slice(from - 1, from + 1))) from++; // 不从英文单词中间或标点起
-  return "……" + text.slice(from, from + 90);
+  const before =
+    at - start < 20
+      ? text.slice(start, at).replace(/^([”）\s]|（[^）]*） )+/, "") // 上一句的出处写在句号后面
+      : "……" + text.slice(at - 14, at).replace(/^[^，、；：）]*[，、；：）]+\s*|^[\w.,]*\s*/, "");
+  return before + text.slice(at, at + 90 - before.length);
 }
 
 // 最近读过的几篇，最新的在前
