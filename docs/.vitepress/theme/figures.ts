@@ -4,6 +4,31 @@ import { onContentUpdated } from "vitepress";
 const PART = ".slabs > span, .bars > div, .columns > span";
 const bound = new WeakSet<Element>();
 
+// 给读屏软件念的一行字，整页共用一个。拖动时数字一直在变，停下来才念。
+let voice: HTMLElement | undefined;
+let pause = 0;
+function tell(text: () => string) {
+  if (!voice) {
+    voice = document.body.appendChild(document.createElement("p"));
+    voice.className = "visually-hidden";
+    voice.role = "status";
+  }
+  clearTimeout(pause);
+  pause = window.setTimeout(() => (voice!.textContent = text()), 500);
+}
+
+// 计算器的结果变了就念第一行，小字不念。自己会念的除外。
+function follow(lab: HTMLElement) {
+  lab.ariaLabel = lab.querySelector("strong")?.textContent ?? "";
+  const headline = () =>
+    [...(lab.querySelector(".result:not([aria-live])")?.childNodes ?? [])]
+      .filter((node) => node.nodeName !== "SMALL")
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  for (const kind of ["click", "input", "keyup", "pointerup"]) lab.addEventListener(kind, () => tell(headline));
+}
+
 function light(figure: HTMLElement, part?: HTMLElement) {
   const keys = part?.dataset.k?.split(" ") ?? [];
   figure.toggleAttribute("data-lit", !!part);
@@ -42,6 +67,7 @@ function share(part: HTMLElement) {
 function bind(figure: HTMLElement) {
   if (bound.has(figure)) return;
   bound.add(figure);
+  if (figure.matches(".lab")) return follow(figure);
   const parts = [...figure.querySelectorAll<HTMLElement>(PART)];
   if (!parts.length) return;
   const lit = () => parts.findIndex((el) => el.matches(".lit"));
@@ -49,7 +75,8 @@ function bind(figure: HTMLElement) {
     document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(PART) ?? undefined;
 
   figure.tabIndex = 0;
-  figure.setAttribute("aria-label", figure.querySelector("strong")?.textContent ?? "");
+  figure.role = "group";
+  figure.ariaLabel = figure.querySelector("strong")?.textContent ?? "";
   // 手指横着划也能逐个看；上下划是翻页，浏览器会收走这次触摸。
   figure.addEventListener("pointermove", (event) => light(figure, under(event)));
   figure.addEventListener("click", (event) => light(figure, under(event)));
@@ -61,14 +88,17 @@ function bind(figure: HTMLElement) {
     const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!by) return;
     event.preventDefault();
-    light(figure, parts[Math.min(parts.length - 1, Math.max(0, lit() + by))]);
+    const part = parts[Math.min(parts.length - 1, Math.max(0, lit() + by))];
+    light(figure, part);
+    const tip = part.querySelector<HTMLElement>("[data-tip]")?.dataset.tip;
+    tell(() => [...part.innerText.split("\n"), tip].filter(Boolean).join("，"));
   });
 }
 
 export function figures() {
   let seen: IntersectionObserver | undefined;
   onContentUpdated(() => {
-    document.querySelectorAll<HTMLElement>(".vp-doc figure.diagram").forEach(bind);
+    document.querySelectorAll<HTMLElement>(".vp-doc figure:is(.diagram, .lab)").forEach(bind);
 
     // 从下面滚进来的图画一遍；打开页面就在眼前的不动，免得先有后无。
     const waiting = new WeakSet<Element>();
