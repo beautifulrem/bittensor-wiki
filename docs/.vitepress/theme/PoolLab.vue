@@ -45,8 +45,9 @@ const formula = computed(() => {
   const { tao0, alpha0, netIn, exponent, amountOut } = state.value;
   const [from, to] = buying.value ? [tao0, alpha0] : [alpha0, tao0];
   const f = (n: number) => +n.toFixed(2);
-  const power = Math.abs(exponent - 1) < 1e-9 ? "" : ` 的 ${f(exponent)} 次方`;
-  return `${f(to)} ×（1 − ${f(from)} ÷ ${f(from + netIn)}${power}）= ${amountOut.toFixed(2)} ${unit.value}`;
+  const left = `${f(from)} ÷ ${f(from + netIn)}`; // 输入侧原来占成交后的几成
+  const kept = Math.abs(exponent - 1) < 1e-9 ? left : `(${left}) 的 ${f(exponent)} 次方`;
+  return `${f(to)} ×（1 − ${kept}）= ${amountOut.toFixed(2)} ${unit.value}`;
 });
 const range = computed(() => ({
   min: -Math.floor((pool.value.alpha * (MOST - 1)) / rate.value),
@@ -126,7 +127,7 @@ const marks = computed((): Mark[] => {
       ? [
           {
             key: "got",
-            at: (buy ? [X(0) - 0.15, 1, Z((a0 + a1) / 2)] : [X(t0) + 0.4, 1, Z(a0 / 2)]) as Mark["at"],
+            at: (buy ? [X(0) - 0.15, 1, Z((a0 + a1) / 2)] : [X(t0) + 0.4, 0.8, Z(a0 / 5)]) as Mark["at"],
             text: amountOut.toFixed(2),
             note: "拿走",
             side: buy ? ("left" as const) : ("right" as const),
@@ -200,7 +201,7 @@ const outside = computed(() => {
       </button>
       <button type="button" class="go" :disabled="!trade" @click="deal">成交<span>，再来一笔</span></button>
     </div>
-    <p class="formula note" aria-live="polite">
+    <p class="formula note" :aria-live="last ? 'polite' : 'off'">
       <template v-if="last">上一笔 {{ last }}。<button type="button" @click="resize()">恢复开盘储备</button></template>
       <template v-else>{{ formula }}</template>
     </p>
