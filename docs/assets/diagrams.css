@@ -63,8 +63,8 @@
   --lid: color-mix(in srgb, var(--face) 74%, #fff);
 }
 
-/* 一块积木：本身是正面，两个伪元素是顶面和右侧面 */
-.diagram :is(.slabs, .bars, .columns) i {
+/* 一块积木：本身是正面，两个伪元素是顶面和右侧面。计算器里用 .brick */
+.diagram :is(.slabs, .bars, .columns) i, .brick {
   position: relative;
   display: grid;
   place-content: center;
@@ -79,7 +79,7 @@
   text-wrap: balance;
 }
 
-.diagram :is(.slabs, .bars, .columns) i::before {
+.diagram :is(.slabs, .bars, .columns) i::before, .brick::before {
   content: "";
   position: absolute;
   inset: auto 0 100%;
@@ -89,7 +89,7 @@
   transform-origin: 0 100%;
 }
 
-.diagram :is(.slabs, .bars, .columns) i::after {
+.diagram :is(.slabs, .bars, .columns) i::after, .brick::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 100%;
@@ -103,17 +103,17 @@
   color: var(--ink);
 }
 
-.diagram i.cut, .diagram .cut i {
+.diagram i.cut, .diagram .cut i, .brick.cut {
   background: repeating-linear-gradient(-60deg, var(--face) 0 1.5px, transparent 1.5px 7px) var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
-.diagram i.cut::before, .diagram .cut i::before {
+.diagram i.cut::before, .diagram .cut i::before, .brick.cut::before {
   background: var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--face);
 }
 
-.diagram i.cut::after, .diagram .cut i::after {
+.diagram i.cut::after, .diagram .cut i::after, .brick.cut::after {
   background: var(--face);
 }
 
@@ -123,19 +123,19 @@
   background: var(--paper);
 }
 
-.diagram i.empty, .diagram .empty i {
+.diagram i.empty, .diagram .empty i, .brick.empty {
   background: none;
   border: 1.5px dashed var(--face);
 }
 
-.diagram i.empty::before, .diagram .empty i::before {
+.diagram i.empty::before, .diagram .empty i::before, .brick.empty::before {
   inset-inline: -1.5px;
   background: none;
   border: 1.5px dashed var(--face);
   border-bottom: 0;
 }
 
-.diagram i.empty::after, .diagram .empty i::after {
+.diagram i.empty::after, .diagram .empty i::after, .brick.empty::after {
   inset-block: -1.5px;
   background: none;
   border: 1.5px dashed var(--face);
