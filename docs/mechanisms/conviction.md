@@ -19,7 +19,7 @@ alpha 持有人可以把仓位锁住，换取**信念值**（conviction）。某
 - 默认是衰减锁，锁定量按 934,866 块（约 130 天）的时间常数衰减。可以改成永久锁。
 - 从永久改回衰减会发出公开事件，等于提前告诉别人要走。
 
-永久锁的信念值不会立刻等于锁定量，而是逐渐靠近：
+永久锁的信念值从零开始，逐渐靠近锁定量：
 
 ```text
 c = m − (m − c₀) × e^(−Δt / 311,622)
@@ -149,9 +149,9 @@ btcli conviction list
 
 [^sn3]: 链上事件；三方佐证：[Crucible Labs，2026-08-21](https://cruciblelabs.substack.com/p/a-model-a-vote-and-a-new-owner)。
 [^study]: 官方：[Conviction normalization](https://www.bittensor.com/releases/conviction-normalization)，2026-08-14。其余规则见 [Conviction locks 指南](https://www.bittensor.com/docs/guides/conviction) 与源码 [`lock.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs)。
-[^decay]: [源码，v602，`calculate_decayed_mass_and_conviction`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L293-L345)、[子网主例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L450-L474)。
-[^mass]: [源码，v602，`lock_stake_inner`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L905-L949)。
-[^change]: [源码，v602，执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L591-L645)、[易主提交与撤销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1491)。
-[^versions]: [源码，v411](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/run_coinbase.rs#L365-L373)、[v430](https://github.com/RaoFoundation/subtensor/blob/v430/pallets/subtensor/src/coinbase/run_coinbase.rs#L442-L451)、[v432 也保留了这一调用](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L443-L449)。
+[^decay]: 源码：[v602 `calculate_decayed_mass_and_conviction`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L293-L345)、[子网主例外](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L450-L474)。
+[^mass]: 源码：[v602 `lock_stake_inner`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L905-L949)。
+[^change]: 源码：[v602 执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L591-L645)、[易主提交与撤销](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1455-L1491)。
+[^versions]: 源码：[v411](https://github.com/RaoFoundation/subtensor/blob/v3.4.0-411/pallets/subtensor/src/coinbase/run_coinbase.rs#L365-L373)、[v430](https://github.com/RaoFoundation/subtensor/blob/v430/pallets/subtensor/src/coinbase/run_coinbase.rs#L442-L451)、[v432 也保留了这一调用](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/coinbase/run_coinbase.rs#L443-L449)。
 [^quorum]: 源码：[v432](https://github.com/RaoFoundation/subtensor/blob/v432/pallets/subtensor/src/staking/lock.rs#L1160-L1185)、[v445](https://github.com/RaoFoundation/subtensor/blob/v445/pallets/subtensor/src/staking/lock.rs#L1165-L1190)、[v446](https://github.com/RaoFoundation/subtensor/blob/v446/pallets/subtensor/src/staking/lock.rs#L1167-L1196)、[v447](https://github.com/RaoFoundation/subtensor/blob/v447/pallets/subtensor/src/staking/lock.rs#L1180-L1221)、[v602](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/lock.rs#L1410-L1453)。
-[^timing]: [源码，v602，总调用顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L130-L136)、[暂存分成后检查易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L620-L638)、[发放时读取主人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L733-L768)。
+[^timing]: 源码：[v602 总调用顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L130-L136)、[暂存分成后检查易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L620-L638)、[发放时读取主人](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L733-L768)。

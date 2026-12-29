@@ -17,7 +17,7 @@
 | 某行评分为什么有效 | 结算前的许可、行更新时间和目标注册块 | 对照[结算后的写回](yuma.md#哪些票会被排除)，不能直接套新许可 |
 | 一次规则升级在哪块生效 | 写入代码的块及随后执行新代码的块 | 对照[升级事件与版本记录](governance.md#一次升级三个可核对的信号) |
 
-例如下表中的 `EmissionBarRank = 48` 是配置，`EmissionGateBar ≈ 0.6121%` 是缓存值。即使你从同一区块重新排序得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
+例如下表中的 `EmissionBarRank = 48` 是配置，`EmissionGateBar ≈ 0.6121%` 是缓存值。即使从同一区块重新排序，得到的第 48 项不同，也要先查[上次刷新时间](subnet-share.md#名次变了门槛不一定马上变)，再判断公式是否有误。不同网络还需各取自己的区块，不能把主网高度用于测试网。
 
 [^gatefield]: 源码：[v602 价格与流量开关的读取位置](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L437-L455)。实际查询字段见仓库根目录下的 `tools/params.py`。
 
