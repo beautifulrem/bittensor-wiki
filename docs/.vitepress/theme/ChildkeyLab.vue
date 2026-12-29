@@ -11,7 +11,6 @@ const GROSS = 110; // 小周这一轮的毛分红
 const MOST = 1300; // 全数对调，小周 1,600，老陈 300
 const lent = ref(800);
 const sameOwner = ref(false);
-const narrow = useNarrow();
 const parent = computed(() => OWN.老陈 - lent.value);
 const child = computed(() => OWN.小周 + lent.value);
 const passed = computed(() => child.value >= GATE);
