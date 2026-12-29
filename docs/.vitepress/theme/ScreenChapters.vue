@@ -2,13 +2,15 @@
 import { inject } from "vue";
 import { sections } from "../sections";
 
+// 目录页自己不算一篇，和目录里数到的一样
+const count = (items: { link: string }[]) => items.filter(({ link }) => link !== "/directory/").length;
 const close = inject<() => void>("close-screen");
 </script>
 
 <template>
   <nav aria-label="章节">
     <a v-for="{ text, items } in sections" :key="text" :href="'/directory/#' + text" @click="close">
-      {{ text }}<small>{{ items.length }}</small>
+      {{ text }}<small>{{ count(items) }}</small>
     </a>
   </nav>
 </template>
