@@ -46,7 +46,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 丙 | 1,002 | 2,003 | 1,002 | 0 |
 
 <figure class="diagram">
-  <strong>时隙走了三步，区块高度只走两步</strong>
+  <strong>时隙走了三步，区块多了两个，终局跳了四格</strong>
   <b>时隙</b>
   <div class="slabs">
     <span class="rest" style="flex-grow: 1" data-k="0"><i>2,000</i></span>
@@ -56,12 +56,17 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
   </div>
   <b>区块高度</b>
   <div class="slabs">
-    <span class="paid" style="flex-grow: 1" data-k="0"><i>1,000</i></span>
+    <span class="said" style="flex-grow: 1" data-k="0"><i>1,000</i></span>
     <span class="empty" style="flex-grow: 1" data-k="1"><i>空位</i></span>
-    <span class="paid" style="flex-grow: 1" data-k="2"><i>1,001</i></span>
+    <span class="said" style="flex-grow: 1" data-k="2"><i>1,001</i></span>
+    <span class="said" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
+  </div>
+  <b>已终局高度</b>
+  <div class="slabs">
+    <span class="paid" style="flex-grow: 3" data-k="0 1 2"><i>998</i></span>
     <span class="paid" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
   </div>
-  <figcaption>上下同一列是同一步。空位那一步没有区块，高度编号仍然连续。</figcaption>
+  <figcaption>上下同一列是同一步。甲、乙、丙分别在第一、三、四列读数。</figcaption>
 </figure>
 
 甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。
