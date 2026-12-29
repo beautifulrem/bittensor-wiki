@@ -122,7 +122,7 @@ const marks = computed((): Mark[] => {
       stake[i] < (narrow.value ? 0.22 : 0.1) ? [] : [{ key: "n" + i, at: [EDGE, 0, rows[i].z], text: `${name} ${whole(stake[i])}`, side: "left" }],
     ),
     { key: "half", at: [SIDE + 0.6, 0, MID], text: narrow.value ? "一半" : "一半质押", side: "right" },
-    { key: "cap", at: [SIDE - 0.05, PLATE + caps[E], FRONT], text: "共识", note: whole(cap[E]), side: "right", blue: true },
+    { key: "cap", at: [SIDE + 0.12, PLATE + caps[E], FRONT], text: "共识", note: whole(cap[E]), side: "right", blue: true },
     ...(i === undefined
       ? []
       : [{ key: "vote", at: [X(j), PLATE + tall[j][i] + (j === E ? 0.45 : 0.1), rows[i].z] as Vector, text: `${VALIDATORS[i]}给 ${MINERS[j]} 打 ${whole(scores[j][i])}` }]),
