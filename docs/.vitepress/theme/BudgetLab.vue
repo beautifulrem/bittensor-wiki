@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
+import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const TAO = 180; // 0.5 TAO × 360 块
@@ -9,14 +10,15 @@ const ALPHA = 360; // 1 枚 × 360 块
 const subnet = ref(2);
 const miner = ref(41);
 const moved = ref<"subnet" | "miner">();
+const narrow = useNarrow();
 const show = (n: number) => n.toFixed(1);
 
 const LONG = 8;
 const drawn = useSpring(() => [subnet.value / 100, miner.value / 100], 420);
 // 两笔预算各是一条长台，分出去的那份在台上再垒一层
 const rows = computed(() => [
-  { key: "subnet", z: 1.05, part: drawn.value[0], value: subnet, max: 40, name: "子网分到全网 TAO 的百分之几" },
-  { key: "miner", z: -1.05, part: drawn.value[1], value: miner, max: 60, name: "矿工分到 alpha 的百分之几" },
+  { key: "subnet", z: 1.25, part: drawn.value[0], value: subnet, max: 40, name: "子网分到全网 TAO 的百分之几" },
+  { key: "miner", z: -1.25, part: drawn.value[1], value: miner, max: 60, name: "矿工分到 alpha 的百分之几" },
 ]);
 const DEEP = 1.5;
 const STEP = 0.62;
@@ -28,18 +30,19 @@ const solids = computed((): Solid[] =>
 );
 const marks = computed((): Mark[] => {
   const [a, b] = rows.value;
+  const right = LONG / 2 - (narrow.value ? 1.4 : 1.2);
   const end = (part: number) => (part - 0.5) * LONG;
   return [
-    { key: "a", at: [end(a.part) + 0.35, STEP + 0.62, a.z], text: `${show((TAO * subnet.value) / 100)} TAO`, side: "right", blue: true },
-    { key: "b", at: [(b.part - 1) * LONG * 0.5, STEP + 0.95, b.z - 0.6], text: `${show((ALPHA * miner.value) / 100)} 枚`, blue: true },
-    { key: "c", at: [LONG / 2 - 1.1, STEP, a.z], text: "全网 180 TAO" },
-    { key: "d", at: [LONG / 2 - 1.1, STEP, b.z], text: "本网 360 枚 alpha" },
+    { key: "a", at: [end(a.part) + 0.2, STEP, a.z], text: `${show((TAO * subnet.value) / 100)} TAO`, side: "right" },
+    { key: "b", at: [end(b.part) + 0.2, STEP, b.z], text: `${show((ALPHA * miner.value) / 100)} 枚`, side: "right" },
+    { key: "c", at: [right, STEP / 2, a.z + DEEP / 2], text: narrow.value ? "180 TAO" : "全网 180 TAO", side: "on" },
+    { key: "d", at: [right, STEP / 2, b.z + DEEP / 2], text: narrow.value ? "360 枚 alpha" : "本网 360 枚 alpha", side: "on" },
   ];
 });
 const handles = computed((): Handle[] =>
   rows.value.map(({ key, z, part, value, max, name }) => ({
     key,
-    at: [(part - 0.5) * LONG, STEP + 0.95, z + DEEP / 2 - 0.15],
+    at: [(part - 0.5) * LONG, STEP + 0.3, z + DEEP / 2 - 0.15],
     along: [LONG / 100, 0, 0],
     value: value.value,
     min: 0,
@@ -56,7 +59,7 @@ function set(key: string, value: number) {
 </script>
 
 <template>
-  <figure class="lab" style="--tall: 350px; --tall-phone: 230px">
+  <figure class="lab" style="--tall: 350px; --tall-phone: 205px">
     <strong>2% 和 41%，分的是同一笔钱吗？</strong>
     <p class="result">
       子网分到 <b>{{ show((TAO * subnet) / 100) }} TAO</b>，矿工分到 <b>{{ show((ALPHA * miner) / 100) }} 枚 alpha</b>
@@ -68,7 +71,7 @@ function set(key: string, value: number) {
       :solids="solids"
       :marks="marks"
       :handles="handles"
-      :stage="[LONG, 1.5, 4]"
+      :stage="[LONG, 1.5, 4.1]"
       :yaw="0.32"
       :pitch="0.6"
       :pad="[20, 26, 14]"
@@ -88,3 +91,10 @@ function set(key: string, value: number) {
     <figcaption>都按 360 块合计，每块发 0.5 TAO、铸 1 枚 alpha。两条长台各是一整笔预算，单位不同，长度不能互相比较。</figcaption>
   </figure>
 </template>
+
+<style scoped>
+/* 印在灰台正面的字不描边 */
+.lab :deep(.mark.on) {
+  -webkit-text-stroke: 0;
+}
+</style>
