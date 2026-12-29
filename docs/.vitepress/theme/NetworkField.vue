@@ -11,7 +11,7 @@ const last = subnets.length - 1;
 const richest = Math.max(...subnets.map((s) => s.tao));
 const heights = subnets.map((s) => 0.26 + 1.6 * Math.sqrt(s.tao / richest));
 const percent = (share: number) => (share * 100).toFixed(share < 0.01 ? 2 : 1) + "%";
-const daily = (n: number) => (subnets[n].tao ? `${subnets[n].tao} TAO` : "不足 0.01 TAO");
+const daily = (n: number) => (subnets[n].tao ? ` ${subnets[n].tao} TAO` : "不足 0.01 TAO");
 const nameOf = (n: number) => `SN${subnets[n].netuid} ${subnets[n].name}`.trim();
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
@@ -354,9 +354,10 @@ function jump(to: number) {
     <div class="readout">
       <p class="subnet">{{ nameOf(row) }}</p>
       <p aria-live="polite">
-        每天分到 {{ daily(row) }}。{{ seats[row] }} 个 UID 里有 {{ reading.paid }}
-        个拿到激励，最高的一个占 {{ percent(reading.top) }}。<template v-if="reading.owned >= 0.0005">
-          其中 {{ percent(reading.owned) }} 归子网主名下，会被销毁或回收。</template
+        每天分到{{ daily(row) }}。{{ seats[row] }} 个 UID 里{{
+          reading.paid > 1 ? `有 ${reading.paid} 个拿到激励，最高的一个占 ${percent(reading.top)}` : "只有 1 个拿到激励，独占全部"
+        }}。<template v-if="reading.owned >= 0.0005"
+          >其中 {{ percent(reading.owned) }} 归子网主名下，会被销毁或回收。</template
         >
       </p>
     </div>
