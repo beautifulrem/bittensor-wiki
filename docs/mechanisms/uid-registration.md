@@ -8,7 +8,7 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 > **核对**：v602 与主网区块 9,805,628（2026-12-26）
 > **相关**：[注册押金](collateral.md)、[角色](../start/roles.md)、[刷排放的手法史](../analysis/gaming.md)
 
-一个 UID 是某个子网里的一个席位。矿工和验证者通常付费登记 hotkey，也有少数子网开放工作量证明注册。满员后先确定哪些人可以被替换，再比较他们的排放。
+一个 UID 是某个子网里的一个席位。矿工和验证者通常付费登记 hotkey，也有少数子网开放工作量证明注册。满员后先圈定可替换候选组，再按上一轮排放排序淘汰。
 
 | 参数 | 默认值 | 谁能改 |
 |---|---:|---|
@@ -24,7 +24,7 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 
 没有报名窗口，随时能注册，价格由需求决定。价格 1 TAO 时连续来三个人，依次付 1.00、1.26、1.59。之后没人来，360 块后减半，直到 `min_burn`。
 
-注册费不退。TAO 会进子网的池子买 alpha，买到的 alpha 随即回收（recycle：从流通量中扣除，以后可再发行）。设了 [注册押金](collateral.md) 的子网，一部分会变成可赚回的锁定质押。
+注册费不退。TAO 进入该子网的兑换池买入 alpha，买到的 alpha 随即回收（recycle：从流通量中扣除，以后可再发行）。设了[注册押金](collateral.md)的子网，一部分会变成可赚回的锁定质押。
 
 热门子网抢席位时价格跳得快，v500 起 `btcli` 的注册命令默认带 5% 的价格上限。
 
@@ -34,7 +34,7 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 
 工作量证明注册消耗算力，和付费注册争用同一批席位。两条路径分别调难度和价格。主网区块 9,805,628 读到 144 个非根子网都开放普通注册，另有 SN58、SN81 打开工作量证明注册。开关为真不表示当时有空位或本块仍有注册额度。[^pow]
 
-### 同块两种注册，共用计数却不共用检查
+### 单块注册上限在两条路径上的不对称检查
 
 假设一个非根子网已开放两种注册，`MaxRegistrationsPerBlock = 1`，本块计数起初为 0。两名新申请人的账户、价格、可用席位等其他条件都满足。v602 的两条路径都会在成功后递增同一个计数，但只有下面的工作量证明入口在注册前检查这个上限。[^perblock]
 
@@ -43,11 +43,15 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 | 先付费，再工作量证明 | 已经登记 1 人 | 1 不小于 1，报 `TooManyRegistrationsThisBlock` | 1 |
 | 先工作量证明，再付费 | 已经登记 1 人 | 付费路径继续检查报价、押金和席位 | 2，两笔均成功时 |
 
-这解释了为什么把这个参数读成“每块最多新增一个 UID”会和事件数对不上。换到下一块，单块计数清零。费用和难度另算，不会随计数清零。只要还高于各自下限、半衰期大于零，两者会按共同的衰减系数回落。即使工作量证明入口关闭，对应难度仍可继续回落。[^perblock]
+这解释了为什么把这个参数读成“每块最多新增一个 UID”会和事件数对不上。换到下一块，单块计数清零，费用和难度不会随计数清零。
 
-另有一只独立的时钟。以块 1,000 为例，工作所依据的块必须早于 1,000，最多早 5 块。994 已过期，995 至 999 才在年龄窗口内。这个检查只说明材料够新，申请者仍要通过其他资格检查。
+### 工作量证明难度调节
 
-[^perblock]: 源码：[v602 工作量证明注册检查与成功计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L87-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与两条衰减路径](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
+工作量证明注册提交的区块哈希材料还受 5 块年龄窗口限制：在区块 1,000 提交时，解答所依据的区块号必须严格早于 1,000 且不早于 995（994 及更早的块已过期）。
+
+在 v602 的 `registration.rs` 中，工作量证明难度 `Difficulty` 与付费注册价共用同一套逐笔跳涨与逐块半衰期回落机制：每成功完成一笔 `do_pow_register`，`bump_pow_difficulty_after_registration` 按子网的 `BurnIncreaseMult`（不低于 1）上调难度；每个非创世区块步进时，`update_registration_prices_for` 按子网的 `BurnHalfLife` 对高于下限的难度与注册费同步乘以同一个单块衰减系数（即使工作量证明开关暂时关闭，存量难度仍继续回落），全程钳制在 `[min_difficulty, max_difficulty]` 之间。早期按区间目标注册数批量调难度的 `adjustment_interval` 与 `adjustment_alpha` 虽仍保留在子网参数表中，v602 主流程已不再用它们驱动难度跳变。[^perblock]
+
+[^perblock]: 源码：[v602 工作量证明注册检查、5 块窗口与 `bump_pow_difficulty_after_registration`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L87-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与 `update_registration_prices_for` 共享半衰期衰减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
 
 ## 淘汰规则
 
@@ -65,7 +69,9 @@ v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 
 | 11 | 排放为 0 的老席位 | 替换后还能留 10 个老席位 |
 | 10 | 排放为 3 的新席位 | 先保留 10 个老席位 |
 
-新人的 UID 可以和旧人相同。链会清掉这个 UID 原来提交的权重和别人投给它的旧权重，旧人的质押不跟着编号走。核对一场比赛时，要同时看子网、UID、当时的 hotkey 和注册块。旧押金的处理见[重新注册](collateral.md#重新注册还要交多少)。[^replace]
+子网主豁免名单与矿工奖励扣留名单并不重合：假设子网主 `coldkey` 名下注册了三个 `hotkey`，而 `owner_immune_neuron_limit` 设为 1，则只有排进豁免名额的那一个席位免受淘汰，但三个席位分到的矿工奖励都会被销毁或回收——其余两个席位既可能被淘汰，也领不到矿工奖励。[^owner]
+
+席位换人复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册还要交多少)以及按 `hotkey` 存放的元数据承诺 `CommitmentOf` 则留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
 
 如果子网评一次分要一天，而免疫期不到 17 小时，新人会在拿到第一个分数前被挤走。子网主改评分周期时应当同时改免疫期。
 
@@ -83,32 +89,37 @@ v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 
 
 v602 在根网未满时仍允许零质押进入。满员时只从免疫期已过的席位中挑最低质押，全部还在免疫期就不接受替换。上表的 5 TAO 是假设值，不能当成固定门槛。[^root]
 
+## 链上端点发布（`serve_axon`）
+
+Python SDK v11 虽已移除旧版 `axon`、`dendrite` 与 `synapse` 通信封装，链上仍保留 `serve_axon`（及附带 TLS 证书的 `serve_axon_tls`）供已注册热钥在 `Axons`（与 `NeuronCertificates`）映射中登记网络服务地址，供验证者发现推理或算力节点。[^serving]
+
+提交 `serve_axon` 由该席位的 `hotkey` 签名，`serving.rs` 校验四项条件：`ip_type` 必须为 `4`（IPv4）或 `6`（IPv6）；IP 地址必须为合法公网单播地址（拒绝 `0.0.0.0`、回环、私网、链路本地与广播/组播段）；`port` 大于 0；距该席位上次更新端点的区块间隔不低于子网 `serving_rate_limit`（新建子网默认 50 块，设为 0 则不限频）。
+
 ## 一人多号
 
-链不限制同一个 coldkey 占多少席位。注册费低的子网容易被一个人用几十个 UID 占满。常见对策是调高 `min_burn`、开押金、在验证者代码里按成果去重。按 IP 或 coldkey 去重挡不住认真的人。实例见 [刷排放的手法史](../analysis/gaming.md)。
+链不限制同一个 coldkey 占多少席位。注册费低的子网容易被一个人用几十个 UID 占满。常见对策是调高 `min_burn`、开押金、在验证者代码里按成果去重。按 IP 或 coldkey 去重挡不住分散 IP 与批量生成钱包的刷号者。实例见 [刷排放的手法史](../analysis/gaming.md)。
 
-## 注册前查什么
+## 注册前核查命令
 
 ```bash
-# 现价
+# 查询当前注册费报价
 btcli query burn --netuid 1 --json
-# 免疫期、席位、押金
+# 查看免疫期、席位上限、注册押金与端点限频参数
 btcli query subnet-hyperparameters --netuid 1 --json
-# 谁在拿钱
+# 查看各 UID 的排放、激励与更新时间
 btcli query metagraph --netuid 1 --json
-# 试跑注册，不提交
+# 试跑付费注册，不实际广播
 btcli tx burned-register --netuid 1 --dry-run -w <wallet>
 ```
-
-假设子网主名下有三个已注册 hotkey，豁免名额为一。只有指定 hotkey 得到保护，但三者的矿工奖励都会被销毁或回收。另两个既可能被替换，也拿不到这笔矿工奖励。豁免名单和奖励扣除名单不相同。[^owner]
 
 ## 来源
 
 - 官方：[Mining](https://www.bittensor.com/docs/guides/mining)，[Registration burn](https://www.bittensor.com/docs/guides/mining/burn)
-- 源码：[`registration.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs)
+- 源码：[`registration.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs)、[`uids.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs)、[`serving.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/serving.rs)
 [^price]: 源码：[v602 报价与抵扣](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L382-L397)、[限价预检](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L469-L499)、[`execute_registration`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L422-L452)。
 [^pow]: 链上：`NetworkPowRegistrationAllowed`、`NetworkRegistrationAllowed`。官方：[两种注册路径](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/null-consensus.mdx#L129-L153)。
 [^sort]: 源码：[旧版淘汰分](https://github.com/RaoFoundation/subtensor/blob/v3.2.8-320/pallets/subtensor/src/subnets/registration.rs#L476-L513)、[v602 豁免名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L575-L623)、[`get_neuron_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L627-L706)、[满员预检](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L340-L354)。
 [^replace]: 源码：[复用编号](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L232-L261)、[v602 成员替换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs#L121-L166)、[`clear_neuron`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/uids.rs#L27-L68)、[旧押金抵扣](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/collateral.rs#L227-L253)。
 [^root]: 源码：[v440 的严格比较](https://github.com/RaoFoundation/subtensor/blob/v440/pallets/subtensor/src/coinbase/root.rs#L127-L149)、[v441 的付费注册](https://github.com/RaoFoundation/subtensor/blob/v441/pallets/subtensor/src/coinbase/root.rs#L118-L149)、[v602 的满员判断](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/root.rs#L190-L224)、[v602 `get_root_neuron_to_prune`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L709-L741)。
 [^owner]: 源码：[v602 豁免名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L597-L623)、[奖励名单](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L700-L731)、[奖励处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L771-L807)。
+[^serving]: 源码：[v602 `do_serve_axon`、公网 IP 校验与 `serving_rate_limit`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/serving.rs#L1-L165)。

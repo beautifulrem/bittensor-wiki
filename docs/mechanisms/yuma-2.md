@@ -1,10 +1,10 @@
 # Yuma 2 的分红
 
 > **状态**：v602 的经典分支。子网选择 Yuma 且 `Yuma3On` 为关时使用
-> **核对**：生产用的稀疏结算代码，2026-12-26
+> **核对**：v602 稀疏结算代码（2026-12-26）
 > **相关**：[Yuma 总览](yuma.md)、[Yuma 1 与早期共识](../history/yuma-1.md)、[Yuma 3](yuma-3.md)
 
-一个矿工做出了好模型。甲第一轮就给它高分，乙等到结果公布才跟上。如果只看最后一轮的评分，两人看起来一样。Yuma 2 给每名矿工保留一列历史记录，记下不同验证者过去贡献了多少支持。矿工后来表现好，持有这列记录的人就能分到相应的验证者分红。
+某名矿工交出了高分模型。甲第一轮就给它高分，乙等到结果公布才跟上。如果只看最后一轮的评分，两人看起来一样。Yuma 2 给每名矿工保留一列历史记录，记下不同验证者过去贡献了多少支持。矿工后来表现好，持有这列记录的人就能分到相应的验证者分红。
 
 这里的 **bond 是记分记录**。验证者不能把它转给别人，也不能按面值赎回。每列对应一名矿工，每行对应一名验证者。把同一列的数除以列和，就知道这名矿工对验证者分红的贡献怎样分给各人。
 
@@ -121,13 +121,13 @@ a = 1 − bonds_moving_avg / 1,000,000
 | 旧九成加新一成 | 0.261818 | 0.038384 |
 | 乘本轮矿工份额 | 0.144000 | 0.017273 |
 
-丙的分红是 **16.13%**。若误用首轮捷径，三人都没被削票，就会算成 50%。若保留旧记录却忘了更新矿工表，也会算错。新一轮先改变哪些矿工值得分，再改变每列由谁分享。对照[第 3 版同一轮](yuma-3.md#质押移到一半丙这一轮得多少)，看哪个分母变了。
+丙的分红是 **16.13%**。若误用首轮捷径，三人都没被削票，就会算成 50%。若保留旧记录却忘了更新矿工表，也会算错。新一轮先改变哪些矿工值得分，再改变每列由谁分享。与 [第 3 版同一轮](yuma-3.md#质押移到一半丙这一轮得多少) 相比，差别出在质押何时乘入记录。
 
 ## 同一个链上读数的两种解释
 
 Yuma 2 算完分红后，把每一列除以该列最大值，再存成 16 位整数。例如第一步的 A 列为 0.50、0.30、0.20，放大后为 1、0.6、0.4，对应约 65,535、39,321、26,214。读回时三个整数除以它们的合计，才还原出那一列的占比。把第一个数除以 65,535 得到 1，不能解释为“甲独占全部分红”。子网主切换 `Yuma3On` 时链上不会就地改写旧存储，同一列切到第 3 版后会按固定分母 65,535 读成 `(1, 0.6, 0.4)`，混入新票时旧列总量与第 2 版不同，跨版本复算须同时查前一轮写入版本和本轮读取版本。[^scale]
 
-第 3 版保存的是各格自己的平滑值。原来计算中“先乘质押”和“按列放大存储”这两处都变了。接着看[同一笔质押移动，两版如何分账](yuma-3.md#同一笔质押移动)。
+第 3 版保存的是各格自己的平滑值。原来计算中“先乘质押”和“按列放大存储”这两处都变了。同一笔质押移动在两版中的对比见 [Yuma 3 的分红](yuma-3.md#同一笔质押移动)。
 
 ### 用上游测试还原一列
 
@@ -144,9 +144,31 @@ v602 的 `test_bonds` 用 4 名验证者给同样的 4 名矿工打同一组分�
 
 UID 3 两次都存 65,535，实际占比却上升了。因为它两次都是列最大值，存储时都放大到满刻度。核对一名验证者的变化，必须一起读同一机制、同一目标 UID 的整列。
 
-## 版本范围
+## 版本范围与链上读取
 
-本页说的经典分支以 v602 为准。早期标签里的 Yuma 2 曾经能用按矿工调节的平滑系数。v3.1.0 引入第 3 版时，经典分支改走固定速率。不能拿今天的 `LiquidAlphaOn` 反推历史分红。见[两代 Liquid Alpha](liquid-alpha.md)。
+本页描述的经典分支以 v602 为准。早期标签里的 Yuma 2 曾经能启用按矿工列调节的平滑系数；v3.1.0 引入第 3 版时，经典分支统一改走固定更新率，不能拿今天的 `LiquidAlphaOn` 反推历史分红，详见 [Liquid Alpha](liquid-alpha.md)。
+
+在采用 Yuma 2 的子网上读取 `SubtensorModule.Bonds` 并还原针对某一目标矿工 UID 的列占比，必须收集同一机制下的全部验证者行再按列和归一：
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+netuid, target_uid = 1, 4
+col = {}
+for val_uid, row in sub.substrate.query_map("SubtensorModule", "Bonds", [netuid]):
+    for uid, b_int in row.value:
+        if uid == target_uid and b_int > 0:
+            col[val_uid.value] = b_int
+total = sum(col.values())
+shares = {k: round(v / total, 6) for k, v in sorted(col.items())} if total else {}
+print(f"SN{netuid} miner UID {target_uid} Yuma2 bond shares:", shares)
+```
+
+## 来源
+
+- 官方：[Yuma Consensus 概念文档](https://www.bittensor.com/docs/concepts/consensus-based-weights)、[`bonds_moving_avg`](https://www.bittensor.com/docs/hyperparameters/bonds-moving-avg)、[`bonds_penalty`](https://www.bittensor.com/docs/hyperparameters/bonds-penalty)、[`yuma3_enabled`](https://www.bittensor.com/docs/hyperparameters/yuma3-enabled)
+- 源码：[`v602` `pallets/subtensor/src/epoch/run_epoch.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs)、[`math.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs)、[`tests/epoch.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs)
 
 [^tempo]: 官方：[bonds_moving_avg](https://www.bittensor.com/docs/hyperparameters/bonds-moving-avg)。源码：[v602 经典分支的调用位置](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1098-L1126)。时间按[默认结算周期](../start/one-tempo.md)换算，未计定点取整。
 [^fixture]: 源码：[v602 test_bonds 的初始票和第一组断言](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L1004-L1087)、[改投自己后的第二组断言](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L1089-L1135)。整数取自断言，百分比为本页换算。

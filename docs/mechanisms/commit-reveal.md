@@ -28,22 +28,22 @@ import RevealLab from "../.vitepress/theme/RevealLab.vue"
 |---|---|---|
 | `beacon_id` | `quicknet` | 非链式随机信标，消息只包含轮次号 |
 | `genesis_time` | `1,692,803,367` | Unix 秒，对应 2023-08-23 14:49:27 UTC |
-| `period` | `3` 秒 | 每 3 秒产生一轮新签名，按现实墙钟推进 |
-| `MAX_KEPT_PULSES` | `216,000` | 链上保留约 7.5 天的历史脉冲，每次写脉冲最多清理 `100` 条旧记录 |
+| `period` | 3 秒 | 每 3 秒产生一轮新签名，按现实墙钟推进 |
+| `MAX_KEPT_PULSES` | 216,000 | 链上保留约 7.5 天的历史脉冲，每次写脉冲最多清理 100 条旧记录 |
 
-脉冲入链由出块节点的链下工作线程（`offchain_worker`）完成：节点定期拉取最新 Quicknet 脉冲，构造免手续费的未签名交易 `write_pulse`。运行时调用 `QuicknetVerifier::verify` 执行两项密码学核验：检查 `pulse.randomness == SHA-256(pulse.signature)`，并验证 BLS12-381 双线性配对等式 `e(sig, g₂) = e(H(SHA-256(round)), pk)`。锚定首个脉冲后，后续脉冲必须严格逐轮递增（`pulse.round == last_stored_round + 1`），防止跳轮导致引用被跳过轮次的密文永久卡死。[^drand-verify]
+脉冲入链由出块节点的链下工作线程（`offchain_worker`）完成：节点定期拉取最新 Quicknet 脉冲，构造免手续费的未签名交易 `write_pulse`。运行时调用 `QuicknetVerifier::verify` 执行两项密码学核验：检查 `pulse.randomness == SHA-256(pulse.signature)`，并验证 BLS12-381 双线性配对等式 `e(sig, g₂) = e(H(SHA-256(round)), pk)`。锚定首个脉冲后，后续脉冲必须严格逐轮递增（`pulse.round == last_stored_round + 1`）；一旦跳轮，指定该轮次的密文将永远等不到对应脉冲。[^drand-verify]
 
 ### 加密、入队与自动解密步骤
 
-1. **计算目标 Drand 轮次**。客户端读取子网当前的 `tempo`、`RevealPeriodEpochs` 与当前块号，推算目标揭示轮次（`commit_epoch + reveal_period`）大约落在未来多少个区块之后，再按 12 秒/块换算为未来 Unix 时间戳 `t_target`，按公式 `round = ⌊(t_target − 1,692,803,367) / 3⌋ + 1` 选出目标 Drand 轮次。
-2. **本地时间锁加密并提交**。客户端把明文载荷序列化，用 Quicknet 公钥与目标 `reveal_round` 做 BLS12-381 IBE 时间锁加密（对称流密码为 `AES-GCM`），调用 `commit_timelocked_weights`（或机制变体 `commit_timelocked_mechanism_weights`）上链。`v602` 检查 `commit_reveal_version == CommitRevealWeightsVersion`（主网为 4）、速率限制、Yuma 子网单笔密文上限 `5,000` 字节（`MAX_CRV3_COMMIT_SIZE_BYTES = 32,768` 字节供 Null 子网按机制数平分）以及单 hotkey 同轮次队列上限（默认 10 笔），通过后将 `(who, cur_block, commit, reveal_round)` 写入 `TimelockedWeightCommits(netuid_index, cur_epoch)`，并发出 `TimelockedWeightsCommitted` 事件。[^commit-entry]
-3. **逐块步进自动解密**。每个区块的 `block_step` 调用 `reveal_crv3_commits_for`，跳过因 `MaxEpochsPerBlock` 上限被延期的子网，对其余子网遍历所有机制执行 `reveal_crv3_commits_for_subnet`。链取出 `reveal_epoch = cur_epoch - reveal_period` 批次的全部密文，逐条查询 `pallet_drand::Pulses(round_number)`；签名已到时校验证书头长度（`v.len() == 32` 且 `w.len() == 32`），执行 `tld::<TinyBLS381, AESGCMStreamCipherProvider>(commit, sig)` 解密，再解码载荷并调用 `do_set_mechanism_weights` 写入权重，成功则发出 `TimelockedWeightsRevealed`。[^reveal-flow]
+1. 客户端读取子网当前的 `tempo`、`RevealPeriodEpochs` 与当前块号，推算目标揭示轮次（`commit_epoch + reveal_period`）大约落在未来多少个区块之后，再按 12 秒/块换算为未来 Unix 时间戳 `t_target`，按公式 `round = ⌊(t_target − 1,692,803,367) / 3⌋ + 1` 选出目标 Drand 轮次。
+2. 客户端把明文载荷序列化，用 Quicknet 公钥与目标 `reveal_round` 做 BLS12-381 IBE 时间锁加密（对称流密码为 `AES-GCM`），调用 `commit_timelocked_weights`（或机制变体 `commit_timelocked_mechanism_weights`）上链。`v602` 检查 `commit_reveal_version == CommitRevealWeightsVersion`（主网为 4）、速率限制、Yuma 子网单笔密文上限 5,000 字节（`MAX_CRV3_COMMIT_SIZE_BYTES = 32,768` 字节供 Null 子网按机制数平分）以及单 hotkey 同轮次队列上限（默认 10 笔），通过后将 `(who, cur_block, commit, reveal_round)` 写入 `TimelockedWeightCommits(netuid_index, cur_epoch)`，并发出 `TimelockedWeightsCommitted` 事件。[^commit-entry]
+3. 每个区块的 `block_step` 调用 `reveal_crv3_commits_for`，跳过因 `MaxEpochsPerBlock` 上限被延期的子网，对其余子网遍历所有机制执行 `reveal_crv3_commits_for_subnet`。链取出 `reveal_epoch = cur_epoch - reveal_period` 批次的全部密文，逐条查询 `pallet_drand::Pulses(round_number)`；签名已到时校验证书头长度（`v.len() == 32` 且 `w.len() == 32`），执行 `tld::<TinyBLS381, AESGCMStreamCipherProvider>(commit, sig)` 解密，再解码载荷并调用 `do_set_mechanism_weights` 写入权重，成功则发出 `TimelockedWeightsRevealed`。[^reveal-flow]
 
 ## CRv3 与 CRv4 的关键差异：密文抄袭漏洞与身份绑定
 
 CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `LegacyWeightsTlockPayload` 只包含三个字段：`uids`、`values`、`version_key`，没有绑定提交者身份。[^payload-diff]
 
-2025 年 7 月至 8 月，Inference Labs 在 SN2 实战测试 Yuma 3 时发现，即便开启了 CRv3，仍有搭便车验证者持续拿满共识权重。联合排查揭露了三类问题：客户端库 `bittensor-drand` 的加密密钥随机性不足导致密文可被提前解开、揭示轮次计算偏早使密文在提交当轮就已可解，以及载荷缺少 `hotkey` 绑定。最后一项意味着即便密码学完全安全，攻击者也无需解密，只要监听交易池或区块里的诚实验证者密文，把相同的 `(commit, reveal_round)` 字节原样提交到链上，等到目标轮次时链就会用同一个 Drand 签名把两份密文同时解出相同的权重向量，让抄袭者拿走与诚实验证者完全一致的分数。[^il-yuma3]
+2025 年 7 月至 8 月，Inference Labs 在 SN2 实战测试 Yuma 3 时发现，即便开启了 CRv3，仍有搭便车验证者持续拿满共识权重。联合排查揭露了三类问题：客户端库 `bittensor-drand` 的加密密钥随机性不足导致密文可提前解开，揭示轮次计算偏早使密文在提交当轮就已可解，以及载荷缺少 `hotkey` 绑定。最后一项意味着即便密码学完全安全，攻击者也无需解密，只要监听交易池或区块里的诚实验证者密文，把相同的 `(commit, reveal_round)` 字节原样提交上链即可。等到目标轮次脉冲入链，链会用同一个 Drand 签名把两份密文同时解出相同的权重向量，抄袭者即可拿走与诚实验证者完全一致的分数。[^il-yuma3]
 
 2025 年 8 月发布的 `v3.2.4`（2025-08-12）与 `v3.2.5`（2025-08-19）连同 SDK `v9.9.0` 修复了上述问题，并将默认协议版本升至 4（CRv4）：
 
@@ -61,10 +61,10 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 密文解密且 `hotkey` 匹配后，链立即调用 `do_set_mechanism_weights`（内部进入 `internal_set_weights`），按以下顺序校验，任一失败即整笔丢弃：[^weight-checks]
 
 1. `uids` 与 `values` 长度一致、无重复 UID、所有 UID 在子网有效范围内、不超过子网 `SubnetworkN` 及 Null 机制行预算。
-2. `hotkey` 仍在子网注册、质押达到最低门槛、具备验证许可（`check_validator_permit`）、评分版本符合子网 `version_key`。
+2. `hotkey` 仍在子网注册、质押达到最低门槛、持有许可（`check_validator_permit`）、评分版本符合子网 `version_key`。
 3. 权重向量长度满足最低要求，缩放后每项不超过子网 `MaxWeightsLimit`（`max_weight_limited`）。
 
-此外，为了防止提交与揭示间隔期间被淘汰换入的新矿工“白捡”旧矿工的延迟权重，`v602` 在 `run_epoch.rs` 中额外执行一道提交块列掩码：开启提交揭示时，收集每个验证者在 `WeightCommits`（CRv2）和 `TimelockedWeightCommits`（CRv4）中未过期提交的最早 `commit_block`，若目标矿工的注册块号晚于提交块（`commit_block < block_at_registration`），将该验证者给该 UID 的权重清零。[^col-mask]
+提交与揭示之间若有席位换人，为防新矿工拿到投给旧矿工的延迟权重，`v602` 在 `run_epoch.rs` 中额外执行一道提交块列掩码：开启提交揭示后，收集每名验证者在 `WeightCommits`（CRv2）和 `TimelockedWeightCommits`（CRv4）中未过期提交的最早 `commit_block`，若目标矿工的注册块号晚于提交块（`commit_block < block_at_registration`），将该验证者给该 UID 的权重清零。[^col-mask]
 
 ## 双时钟模型与三种结局手算 {#两个时钟}
 
@@ -79,13 +79,13 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 `RevealPeriodEpochs`（范围 1 至 100，默认 1）是轮次号之差，并非固定秒数。第 40 轮提交后，不同子网轮次下链的处理行为如下表：[^window]
 
-| 子网轮次 `cur_epoch` | 链处理的批次 `reveal_epoch` | 清理阈值 `epoch < reveal_epoch` | 第 40 轮提交的状态与结局 |
-|---:|---:|---:|---|
-| 41 | 39 | `< 39` | 留在 `TimelockedWeightCommits(_, 40)` 队列中等待 |
-| 42（第 1 块，脉冲未到） | 40 | `< 40` | **结局一（缺签名留队重试）**：`Pulses(round)` 返回 `None`，推入 `unrevealed` 并写回第 40 批，下一块继续重试 |
-| 42（第 180 块，脉冲已到，校验失败） | 40 | `< 40` | **结局二（校验失败直接丢弃）**：解密后若 `hotkey` 不符、许可失效、UID 越界或 `version_key` 过期，直接 `continue`，不写回 `unrevealed`，不再重试 |
-| 42（第 180 块，脉冲已到，校验通过） | 40 | `< 40` | 写入 `Weights`，发出 `TimelockedWeightsRevealed` |
-| 43（首块） | 41 | `< 41` | **结局三（跨窗口过期清理）**：第 40 批满足 `40 < 41`，整批未揭示记录被 `remove` 永久删除 |
+| 子网轮次 `cur_epoch` | 处理批次 `reveal_epoch` | 清理阈值 | 结局分类 | 链上行为 |
+|---:|---:|---:|---|---|
+| 41 | 39 | `< 39` | 等待到期 | 留在 `TimelockedWeightCommits(_, 40)` 队列中等待 |
+| 42（第 1 块，脉冲未到） | 40 | `< 40` | 缺签名留队重试 | `Pulses(round)` 返回 `None`，推入 `unrevealed` 并写回第 40 批，下一块继续重试 |
+| 42（第 180 块，脉冲已到，校验失败） | 40 | `< 40` | 校验失败直接丢弃 | 解密后若 `hotkey` 不符、许可失效、UID 越界或 `version_key` 过期，直接跳过，不再写回队列 |
+| 42（第 180 块，脉冲已到，校验通过） | 40 | `< 40` | 成功揭示 | 写入 `Weights`，发出 `TimelockedWeightsRevealed` |
+| 43（首块） | 41 | `< 41` | 跨窗口过期清理 | 第 40 批满足 `40 < 41`，整批未揭示记录永久删除 |
 
 ### `LastUpdate` 在入队时即更新的影响
 
@@ -93,7 +93,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 这一设计保证验证者在等待揭示期间不会被误判为长期不活跃，但也意味着单看链上的 `LastUpdate` 无法区分“仅入队但揭示时被丢弃”和“已成功写入新权重”。核实一次权重提交是否真正生效，必须同时核对入队事件 `TimelockedWeightsCommitted`、揭示成功事件 `TimelockedWeightsRevealed` 以及目标机制的 `Weights` 存储行。
 
-### 第 42 轮到了，为什么还没看到新票
+### 结算延期时的自动揭示时序
 
 沿用第 40 轮提交、延迟 2 轮的例子。假设块 999 结束时，已记入的轮次为 41。块 1,000 原定结算，但本块能处理的子网名额已用完。假定下一块有名额，且需要的脉冲在块 1,000 之前就已到齐。[^schedule]
 
@@ -116,18 +116,21 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 ### 普通承诺与 `ResetBondsFlag`
 
-调用 `set_commitment(netuid, info)` 由已注册的 `hotkey` 签名，手续费标记为 `Pays::No`（受每轮 `MaxSpace` 空间配额限制，默认 `3,100` 字节，每次提交至少计 `100` 字节）。当子网主在主机制 0 号频道启用了销毁费用时，`validate_set_commitment` 会返回 `FreeCommitmentDisabled`，迫使调用方改走付费频道接口。[^comm-legacy]
+调用 `set_commitment(netuid, info)` 由已注册的 `hotkey` 签名，手续费标记为 `Pays::No`（受每轮 `MaxSpace` 空间配额限制，默认 3,100 字节，每次提交至少计 100 字节）。子网主在主机制 0 号频道启用销毁费用后，`validate_set_commitment` 会返回 `FreeCommitmentDisabled`，调用方须改走付费频道接口。[^comm-legacy]
 
-`CommitmentInfo` 的 `Data` 枚举支持 `Raw`（上限 128 字节）、`BigRaw`（上限 512 字节）、四种 32 字节哈希、`TimelockEncrypted`（上限 1,024 字节，由 `on_initialize` 在目标 Drand 脉冲到达后自动解密并写入 `RevealedCommitments`；解密失败则转为 `TimelockRevealFailed` 留档且不再重试）以及特殊标志 `ResetBondsFlag`。若 `info.fields` 包含 `ResetBondsFlag`，链会触发 `ResetBondsOnCommit::on_metadata_commitment`，调用 `reset_bonds_for_subnet`：当且仅当该子网开启了 `BondsResetOn` 且共识模式为 `Yuma`（Null 子网跳过）时，遍历该子网全部机制，把所有验证者 `Bonds` 向量中指向该提交者 UID 的条目全部清除，用于矿工更新模型后强制验证者重新积累 bonds。[^comm-types]
+`CommitmentInfo` 的 `Data` 枚举支持 `Raw`（上限 128 字节）、`BigRaw`（上限 512 字节）、四种 32 字节哈希、`TimelockEncrypted`（上限 1,024 字节，由 `on_initialize` 在目标 Drand 脉冲到达后自动解密并写入 `RevealedCommitments`；解密失败则转为 `TimelockRevealFailed` 留档且不再重试）以及特殊标志 `ResetBondsFlag`。若 `info.fields` 包含 `ResetBondsFlag`，链会触发 `ResetBondsOnCommit::on_metadata_commitment` 调用 `reset_bonds_for_subnet`：仅在子网开启 `BondsResetOn` 且采用 `Yuma` 共识（Null 子网跳过）时，遍历该子网全部机制，把所有验证者 `Bonds` 向量中指向该提交者 UID 的条目清零，用于矿工更新模型后让验证者重新积累历史份额。[^comm-types]
 
 ### v494 频道承诺与动态销毁费用
 
-`v494`（2026-11-21）新增 `set_commitment_to(netuid, mecid, channel, hotkey, info, max_burn)`（SDK 封装为 `SetChannelCommitment`），引入按 `(netuid, mecid, channel)` 隔离的频道命名空间。与旧接口相比有四点区别：[^comm-channel]
+`v494`（2026-11-21）新增 `set_commitment_to(netuid, mecid, channel, hotkey, info, max_burn)`（SDK 封装为 `SetChannelCommitment`），引入按 `(netuid, mecid, channel)` 隔离的频道命名空间。两套承诺接口的规则差异如下：[^comm-channel]
 
-1. **签名方为 coldkey**：必须由拥有该 `hotkey` 的 `coldkey` 签名并支付交易费、押金与销毁费，不再允许 `hotkey` 直接发起。
-2. **命名空间隔离**：重写频道 1 不会覆盖频道 0，也不会覆盖旧 `CommitmentOf` 记录；写入空明文会用空值覆写该频道但保留存储项；频道写入禁止携带 `ResetBondsFlag`。
-3. **付费跳过空间配额**：免费频道仍受每轮 `MaxSpace` 限制；启用销毁费用的频道跳过 `MaxSpace` 检查，改由销毁价格本身限流。
-4. **同频道共享动态销毁报价**：子网主可为单个 `(netuid, mecid, channel)` 配置 `min_burn`、`max_burn`、`half_life` 与 `increase_mult`。报价采用惰性衰减（读取时按距上次更新的块数 `Δb` 折算）与成交涨价，与子网注册费共用同一套 Q32 定点算法：[^comm-burn]
+| 对比维度 | 普通承诺 `set_commitment` | 频道承诺 `set_commitment_to` |
+|---|---|---|
+| 签名与付费账户 | 已注册 `hotkey` 签名，成功执行免交易费（`Pays::No`） | 拥有该 `hotkey` 的 `coldkey` 签名，支付交易费、押金与销毁费 |
+| 命名空间与标志 | 单子网每 hotkey 仅一条 `CommitmentOf`；允许携带 `ResetBondsFlag` | 按 `(netuid, mecid, channel)` 隔离，互不覆写；禁止携带 `ResetBondsFlag` |
+| 限流机制 | 受每轮 `MaxSpace` 字节配额约束；0 号频道开收费后禁用 | 免费频道受 `MaxSpace` 约束；开启销毁费的频道跳过字节配额，按动态销毁价限流 |
+
+同一付费频道内的所有提交者共享动态销毁报价。子网主可为单个 `(netuid, mecid, channel)` 配置 `min_burn`、`max_burn`、`half_life` 与 `increase_mult`；报价采用惰性衰减（读取时按距上次更新的块数 `Δb` 折算）与成交涨价，与子网注册费共用同一套 Q32 定点算法：[^comm-burn]
 
 ```text
 当前执行价 P_now  = clamp(P_stored × 0.5^(Δb / half_life), min_burn, max_burn)
@@ -153,6 +156,25 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 | CRv2 | `v1.1.7`（2024-11-05） | `VecDeque` 10 槽队列，按 `RevealPeriodEpochs` 对齐轮次 | 支持跨轮流水线提交与批量揭示 | 仍需手动发第二笔交易，丢盐与选择性弃权未解 |
 | CRv3 | `v1.2.2`（2024-12-16） | Drand Quicknet BLS12-381 IBE 时间锁自动揭示 | 消除丢盐与选择性弃权 | 载荷不含 `hotkey`，存在原样复制密文攻击与早期客户端随机性漏洞 |
 | CRv4 | `v3.2.4`（2025-08-12）、`v3.2.5`（2025-08-19） | `WeightsTlockPayload` 封入 `hotkey`，默认版本升至 4，加 `commit_block` 列掩码 | 封堵密文抄袭与新矿工白捡旧权重 | 依赖 Drand 脉冲按时入链；矿工排名不变时延迟本身无法拉开差距 |
+
+## 链上状态核查
+
+使用 Python SDK 读取当前已入链的最新 Drand 轮次、某子网待揭示密文队列及矿工公开承诺：
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+last_round = sub.substrate.query("Drand", "LastStoredRound").value
+# 读取子网 1 主机制（netuid_index = 1）各轮待揭示队列条目数
+pending = [
+    (epoch.value, len(commits.value))
+    for epoch, commits in sub.substrate.query_map("SubtensorModule", "TimelockedWeightCommits", [1])
+]
+# 读取子网 1 全部已公开的普通承诺（hotkey -> 明文字符串）
+commits_map = sub.get_all_commitments(netuid=1)
+print("Drand round:", last_round, "pending batches:", pending, "commitments:", len(commits_map))
+```
 
 ## MEV 防护与限价单
 

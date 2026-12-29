@@ -4,7 +4,7 @@
 > **核对**：v507、v508、v601、v602，主网区块 9,805,628（2026-12-26）<br>
 > **相关**：[做空与借贷](lending.md)、[信念锁](conviction.md)、[子网注销](subnet-lifecycle.md#注销)
 
-借了 100 TAO，加上利息后要归还多少？这取决于谁结束仓位。自己平仓可以明确补款上限。到期由链结算时，协议可以直接留下抵押的 alpha。若整个子网注销，连计价办法也会改变。
+一笔 100 TAO 借贷仓位最终怎样结清本息，取决于由持有人主动平仓、到期由链结算，还是遇上子网注销。主动平仓可显式指定补款上限；到期由链结算时，协议直接留存仓位内抵押的 alpha；若整个子网注销，则改按全网可分金额与平滑价格统一重算。
 
 | 结束方式 | 付息截止 | 谁补本金缺口 |
 |---|---|---|
@@ -18,11 +18,11 @@
 
 沿用[开仓例子](lending.md#做空时的三笔钱)。先结息，再检查买回 5,000 枚 alpha 所需的 TAO，报价要为向上取整留出余量。超过自定上限会报 `SlippageExceeded`，超过可用金额则报 `CloseInsolvent`。主动平仓失败会回滚。[^close]
 
-平仓还有一笔池子的账。开仓时取出 500 TAO，又卖出 alpha 拿走 495 TAO，池子共少了 995 TAO。假设平仓归还配套的 500 TAO，加上回购后实际进池的 540 TAO，净多出 45 TAO。协议从池中销毁这 45 TAO，持有人不用再付第二遍。[^burn]
+平仓还有一笔兑换池的账。开仓时取出 500 TAO，又卖出 alpha 拿走 495 TAO，兑换池共少了 995 TAO。假设平仓归还配套的 500 TAO，加上回购后实际进池的 540 TAO，净多出 45 TAO。协议从兑换池中销毁这 45 TAO，持有人不用再付第二遍。[^burn]
 
 ### 杠杆做多
 
-借 100 TAO，年利率 18% 保持七天，利息约为 `100 × 18% × 7 / 365 = 0.3452` TAO。定期付息要卖出抵押的 alpha 并销毁换来的 TAO。相同利息在两个不同深度的池里可能消耗不同数量的 alpha。一次扣款耗尽抵押品会触发违约处理。[^long]
+借 100 TAO，年利率 18% 保持七天，利息约为 `100 × 18% × 7 / 365 = 0.3452` TAO。定期付息通过向兑换池卖出抵押的 alpha 并销毁换得的 TAO 完成；相同利息在不同深度的兑换池中消耗的 alpha 数量不同。若某次定期扣息耗尽全部可用抵押品仍不足抵付当期利息，仓位当场转入违约清算：协议将仓位内剩余抵押 alpha 与配套资产一并归入兑换池核销，不追扣持有人账户中的自由 TAO，该仓位随即关闭。[^long]
 
 主动平仓时先保留信念锁仍要求锁住的部分，余下的先付息再还本。假设利息已结清，可卖部分全部卖完只能得到 97 TAO，欠款还差 3 TAO。
 
@@ -68,11 +68,13 @@
 
 链在窗口内随机选块。持仓期间若管理者改变期限，已开的仓位也会跟着移动窗口。[^time]
 
-- **空头**先尝试全额买回。v507 买不够时转入逾期。v508 起若全额回购失败，在同一块尽量买回，持有人没有退款。取自池子的仓位归还买回的 alpha 和配套 TAO。铸造型仓位还要处理没买回的部分，见下表。[^short]
-- **杠杆多头**先付息，再估算要卖多少 alpha 才能还本。协议直接留下这部分和配套的 alpha，余量通常退回质押。价值不足时可留下全部抵押品。[^keep]
-- **抵押借款**也按所需数量留存。若剩余抵押品退回失败，这次到期处理回滚，仓位继续计息，后续扣息时重试。[^retry]
+| 仓位类型 | 到期结算动作 | 资产不足或回退处理 |
+|---|---|---|
+| 空头（Short） | 先尝试用托管 TAO 从兑换池全额买回所欠 alpha | v507 买不够转逾期；v508 起当块尽数买回且持有人无退款，取自池子的仓位归还已买回 alpha 与配套 TAO，铸造型仓位按缺口规则核销[^short] |
+| 杠杆多头（Buy-Long） | 先扣清累计利息，再按当前池价估算偿还本金所需的 alpha 数量 | 协议直接留存抵本 alpha 与配套份额，余量退回持有人质押；总值不足抵债时留存全部抵押品[^keep] |
+| 抵押借款（Cash Long） | 按应还本息留存对应数量的抵押 alpha，余量退回原质押账户 | 若剩余抵押品退回失败，本次到期处理整笔回滚，仓位继续计息并在后续扣息块重试[^retry] |
 
-### 少买回 20 枚，哪一笔会留下记录
+### 空头到期未足额回购的缺口记账
 
 假设原仓位有 100 枚 alpha，到期只能买回 80 枚。必须先查开仓时的资金来源。下面只算这笔仓位给该子网的 `ResidualAlpha` **新增**多少，不能把存储的历史合计当作本次增量。[^shortfall]
 
@@ -103,7 +105,7 @@
   <figcaption>原仓位都是 100 枚，只统计本仓位新增的缺口。</figcaption>
 </figure>
 
-第三行可以用 `100 = 80 + 12 + 8` 对账。若只看交易池里买回多少，后两行看起来完全相同。保留最低储备是为了让池子还能报价。以下注销情形中，整个池子即将退役，又是另一条路径。
+第三行可以用 `100 = 80 + 12 + 8` 对账。若只看从兑换池买回的数量，后两行看起来完全相同。保留最低储备是为了让兑换池继续有效报价。以下注销情形中，整个兑换池即将退役，走另一套定债路径。
 
 [^shortfall]: 官方：[v508 到期处理变更](https://www.bittensor.com/releases/v508-upgrade)。源码：[v602 到期转入违约处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L195-L230)、[按来源计算差额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L375-L414)、[储备下限与余额写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L441-L481)。
 
@@ -111,15 +113,15 @@
 
 一旦标记注销，暂停正常开平仓、扣息和到期。链先按平滑价格与储备量算空头的债务，缺失时才用实时值。归还的 TAO 并入可分金额。再清算两类多头，最后由子网清理流程按[注销规则](subnet-lifecycle.md#注销)分给普通质押者等。上次扣款以来的利息免收。[^order]
 
-### 注销时，空头先往可分金额里补多少
+### 子网注销时的空头定债公式
 
-假设平滑储备 A 为 1,000 枚 alpha，价格为 0.09 TAO，空头数量 q 为 100。按最小单位先算 `q × 价格` 并向下取整，本例为 9 TAO。再算 `9 × A ÷ (A − q) = 10 TAO`。分母扣去 q，体现一次买回这笔数量带来的成本。链只用这个数定债，实际没有向池子发起交易。[^dissolve]
+假设平滑储备 A 为 1,000 枚 alpha，价格为 0.09 TAO，空头数量 q 为 100。按最小单位先算 `q × 价格` 并向下取整，本例为 9 TAO。再算 `9 × A ÷ (A − q) = 10 TAO`。分母扣去 q，体现一次买回这笔数量带来的成本。链只用这个数定债，实际没有向兑换池发起交易。[^dissolve]
 
 若是铸造型空头，应付 10 TAO。若是取自池子的空头，另有配套的 9 TAO 要先归还，应付合计 19。假设后者可用托管余额只有 15 TAO，也没有可补入的根网担保，就只付 15，其中 9 属于配套返还。若 q 已达到 A，公式的分母不再可用，代码改用最大整数表示债务，收取额仍受实际可用余额限制。
 
 [^dissolve]: 源码：[v602 注销时按单笔空头估值、补入担保与支付](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs#L261-L307)。
 
-### 多头的分母为什么要重算
+### 子网注销时的多头资不抵债剔除与重算
 
 假设结清空头后剩 900 TAO，其他计入分配的 alpha 共 8,400 枚。还有两笔多头。
 
@@ -133,9 +135,20 @@
 3. 重新算甲的净额，`(900 + 80) × 1,500 / (8,400 + 1,500) − 80 ≈ 68.48` TAO。最初的 70 TAO 高估了约 1.52 TAO。
 4. 若所有多头的应收合计仍超过实际可支付金额，再等比例折减。[^adjust]
 
+## 仓位查询与主动平仓命令
+
+```bash
+# 查看名下各子网借贷仓位的本金、累计计息、到期批次窗口
+btcli lending list --json
+# 主动平掉指定空头或杠杆多头（建议先加 --dry-run 核对滑点与补款上限）
+btcli lending close-short --position-id 12 --dry-run
+btcli lending close-buy-long --position-id 15 --max-top-up 5 --dry-run
+```
+
 ## 来源
 
-- 官方：[v508 到期规则](https://www.bittensor.com/releases/v508-upgrade)、[v601 信念锁抵押](https://www.bittensor.com/releases/v601-upgrade)。
+- 官方：[v508 到期规则](https://www.bittensor.com/releases/v508-upgrade)、[v601 信念锁抵押](https://www.bittensor.com/releases/v601-upgrade)
+- 源码：[`v602` `pallets/lending/src/positions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs)、[`expiry.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs)、[`dissolution.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/dissolution.rs)
 
 [^close]: 源码：[v602 主动平仓回滚](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1010-L1017)、[回购余量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/math.rs#L38-L53)、[平仓检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1071-L1080)。
 [^burn]: 源码：[净增量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L1131-L1153)、[销毁和事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L663-L703)。

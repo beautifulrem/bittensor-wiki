@@ -17,7 +17,9 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 
 ## dTAO 兑换池的三明治攻击
 
-在恒定乘积兑换池中，一笔未设价格保护的明文大额质押会推高现价。攻击者监听公开交易池，在目标交易前抢先买入同子网 alpha（front-run），让目标交易在更高价格上成交，随后立刻卖出 alpha（back-run）锁定无风险差价。三方分析记录显示，2026 年主网上曾出现通过 EVM 通道排在目标质押前的三明治机器人，Rao Foundation 于运行时 `v492`（PR `#3341`）关闭了该特定信号路径，但公开交易池里的明文大单本身依然面临抢跑风险。[^mev-bg]
+在恒定乘积兑换池中，一笔未设价格保护的明文大额质押会推高现价。攻击者监听公开交易池，在目标交易前抢先买入同子网 alpha（front-run），让目标交易在更高价格上成交，随后立刻卖出 alpha（back-run）锁定无风险差价。
+
+由于 Subtensor 将所有普通交易的交易池优先级统一固定为 `1`（小费不提升优先级），2026 年主网上曾出现利用 Substrate 特权调度类排序的抢跑机器人：攻击者直接或通过 `Multisig::as_multi_threshold_1` 包装提交静态标注为 `DispatchClass::Operational` 的特权或废弃调用，在入池阶段获得 `10,000,000,000` 顶格优先级排在所有未加密质押交易之前，入块执行时再以 `BadOrigin` 或 `Deprecated` 失败并仅付出约 0.00009 TAO 手续费。Rao Foundation 于 2026 年 11 月发布运行时 `v492`（PR `#3341`，安全公告 `GHSA-hrpf-79hq-r2qq`），将 `Operational` 顶格优先级严格限定为当前链上 `Sudo` 密钥签名者，其余账户一律降回 `1`；但公开交易池里的未加密大单本身仍暴露交易意图与滑点空间。[^mev-bg]
 
 ### 三明治攻击手算例
 
@@ -34,11 +36,11 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 
 <SandwichLab />
 
-## MEV Shield：后量子加密防抢跑（`pallet-shield`）
+## MEV Shield 后量子加密交易池
 
 `v3.3.0-361`（2025-12-09）引入 `pallet-shield`，为所有签名交易提供可选的加密交易池路径。`btcli` 的质押命令默认启用该防护；官方质押文档建议小于约 1 TAO 的小额兑换及不经过兑换池的根网进出无需开启。[^shield-overview]
 
-可以先不用管密码学算法名称，把这套流程想成一条**三节车厢的密封信箱传送带**：普通未加密交易等于把明信片摆在公开候车室（交易池）里，谁都能在列车进站前看清你要买哪个子网、花多少 TAO，从而抢先插队；而 MEV Shield 让未来第 `N + 2` 块的值班站长（出块节点）提前把一只开口锁箱放在链上，客户端把写好签名的交易塞进锁箱封死再送进候车室。候车室里的抢跑机器人只能看到一只封死的箱子，看不出是买是卖、指向哪个子网；两块之后轮到那位站长值班构块时，他才在本地掏出私钥开箱并当场打包执行。之所以设计三节车厢（`CurrentKey`、`PendingKey`、`NextKey`），是为了给用户留出跨一个区块边界（约 12 至 24 秒）的提交缓冲，避免刚封好箱子就因换块而作废。
+未加密交易在交易池中直接公开了目标子网、买卖方向与金额。开启 MEV Shield 后，链提前公布未来第 `N + 2` 块出块节点的 ML-KEM-768 封装公钥，客户端在本地加密已签名的内层交易后广播外层密文载体；交易池观察者只能看到定长公钥哈希与密文，直到目标出块节点轮值构块时才在本地用解封装私钥还原并同块执行。链同时维护 `CurrentKey`、`PendingKey`、`NextKey` 三把公钥，将客户端加密提交的有效窗口放宽到约 2 个区块（12 至 24 秒），减少交易刚加密就因换块失效的情况。
 
 ### 三级 ML-KEM-768 密钥轮换流水线
 
@@ -75,13 +77,15 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 
 ### 跨密钥轮换、安全模式与测试网行为
 
-- **跨过密钥轮换**：若硬件钱包确认耗时过长导致交易错过 `NextKeyExpiresAt`，出块者因本地解封装私钥不匹配而不会收录该载体，交易在最多 8 个区块寿命到期后从交易池自动淘汰，不扣手续费；客户端 SDK 也会在二次确认后再读取 `NextKey` 并在广播前复核过期块号。[^shield-edge]
-- **安全模式（Safe Mode）**：`announce_next_key` 与 `submit_encrypted` 均不在安全模式白名单中。进入安全模式后密钥停止轮换，已被打包的载体因 `CallFiltered` 失败，构块者不再解密其内层交易。
-- **测试网未运行解密端**：测试网的出块节点未开启解密器。带防护的 `submit_encrypted` 载体仍会被链接受、扣费并发出 `EncryptedSubmitted` 事件，但内层交易永远不会执行，测试网调用需加 `--no-mev-shield`。
+若硬件钱包人工确认耗时过长导致载体错过 `NextKeyExpiresAt`，或目标槽位遇上漏块跳槽（skipped slot），非目标出块者因本地解封装私钥不匹配不会收录该载体；自 `v602`（PR `#3499`）起，提议者比对节点自身原子快照的封装公钥并在跳过非本节点密文载体时显式标记 `report_invalid`，防止同一发送者的后续关联交易被交易池误判为 future nonce 驱逐。未收录的载体在最多 8 个区块寿命到期后自动从交易池淘汰且不扣手续费；客户端 SDK 也会在二次确认后再读取 `NextKey` 并在广播前复核过期块号。[^shield-edge]
 
-### 为什么加密防抢跑不能替代 `*_limit` 滑点保护
+`announce_next_key` 与 `submit_encrypted` 均不在安全模式（`pallet-safe-mode`）白名单中。链进入安全模式后密钥停止轮换，已被打包的载体因 `CallFiltered` 失败，构块者不再解密其内层交易。
 
-MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在客户端报价到交易真正落块的 12 至 24 秒内，其他用户的正常兑换、同一区块内排在前面的已解密交易或未加密交易都可能大幅改变池子储备。若不设置 `limit_price`（使用 `add_stake_limit`、`remove_stake_limit` 或限价跨子网移动），加密交易照样会在不利价格上成交。
+测试网的出块节点未运行解密器。带防护的 `submit_encrypted` 载体在测试网仍会被打包扣费并发出 `EncryptedSubmitted` 事件，但内层交易不会执行，因此测试网提交交易须显式加上 `--no-mev-shield`。
+
+### 加密提交与限价保护的分工
+
+MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在客户端报价到交易真正落块的 12 至 24 秒内，其他用户的正常兑换、同一区块内排在前面的已解密交易或未加密交易都可能改变兑换池储备。若不设置 `limit_price`（使用 `add_stake_limit`、`remove_stake_limit` 或限价跨子网移动），加密交易照样会在不利价格上成交。
 
 ## 链上限价单与联动订单（`pallet-limit-orders`）
 
@@ -103,18 +107,15 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 | `relayer` | 可选白名单（最多 10 个账户），非空时仅白名单内中继可提交 |
 | `partial_fills_enabled` | 是否允许部分成交；开启时必须同时指定 `relayer` 白名单 |
 
-### 两种授权方式：离线签名与链上 `authorize_order`
+### 离线签名与链上授权
 
-1. **离线签名**：普通 `sr25519` 或 `ed25519` 账户直接对 `VersionedOrder` 的 SCALE 编码（或面向 Ledger 硬件钱包的 `<Bytes> + blake2_256 + </Bytes>`）离线签名后交给中继，挂单本身不花交易费。不支持 ECDSA。
-2. **链上授权（`authorize_order`）**：后量子账户、代理账户、派生账户与多签账户无法按传统方式离线签单，可调用 `authorize_order(order)` 通过常规链上 Origin 批准完整条款。该调用要求账户拥有存活的 `System` 账户记录、使用严格递增的 `nonce`，每个账户最多同时保留 `8` 笔活跃授权（到期或终态槽位在下次授权时自动回收），底层写入 `SHAKE256-64` 承诺，资金仍留在用户余额中、仅在成交时划转。单批 `execute_orders` 或 `execute_batched_orders` 中最多混入 8 笔链上授权订单。[^lo-auth]
+挂单支持离线签名与链上授权两种路径。普通 `sr25519` 或 `ed25519` 账户可直接对 `VersionedOrder` 的 SCALE 编码（或面向 Ledger 硬件钱包的 `<Bytes> + blake2_256 + </Bytes>` 包装）离线签名并交付中继，挂单本身不产生链上交易费（不支持 ECDSA）。后量子账户、代理账户、派生账户与多签账户无法走离线单签名验证，则可调用 `authorize_order(order)` 通过常规链上 Origin 批准完整条款：该调用要求账户拥有存活的 `System` 记录并使用严格递增的 `nonce`，每个账户最多同时保留 8 笔活跃授权（到期或终态槽位在下次授权时自动回收），底层写入 `SHAKE256-64` 承诺，资金仍留在用户余额中、仅在成交时划转。单批 `execute_orders` 或 `execute_batched_orders` 中最多混入 8 笔链上授权订单。[^lo-auth]
 
-### 撤单、部分成交与到期
+### 撤单、部分成交与到期状态转移
 
-- **撤单**：签名人随时调用 `cancel_order(order)` 提交完整订单结构，链将其状态写入 `OrderStatus::Cancelled`，此后永久不可执行。
-- **部分成交**：当且仅当订单开启 `partial_fills_enabled`、指定了 `relayer` 白名单且不涉及联动订单时，中继可传入 `partial_fill = Some(k)` 分批成交，链记录累计已成交量 `OrderStatus::PartiallyFilled(n)`。已进入 `PartiallyFilled(n)` 的订单在补齐尾量时，必须显式传入 `Some(amount − n)`，不能再传 `None`，以防重复扣款。[^lo-partial]
-- **到期**：若当前链上时间戳 `now_ms > order.expiry`，验证返回 `OrderExpired`，未成交部分自动失效。
+订单在链上仅登记 `OrderStatus` 终态。签名人随时可调用 `cancel_order(order)` 提交完整订单结构将其标为 `Cancelled`，此后永久不可执行；若执行时刻链上时间戳 `now_ms > order.expiry`，校验返回 `OrderExpired`，未成交部分自动失效。仅在订单同时开启 `partial_fills_enabled`、指定了非空 `relayer` 白名单且不涉及联动订单三项条件时，白名单中继才可传入 `partial_fill = Some(k)` 分批撮合，链记录累计已成交量 `PartiallyFilled(n)`；一旦进入 `PartiallyFilled(n)`，最后补齐尾量时必须显式传入 `Some(amount − n)`，不能再传 `None`，以防按原单总额重复扣款。[^lo-partial]
 
-### 分三次成交，最后一次填多少
+### 部分成交的尾量校验
 
 设一张普通限价买单输入总额为 100 TAO，已指定中继、允许部分成交，没有关联订单。假设每次价格和资金检查都通过。表里用 TAO 表示输入额，实际字段按最小单位记录。[^fills]
 
@@ -143,10 +144,11 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 ### v448 联动订单与止盈/止损互斥状态转换
 
-`v448`（2026-08-21）引入的 `OrderV2` 将联动订单设计为**基于单次消费产出记录（`LinkedOutputs`）的多腿组合**，而非在订单结构里单独存放“被取消的对手单 ID”。[^lo-linked]
+`v448`（2026-08-21）引入的 `OrderV2` 用单次消费的产出记录（`LinkedOutputs`）连接多腿订单，订单结构本身不保存对手单 ID。[^lo-linked]
 
-- **提供腿（Provider）**：设置 `has_linked_order = true`（与部分成交互斥）。成交后，链把该笔订单扣除费用后的净产出写入 `LinkedOutputs[provider_id] = { signer, asset, total, expires_at }`。记录只做记账不做托管，资金留在用户余额中。`v448` 发布页与 `v448` 源码中的有效期常量为 7 天，至 `v602` 运行时常量 `LimitOrdersLinkedOutputTtl` 已延长为 180 天；到期前只有签名人可调用 `prune_linked_output` 清理，到期后任何人可清理。[^lo-ttl]
-- **消费腿（Consumer）**：将金额设为 `OrderAmount::LinkedPercentage { provider, pct }`（与部分成交互斥）。要求与提供腿同签名人、资产类型匹配（卖单产出 TAO 接买单；买单产出指定 `(netuid, hotkey)` 的 alpha 接卖单），按 `floor(pct × total)` 算出下单量。执行成功后调用 `consume_linked_output`，以 `LinkedOutputs::take(provider)` **一次性取走并删除**该产出记录。
+提供腿（Provider）设置 `has_linked_order = true`（与部分成交互斥）；成交后，链把该笔订单扣除费用后的净产出写入 `LinkedOutputs[provider_id] = { signer, asset, total, expires_at }`。记录只做记账不做托管，资金留在用户余额中。`v448` 发布页与 `v448` 源码中的有效期常量为 7 天，至 `v602` 运行时常量 `LimitOrdersLinkedOutputTtl` 已延长为 180 天；到期前只有签名人可调用 `prune_linked_output` 清理，到期后任何人均可清理。[^lo-ttl]
+
+消费腿（Consumer）将金额设为 `OrderAmount::LinkedPercentage { provider, pct }`（同样与部分成交互斥），要求与提供腿同签名人且资产类型衔接（卖单产出的 TAO 接买单；买单产出的指定 `(netuid, hotkey)` alpha 接卖单），按 `floor(pct × total)` 算出下单量。执行成功后调用 `consume_linked_output`，以 `LinkedOutputs::take(provider)` 一次性取走并删除该产出记录。
 
 利用 `LinkedOutputs` 的一次性消费语义，用户可以把一笔入场买单同时挂接一笔止盈单与一笔止损单，实现 OCO（一笔成交自动令另一笔失效）效果：
 
@@ -158,29 +160,47 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 
 若两笔订单之间要形成串联（先执行提供腿、紧接着执行消费腿），在 `execute_orders` 中可以按“先提供腿、后消费腿”的顺序放在同一笔调用里完成；在 `execute_batched_orders` 中，由于所有订单的下单量在净额兑换前统一解析，提供腿与消费腿必须拆成两笔调用先后提交。
 
-### 链下中继撮合与批量净额算例
+### 链下中继生态与撮合入口
 
-中继通过两个入口向链提交订单：[^lo-exec]
+`pallet-limit-orders` 只负责链上验签、价格门控与资产交割，订单簿保管与触发监控由链下中继（如前端交易终端、钱包聚合器或自建看盘脚本）承担。若订单未填 `relayer` 白名单，拿到完整订单载荷与授权的任何账户均可无许可提交撮合以赚取 `fee_rate`（前提是链上实时现价确实跨过了 `limit_price` 且未超 `max_slippage`，中继无法篡改价格或盗转资金）；若开启了部分成交或希望防止订单明文在链下扩散，则应填入受信任中继的 `relayer` 白名单。
 
-- **`execute_orders(orders, should_fail)`**：逐笔验证并直接调用 `OrderSwapInterface`（`pallets/subtensor/src/staking/order_swap.rs`）与兑换池交互。`should_fail = false` 时跳过单笔失败并发出 `OrderSkipped`；`should_fail = true` 时任一失败整批回滚。
-- **`execute_batched_orders(netuid, orders)`**：面向同一子网的原子批量撮合（任一订单无效即整批失败）。链读取一次当前现价，先把全部买单净 TAO 与卖单净 alpha 汇集到模块中间账户，按现价折算对冲买卖双方，**只把净残差送入兑换池做一次兑换**（使用主导方最严格的 `effective_swap_limit`），再按比例把“池子输出 + 对手方内部对冲资产”分配给各方。对手方订单按现价内部成交，对兑换池零滑点冲击。中继还可以把整个批撮合调用包进 `MevShield::submit_encrypted`，防止批次内容在交易池被抢跑。
+中继通过两个链上入口提交已触发订单：[^lo-exec]
 
-**批量净额撮合手算例**
+`execute_orders(orders, should_fail)` 按序逐笔验证并调用 `OrderSwapInterface`（`pallets/subtensor/src/staking/order_swap.rs`）与兑换池交互。`should_fail = false` 时跳过单笔失败并发出 `OrderSkipped`；`should_fail = true` 时任一失败整批回滚。
 
-沿用前文的兑换池（`1,000 TAO`、`10,000 alpha`，现价 `0.10 TAO/alpha`，忽略 0.05% 池兑换费与订单 `fee_rate = 0`）。中继在同一批 `execute_batched_orders` 中提交三笔已满足价格条件的订单：
+`execute_batched_orders(netuid, orders)` 面向同一子网做原子批量净额撮合（任一订单无效即整批回滚）。链读取一次当前现价，先把全部买单净 TAO 与卖单净 alpha 汇集到模块中间账户，按现价内部对冲买卖双方，只把净残差送入兑换池做一次兑换（采用主导方最严格的 `effective_swap_limit`），再按比例将“兑换池输出 + 对手方内部对冲资产”分配给各方。被对冲侧按现价零滑点成交；中继还可把整个批撮合调用包进 `MevShield::submit_encrypted`，防止整批撮合在交易池被抢跑。
 
-- 买单甲：`60 TAO`；买单乙：`40 TAO`（买方净额合计 `100 TAO`）。
-- 卖单丙：`400 alpha`（按现价 `0.10` 折合 `40 TAO`）。
+### 批量净额撮合算例
 
-1. **判断主导方与残差**：买方 `100 TAO >= 卖方折合 40 TAO`，买方主导，净残差 `net_tao = 100 − 40 = 60 TAO`。
-2. **单次池兑换**：仅 `60 TAO` 进入兑换池，换得 `10,000 × 60 / (1,000 + 60) = 566.0377 alpha`。
-3. **按比例分配**：买方总可分 alpha 为 `566.0377 + 400 = 966.0377 alpha`。
+沿用前文的兑换池（1,000 TAO、10,000 alpha，现价 0.10 TAO/alpha，忽略 0.05% 池兑换费与订单 `fee_rate = 0`）。中继在同一批 `execute_batched_orders` 中提交三笔已满足价格条件的订单：买单甲 60 TAO、买单乙 40 TAO（买方净额合计 100 TAO），以及卖单丙 400 alpha（按现价 0.10 折合 40 TAO）。
+
+1. 买方合计 100 TAO 高于卖方折合的 40 TAO，由买方主导，净残差 `net_tao = 100 − 40 = 60` TAO。
+2. 仅 60 TAO 净残差进入兑换池，换得 `10,000 × 60 / (1,000 + 60) = 566.0377` alpha。
+3. 买方总可分 alpha 为池输出加丙的对冲盘 `566.0377 + 400 = 966.0377` alpha，按 60% 与 40% 分给甲、乙：
 
 | 参与者 | 方向与输入 | 批撮合实得 | 若全部 100 TAO 直接撞池（无对冲） | 批撮合改善 |
 |---|---|---:|---:|---:|
-| 买单甲 | 买 `60 TAO`（占买方 60%） | `579.6226 alpha` | `545.4545 alpha` | `+34.1681 alpha`（+6.26%） |
-| 买单乙 | 买 `40 TAO`（占买方 40%） | `386.4151 alpha` | `363.6364 alpha` | `+22.7787 alpha`（+6.26%） |
-| 卖单丙 | 卖 `400 alpha`（对冲侧） | `40.0000 TAO` | `38.4615 TAO`（单独撞池） | `+1.5385 TAO`（零滑点） |
+| 买单甲 | 买 60 TAO（占买方 60%） | 579.6226 alpha | 545.4545 alpha | +34.1681 alpha（+6.26%） |
+| 买单乙 | 买 40 TAO（占买方 40%） | 386.4151 alpha | 363.6364 alpha | +22.7787 alpha（+6.26%） |
+| 卖单丙 | 卖 400 alpha（对冲侧） | 40.0000 TAO | 38.4615 TAO（单独撞池） | +1.5385 TAO（零滑点） |
+
+## 常用查询与提交选项
+
+```bash
+# 主网质押默认走 MEV Shield，仍应显式传入限价保护；测试网须加 --no-mev-shield
+btcli stake add --netuid 1 --amount 50 --max-slippage 0.01
+btcli stake add --network test --netuid 1 --amount 10 --no-mev-shield
+```
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+next_key = sub.substrate.query("MevShield", "NextKey").value
+expires_at = sub.substrate.query("MevShield", "NextKeyExpiresAt").value
+lo_enabled = sub.substrate.query("LimitOrders", "LimitOrdersEnabled").value
+print(f"NextKey bytes={len(next_key) if next_key else 0}, expires_at={expires_at}, LimitOrdersEnabled={lo_enabled}")
+```
 
 ## 自测练习
 
@@ -197,11 +217,11 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 - 三方：[Taostats 对 MEV 机器人与 PR #3341 的分析（2026-11-21）](https://taostats.io/blog/how-a-failed-transaction-steered-a-bittensor-mev-bot)、[Alessio Giannini 对三明治机器人的分析](https://alessiogiannini.dev/how-sandwich-bots-extracted-value-from-every-stake-on-bittensor)
 - 源码：[`v602` `pallets/shield`](https://github.com/RaoFoundation/subtensor/tree/v602/pallets/shield)、[`v602` `pallets/limit-orders`](https://github.com/RaoFoundation/subtensor/tree/v602/pallets/limit-orders)、[`v602` `order_swap.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/order_swap.rs)
 
-[^mev-bg]: 官方：[Staking and pools — MEV and shielded submission](https://www.bittensor.com/docs/concepts/staking-pools)。三方：[Taostats（2026-11-21）](https://taostats.io/blog/how-a-failed-transaction-steered-a-bittensor-mev-bot) 记录了运行时 `v492` 与 [PR #3341](https://github.com/RaoFoundation/subtensor/pull/3341) 对 EVM 信号通道的封堵；[Alessio Giannini](https://alessiogiannini.dev/how-sandwich-bots-extracted-value-from-every-stake-on-bittensor) 描述了三明治机器人流程。
+[^mev-bg]: 官方：[Staking and pools — MEV and shielded submission](https://www.bittensor.com/docs/concepts/staking-pools)、[GHSA-hrpf-79hq-r2qq 安全公告（2026-11-20）](https://github.com/RaoFoundation/subtensor/security/advisories/GHSA-hrpf-79hq-r2qq)。源码：[PR #3341（仅允许 Sudo 签名者获得 `Operational` `10^10` 优先级）](https://github.com/RaoFoundation/subtensor/pull/3341)、[v492 发布标签](https://github.com/RaoFoundation/subtensor/releases/tag/v492)。三方：[Taostats（2026-11-21）](https://taostats.io/blog/how-a-failed-transaction-steered-a-bittensor-mev-bot)、[Alessio Giannini](https://alessiogiannini.dev/how-sandwich-bots-extracted-value-from-every-stake-on-bittensor)。
 [^shield-overview]: 源码：[v3.3.0-361 发布标签（2025-12-09）](https://github.com/RaoFoundation/subtensor/releases/tag/v3.3.0-361)、[`v602` `pallets/shield/README.md`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/README.md)。官方：[MEV Shield 概念文档](https://docs.learnbittensor.org/concepts/mev-shield)。
 [^shield-rotate]: 源码：[v602 `CurrentKey` / `PendingKey` / `NextKey` 存储与过期块](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/lib.rs#L142-L171)、[`announce_next_key` 四步轮换与 `now + 2` / `now + 3`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/lib.rs#L317-L381)、[`on_authorities_changed` 刷新逻辑](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/lib.rs#L696-L720)。
 [^shield-flow]: 源码：[v602 `submit_encrypted` 载荷格式与事件](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/lib.rs#L383-L418)、[`try_unshield_tx` 与 `unshield`（ML-KEM-768 + XChaCha20-Poly1305）](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/lib.rs#L722-L782)、[`CheckShieldedTxValidity`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/src/extension.rs#L51-L78)、[`ShieldCarrierLocator` 单层代理载体](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L187-L205)。
-[^shield-edge]: 源码：[`v602` `pallets/shield/README.md` 安全模式与 8 块寿命说明](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/README.md)、[PR #3400](https://github.com/RaoFoundation/subtensor/pull/3400) 与 [PR #3411](https://github.com/RaoFoundation/subtensor/pull/3411) 对二次确认后读密钥与防跨块过期的修复。
+[^shield-edge]: 源码：[`v602` `pallets/shield/README.md` 安全模式与 8 块寿命说明](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/shield/README.md)、[PR #3499（`v602` 跳槽解密与 `report_invalid` 修复）](https://github.com/RaoFoundation/subtensor/pull/3499)、[PR #3400](https://github.com/RaoFoundation/subtensor/pull/3400) 与 [PR #3411](https://github.com/RaoFoundation/subtensor/pull/3411)。
 [^lo-core]: 源码：[v602 `LimitOrdersMaxOrdersPerBatch = 100`](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L2210-L2213)、[`set_pallet_status`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L743-L762)。
 [^lo-struct]: 源码：[v602 `OrderSide` / `OrderType` / `Order`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L52-L114)、[`OrderV2` 与 `OrderAmount`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/v2.rs#L17-L104)、[`compute_effective_swap_limit` 滑点展宽注释](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L824-L835)。
 [^lo-auth]: 源码：[v602 `authorize_order`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/lib.rs#L791-L818)、[`order_approval_commitment`（SHAKE256-64）与 `approve_order`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/limit-orders/src/authorization.rs#L254-L320)。官方：[authorize-order](https://www.bittensor.com/docs/tx/authorize-order)。

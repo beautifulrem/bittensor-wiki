@@ -6,7 +6,7 @@
 
 全网参数由管理密钥修改，子网参数大部分由子网主修改。1 天 = 7,200 块。重新读取用 `tools/params.py`，单个子网用 `btcli query subnet-hyperparameters --netuid <n>`。
 
-## 读到不同的数，先对齐哪一块
+## 跨工具读数对齐与缓存刷新
 
 `tools/params.py` 适合查看近期参数。它先取高度，再并发查询各项，没有把那个高度传给每次查询。输出顶部的区块号标记了读取起点，单靠它无法保证所有行来自同一状态。脚本也没有列出本页全部字段，例如 `PriceGateEnabled` 需要另查。[^gatefield]
 
@@ -95,6 +95,18 @@
 
 两项做多开关分别控制[抵押借款和杠杆做多](lending.md#做多)。看见杠杆做多开着，不能据此判断能否借出自由支配的 TAO。
 
+### 交易、Gamma 与账户安全
+
+| 存储项或常量 | 主网 | 测试网 | 说明 |
+|---|---:|---:|---|
+| `DefaultFeeRateStore` | 33 | 33 | 后备兑换费率，`33 / 65,535 ≈ 0.0504%` |
+| `RemovalMode` | Burn | Burn | v508 起的全局 TAO 移除模式 |
+| `GammaEnabled` / `TAO_USD_PRICE_MAX_AGE` | 开 / 300 块 | — / 300 块 | 全网 Gamma 开关与预言机喂价有效期 |
+| `LimitOrdersEnabled` / `MaxOrdersPerBatch` | 开 / 100 | 开 / 100 | 链上限价单开关与单批上限 |
+| `LimitOrdersLinkedOutputTtl` | 180 天 | 180 天 | 联动订单产出记录保留时长 |
+| `HashedAccountRegistrationDeposit` | 0.2 TAO | 0.2 TAO | 哈希保护账户别名登记押金 |
+| `PqKeys.EcFrozen` / `SafeMode.EnteredUntil` | 关 / `None` | 关 / `None` | 椭圆曲线紧急冻结与安全模式状态 |
+
 ## 子网实际采用的共识
 
 先读 `SubnetEpochConsensus`。值为 Null 时，直接按 [Null](null.md) 结算。值为 Yuma 时才看 `Yuma3On`，关对应 Yuma 2，开对应 Yuma 3。最后才看 `LiquidAlphaOn`。三个字段能同时读到，执行时有先后顺序。[^branch]
@@ -110,7 +122,7 @@
 <details>
 <summary>用归档节点复算版本分布</summary>
 
-把下面的代码保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。先看输出的 `spec_version`，再看每一组的“共识、Yuma 3 开关、Liquid Alpha 开关”。这里统计配置，单次结算是否真的使用动态系数还要查共识向量。
+把下面的代码保存为 `count_modes.py`，用 `uv run --no-project --with bittensor==11.3.17 python count_modes.py` 执行。程序只读公开数据，不需要钱包。脚本先输出 `spec_version`，再按 `(共识类型, Yuma3On, LiquidAlphaOn)` 汇总非根子网数量。这里统计配置，单次结算是否实际启用动态更新率还要查共识向量。
 
 ```python
 import asyncio
@@ -150,7 +162,7 @@ asyncio.run(count_modes())
 
 ## 子网参数
 
-以下是新子网的默认值。多数参数的改动间隔是 2 个 tempo（改 `tempo` 本身固定间隔 360 块，自动锁开关没有间隔限制），结算前最后 10 块不能改。
+下表列出新建子网的默认参数。多数参数的改动间隔是 2 个 tempo（改 `tempo` 本身固定间隔 360 块，自动锁开关没有间隔限制），结算前最后 10 块不能改。
 
 ### 子网主可改
 
@@ -169,10 +181,10 @@ asyncio.run(count_modes())
 | `commit_reveal_weights_enabled` / `period` | 开 / 1 | 见 [提交揭示](commit-reveal.md) |
 | `epoch_consensus` | Yuma | 可改为 Null |
 | `yuma3_enabled` / `liquid_alpha_enabled` | 开 / 关 | 见 [Yuma](yuma.md) |
-| `bonds_moving_avg` | 900,000 | 固定速率下保留旧值的比例，除以 1,000,000 |
-| `liquid_alpha_consensus_mode` | Auto | [动态速率](liquid-alpha.md)选择哪一轮共识 |
+| `bonds_moving_avg` | 900,000 | 固定更新率下保留旧值的比例，除以 1,000,000 |
+| `liquid_alpha_consensus_mode` | Auto | [动态更新率](liquid-alpha.md)选择哪一轮共识 |
 | `bonds_penalty` | 65,535 | 除以 65,535 后为 1，按削平后的权重更新 bonds |
-| `alpha_low`、`alpha_high` | 45,875、58,982 | 除以 65,535 后约 0.7、0.9，只用于动态速率 |
+| `alpha_low`、`alpha_high` | 45,875、58,982 | 除以 65,535 后约 0.7、0.9，只用于动态更新率 |
 | `alpha_sigmoid_steepness` | 1,000 | 计算曲线时除以 100 |
 | `transfers_enabled` | 开 | alpha 转让 |
 | `recycle_or_burn` | burn | 退回奖励怎么处理 |
@@ -180,7 +192,8 @@ asyncio.run(count_modes())
 | `owner_immune_neuron_limit` | 1 | 至多 10 |
 | `collateral_lock_share` / `drain_ratio` | 0 / 1 | 见 [注册押金](collateral.md) |
 | `gamma_enabled` | 关 | 见 [Gamma](gamma.md) |
-| `min_difficulty`、`adjustment_alpha` | | 工作量证明难度相关 |
+| `min_difficulty` | 10,000,000 | 工作量证明难度下限（初始难度同为 10,000,000，上限 `⌊2⁶⁴/4⌋`） |
+| `adjustment_alpha` | 0 | 早期工作量证明难度平滑权重残留字段（v602 改按 `burn_increase_mult` 与 `burn_half_life` 调难度） |
 
 拆分向量另用 `btcli subnets emission` 修改，见 [子网内部拆分](emission-split.md)。
 

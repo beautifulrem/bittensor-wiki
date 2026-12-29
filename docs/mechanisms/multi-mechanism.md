@@ -24,7 +24,7 @@ import MechanismLab from "../.vitepress/theme/MechanismLab.vue"
 
 <MechanismLab />
 
-## 哪些共用，哪些分开
+## 子网共用项与机制隔离项
 
 假设两场比赛共用一张报名表。矿工甲在两场都是 UID 7。比赛 A 看准确率，比赛 B 看延迟，可以分别打分。换一名参赛者，两张成绩单就都要考虑席位换人的时间。
 
@@ -86,7 +86,7 @@ Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 
 
 ### 配置占比为零的机制也可能分到余数
 
-先不看评分，单独运行上面的预算拆分规则。设三套机制的向量为 `[0, 32768, 32767]`，总和为 65,535。第一套机制的名义占比为零，后两套很接近各半。[^dust]
+仅看预算拆分这一步：设三套机制的向量为 `[0, 32768, 32767]`，总和为 65,535。第一套机制的名义占比为零，后两套很接近各半。[^dust]
 
 | 矿工预算，最小单位 | 机制 1 向下取整 | 机制 2 向下取整 | 机制 0 最终分到 | 最终向量 |
 |---:|---:|---:|---:|---|
@@ -100,7 +100,7 @@ Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 
 
 [^dust]: 源码：[v602 split_emissions 的整数除法与第一个位置补差](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L777-L806)、[Yuma 的三次调用](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L865-L882)、[Null 的三次调用](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/null_epoch.rs#L230-L256)。三套机制的向量为教学假设。
 
-### 一名验证者，两张表，为什么汇总后少了 1
+### 子网汇总指标的逐次取整误差
 
 这里单看 v602 的 Yuma 汇总路径。它先把总预算拆成各机制的整数金额，再用每一份金额除以总额，算出合并指标的权重。假设总额 10，拆完恰好各 5。某名验证者在两场的 `ValidatorTrust` 原始整数都是 65,535。[^fold]
 
@@ -115,11 +115,13 @@ Null 的分红计算用本地和根网两项相加。Yuma 还单独拆总额 18 
 
 [^fold]: 源码：[v602 加权后转回整数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L808-L812)、[每场金额、零预算回退与合并](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L907-L983)、[两层写入字段](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L119-L184)。
 
-## 容易踩的地方
+## 容量检查、冷却期与删减清理
 
-- **改上限和清退是两件事。** Yuma 只注册了 100 人，但上限配成 256 时，直接加第二套机制仍会失败。链检查的是 `256 × 2`。先把上限改到 128 就够了，不需要清退现有的 100 人。[^capacity]
-- **改机制数会清除自定义占比。** 只有数目真的改变才清除。改数量、改占比各有 7,200 块的冷却时间。刚改过比例就增加机制，可能暂时只能均分。还要避开自动结算前的冻结窗口和已排定的手动结算。[^window]
-- **减少机制会清历史。** 三套减到两套，清掉的是编号 2 的权重、bonds、共识、更新时间和未揭示的提交。Null 在还有时间锁或手动权重提交排队时不能改数量。两种模式都要等频道承诺和权重代理的相关清理完成。[^purge]
+修改配置上限与清退现有席位相互独立。Yuma 子网即使仅注册了 100 人，只要 `max_allowed_uids` 仍配为 256，直接增加第二套机制就会因链检查 `256 × 2 > 256` 而失败；先把席位上限调低至 128 即可放行，无需清退已注册的 100 人。[^capacity]
+
+调整机制数量（仅在数量实际改变时）会自动清空原有的自定义占比向量，恢复均分。修改机制数与修改占比各有独立的 7,200 块冷却期，刚改过比例随即增减机制后暂时只能使用均分；两类调用还须避开自动结算前的 `AdminFreezeWindow`（10 块）与已排定的手动结算。[^window]
+
+削减机制数量会永久清除高编号机制的历史状态。例如从三套减为两套，编号 2 的权重、历史份额、共识记录、更新时间与待揭示提交全部删除。Null 子网在仍有时间锁或手动权重提交排队期间禁止修改机制数，Yuma 与 Null 两种模式还须等待相关频道承诺与权重代理清理完毕。[^purge]
 
 ## 旧版本的两处变化
 
@@ -127,9 +129,25 @@ v437 的自定义向量可以短于机制数。v438 起，向量长度必须与�
 
 v498 的多机制 Yuma 在合并 `Emission` 时又乘了一次机制占比。若两套均分，某 UID 在两套机制的综合排放分别为 60 和 20，旧读数只有 40。v499 改为相加得 80。这项修复改变展示的综合排放，不能据此声称实际付款翻倍。[^versions]
 
-## 管理命令
+## 查询与管理命令
 
-下列示例会更改子网设置。先检查席位上限、待揭示队列与冷却期，确认希望调整的子网和机制编号。
+参与者可按机制编号查看单条机制的元图，或直接读取链上的机制数量与拆分向量：
+
+```bash
+# 查看指定子网第 1 号机制（0 起算）的独立元图
+btcli subnet metagraph --netuid 120 --mechanism-id 1
+```
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+count = sub.substrate.query("SubtensorModule", "MechanismCountCurrent", [120]).value
+split = sub.substrate.query("SubtensorModule", "MechanismEmissionSplit", [120]).value
+print("MechanismCountCurrent:", count, "MechanismEmissionSplit:", split)
+```
+
+修改机制数量与发放占比由子网主签名，执行前须核对席位上限、待揭示队列与 7,200 块冷却期：
 
 ```bash
 btcli hparams mechanisms count --netuid 1 --value 2 -w <owner>

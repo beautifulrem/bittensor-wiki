@@ -10,13 +10,13 @@ import PoolLab from "../.vitepress/theme/PoolLab.vue";
 
 两个子网的 alpha 都标价 0.10 TAO。各卖出 100 枚，一个池子只付 5 TAO，另一个能付约 9.90 TAO。差别在于池子里原本有多少储备。
 
-自 2025 年 2 月 13 日 dTAO 升级（区块 4,920,351）起，每个非根子网都有自己的 alpha 和 TAO/alpha 兑换池。质押时用 TAO 买入 alpha，撤出时再卖回池子。只有协议能注入流动性。
+自 2025 年 2 月 13 日 dTAO 升级（区块 4,920,351）起，每个非根子网都有独立的 alpha 与 TAO/alpha 兑换池。质押时用 TAO 买入 alpha，撤出时再卖回兑换池；只有协议本身能向池内注入双边流动性。
 
-## 同样的报价，为什么卖出的金额不同 {#直观理解双罐自动柜台流动性与市值幻觉}
+## 储备深度与成交滑点
 
-卖出 alpha 时，池子直接付出 TAO，无需等另一位买家下单。这种按储备和公式给交易定价的机制叫**自动做市商**（AMM）。
+卖出 alpha 时，兑换池直接按储备与定价公式付出 TAO，无需等待对手方挂单，这套机制即**自动做市商**（AMM）。
 
-先看两个等权池，暂不计手续费。它们的 TAO 和 alpha 储备之比都是 1 比 10。
+取两个暂不计手续费的等权兑换池，TAO 与 alpha 储备比均为 1∶10：
 
 | 卖出 100 枚 alpha | 浅池 | 深池 |
 |---|---:|---:|
@@ -25,35 +25,33 @@ import PoolLab from "../.vitepress/theme/PoolLab.vue";
 | 换回的 TAO | 5 | 约 9.90 |
 | 每枚成交均价（TAO） | 0.05 | 约 0.099 |
 
-在浅池里，这一笔卖单就取走了一半 TAO。在深池里，同样的卖单只取走了约 1%。同样的交易对价格影响越小，池子的**流动性**就越好。
+浅池中，这一笔卖单取走了一半 TAO；深池中，同样规模的卖单只取走约 1%。同额交易对成交价的偏离越小，兑换池的**流动性**越好。买入方向相反：池内 TAO 增多、alpha 减少，后续买单的单价随之抬高。
 
-买入时方向相反。池里的 TAO 增多、alpha 减少，下一笔买入就要付更高的单价。
+账面市值不等于可提现金额。假设池外流通 2,000 枚 alpha，按每枚 0.10 TAO 现价估值，账面市值为 200 TAO；若池内仅有 100 TAO 且无新资金流入，全体持有人悉数卖出所得总和也低于 100 TAO。
 
-**市值也不能当成可提现金额。** 假设池外有 2,000 枚 alpha，按每枚 0.10 TAO 估值，账面市值是 200 TAO。如果池里只有 100 TAO，在没有新资金流入的情况下，所有人卖出的总收入也达不到 100 TAO。
-
-## 池子里有什么
+## 兑换池存储项
 
 | 存储项 | 含义 |
 |---|---|
-| `SubnetTAO` | 池中的 TAO |
-| `SubnetAlphaIn` | 池中的 alpha |
-| `SubnetAlphaOut` | 池外账面数量，含协议持有和仍计入发行的已销毁部分 |
-| `SubnetProtocolAlpha` | 链自己买下并持有的 alpha |
+| `SubnetTAO` | 兑换池中的 TAO 储备 |
+| `SubnetAlphaIn` | 兑换池中的 alpha 储备 |
+| `SubnetAlphaOut` | 池外账面流通量，含协议自持与仍计入发行的已销毁部分 |
+| `SubnetProtocolAlpha` | 协议通过市价买入并持有的 alpha |
 | `AlphaBurned` | 已销毁的 alpha |
+| `Swap.AlphaWeight` | 带权池中 alpha 一侧的 18 位定点权重（`Perquintill`） |
+| `BalancerTaoReservoir` / `BalancerAlphaReservoir` | 因权重触及 `[1%, 99%]` 边界暂未入池的双边水库余额 |
 
-### 同一对储备，价格也能不同
+### 加权边际价格公式
 
-动态池的边际价格是下一笔极小兑换的参考价。v602 用带权重的恒定乘积池，给 TAO 和 alpha 两边各设一个权重。[^pools]
+动态池的边际价格是下一笔极小兑换的参考价。v602 采用带权恒定乘积池，为 TAO 与 alpha 两侧分别维护权重：[^pools]
 
 ```text
 每枚 alpha 的价格 = (池中 TAO / 池中 alpha) × (alpha 权重 / TAO 权重)
 ```
 
-假设储备是 100 TAO 和 1,000 alpha。两边各占 50%，现价就是 0.10 TAO。若 TAO 权重是 40%、alpha 权重是 60%，同样的储备给出 `0.10 × 0.60 / 0.40 = 0.15` TAO。只在两边等权时才能略去后面的比值。成交量一大还要考虑[滑点](staking.md#滑点怎么估)。[^price]
+假设储备为 100 TAO 与 1,000 alpha：两侧各占 50% 时，现价为 0.10 TAO；若 TAO 权重为 40%、alpha 权重为 60%，同一对储备对应的现价升至 `0.10 × 0.60 / 0.40 = 0.15` TAO。仅在两侧等权时才能省去权重比。大额成交的实际均价还受[滑点](staking.md#滑点怎么估)影响。[^price]
 
 ## 一次兑换的两种算法
-
-**流动性**可以从一笔具体的买卖理解。用同样数量的 alpha 去换 TAO，如果只让成交价格偏离一点，就说这个池子对这笔交易的流动性较好。自动做市商（AMM）按照储备和权重计算兑换量。先拿最容易检查的等权情况练手。
 
 ### 等权池的乘法
 
@@ -78,19 +76,14 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 能取走的数量    q = Y × [1 − (X / (X+d))^(w / (1−w))]
 ```
 
-把权重改成 2/3 与 1/3 来练习平方，纯数学例子，不代表主网实际权重。设输入侧有 90 TAO，输出侧有 1,000 枚 alpha，净投入 10 TAO。池子留下的比例是 `(90 ÷ 100)² = 0.81`，所以取走 190 枚。若只改为等权，指数变成 1，只能取走 100 枚。反向卖出时，X、Y 要交换，输入侧权重也随之变为原输出侧权重。
+取权重 2/3 与 1/3 作算例（非主网实际权重）。设输入侧有 90 TAO，输出侧有 1,000 枚 alpha，净投入 10 TAO。池内留存比例为 `(90 ÷ 100)² = 0.81`，换出 190 枚；若改为等权，指数变为 1，只能换出 100 枚。反向卖出时，X、Y 对调，输入侧权重也换为原输出侧权重。
 
-这条式子描述一次固定权重的完整成交。v602 源码在执行单笔兑换时还有四项协议细节：
-
-- **输入侧先扣兑换费**：默认费率 `DefaultFeeRateStore = 33`，按 `33 / 65,535`（约 `0.05035%`）在输入代币上先扣费（自 `v601` 起作为 `fee_to_block_author` 结给出块节点），剩下的 `d` 才进入储备公式；若交易撞上限价保护而只部分成交，费用按实际成交输入重算。
-- **两套精度路径**：两边恰好 `50% ∶ 50%` 等权时直接走 `128` 位整数乘除向下取整；非等权时用 `Q96`（96 位小数）算幂函数，并把留存比例向上加 `POW_ERR_Q96` 误差上界，使池子至多截留 `1 rao` 尾差，确保池不变量永不因舍入受损。
-- **永不抽空输出罐**：即使输入极大（单笔上限为输入侧储备的 `1,000` 倍），输出量若触及输出侧储备也会被截断到至少留下 `1 rao`。
-- **跨块不能套单笔公式**：协议每块注资会动态改写权重，不能把相隔几个区块的两组储备直接代入同一对固定权重重算。[^weighted]
+v602 在执行单笔兑换时按序叠加三项约束：首先在输入代币上按 `DefaultFeeRateStore = 33`（`33 / 65,535`，约 0.05035%）扣除兑换费，自 v601 起记入 `fee_to_block_author` 付给出块节点，余下的 `d` 才代入储备公式（若交易因限价保护只部分成交，费用按实际成交输入重算）。其次，两侧恰好 `50% ∶ 50%` 等权时直接走 128 位整数乘除向下取整；非等权时用 `Q96`（96 位小数）计算幂函数，并将留存比例向上加 `POW_ERR_Q96` 误差上界，至多截留 1 rao 尾差以保证乘积不变量不因舍入受损。最后，单笔输入上限为输入侧储备的 1,000 倍，输出量触及输出侧储备上限时截断，池内至少保留 1 rao。此外，协议每块注资都会改写池权重，相隔若干区块的两组储备不能直接套用同一对固定权重重算。[^weighted]
 
 <details>
 <summary>练习。为什么市值不能当作可取走的 TAO？</summary>
 
-假设等权池有 100 TAO、1,000 枚 alpha，池外另有 2,000 枚可卖。按现价 0.1 计算，池外市值为 200 TAO。若一次卖回全部池外代币，忽略费用与限制，取走 `100 × 2,000 ÷ 3,000 ≈ 66.67 TAO`。越卖池中 TAO 越少，不可能每枚都按第一笔的价格成交。再试[同价不同池深](../start/one-tao.md#先预测再把池子缩小)。
+假设等权池有 100 TAO、1,000 枚 alpha，池外另有 2,000 枚可卖。按现价 0.1 计算，池外市值为 200 TAO。若一次卖回全部池外代币，忽略费用与限制，取走 `100 × 2,000 ÷ 3,000 ≈ 66.67 TAO`。越卖池中 TAO 越少，不可能每枚都按第一笔的价格成交。另见 [同价不同池深](../start/one-tao.md#先预测再把池子缩小)。
 
 </details>
 
@@ -115,7 +108,7 @@ v602 的动态池保持加权乘积。固定权重时，输入侧数量增大，
 
 子网刚开时根比例接近 1，几乎全是注资。alpha 越发越多，根比例下降，更多 TAO 变成买盘。一家研究机构统计，2026 年 6 月 1 日到 11 月 9 日协议买入合计 383,802 TAO，约占新发 TAO 的三分之二。[^oym] 现在多数子网 alpha 的买方里有协议自己。
 
-### 预算减半，哪一笔先变
+### 预算变化对配池与买入的影响
 
 按 v602 举例。现价每枚 0.10 TAO，根比例 25%，该子网这一块给参与者铸 1 枚 alpha。配池上限是 0.25 枚 alpha，最多能配 0.025 TAO。保持这些条件不动，只改分到的 TAO。
 
@@ -197,7 +190,7 @@ v602 的 [`pallets/swap/src/pallet/tests.rs`](https://github.com/RaoFoundation/s
 
 这三行列的是能在标签中直接复查的实现。要重算某次[减半](../events/2025-12-first-halving.md)对池子的影响，先确定当时使用哪种上限。[^caps]
 
-### 同样分到 0.12 TAO，换三代代码会怎样
+### 三代配池上限算例
 
 用同一个假设输入隔离配池规则。子网符合发放条件，普通注册开启。预算 0.12 TAO，现价每枚 0.10 TAO，参与者曲线值 1 枚。需要全网单块发行数的版本取 0.5，使用根比例的版本取 25%。按现价配足原本需要 1.2 枚。各行采用对应标签的实现，忽略取整。[^caps]
 
@@ -213,32 +206,48 @@ v602 的 [`pallets/swap/src/pallet/tests.rs`](https://github.com/RaoFoundation/s
 
 ## 池税
 
-v508 起，链按比例减少两边储备。TAO 按 `RemovalMode` 处理，本次主网读数为 Burn。alpha 则走回收路径，会减少发行计数。两边等比例减少，理论价格不变，能承接的交易量变小。[^tax]
+自 v508（2026-12-16，主网区块 9,737,440 激活）起，链在每块对所有非根子网按比例同步扣减双边储备。TAO 按全局 `RemovalMode` 处理（主网读数为 Burn，扣减 `Balances.TotalIssuance` 并累加 `TotalTaoBurned`，不改变减半发行计数）；alpha 走回收核销路径（`recycle_subnet_alpha`），同步冲减发行计数。双边等比例缩减后边际现价不变，兑换池能承接的交易深度下降。[^tax]
 
-主网年率 18%，测试网为 0，代码上限 50%。年率用复利折到每一块：`f = 1 − (1 − r)^(1 / 每年块数)`，在 `Q64` 下向上加 `1 ULP`。单块扣减时，代码先对两边向下取整，再用整数除法把比例偏大的一侧向下缩减到接近 `burn_tao × alpha ≈ burn_alpha × tao`（余数截断误差小于 `1 rao`），使扣税本身几乎不拨动边际现价。若没有其他变动，忽略取整与储备下限，100 TAO 和 1,000 alpha 一年后各剩约 82 和 820。某边扣不到 `1 rao` 或储备已触及 `POOL_LIQUIDITY_TAX_FLOOR = 1,000,000 rao`（0.001 枚）时，该池本块不扣。[^taxcode]
+主网 `PoolLiquidityTaxBps` 为 1,800（年化 18%），测试网为 0，源码上限 `MAX_POOL_LIQUIDITY_TAX_BPS` 为 5,000（年化 50%）。年率按复利折算到单块：`f = 1 − (1 − r)^(1 / 每年块数)`，在 `Q64` 定点数下向上加 1 ULP。单块扣减时，`matched_burns` 先对两边向下取整，再把比例偏大的一侧向下缩放以满足 `burn_tao × alpha == burn_alpha × tao`（截断误差小于 1 rao），使扣税不拨动边际现价。若无其他变动且忽略取整，100 TAO 与 1,000 alpha 的兑换池一年后各剩约 82 与 820。任一侧扣不到 1 rao 或储备不高于 `POOL_LIQUIDITY_TAX_FLOOR = 1,000,000 rao`（0.001 枚）时，本块跳过扣税。v508 初版每块发出扣税事件，自 2026-12-18 合入的 PR #3504 起改为平时累加至 `PendingPoolLiquidityTax`，仅在子网结算块汇总发出一次 `PoolLiquidityTaxed`。[^taxcode]
 
-池税对持有人的影响体现在滑点和注销清算上：其他条件不变，同样卖 100 个 alpha，一年后的滑点更大。
+池税对持有人的影响体现在滑点和注销清算上：其他条件不变，同样卖出 100 枚 alpha，一年后的滑点更大。
 
 ## 平滑价格
 
-链记录两条平滑价格：
+链同时维护慢、快两条平滑价格线：
 
-- **慢线** `SubnetMovingPrice`。每块向现价靠拢 `α × b/(b+h)`，`b` 是启动后经过的块数，`h` 默认 201,600 块（28 天），`α` 在主网是 0.0003。价格从 0 起步。子网越年轻靠得越慢。现价超过 1 TAO 的部分按 1 计。子网在调用 `start` 之前，慢线不走。它决定排放份额、注销排序和押金估值。
-- **快线** `SubnetFastMovingPrice`。半衰期两小时，用在根网篮子的交易保护上。
+| 存储项 | 更新规则与起点 | 用途与上限 |
+|---|---|---|
+| 慢线 `SubnetMovingPrice` | 从 0 起步，子网调用 `start` 前静止；启动后每块向现价靠拢 `α × b/(b+h)`（`b` 为启动后块数，`h` 默认 201,600 块即 28 天，主网 `α = 0.0003`） | 现价超 1 TAO 的部分按 1 计；决定排放份额、注销排序与押金估值 |
+| 快线 `SubnetFastMovingPrice` | 首次取当前现价，子网未启动前即开始更新；半衰期 2 小时 | 无 1 TAO 上限；用于根网篮子的交易保护 |
 
-慢线走得慢，是为了让一次大额买入很难立刻换来排放。代价是新子网的真实需求要几周才反映出来。
-
-快线在子网启动前就可以更新，第一次取现价，也不套用慢线的 1 TAO 上限。慢线等到启动才动。每块先用已有慢线计算发放，处理买入、注资和池税，再更新价格。用块末的慢线反推本块初始份额，会差一个更新步骤。[^order]
+慢线更新极慢，单笔大额买入难以立刻换来排放份额，代价是新子网的真实需求要经过数周才能反映到慢线上。每个区块先读取已有慢线计算发放，依次处理协议买入、双边注资与池税，最后再更新快慢线；若用块末慢线反推本块初始份额，会相差一次更新步长。[^order]
 
 ## 流通量的几种口径
 
-查市值时要看清用了哪一种：
+查市值时须区分三种流通量口径：最常见的是“池外 alpha × 现价”；“（池内 + 池外）× 现价”包含池内储备，若要对齐减半总发行量还需加上水库中[暂存的 alpha](issuance.md#回收会改变下次计算的基数)；“合格 alpha”（`SubnetAlphaOut − SubnetProtocolAlpha − AlphaBurned`）剔除了协议自持与已销毁部分，专用于计算[易主门槛](conviction.md#易主条件)。三种口径均按边际现价折算，未计入卖出冲击。
 
-- 池外 alpha × 价格：最常见；
-- 池内加池外再乘价格：包含池中储备。若要核对减半用的总发行量，还要加[暂存的 alpha](issuance.md#回收会改变下次计算的基数)；
-- 合格 alpha：池外减去协议持有和已销毁，用于 [易主门槛](conviction.md)。
+## 储备与滑点查询
 
-任何一种都按现价估算，没有计入卖出的冲击。要知道真能换回多少，用 `btcli query quote-unstake`。
+预估实际撤出可得 TAO 用 `btcli` 报价命令；核对兑换池底层储备、权重与水库余额可直接读取 `SubtensorModule` 与 `Swap` 存储项：
+
+```bash
+# 按当前池深与权重模拟撤出报价（含滑点与兑换费）
+btcli query quote-unstake --netuid 1 --amount 100 --json
+```
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+netuid = 1
+tao_in = sub.substrate.query("SubtensorModule", "SubnetTAO", [netuid]).value
+alpha_in = sub.substrate.query("SubtensorModule", "SubnetAlphaIn", [netuid]).value
+alpha_w = sub.substrate.query("Swap", "AlphaWeight", [netuid]).value / 1e18
+tao_res = sub.substrate.query("Swap", "BalancerTaoReservoir", [netuid]).value
+alpha_res = sub.substrate.query("Swap", "BalancerAlphaReservoir", [netuid]).value
+print(f"TAO={tao_in/1e9:.4f}, alpha={alpha_in/1e9:.4f}, w_alpha={alpha_w:.6f}, reservoir=({tao_res}, {alpha_res})")
+```
 
 ## 自测练习
 
@@ -248,6 +257,12 @@ v508 起，链按比例减少两边储备。TAO 按 `RemovalMode` 处理，本�
 会变成 `1/3`（约 `33.33%`），新的 alpha 权重变为 `2/3`（约 `66.67%`）。逐步复算：`q₁ = 0.5 × 200 × (1,000 + 1,000) = 200,000`；`q₂ = 0.5 × 1,000 × (200 + 0) = 100,000`。因此 `w'_TAO = 100,000 / (200,000 + 100,000) = 1/3`，`w'_alpha = 2/3`。代回验算现价：`(200 / 2,000) × ((2/3) / (1/3)) = 0.10 × 2 = 0.20 TAO`，价格严格不变。
 
 </details>
+
+## 来源
+
+- 官方：[Staking and pools](https://www.bittensor.com/docs/concepts/staking-pools)、[V508 发布页](https://www.bittensor.com/releases/v508-upgrade)
+- 源码：[`v602` `pallets/swap/src/pallet/balancer.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs)、[`v602` `run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs)、[`v602` `pool_liquidity_tax.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/pool_liquidity_tax.rs)、[PR #3504](https://github.com/RaoFoundation/subtensor/pull/3504)
+- 三方：[Own Your Mind](https://ownyourmind.ai/projects/bittensor)（2026-12-11 更新记录）
 
 [^pools]: 官方：[Staking and pools](https://www.bittensor.com/docs/concepts/staking-pools)。源码：[`balancer.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/swap/src/pallet/balancer.rs)。
 [^inject]: 源码：[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 的 `get_subnet_terms`。

@@ -20,9 +20,9 @@ TAO 没有预挖，也没有代币销售。每发完剩余额度的一半，每�
 | 第三次减半 | 18,375,000 | 0.125 | 900 | 约再过四年 |
 | 第四次减半 | 19,687,500 | 0.0625 | 450 | 约再过四年 |
 
-## 为什么按发行量触发减半，不按区块高度
+## 按累计发行量触发减半的原因
 
-比特币固定每 210,000 个区块减半一次，只要知道平均出块间隔就能推算大致年份。Bittensor 早期把席位注册费直接退回未发行额度（`Recycle`）：有人注册席位，已发总量就倒退一截，相当于把这些代币留给未来的区块重新铸出。为了让“重新铸出的代币”不挤占后续阶段的额度，协议把减半触发条件绑在累计发行计数 `SubtensorModule.TotalIssuance` 上，只有净发出的总量真正跨过 1,050 万、1,575 万等门槛时才减半。
+比特币固定每 210,000 个区块减半一次，只要知道平均出块间隔就能推算大致年份。Bittensor 早期把席位注册费直接退回未发行额度（`Recycle`）：有人注册席位，已发总量就倒退一截，相当于把这些代币留给未来的区块重新铸出。为了让重新铸出的代币不挤占后续阶段的额度，协议把减半触发条件绑在累计发行计数 `SubtensorModule.TotalIssuance` 上，只有净发出的总量真正跨过 1,050 万、1,575 万等门槛时才减半。
 
 这套设计带来了两个直接后果：
 
@@ -57,7 +57,7 @@ n = floor( log2( 1 / (1 − S / 21,000,000) ) )
 
 ### 用纸笔走过一道减半线
 
-先不用对数。把上限 2,100 万的一半 1,050 万写在左边，再把剩下的 1,050 万取一半，加到左边，就得到第二道线 1,575 万。每跨过一道线，新发速度减半。公式中的 n 只是在数已经跨过几道线。
+不借助对数也能直接切分门槛：2,100 万取半为 1,050 万，剩余额度再取半累加得 1,575 万。每跨过一道线，单块产量减半，公式中的 n 即已跨过的门槛数。
 
 假设计算本块发行时计数为 15,749,999 TAO，之后没有额外移除、上限截断或其他变动。
 
@@ -94,15 +94,15 @@ n = floor( log2( 1 / (1 − S / 21,000,000) ) )
 
 v602 的 [`tests/tao_removal.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/tao_removal.rs#L47-L151) 用三组断言锁死了两本账的边界行为：
 
-1. **回收模式同步下调两本账**（`recycle_mode_lowers_both_tis_and_counts`）：切到 `TaoRemovalMode::Recycle` 后从账户移除 `500 rao`，`Balances.TotalIssuance` 与 `SubtensorModule.TotalIssuance` 同时减 `500`，`TotalTaoRecycled` 记 `500`，恒等式 `Subtensor TI == Balances TI + TotalTaoBurned + IssuanceAccountingGap` 保持成立。
-2. **中途切换模式不污染历史累计**（`switch_flip_changes_subsequent_accounting`）：先在 `Burn` 下移除 `100 rao`，再切到 `Recycle` 移除 `50 rao`，最终 `TotalTaoBurned = 100`、`TotalTaoRecycled = 50`，`SubtensorModule.TotalIssuance` 只减少后一次的 `50 rao`。
-3. **满上限 2,100 万后销毁不能腾出新铸额度**（`mint_tao_caps_against_subtensor_ti_so_burns_do_not_open_headroom`）：测试先把 `SubtensorModule.TotalIssuance` 钉在 `MAX_TAO_ISSUANCE`（`2.1 × 10¹⁶ rao`），再在 `Burn` 模式下销毁 `1,000 rao`。此时 `Balances.TotalIssuance` 已低于 2,100 万，但由于 `mint_tao` 取 `max(SubtensorModule.TotalIssuance, Balances.TotalIssuance)` 与上限相减，调用 `mint_tao(1)` 返回的铸币额度仍严格为 `0`。
+1. `recycle_mode_lowers_both_tis_and_counts`：切到 `TaoRemovalMode::Recycle` 后从账户移除 500 rao，`Balances.TotalIssuance` 与 `SubtensorModule.TotalIssuance` 同时减 500，`TotalTaoRecycled` 记 500，恒等式 `Subtensor TI == Balances TI + TotalTaoBurned + IssuanceAccountingGap` 保持成立。
+2. `switch_flip_changes_subsequent_accounting`：先在 `Burn` 下移除 100 rao，再切到 `Recycle` 移除 50 rao，最终 `TotalTaoBurned = 100`、`TotalTaoRecycled = 50`，`SubtensorModule.TotalIssuance` 只减少后一次的 50 rao。
+3. `mint_tao_caps_against_subtensor_ti_so_burns_do_not_open_headroom`：先把 `SubtensorModule.TotalIssuance` 钉在 `MAX_TAO_ISSUANCE`（`2.1 × 10¹⁶` rao），再在 `Burn` 模式下销毁 1,000 rao。此时 `Balances.TotalIssuance` 已低于 2,100 万，但由于 `mint_tao` 取 `max(SubtensorModule.TotalIssuance, Balances.TotalIssuance)` 与上限相减，调用 `mint_tao(1)` 返回的铸币额度仍严格为 0。
 
 </details>
 
-## 为什么算不准减半日期
+## 回收与销毁对减半日期的影响
 
-有些 TAO 会从发行计数里扣掉，等于把钟往回拨。这类 TAO 叫 recycled。dTAO 之前的注册费这样处理。2025-02-13 起子网 UID 的注册费换进子网池（换得的 alpha 才被回收或销毁），不再减少 TAO 发行量；根网注册费按 `RemovalMode` 处理，现为 Burn。被 burned 的 TAO 则留在计数里，只是再也没人能用。
+有些 TAO 会从发行计数里扣掉，等于把减半时钟往回拨，这类移除方式称为回收（recycled）。dTAO 之前的注册费采用回收记账；2025-02-13 起子网 UID 的注册费换入子网兑换池（换得的 alpha 才回收或销毁），不再减少 TAO 发行量；根网注册费按全局 `RemovalMode` 处理，现为 Burn。销毁（burned）的 TAO 仍留在减半计数里，只是彻底退出流通余额。
 
 v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn。余额模块记录的总量会下降，子网模块用来算减半的 `TotalIssuance` 不变，所以池税和利息的销毁不会推迟减半。[^v508]
 
@@ -112,7 +112,7 @@ v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn�
 
 ### 试算：改变移除量与记账模式
 
-先预测：把每天移除的 TAO 从 400 加到 1,800，按现行的销毁记账，第二次减半的日期会变吗？加完以后切到回收，看阶梯拉长多少。再把手柄拖到最右端，看第三次减半还会不会来。
+把每天移除的 TAO 从 400 加到 1,800，观察现行销毁记账下第二次减半日期是否移动；再切换到回收模式对比阶梯拉长的幅度，或将手柄拖到最右端查看第三次减半的触发时间。
 
 <IssuanceLab />
 
@@ -120,7 +120,7 @@ v508 起，几种销毁来源共用一个开关 `RemovalMode`，默认是 Burn�
 
 每个子网的 alpha 用同一条曲线，各算各的。每种 alpha 上限 2,100 万。发行量到 1,050 万之前，每块给参与者铸 1 个 alpha，另外最多再铸 1 个配进兑换池。FalconX 在 2026 年 5 月引用的估计是，最老的一批子网最早在 2027 年迎来首次 alpha 减半。[^falconx]
 
-### 为什么同样分到 TAO，铸出的 alpha 却不同
+### TAO 减半与子网 alpha 减半的独立性
 
 假设两个子网平分本块的 0.5 TAO。甲的 alpha 尚未减半，乙的 alpha 已经减半一次。甲乙各有 0.25 TAO 预算，但给参与者拆分的毛额分别为 1 和 0.5 枚各自的 alpha。配池另算，上限是本子网当块的 alpha 曲线值乘根比例。[^alpha]
 
@@ -156,13 +156,37 @@ TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触�
 
 [^twolines]: 源码：[v602 先读取各子网发行计数，再求曲线值和两笔预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L331-L372)、[发行档位](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_emission.rs#L21-L80)。
 
-## 最小单位
+## 最小单位与发行账本查询
 
-1 TAO = 10⁹ rao。账户余额低于 500 rao 会被清除（存在性押金）。
+1 TAO = 10⁹ rao；普通 Substrate 账户余额低于 500 rao（存在性押金）时会被清理回收。使用 Python SDK 对账两本 TAO 发行计数以及指定子网距首次 alpha 减半的剩余额度：
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+ti_sub = sub.substrate.query("SubtensorModule", "TotalIssuance").value
+ti_bal = sub.substrate.query("Balances", "TotalIssuance").value
+burned = sub.substrate.query("SubtensorModule", "TotalTaoBurned").value
+
+netuid = 1
+alpha_issuance = (
+    sub.substrate.query("SubtensorModule", "SubnetAlphaIn", [netuid]).value
+    + sub.substrate.query("SubtensorModule", "SubnetAlphaOut", [netuid]).value
+    + sub.substrate.query("Swap", "BalancerAlphaReservoir", [netuid]).value
+)
+print(f"TAO Subtensor TI={ti_sub/1e9:,.2f}, Balances TI={ti_bal/1e9:,.2f}, Burned={burned/1e9:,.2f}")
+print(f"SN{netuid} alpha issuance={alpha_issuance/1e9:,.2f}, to 1st halving={(10_500_000 - alpha_issuance/1e9):,.2f}")
+```
 
 ## 参见
 
 - [已失效的说法：每块 1 TAO、每天 7,200](../reference/outdated-claims.md)
+
+## 来源
+
+- 官方：[Emissions 概念文档](https://www.bittensor.com/docs/concepts/emissions)、[V508 发布页](https://www.bittensor.com/releases/v508-upgrade)
+- 源码：[`v602` `block_emission.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_emission.rs)、[`v602` `tao.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/tao.rs)、[`v602` `alpha.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/alpha.rs)
+- 三方：[Grey Area Labs: The Bittensor Halving](https://greyarealabs.co/2026/03/23/bittensor-halving-tokenomics)（2026-03-23）、[FalconX Research](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)（2026-05-13）
 
 [^code]: 源码：[`block_emission.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_emission.rs)。
 [^chain]: 链上：`SubtensorModule.TotalIssuance`、`BlockEmission`，区块 9,805,628。

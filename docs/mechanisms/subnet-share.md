@@ -28,14 +28,14 @@ v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEn
 
 ## 第一步：资金成熟度折扣
 
-池子里刚进来的 TAO 先不算数。链为每个子网维护一笔“未成熟资金”，包括最近的买入和开子网时的锁定金。这笔钱占池子 TAO 的比例越高，平滑价格打的折越狠：
+刚进入兑换池的 TAO 不立即计入有效价格。链为每个子网维护一笔“未成熟资金”，包括近期买入与建网锁定金；这笔资金占池中 TAO 的比例越高，平滑价格折扣越大：
 
 ```text
 未成熟比例 = min(1, 未成熟资金 / 池中 TAO)    池中没有 TAO 时取 1
 折扣后价格 = 平滑价格 × (1 − λ × 未成熟比例)
 ```
 
-主网 λ = 1，按未成熟比例全额打折；测试网 λ = 0，不打折。若一半资金尚未成熟，主网这里就只保留一半价格。未成熟额由两只时钟共同决定，半衰期约 13.9 天。开网锁定金和后来买入的钱分开记。普通卖出只能冲减后者。详见[一笔 100 TAO 买入的账](credited-flow.md)。[^flow]
+主网 λ = 1，按未成熟比例全额打折；测试网 λ = 0，不打折。若一半资金尚未成熟，主网这里就只保留一半价格。未成熟额由两只时钟共同决定，半衰期约 13.9 天。建网锁定金和后来买入的钱分开记，普通卖出只能冲减后者；`v603` 另新增了默认休眠（`0`）的池深爬坡分母参数 `FlowPriceLiquidityK`，详见[信用流量与成熟度](credited-flow.md)。[^flow]
 
 若所有有效价格都为零，初始份额全部为零，不会给各子网均分。代码会对未用完的 TAO 额度执行销毁或回收。另一种情况是原本有正份额，乘门槛后由于精度限制全部归零，这时会退回乘门槛之前的份额。[^empty]
 
@@ -48,7 +48,7 @@ v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEn
 | SN139 | 8.7 天 | 10.3 | 0.4 | 0.3 |
 | SN140 | 6.1 天 | 13.7 | 0.0 | 0.0 |
 
-单位是 TAO/天，显示一位小数。表中的 0.0 也可能是很小的正值，例如[区块 9,791,011 的 SN140](../analysis/new-subnet-economics.md#开头几周为什么可能没有收入)仍有 43 rao/块。SN139 和 SN140 落差大，是因为折扣把它们推到了价格门槛的陡坡下面。
+单位是 TAO/天，显示一位小数。表中的 0.0 也可能是很小的正值，例如[区块 9,791,011 的 SN140](../analysis/new-subnet-economics.md#开头几周为什么可能没有收入) 仍有 43 rao/块。SN139 和 SN140 落差大，是因为折扣把它们推到了价格门槛的陡坡下面。
 
 ## 第二步：价格门槛
 
@@ -83,11 +83,9 @@ g(s) = 1 / (1 + (θ / s)^3)
 
 第 2 名乙的占比 2/7 成为门槛。最后一列相加为 42/63，每个数再除以这个合计，甲、乙、丙分别占 32/42、9/42、1/42。乘以本块 0.5 TAO 的预算，约为 **0.38095、0.10714、0.01190 TAO**。
 
-乙和丙原价相同。丙在第一步被打五折，经过第二步后只剩乙的 1/9。反过来看，乙虽然只通过一半，最终份额却是 9/42，超过原来 2/7 的一半。[^calc]
+乙和丙原价相同。丙在第一步打了五折，经过第二步后只剩乙的 1/9。反过来看，乙虽然只通过一半，最终份额却是 9/42，超过原来 2/7 的一半。[^calc]
 
 ### 只改丙的资金年龄
-
-先猜再试：
 
 1. 保持三张报价不变，把斜线下沿的把手拖到顶，让丙的未成熟比例从 `50%` 降到 `0%`。折扣后价格翻倍，预算也恰好翻倍吗？
 2. 按下“门槛先不刷新”，让门槛停在 2/7，模拟两次 360 块刷新之间的窗口，观察丙成熟后的通过比例为何低于 `50%`。
@@ -152,29 +150,45 @@ g(r) = 1 / (1 + exp((r − 48) / 50))
 | v509 排名 | 83.07% | 15.98% | 0.95% |
 | v600 排名 | 70.03% | 28.80% | 1.18% |
 
-丙的名次和乘数都没变，份额仍然上升，因为前两项相加变小了。再把甲乙的 R 改成同样的 −100，甲得 −1，乙得 −5，浅池反而落后。可见“池小就有利”只适用于比较同额正流入。
+丙的名次和乘数都没变，份额仍然上升，因为前两项相加变小了。再把甲乙的 R 改成同样的 −100，甲得 −1，乙得 −5，浅池反而落后。因此“池小排名靠前”只适用于比较同额正流入。
 
 若启用后所有排名乘积都为零，代码会尝试对仍允许发放的价格权重重新归一。这个回退要求这些权重之和仍为正，不能替没有权重的子网凭空造出一份预算。
 
 [^depthrank]: 官方：[v509 发布说明](https://www.bittensor.com/releases/v509-upgrade)、[v600 排序变更](https://github.com/RaoFoundation/subtensor/pull/3511)。源码：[v602 计算排名、应用乘数和零和回退](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L555-L614)。
 
-## 哪些事不影响份额
+## 不进入份额公式的四项指标
 
-- **烧掉矿工奖励**。2026-12-15（v505 的改动随运行时 506 上主网）起不再减少份额。此前半年会，见 [烧毁惩罚](../history/burn-penalty.md)。源码把 `MinerBurned` 标为仅供观察。
-- **alpha 总量或市值**。只看价格，不看发行量。
-- **根比例**。只影响注资方式和根网基线，2026-07-16（v432 上主网）起不再进入份额公式。
-- **营收**。链不读取任何收入数据。
+| 指标 | 是否影响子网 TAO 份额 | 实际作用与沿革 |
+|---|---|---|
+| 销毁矿工奖励 | 不影响 | 自 2026-12-15（v505 随运行时 506 上主网）起取消扣分；此前半年的历史见 [烧毁惩罚](../history/burn-penalty.md)，现行源码将 `MinerBurned` 标为仅供观察 |
+| alpha 总量或市值 | 不影响 | 份额公式只读慢线价格，不乘流通量 |
+| 根比例 | 不影响 | 自 2026-07-16（v432 上主网）起移出份额公式，现仅决定配池上限与根网基线 |
+| 子网链下营收 | 不影响 | 链不读取任何外部收入数据，仅在团队用营收买币或买家铸造 Gamma 时通过池价与资金流间接体现 |
 
-## 自己查
+## 份额输入查询
+
+`btcli query alpha-price` 返回的是兑换池边际现价，而份额公式代入的是慢线价格 `SubnetMovingPrice`、未成熟资金折扣与缓存门槛 `EmissionGateBar`：
 
 ```bash
-# 现价
+# 查询兑换池边际现价与根权限发放开关
 btcli query alpha-price --netuid 1 --json
-# 根权限开关
 btcli query subnet-emission-enabled --netuid 1
 ```
 
-门槛名次、λ 等链级参数用仓库里的 `tools/params.py` 读。
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+netuid = 1
+moving_raw = sub.substrate.query("SubtensorModule", "SubnetMovingPrice", [netuid]).value
+# SubnetMovingPrice 为 I96F32 定点数（字典含 bits 字段）
+moving_price = (moving_raw["bits"] if isinstance(moving_raw, dict) else moving_raw) / (2**32)
+gate_bar = sub.substrate.query("SubtensorModule", "EmissionGateBar").value
+bar_pct = ((gate_bar["bits"] if isinstance(gate_bar, dict) else gate_bar) / (2**32)) * 100
+print(f"SN{netuid} moving_price={moving_price:.6f} TAO, cached EmissionGateBar={bar_pct:.4f}%")
+```
+
+门槛名次、`λ` 等全网参数亦可用仓库根目录下的 `tools/params.py` 批量读取。
 
 ## 自测练习
 
@@ -184,6 +198,11 @@ btcli query subnet-emission-enabled --netuid 1
 子网 X 排在更前面。逐步复算：X 的比值为 `−100 / √10,000 = −100 / 100 = −1`；Y 的比值为 `−100 / √400 = −100 / 20 = −5`。因为 `−1 > −5`（源码在同为负号时比较 `100² × 400 < 100² × 10,000`，判定 X 更大），深池子网 X 名次更高。这样设计是因为同样流出 100 TAO，对只有 400 TAO 储备的浅池意味着撤走了四分之一资金，冲击远大于 10,000 TAO 深池的百分之一波动。
 
 </details>
+
+## 来源
+
+- 官方：[Credited flow 设计文档](https://www.bittensor.com/docs/design/credited-flow)、[V509](https://www.bittensor.com/releases/v509-upgrade) / [V600](https://www.bittensor.com/releases/v600-upgrade) 发布页
+- 源码：[`v602` `subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)、[`credited_flow.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs)
 
 [^emit]: 源码：[`subnet_emissions.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs)，`get_subnets_to_emit_to` 与 `evaluate_emission_gate`。
 [^eligible]: 链上：主网区块 9,805,628，读取上述六个存储项。源码：[初筛与二次分配](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/subnet_emissions.rs#L64-L127)、[注册开关的读取](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/utils/misc.rs#L705-L707)。

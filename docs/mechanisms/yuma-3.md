@@ -8,9 +8,7 @@ import MoveLab from "../.vitepress/theme/MoveLab.vue"
 > **核对**：v3.1.0、v602 的稀疏结算分支及主网区块 9,805,628
 > **相关**：[Yuma 总览](yuma.md)、[Yuma 2](yuma-2.md)、[Liquid Alpha](liquid-alpha.md)
 
-假设两个人一直给同一个矿工打满分。昨天两人的质押一样多，今天大部分质押转到了甲名下。甲要等几轮才能按新的质押比例分红？
-
-第 2 版把当时的质押写进历史份额，新质押要逐轮反映进去。第 3 版先记录两人各自给了多少分，算分红时才乘现在的有效质押。在这个特例里，甲这一轮就会按新比例拿到分红。[^release]
+两名验证者长期给同一名矿工打满分，原本质押相等，本轮大部分质押转到甲名下：第 2 版把当时的质押写进历史份额，甲的分红要逐轮追赶新比例；第 3 版只平滑各验证者给出的评分，算分红时才乘本轮有效质押，甲在当轮即按新比例分红。[^release]
 
 ## 同一笔质押移动
 
@@ -22,7 +20,7 @@ import MoveLab from "../.vitepress/theme/MoveLab.vue"
 
 ## 第 3 版保存什么
 
-对于每一对验证者和矿工，链保留一格 0 至 1 之间的值 `B`。它记录经过惩罚系数调整的评分随时间怎样变化。下式先假设固定更新率、没有换人。[^code]
+链为每一对验证者和矿工保留一格 0 至 1 的值 `B`，记录经过惩罚系数调整的评分随时间怎样变化。下式先假设固定更新率、没有换人。[^code]
 
 ```text
 本轮输入 P = (1 − β) × 原始权重 + β × 削平后权重
@@ -104,7 +102,7 @@ v602 的 `test_yuma_3_liquid_alpha_disabled` 设了三名验证者，质押占�
 
 新票只占 2.5%，分红却一下少了约 8.68 个百分点。此时旧记录只积累了两轮，0.025 相对旧值很大。若三人此前已经长期满分支持 A，旧值接近 1，同样改投一次，丙的占比约为 `0.34 × 0.975 ÷ (0.66 + 0.34 × 0.975) ≈ 33.43%`。比较两个子网时，只看更新率解释不了改票代价。
 
-**怎样核对这张表。** 上表记录按实数递推，分红与上游测试的目标值对照。测试辅助函数会核对分红，容差为 0.001。它读取 bonds 时对每行目标值执行 `skip(3)`，而这组样例每行恰好只有三项，跳过后没有剩余项可以比较。因此不能声称测试已经逐格验证了这三列记录。[^assert]
+上表记录按实数递推，分红与上游测试的目标值对照。测试辅助函数核对分红的容差为 0.001；它读取 bonds 时对每行目标值执行 `skip(3)`，而这组样例每行恰好只有三项，跳过后没有剩余项可比较，因此不能声称测试已逐格断言了这三列记录。[^assert]
 
 ## 少数人先发现好矿工
 
@@ -126,12 +124,13 @@ v602 的 `test_yuma_3_liquid_alpha_disabled` 设了三名验证者，质押占�
 
 ## 矿工换模型与验证者失去许可
 
-两种清理动作方向相反。把表想成验证者排成行、矿工排成列。
+把历史份额矩阵视作“验证者排成行、矿工排成列”，三类清理事件分别按列或按行清除旧记录：
 
-- **带重置标志时清一列。** 链不会自动检测矿工有没有换模型。在已开启 `BondsResetOn` 的 Yuma 子网，只有普通元数据承诺显式带上 `ResetBondsFlag`，才会清除各验证者对该目标 UID 在各套机制下的 bonds 列（不顺带清空已有权重评分，且频道型承诺拒绝此标志）。这个开关对两版 Yuma 都适用。[^reset]
-- **失去许可时清一行。** 算完新许可，不再具有许可的验证者不保留自己的历史行。它作为矿工被别人评分的那一列另算。[^write]
-
-还有一种自然的清理。某个 UID 换了矿工，链优先取上一次成功的 Yuma 结算块 `L`，当目标注册块严格更晚（`registered ≥ L + 1`）时排除针对旧人的 bonds 列；缺少 `L` 时依次回退上次机制结算块加 1 或当前块减 tempo。仅比较两张表上的 UID 数字，可能把两个人当成同一个人。
+| 触发条件 | 清理对象 | 不受影响的部分与参数默认 |
+|---|---|---|
+| 矿工提交带 `ResetBondsFlag` 的普通元数据承诺 | 清除该子网各机制下指向该目标 UID 的整列 `Bonds` | 仅在开启 `BondsResetOn`（新建子网默认关闭）的 Yuma 子网生效，两版 Yuma 通用；不清空已有权重，频道承诺禁用此标志[^reset] |
+| 验证者在结算后失去下一轮 `ValidatorPermit` | 清除该验证者名下的整行历史 `Bonds` | 其他验证者给该 UID 打分所累积的那一列不受影响[^write] |
+| 某席位 UID 被淘汰并换入新矿工 | 结算时过滤掉注册块晚于上次 Yuma 结算块 `L`（`registered ≥ L + 1`）的旧列 | 缺少 `L` 时依次回退上次机制结算块加 1 或当前块减 `tempo`；核对跨轮矩阵不能只对比 UID 数字 |
 
 ## 版本与开关
 
@@ -148,9 +147,14 @@ v602 的 `test_yuma_3_liquid_alpha_disabled` 设了三名验证者，质押占�
 
 最后一行只说明 A 这一列由谁分享。还要乘 A 在矿工表的份额，合并其余列。第 3 版还要再乘有效质押并归一化。拿临时份额去比最终的 `Dividends` 会漏掉这些步骤。
 
-### 版本如何确认
+### 存储默认值与注册写入值
 
 2025-05-28 的 v3.1.0 发布说明给子网提供了切换选项。当前注册流程会把 `Yuma3On` 写成真，空存储项的回退值却为假。两个值说的是不同情况。查询一个已经存在的子网时，看它在目标区块的[实际配置](parameters.md#子网实际采用的共识)。
+
+## 来源
+
+- 官方：[v3.1.0 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.1.0)、[Yuma 3 迁移指南](https://docs.learnbittensor.org/learn/yuma3-migration-guide)、[`yuma3_enabled` 参数文档](https://www.bittensor.com/docs/hyperparameters/yuma3-enabled)
+- 源码：[PR #1593](https://github.com/RaoFoundation/subtensor/pull/1593)、[`v602` `pallets/subtensor/src/epoch/run_epoch.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs)、[`tests/epoch.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs)
 
 [^six]: 源码：[v602 测试场景的 β 与更新率](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L2752-L2810)、[六轮输入和预期分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L3259-L3345)。测试取值与主网快照不同。
 [^assert]: 源码：[比较函数的两段循环](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L2825-L2851)、[目标矩阵每行的长度](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/tests/epoch.rs#L3274-L3305)。容差按比例计，0.001 相当于 0.1 个百分点。

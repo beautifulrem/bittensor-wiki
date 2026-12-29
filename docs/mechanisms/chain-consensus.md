@@ -4,8 +4,8 @@ import VoteLab from "../.vitepress/theme/VoteLab.vue"
 
 # 出块与终局
 
-> **状态**：现行，授权节点出块（PoA）。转 NPoS 是计划，没有日期  
-> **核对**：v602 与主网区块 9,805,628（2026-12-26）
+> **状态**：现行，授权节点出块（PoA）。转 NPoS 是计划，没有日期<br>
+> **核对**：v602 与主网区块 9,805,628（2026-12-26）<br>
 > **相关**：[治理与升级](governance.md)、[谁控制这条链](../analysis/decentralisation.md)
 
 subtensor 由一组获准的节点轮流出块，持币者不能申请加入。名单由管理权限修改。
@@ -15,9 +15,9 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 | 出块 | Aura | 授权节点按 12 秒时隙轮流出块 |
 | 终局 | GRANDPA | 超过三分之二投票权同意后不可回滚 |
 | 出块签名 | ML-DSA-44（2026-12-17 起） | 抗量子签名 |
-| 智能合约 | Frontier EVM，另有 WASM 合约 | 见 [EVM](evm.md) |
+| 智能合约 | Frontier EVM（另挂载 `pallet-contracts`） | EVM 开放使用，见 [EVM](evm.md) |
 
-主网区块 9,805,628 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构。Own Your Mind 则称节点由 Opentensor Foundation 运行。[^nodes]
+主网区块 9,805,628 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构；Own Your Mind 则沿用旧名称节点由 Opentensor Foundation 运行（现行仓库与官方文档统称 Rao Foundation）。[^nodes]
 
 ## 两种进度
 
@@ -33,7 +33,9 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 
 <VoteLab />
 
-这个算例只演示票如何向共同祖先汇集。完整终局还要满足预投票和轮次条件。主网取样时，`Grandpa.Authorities` 有 20 项、总票重为 20。按超过三分之二计算至少要 14 票重。分母来自 GRANDPA 的带权名单，不能直接套用 Aura 名单的长度。[^finality]
+这个算例只演示票如何向共同祖先汇集。完整终局还要满足预投票和轮次条件。主网取样时，`Grandpa.Authorities` 有 20 项、总票重为 20，超过三分之二至少要 14 票重。分母来自 GRANDPA 的带权名单，不能直接套用 Aura 名单的长度。[^finality]
+
+Aura 出块与 GRANDPA 终局相互解耦：若同时有 7 个及以上 GRANDPA 节点离线（在线票重不足 14），GRANDPA 无法凑够三分之二多数，已终局高度会停滞不前，但其余在线的 Aura 节点仍会按各自分配的时隙继续出块，拉长未终局区块队列；极端故障下需由 `Root`（管理密钥）强制变更 GRANDPA 授权集恢复终局。
 
 ### 用两次读数区分漏块和终局滞后
 
@@ -69,7 +71,7 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
   <figcaption>上下同一列是同一步。甲、乙、丙分别在第一、三、四列读数。</figcaption>
 </figure>
 
-甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。仅凭这一点无法区分节点没提块和提过的块没留在这条分支。终局高度没变是另一项观察。
+甲到乙，时隙起点相差 24 秒，高度只多 1。这条分支没有时隙 2,001 的块。单看当前分支，分不出该时隙没人出块，还是提出的块落在了另一条分叉上。终局高度没变是另一项观察。
 
 乙到丙，只多一个区块，已终局高度却前进四格。较新的块得到终局确认后，通往它的祖先也一并确定。两次采样之间发生了几轮投票，要查投票记录，不能把高度差当成轮数。
 
@@ -89,12 +91,12 @@ subtensor 由一组获准的节点轮流出块，持币者不能申请加入。�
 |---|---|
 | 2021 年 1 月至 5 月 | 第一条网络 Kusanagi，因共识问题停摆，见 [事件页](../events/2021-05-kusanagi-halt.md) |
 | 2021 年 11 月起 | Nakamoto 网络 |
-| 2022 年至 2023 年 3 月 | 准备做 Polkadot 平行链，2023 年 1 月拍到插槽，最终以独立链上线[^para] |
+| 2022 年至 2023 年 3 月 | 准备做 Polkadot 平行链，2023 年 1 月以 76,148 DOT 拍下第 36 次拍卖插槽，最终放弃接入改走独立链[^para] |
 | 2023-03-20 起 | Finney，独立 Substrate 链，PoA |
 
 不少媒体介绍里写的 PoW、PoS 或 “Proof of Intelligence”，都不描述现在的出块方式。
 
-### 读取升级前后的名单
+### 后量子切换前后的名单接口
 
 v499 的 Aura 接口只表达 sr25519 标识。v500 标签加入多种标识的表示方式，主网随 v501 得到相应代码。真正切换还分别取决于 Aura 时隙和 GRANDPA 名单代号。[^pq]
 
@@ -109,9 +111,9 @@ v499 的 Aura 接口只表达 sr25519 标识。v500 标签加入多种标识的�
 
 官方文档的说法是“大致在未来一年内”转为提名权益证明，并注明这是估计。2026 年 12 月 Const 公开说过，要在 2027 年让子网和验证者参与投票。[^votes] 这是治理投票的设想，与出块方式是两件事。在链上启用之前，这条链仍是 PoA。
 
-## 自己跑节点
+## 节点部署与公共端点
 
-节点能验证区块、转发交易、提供 RPC，没有收益。
+外部参与者自行部署同步节点可验证区块、广播交易并提供不限速的本地 RPC，但不进入出块名单、也没有出块排放奖励。名单内的 20 个授权出块节点也不分每块 0.5 TAO 的协议新铸排放，自 `v601` 起则收取该块内原生交易费、EVM Gas 费与兑换池输入侧 `33 / 65,535` 兑换费（`fee_to_block_author`）。
 
 | | 轻节点 | 归档节点 |
 |---|---|---|
@@ -120,7 +122,7 @@ v499 的 Aura 接口只表达 sr25519 标识。v500 标签加入多种标识的�
 | 能查的历史 | 约最近 300 块 | 全部 |
 | 最低配置 | 4 核、16 GB 内存、NVMe | 同左 |
 
-端口：30333 对外开放，9944（RPC）留在本机。公共节点对每个 IP 限速约每秒一次请求，跑验证者应当自建轻节点。
+端口：`30333` 对外开放，`9944`（RPC）留在本机。公共节点对每个 IP 限速约每秒一次请求，跑子网验证者应自建轻节点。
 
 ```bash
 git clone https://github.com/RaoFoundation/subtensor.git
@@ -128,7 +130,20 @@ cd subtensor
 docker compose up -d mainnet-lite
 ```
 
-运行时升级由链自动应用，不用重启。节点程序本身仍要跟着版本更新，太旧会跟不上链。
+运行时升级由链自动应用，不用重启；节点客户端程序仍要跟着版本更新，太旧会跟不上链。读取当前时隙、授权名单长度与最新终局区块可用 Python SDK 直接查询：
+
+```python
+import asyncio, bittensor as bt
+
+async def check_consensus():
+    async with bt.Client(network="finney") as client:
+        slot = await client.query(bt.storage.Aura.CurrentSlot)
+        aura = await client.query(bt.storage.Aura.Authorities)
+        grandpa_set = await client.query(bt.storage.Grandpa.CurrentSetId)
+        print({"current_slot": slot, "aura_count": len(aura or []), "grandpa_set_id": grandpa_set})
+
+# asyncio.run(check_consensus())
+```
 
 公共端点：主网 `wss://entrypoint-finney.opentensor.ai:443`，归档 `wss://archive.chain.opentensor.ai:443`，测试网 `wss://test.finney.opentensor.ai:443`。
 

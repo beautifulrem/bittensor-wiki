@@ -32,11 +32,11 @@ import FlowLab from "../.vitepress/theme/FlowLab.vue"
 
 六类去向分两处存。`SubnetEmissionWeights` 顺序为销毁、回收、子网主、验证者、矿工。`SubnetGammaEmission` 另存目标子网及各自的份额。把两处的权重整数相加，应当正好是 `2⁶⁴ − 1`。只把第一处的五项加起来，有时会少一截。
 
-例如区块 9,805,628，SN33 把约一成划给 SN51，读数是 1,844,674,407,370,955,161。全网有 11 个非根子网的 Gamma 目标表非空。目标必须在白名单里并已启用 Gamma，不能指向自己。有有效租约的来源子网不能设置正的 Gamma 份额。[^slots]
+例如区块 9,805,628，SN33 把约一成划给 SN51，读数是 1,844,674,407,370,955,161。全网有 11 个非根子网的 Gamma 目标表非空。目标必须在白名单里并已启用 Gamma，不能指向自己。经 `pallet-crowdloan` 建立子网租约且处于生效期的来源子网（可由 `SubtensorModule.SubnetUidToLeaseId` 核查）不得将 `owner` 调低至 18% 以下，也不得设置正的 Gamma 份额，以保障众筹出资方的约定分成。[^slots]
 
 部分更新保留没指定的固定位置和原 Gamma 表。整组替换从零开始，要求各项按顺序写入。漏掉的旧项不会自动保留。检查变更前后，先弄清调用走哪种入口。
 
-### 余下一个最小单位给谁
+### 最大余数法取整
 
 链先把 Gamma 的所有目标合成一项。以 6 个最小单位为例，假设三个非零槽位的比例是 1∶2∶2，满足当时的基线要求。
 
@@ -66,7 +66,7 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 
 `r` 每块重算，与子网主怎么改向量无关。刚开的子网 A 很小，r 约 39%，验证者槽位几乎全归根网。随着 alpha 增发，r 下降，发行 646 万 alpha 的子网约为 5.7%（根网 TAO 约 577 万，区块 9,791,366）。
 
-### 改小验证者槽位会怎样
+### 验证者槽位下限与零分结转
 
 基线用**默认**验证者比例乘根比例。假设基线为总额的 10%，把验证者槽位从 41% 改到 20%，本地验证者和 alpha 质押者的初始预算就从 31% 变成 10%。若提交时想直接改到 10%，会因没有严格高于基线而被拒绝。若以后基线升到 20% 或更高，最多划走原来这个槽位，不会扣矿工和子网主的份额。[^baseline]
 
@@ -76,7 +76,7 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 
 ### 从 1,000 枚 alpha 算到两个矿工
 
-以下是一个完整的教学账本。假设一个结算周期内累计给参与者的毛额为 1,000 枚 alpha，所有区块都用 18%、41%、41% 的近似比例。为隔离各步，假设根网基线始终为 10%，根网分红条件满足，无销毁、回收和 Gamma 分配。按实数算到分配环节，忽略最小单位的取整。[^ledger]
+设一个结算周期内累计给参与者的毛额为 1,000 枚 alpha，所有区块均采用 18%、41%、41% 的近似比例。为隔离各步，设根网基线始终为 10%，根网分红条件满足，无销毁、回收和 Gamma 分配。按实数算到分配环节，忽略最小单位的取整。[^ledger]
 
 | 先算哪个数 | 算式 | 金额 |
 |---|---|---:|
@@ -97,12 +97,9 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 
 A 占矿工预算的 53%，占毛额的 21.73%。若只看到机制 0 上的 75%，直接乘 410 会多算 90.2 枚。把五项合起来，`180 + 100 + 310 + 217.3 + 192.7 = 1,000`。
 
-继续把剩下的 `310` 枚本地分红和 `100` 枚根网预算走完最后两步（假设两位有效验证者甲、乙全部质押在本地或同时参评根网，本轮分红占比为 `60%` 与 `40%`，验证者抽成均为 `10%`）：
+余下的 310 枚本地分红与 100 枚根网预算按各自通道结算。设两名有效验证者甲、乙本轮分红占比分别为 60% 与 40%，抽成（`take`）均为 10%：本地分红的 310 枚中，甲分得 `310 × 60% = 186` 枚毛分红，扣除 10% 抽成 18.6 枚归甲本人后，余下 167.4 枚注入甲在该子网的[份额池](staking.md#分红怎样落到个人账户份额池sharepool)（占甲本地池 1% 的质押者分得约 1.674 枚）；乙同理分走 124 枚（抽成 12.4 枚、份额池 111.6 枚）。根网预算的 100 枚同样先按各验证者的 `take` 扣下抽成（直接记为该验证者在本子网的本地 alpha 质押），扣剩的本网 alpha 划入对应根网验证者的[篮子](root.md)铸造 β 份额，由根网 TAO 质押者按比例分享。
 
-1. **本地验证者与子网质押者（`310` 枚）**：验证者甲拿到 `310 × 60% = 186` 枚毛分红，先扣 `10%` 抽成 `18.6` 枚归甲本人，余下 `167.4` 枚注入甲在该子网的 [份额池](staking.md#分红怎样落到个人账户份额池sharepool)；若某质押者占甲本地池的 `1%`，当轮分到约 `1.674` 枚 alpha。验证者乙同理分走 `124` 枚（抽成 `12.4` 枚、质押者池 `111.6` 枚）。
-2. **根网验证者与根网质押者（`100` 枚）**：各验证者同样先按各自的 `take` 扣下抽成（直接记为该验证者在本子网的本地 alpha 质押），扣剩的本网 alpha 排入对应根网验证者的 [篮子](root.md) 铸造 `β` 份额，由根网 TAO 质押者按比例分享。
-
-真实主网子网未必保留默认的 `18 / 41 / 41`。例如区块 `9,805,628` 的 GPU 子网 SN51 就把拆分向量设成了子网主 `9%`、验证者槽位 `31%`、矿工 `60%`（一轮 `360` 枚中子网主 `32.4` 枚、矿工 `216` 枚、验证者槽位 `111.6` 枚）。
+真实主网子网未必保留默认的 18 / 41 / 41。例如区块 9,805,628 的 GPU 子网 SN51 将拆分向量设为子网主 9%、验证者槽位 31%、矿工 60%（一轮 360 枚中子网主 32.4 枚、矿工 216 枚、验证者槽位 111.6 枚）。
 
 若只把机制 1 改成所有矿工得分为零，按 [Yuma 的零分回退](yuma.md#步骤)，矿工实际只分出 246。于是本地分红预算变为 `410 + 310 − 246 = 474`，合计仍是 1,000。换成 [Null 的空行](null.md#手算一笔-11-个单位的预算)，矿工预算会在注册 UID 之间均分，不能照搬这个结果。
 
@@ -114,16 +111,16 @@ A 占矿工预算的 53%，占毛额的 21.73%。若只看到机制 0 上的 75%
 
 看一个子网时，“销毁 0%”并不保证矿工真拿到了钱。有的子网把奖励打给团队控制的另一个 UID 再转手，见 [刷排放的手法史](../analysis/gaming.md)。
 
-## 改向量
+## 查询与修改向量
 
 ```bash
 btcli subnets emission show --netuid 4
 btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --dry-run
 ```
 
-`--dry-run` 会列出改动前后的向量、根网基线以及验证者净得。先看一遍再去掉这个参数。
+`--dry-run` 会列出改动前后的向量、根网基线以及验证者净得；核对输出无误后再去掉 `--dry-run` 提交。
 
-### 换掉 Gamma 目标，之前积下的 alpha 去哪了
+### 移除 Gamma 目标时的待兑余额去向
 
 旧向量给矿工 40%、验证者 32%、子网主 18%，给甲、乙两个 Gamma 目标分别 6%、4%。设两个目标都符合条件，根网基线低于 32%，子网没有租约限制。下面忽略最小单位取整。[^retarget]
 
@@ -158,6 +155,11 @@ btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --
 按比例依次为：直接销毁 `50` 枚（仍计入 alpha 总发行量），子网主 `60` 枚，矿工总预算 `290` 枚，验证者总槽位 `100` 枚。由于验证者槽位 `20%` 高于根网基线 `8%`，根网先切走 `500 × 8% = 40` 枚（前提是全网合格子网未打折慢线价格之和严格大于 `1`，否则这 `40` 枚被回收），留给本地验证者与子网 alpha 质押者的初始分红预算为 `100 − 40 = 60` 枚（占毛额的 `12%`）。五项加总 `50 + 60 + 290 + 40 + 60 = 500` 枚。
 
 </details>
+
+## 来源
+
+- 官方：[Emissions 概念文档](https://www.bittensor.com/docs/concepts/emissions)、[Etao 发布页](https://www.bittensor.com/releases/etao)、[V488](https://www.bittensor.com/releases/v488-upgrade) / [V494](https://www.bittensor.com/releases/v494-upgrade) / [V505](https://www.bittensor.com/releases/v505-upgrade) 发布页
+- 源码：[`v602` `emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)、[`v602` `run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs)、[`v602` `leasing.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/leasing/mod.rs)
 
 [^weights]: 源码：[`emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)。官方：[Etao 发布页](https://www.bittensor.com/releases/etao)。
 [^split]: 源码：[v602 根网基线](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L383-L390)、[发行量组成](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)、[`run_coinbase.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs) 第 375 至 497 行。

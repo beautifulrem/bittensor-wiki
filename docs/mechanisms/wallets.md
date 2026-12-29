@@ -33,7 +33,7 @@ import VetoLab from "../.vitepress/theme/VetoLab.vue"
 
 | 类型 | 权限 |
 |---|---|
-| Any | 全部，等于 coldkey 本身，不要用 |
+| Any | 拥有 coldkey 全部权限，等价于交出账户控制权 |
 | NonTransfer | 不能转账、换 coldkey、开借贷仓位、做篮子调仓、花 Gamma、调用 EVM 与合约、众筹、多签包装等；仍能质押和撤出、销毁 alpha、付注册费（含开子网锁定金）、锁仓，资金可能受损；能管理部分代理类型 |
 | Staking | 质押、撤出、移动、领取 |
 | Owner | 子网主的管理操作 |
@@ -43,7 +43,7 @@ import VetoLab from "../.vitepress/theme/VetoLab.vue"
 | Transfer | 转 TAO 余额、质押或 Gamma |
 | SmallTransfer | 转余额时每笔严格小于 0.5 TAO，转质押时每笔严格小于 0.5 枚 alpha。两种都不含等于，不能转 Gamma。[^small] |
 
-### 同样提到篮子，权限差在哪里
+### 涉及根网篮子的三类代理权限
 
 | 要办的事 | 对应权限 | v602 调用 |
 |---|---|---|
@@ -72,7 +72,7 @@ import VetoLab from "../.vitepress/theme/VetoLab.vue"
 
 2026 年 6 月披露的代理权限问题促使开发者改用允许名单。新增功能是否属于某种权限，应按部署版本逐项核对。[^m759]
 
-### 两份公告，为什么只退回 0.068 TAO
+### 代理关系与待执行公告的两笔押金算例
 
 假设账户甲授权了乙和丙两名代理。乙为甲登记了两份不同的待执行公告，丙没有公告。三人此外没有其他代理记录。按上表的 v602 参数，逐步核对两边的预留余额。[^reserve]
 
@@ -93,20 +93,53 @@ import VetoLab from "../.vitepress/theme/VetoLab.vue"
 
 | 操作 | 费用 | 限制 |
 |---|---|---|
-| 换 hotkey，全部子网 | 0.1 TAO | |
-| 换 hotkey，单个子网 | 0.001 TAO | 每子网每 7,200 块一次 |
-| 换 coldkey | 0.1 TAO | v500 起立即生效，没有等待期 |
+| 换 hotkey，全部子网（`swap_hotkey`） | 0.1 TAO | 新 hotkey 不能已是某个账户的 coldkey，也不能在重合子网上已注册 |
+| 换 hotkey，单个子网 | 0.001 TAO | 每子网每 7,200 块（`HotkeySwapOnSubnetInterval`）一次 |
+| 换 coldkey（`swap_coldkey`） | 0.1 TAO | v500 起立即生效，无等待期；借贷锁定条目过多时返回 `ColdkeySwapTooHeavy` |
 
-v499 允许先公告再换 coldkey，v500 起新申请由原 coldkey 直接发起。旧公告仍可执行、提出异议或清除。换钥匙的公告期与上面的代理延迟分开计算。[^switch]
+v499 允许先公告再换 coldkey，v500 起新申请改由原 coldkey 直接签名生效；历史遗留的旧公告仍可执行、提出异议或清除，其公告期与代理延迟相互独立。[^switch]
 
-v602 迁移可转移的 TAO、质押、锁、子网所有权、关联 hotkey 和 Gamma 等。**代理授权及预留的代理押金留在原账户**。目标不能是 hotkey，也不能在来源有锁的子网上已有冲突的锁或锁定模式。[^assets]
+执行 `swap_coldkey` 时，v602 一并迁移可转移的 TAO、各子网质押、信念锁、子网所有权、关联 hotkey 与 Gamma 余额，**代理授权关系及预留的代理押金则留在原账户不迁移**。目标地址不能是已登记的 hotkey，也不能在来源账户持有信念锁的子网上存在冲突的锁目标或锁模式。[^assets]
 
-## 钓鱼和投毒
+执行 `swap_hotkey` 时，链将该热钥名下的 UID 席位绑定、Axon 端点、验证者 `SharePool` 份额池、全局验证者抽成 `Delegates` 及按子网设置的 `ChildkeyTake`（v419 修复漏迁）一并迁往新热钥，并校验根网已领分红高水位线 `RootClaimed` 非空冲突与单子网 7,200 块冷却期；若新热钥在目标子网已占用另一席位则直接拒绝。
 
-- **地址投毒**：攻击者生成首尾字符与常用地址相同的地址，打来一笔小额，等人从历史记录里复制。付款应从地址簿选，首次大额先试一笔小的。
-- **私信客服**：要助记词、十六进制种子或让人改 RPC 的都是骗局。
-- **伪造会议更新**：ORO 团队成员就是在一次假 Teams 会议里运行了“更新”脚本。
-- **供应链**：2024 年 7 月，PyPI 上的 `bittensor` 6.12.2 被植入窃取代码。无人值守的机器要锁定精确版本。
+## 常见攻击手法与防护对照
+
+| 攻击手法 | 典型特征或历史案例 | 防护措施 |
+|---|---|---|
+| 地址投毒 | 生成首尾字符与常用收款地址一致的伪造地址转入小额资金，诱使受害者从交易历史复制错地址 | 收款地址统一从本地地址簿读取并核对完整 SS58 字符串，大额转账前先做小额验证 |
+| 伪装客服与恶意节点 | 假冒管理员私信索要助记词、十六进制种子，或诱导连接篡改报价与未签名载荷的私有 RPC | 拒绝在任何排障流程中输入助记词或种子，生产签名仅连接官方或自建受信节点 |
+| 伪造会议与木马脚本 | [2026-07 ORO 失窃](../events/2026-07-oro-theft.md)中，团队成员在伪造的远程会议软件更新提示下执行了窃密脚本 | 隔离存放软件冷钱包的终端环境，高价值资产与子网所有权一律迁入硬件钱包或多签 |
+| 软件供应链投毒 | [2024-07 PyPI 盗币](../events/2024-07-pypi-theft.md)中，`bittensor==6.12.2` 被植入在解密钱包时外传私钥的后门 | 服务器只放明文 hotkey、绝不存放 coldkey，生产环境锁定依赖哈希并用允许名单校验包源 |
+
+## 代理与公告自查命令
+
+怀疑设备异常或接手旧账户时，应分别核查 coldkey 名下的代理授权（`Proxy.Proxies`）与待执行延迟公告（`Proxy.Announcements`）。`btcli proxy list` 仅列出已登记的代理授权，不会显示代理已提交的待执行公告，后者须单独查询存储并按被代理账户（`real`）过滤：
+
+```bash
+# 查看当前钱包已登记的代理授权关系（不含待执行公告）
+btcli proxy list --wallet.name <wallet>
+# 创建 ML-DSA-65 后量子冷钱包，或创建带 tao_ 描述符的哈希轮换保护钱包
+btcli wallet create --wallet.name pq_cold --crypto ml-dsa-65
+btcli wallet create --wallet.name rot_cold --type hashed
+# 为冷钱包自动配置纯代理保护与 36 小时公告延迟
+btcli proxy protect --wallet.name <wallet>
+```
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+ck = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+proxies, deposit = sub.query(bt.storage.Proxy.Proxies, [ck])
+print(f"active proxies ({len(proxies)}), reserved={deposit/1e9:.4f} TAO:", proxies)
+for p in proxies:
+    delegate = p["delegate"]
+    anns, ann_dep = sub.query(bt.storage.Proxy.Announcements, [delegate])
+    targeted = [a for a in anns if a["real"] == ck]
+    if targeted:
+        print(f"pending announcements for {ck} via {delegate} ({ann_dep/1e9:.4f} TAO):", targeted)
+```
 
 ## 后量子
 

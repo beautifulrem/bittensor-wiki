@@ -8,20 +8,22 @@ import UpgradeLab from "../.vitepress/theme/UpgradeLab.vue"
 > **核对**：v602 官方发布流程与主网升级事件，2026-12-26
 > **相关**：[谁控制这条链](../analysis/decentralisation.md)、[sudo 密钥移交](../events/2026-12-sudo-handover.md)、[运行时版本表](../history/runtime-releases.md)
 
-常规运行时升级不经持币者公投。管理账户（sudo）能改余额、参数和出块名单。移交后它由三把密钥中的两把控制，常规运行时部署还要另一席批准。早期的 Senate 和 Triumvirate 投票模块已从代码中移除，介绍它们的文章都过时了。
+常规运行时升级不经持币者公投。管理账户（sudo）能改余额、参数和出块名单。移交后它由三把密钥中的两把控制，常规运行时部署还要另一席批准。早期的 [Senate 和 Triumvirate 投票模块](../history/senate.md) 已从代码中移除，介绍它们的文章都过时了。
 
-## 谁能改什么
+## 权限划分
 
 | 事项 | 决定者 |
 |---|---|
 | 运行时代码 | 部署多签（CI 密钥加管理密钥，2-of-2） |
 | 全网参数：名额、免疫期、门槛名次、根权重、池税 | 管理密钥直接调用 |
 | 子网参数 | 子网主；一部分只有管理密钥能改 |
-| 出块节点名单 | 管理密钥 |
+| 出块节点名单与安全模式 | 管理密钥 |
 | 关闭某个子网的 TAO 发放 | 管理密钥 |
 | 子网评分规则 | 子网主和验证者的链下代码 |
 
-### 两层多签，分别需要谁同意
+`AdminUtils` 中的同一项子网参数往往区分两种权限入口：子网主调用（`ensure_subnet_owner`）须遵守调参冷却期 `OwnerHyperparamRateLimit`（主网默认约两轮 tempo），且在轮次末尾的 `AdminFreezeWindow`（10 个区块）冻结窗内禁止写入；管理密钥以根权限调用（`ensure_root`）则不受这两项速率与窗口约束。
+
+### 部署与管理的两层多签 {#两层多签分别需要谁同意}
 
 部署路径的第一席是持续集成系统（CI），第二席是管理账户 `Sudo.Key`。两席都批准，才能走这条部署路径。在 2026 年 12 月移交后的结构里，管理账户本身又由三把密钥中的两把共同控制。[^release]
 
@@ -34,7 +36,7 @@ import UpgradeLab from "../.vitepress/theme/UpgradeLab.vue"
 
 GitHub 环境的人工审批控制发布工作流能否往下走，不计入上面两层链上多签。部署多签用的代理只允许特定的运行时升级调用，不能拿同一代理直接改子网名额。这一限制管的是部署代理，管理账户本身仍有根权限。[^proxy]
 
-## 一次升级怎么走
+## 运行时升级流程
 
 1. 代码合入 `main`，CI 用 srtool 构建一次运行时，产物可复现。
 2. 自动部署到开发网。
@@ -42,13 +44,13 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 4. 再一次人工批准后，CI 在主网提交升级提案。
 5. 管理签名人在 GitHub 之外批准。链上执行写入代码后，再检查后续区块采用的运行时版本。
 
-同一份 wasm 走完全程。任何人都可以在本地用 srtool 重建并核对哈希。常规流程要求版本号递增，没有自动回滚。即使准备恢复旧逻辑，也要把修正版的版本号提高。[^version]
+同一份 wasm 走完全程（体积须装入单块限制；例如 `v603` 专门合入 PR #3574 缩减运行时体积以适配单块写入上限）。任何人都可以在本地用 srtool 重建并核对哈希。常规流程要求版本号递增，没有自动回滚。即使准备恢复旧逻辑，也要把修正版的版本号提高。[^version]
 
 发布流程里有两个检查只提示、不阻止：重要测试是否通过，独立重建的哈希是否一致。官方文档明确写了它们不阻塞发布。
 
 从合并到主网生效可以很快。2026 年 12 月 9 日到 22 日的两周里打了 11 个版本标签。升级前没有固定的公示期。
 
-### 一次升级，三个可核对的信号
+### 运行时切换的三项核对信号 {#一次升级三个可核对的信号}
 
 以 v602 为例。发布流程先固定标签，再提出主网多签。见到标签，不能据此推定已切换。若只看到外层交易成功，也要继续读内层结果。[^events]
 
@@ -73,17 +75,17 @@ GitHub 环境的人工审批控制发布工作流能否往下走，不计入上�
 代码改动有 GitHub PR 和发布页。直接用管理密钥改参数则常常没有事先说明：
 
 - 2026-10-13，子网免疫期由 120 天改为 60 天；
-- 2026-11-23，名额改为 160、门槛名次改为 48，团队在社群争议后表示正在把 sudo 调用改到 GitHub 上进行。[^github]
+- 2026-11-23，名额改为 160、门槛名次改为 48，团队在社群争议后表示正把 sudo 参数修改迁往 GitHub 配置流程。[^github]
 
 v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/mainnet.toml)，改动可以在 PR 里看到。
 
 以一个允许通过配置提议的参数为例。若文件基线为 128、提交改成 160、链上仍为 128，工具会产生变更提案。链上已是 160 时会跳过。若文件前后都为 128、链上却是 160，工具只报告差异，不会自动把链改回 128。主网工作流不代签也不提交交易。[^params]
 
-### 一次只改一项，为什么要核对四个旧值
+### 组合参数的整组校验
 
 v602 的主网配置记录 51 个值。46 个可单独生成提案，4 个属于篮子小额处理的同一次调用，另有 1 个只报告。以 `basket_claim_dust` 为例，单行上限、行比例、切片阈值和放弃金额上限共用一个调用。改其中一项也会把其余三项一起写入。[^group]
 
-假设提交要把 `row_bps` 从 10 调到 12，文件里的 `slice_rao` 保持 100,000。其他两项都与链上一致。以下为对照情形，12 和 120,000 均为假设数。
+假设提交要把 `row_bps` 从 10 调到 12，文件里的 `slice_rao` 保持 100,000，其余两项与链上一致。下表以 12 和 120,000 作对照算例：
 
 | 链上行比例 | 链上切片阈值 | 解释 |
 |---:|---:|---|
@@ -93,20 +95,32 @@ v602 的主网配置记录 51 个值。46 个可单独生成提案，4 个属于
 
 看完写入值还要查副作用。改排放门槛会清掉缓存的[价格门槛](subnet-share.md#名次变了门槛不一定马上变)，更换预言机会清掉缓存的 [TAO 美元价格](gamma.md#两道价格限制)。复盘时若只对照配置文件，会漏掉这些需要重新生成的值。
 
-相反，`nomination_minimum_factor` 虽有读数，却被排除在自动生成的批次外。按子网编号设置的参数也不属于这张全网表。文件中没有变化，不能推出所有子网的参数都没变。
+`nomination_minimum_factor` 虽有配置读数，提案生成工具则会跳过它。按子网编号设置的参数也不属于这张全网表；文件中没有变化，不能推出所有子网的参数都没变。
 
 [^group]: 官方：[v602 变更工具的整组校验、范围和副作用](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/README.md#L23-L41)、[主网配置中的四个字段](https://github.com/RaoFoundation/subtensor/blob/v602/sudo/mainnet.toml#L249-L258)。
 
+## 安全模式与紧急开关
+
+运行时集成了 `pallet-safe-mode` 与 `pallet-tx-pause` 两道紧急限制机制。安全模式由根权限触发或延长（存储项 `SafeMode.EnteredUntil` 记录到期区块，主网常态为 `None`），激活期间链暂停普通用户的转账、质押、MEV Shield 密文提交及非必要调用，仅放行时间戳、Drand 脉冲、出块共识与治理恢复等基础白名单调用。`pallet-tx-pause` 则支持按 `(PalletName, CallName)` 精确暂停单个风险外生调用而无需冻结整条链。另有一项针对量子威胁的账户级开关 `PqKeys.EcFrozen`（常态为 `false`），开启后统一冻结传统椭圆曲线密钥签名，仅保留哈希保护账户与后量子密钥通行。
+
 ## 安全披露
 
-漏洞通过 GitHub 安全公告披露。2026 年公开了十份，最严重的一份见 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)。2026-06-17 的 [v419 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.5-419)称修复了近期安全审计发现的代理权限、hotkey 更换和质押问题。说明没有列出审计方。截至 2026-12-26，未查到能确认外部机构审计过核心协议的公开报告。
+漏洞通过 GitHub 安全公告披露。2026 年公开了十份（2026-06-17 八份覆盖 v419 代理与换钥修复，2026-10-16 `GHSA-388j-gccq-8879` 覆盖 [EVM 委托调用漏洞](../events/2026-08-evm-delegatecall.md)，2026-11-20 `GHSA-hrpf-79hq-r2qq` 覆盖 v492 特权失败交易优先级通道）。2026-06-17 的 [v419 发布说明](https://github.com/RaoFoundation/subtensor/releases/tag/v3.4.5-419)称修复了近期安全审计发现的代理权限、hotkey 更换和质押问题，未列出审计机构名称。截至 2026-12-26，未查到能确认外部机构全面审计过核心协议的公开报告。
 
-## 怎么跟踪
+## 升级与参数跟踪渠道
 
-- [GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)：正式发布通常在主网执行之后才出现。
-- [发布页](https://www.bittensor.com/releases)：较大版本的说明。
-- `sudo/mainnet.toml` 的提交记录：根参数。
-- 链上 `System.LastRuntimeUpgrade` 和 `Sudo` 事件：最终依据。
+跟踪协议变更可交叉核对四处记录：[GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)（正式标签通常在主网升级执行后发布）、官方[发布页](https://www.bittensor.com/releases)（大版本机制说明）、仓库 `sudo/mainnet.toml` 提交历史（根参数基线），以及链上 `System.LastRuntimeUpgrade`、`Sudo` 事件和 `SafeMode` 存储项：
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="finney")
+sudo_key = sub.substrate.query("Sudo", "Key").value
+upgrade = sub.substrate.query("System", "LastRuntimeUpgrade").value
+safe_until = sub.substrate.query("SafeMode", "EnteredUntil").value
+proxies = sub.substrate.query("Proxy", "Proxies", [sudo_key]).value
+print("Sudo.Key:", sudo_key, "LastRuntimeUpgrade:", upgrade, "SafeMode:", safe_until, "Proxies:", proxies)
+```
 
 ## 来源
 

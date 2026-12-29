@@ -15,7 +15,7 @@ import BondsLab from "../.vitepress/theme/BondsLab.vue"
 
 [直接试算](#试算一轮)时，可以保持评分不变，只调整第三位验证者的质押占比。
 
-## 从哪个版本读起
+## 版本分支与主网分布
 
 | 章节 | 问题 | 关键区别 |
 |---|---|---|
@@ -24,13 +24,13 @@ import BondsLab from "../.vitepress/theme/BondsLab.vue"
 | [Yuma 3](yuma-3.md) | 质押在两轮之间转移，历史记录该跟谁走 | 先记评分，分红时才乘本轮有效质押，会改变什么 |
 | [Liquid Alpha](liquid-alpha.md) | 不同评分要不要以相同速度写入历史 | 旧版按矿工调速，新版按验证者与矿工的组合调速 |
 
-查某个子网，先看 `epoch_consensus`。选择 Null 时另走一套规则。选择 Yuma 时，`yuma3_enabled` 关闭就是第 2 版，开启就是第 3 版。接口返回的 `yuma_version` 由这个开关推导，无法单独设置。新注册的子网默认开启第 3 版，旧子网可以保持第 2 版。[^version]
+判断子网采用的结算分支，先读 `epoch_consensus`。选择 Null 时另走一套规则。选择 Yuma 时，`yuma3_enabled` 关闭就是第 2 版，开启就是第 3 版。接口返回的 `yuma_version` 由这个开关推导，无法单独设置。新注册的子网默认开启第 3 版，旧子网可以保持第 2 版。[^version]
 
 本次主网快照有 84 个子网配置为第 2 版，49 个配置为第 3 版，另有 11 个使用 Null。这里包含已注册但未启动的子网。见[逐项读数和复算方法](parameters.md#子网实际采用的共识)。
 
 ### 用同一张票表读三代材料
 
-先读下面的[数字例子](#数字例子)，记下丙的票是 A 占 90%、B 占 10%。再沿表逐行复算。前两行分别检验论文和历史提交，不能合并成一套已部署的 Yuma 1。[^compare]
+沿用下文[数字例子](#数字例子)中丙给 A 90%、给 B 10% 的评分，四套历史与现行模型的结算结果如下（前两行分别检验论文与历史提交，不能合并成一套已部署的 Yuma 1）：[^compare]
 
 | 要查的问题 | 取哪份规则 | 可核对的结果 |
 |---|---|---|
@@ -47,12 +47,12 @@ import BondsLab from "../.vitepress/theme/BondsLab.vue"
 
 子网先用[拆分向量](emission-split.md)决定两笔预算。以下只算每笔预算里各人所占的比例。若有[多套机制](multi-mechanism.md)，每套各用自己的权重表计算。
 
-1. **确定谁有票。** 把每名验证者有效的质押权重除以有效总量，得到占比 `S`。有多少人举手和举手的人合计占多少质押，是两个不同的数。
-2. **整理每张票。** 一行代表一个验证者，一列代表一个矿工。去掉不合格的项，再把每个行和为正的行的总和调成 1（全为显式零的非空行不做除法）。给 A、B 写 2、8 和写 20、80 得到相同比例。
-3. **逐列定上限。** 对同一个矿工，从高分往下累计支持这些分数的质押。第一次够到门槛的那个分数，就是共识权重 `C`。没给这名矿工投票的有效验证者，在这列记 0。
-4. **削平高分。** 每格保留原分数与该列上限中较小的一个。削去的部分不会分给这一行的其他矿工。每行剩下的和叫 `validator_trust`。
-5. **算矿工表。** 每列把保留的分数乘各自的 `S` 后求和，再除以所有列的合计，得到 `incentive`。
-6. **算验证者表。** 用另一份权重更新每对验证者与矿工之间的历史记录（bonds），再结合矿工表算出 `dividends`。[两版分歧](yuma-3.md#同一笔质押移动)主要在这一步。[^epoch]
+1. 把每名验证者的有效质押权重除以全网有效总量，得到占比 `S`（投票席位数与投票席位合计持有的质押占比相互独立）。
+2. 按“一行一名验证者、一列一名矿工”整理评分表，剔除不合格目标后，将所有行和为正的行归一化为 1（全为显式零的非空行不做除法；给 A、B 写 2、8 与写 20、80 等价）。
+3. 针对每名矿工所在列，从高分往低分累加支持该分数的有效质押占比，首次触及门槛 `κ` 的那一档分数即该矿工本轮的共识权重上限 `C`（未给该矿工打分的有效验证者在该列计 0）。
+4. 将每格分数削平为原分数与该列上限 `C` 中的较小值；削去的部分直接丢弃，不重新分给同行其他矿工，每行削平后的剩余总和记为 `validator_trust`。
+5. 逐列将削平后的分数乘各自验证者的 `S` 求和，再除以全部列的总和，得到矿工激励占比 `incentive`。
+6. 用经超额惩罚插值后的权重更新每对验证者与矿工之间的历史记录（`bonds`），再结合本轮矿工激励表算出验证者分红占比 `dividends`（[第 2 版与第 3 版的分歧](yuma-3.md#同一笔质押移动)集中在这一步）。[^epoch]
 
 各步除法只在行和、列和或全体得分之和大于零时执行，空列不产生贡献。若整轮矿工份额全为零，矿工实付为零，未用的本地矿工预算并入本地验证者预算；若验证者分红也全为零，写回的 `Dividends` 保持零，实际发放权重依次回退到活跃有效质押、再回退到过最低门槛但未按活跃与许可屏蔽的质押，仍无人可分则回收。[^zero]
 
@@ -83,8 +83,6 @@ A 的 0.9 只有丙支持，降到 0.2 才得到足够质押支持。B 的 0.8 �
   </div>
   <figcaption>每行宽度都是 1。右边给 B 的 0.1 原封不动。斜纹部分从计算中去掉，既不转给 B，也不把剩下的 0.3 放大到 1。</figcaption>
 </figure>
-
-
 
 ```text
 A 的加权和 = 0.5 × 0.2 + 0.3 × 0.2 + 0.2 × 0.2 = 0.20
@@ -161,27 +159,46 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 | `liquid_alpha_enabled` | 在第 3 版中允许逐对调速 | 还要看所选共识向量是否可用 |
 | `bonds_reset_enabled` | 允许特定元数据承诺触发重置 | 换了评测对象后，针对该矿工的旧记录是否继续保留 |
 
-新建 Yuma 子网默认的 `max_validators` 是 64。子网主许可在前 K 名算完后额外置真，因此实际许可总数可达到 `K + 1`。容量另按配置的 `max_allowed_uids × 机制数 ≤ 256` 约束，不能只数当前已注册人数。具体默认值与主网配置见[参数速查](parameters.md)。这里的 β 是惩罚系数，与[根网篮子份额 β](root.md)没有关系。
+新建 Yuma 子网默认的 `max_validators` 是 64。子网主许可在前 K 名算完后额外置真，因此实际许可总数可达到 `K + 1`。容量另按配置的 `max_allowed_uids × 机制数 ≤ 256` 约束，不能只数当前已注册人数。具体默认值与主网配置见[参数速查](parameters.md)。这里的 β 是惩罚系数，与 [根网篮子份额 β](root.md) 没有关系。
 
-## 能防住什么
+## 诚实质押容错模拟
 
 官方模拟给出的条件是，诚实一方持有 60% 质押时，要维持自身占比，需有足够的真实效用。打分完全一致时，示例门槛为 60%。打分标准差达到均值的 0.2 和 0.4 倍时，门槛约为 67% 和 73%。同一模拟还给出一个反例：当标准差达到均值的 0.4 倍，拥有 40% 质押和 30% 效用的一方也可能扩大份额。这些数依赖模拟的评分分布和奖励假设，不能当作任意子网的安全门槛。[^doc]
 
 ## 防不住什么
 
-- **评测标准错了。** 如果所有验证者都把同一个错误结果判为正确，链上仍会显示高度一致。见[验证为什么难](../analysis/verification.md)。
-- **照抄与抢跑抄票。** 官方 2024 年 5 月的权重复制分析指出，诚实验证者各带独立评测噪声，直接抄共识中位数的人与共识一致性反而更高，还能省去评测成本。[^copy] [提交揭示](commit-reveal.md)能推迟公开新票，但 Inference Labs 在 SN2 的实测记录显示，即便叠加 Yuma 3、分组重置 bonds 与时间锁，只要权重在提交截止前提前 1 个区块解密可见，零查询复制者仍能复刻随机变化的权重；[SN100](../events/2026-10-sn100-validator.md) 则有媒体报道多个节点提交同一组旧权重。
-- **席位和独立性混淆。** 同一人可控制多个 UID。区块 9,791,366 的 143 个子网中，持有许可且 `LastUpdate` 距该块不超过 7,200 块的验证者数量中位数为 6。注册与替换席位也会写入 `LastUpdate`，单凭该字段不能证明提交过权重，也没有测量独立评测者人数。
-- **质押集中。** 全网五个 hotkey 在 2026-11-08 持有 54.9% 的质押价值。[^grey] 实证论文统计单个子网前 1% 钱包持有质押占比的中位数约 90%、获得奖励占比中位数约 24%，跨子网奖励基尼系数约 0.76。[^flock] 另一项针对 15 个子网的抽样记录单一 coldkey 占比中位数在 2026-09-18 为 57.26%、12-02 为 61.14%（同页另有未标日期的 49% 卡片，三个数口径不构成连续趋势）。[^oym]
+Yuma 只负责对链上权重求加权分位数，无法校验链下评测标准本身是否正确；如果多数质押一致把某个有缺陷的结果判为高分，链上仍会算出高共识度（见[验证为什么难](../analysis/verification.md)）。
+
+权重复制与抢跑跟票是另一项长期摩擦。官方 2024 年 5 月的权重复制分析指出，诚实验证者各带独立评测噪声，直接复制共识中位数的节点与共识一致性反而更高，还能省去链下评测开支。[^copy] [提交揭示](commit-reveal.md)虽能推迟公开新票，但 Inference Labs 在 SN2 的实测记录显示，即便叠加 Yuma 3、分组重置 bonds 与时间锁，只要权重在提交截止前提前 1 个区块解密可见，零查询复制者仍能复刻随机变化的权重；[SN100 事件](../events/2026-10-sn100-validator.md)中亦有媒体记录到多个节点提交同一组历史权重。
+
+链上席位数量也不能等同于独立评测方数量。同一实体可控制多个 UID；区块 9,791,366 的 143 个子网中，持有许可且 `LastUpdate` 距该块不超过 7,200 块的验证者席位数中位数仅为 6。由于注册与替换席位同样会写入 `LastUpdate`，单凭该字段既不能证明节点实际提交过权重，也无法衡量独立验证者人数。
+
+质押分布高度集中进一步放大了头部投票权。2026-11-08 链上快照显示全网前五个 hotkey 持有 54.9% 的质押价值。[^grey] 实证论文统计单个子网前 1% 钱包持有质押占比的中位数约 90%、获得奖励占比中位数约 24%，跨子网奖励基尼系数约 0.76。[^flock] 另一项针对 15 个子网的抽样记录单一 coldkey 占比中位数在 2026-09-18 为 57.26%、12-02 为 61.14%（同页另有未标日期的 49% 卡片，三个数口径不构成连续趋势）。[^oym]
 
 ## 核对一轮
 
-记录子网编号（netuid）、机制编号、区块和运行时版本后，先分清两个统计范围。
+记录子网编号（`netuid`）、机制编号、区块高度与运行时版本后，须区分机制级存储与子网级合并存储：`Weights`、`Incentive`、`ConsensusByMechanism`、`Bonds` 按每条机制的独立索引（`netuid + 4,096 × 机制编号`）分别存放，而 `ValidatorTrust`、`Dividends` 与按逻辑或合并的 `Active` 则汇总存放在子网主编号下。
 
-- **每个机制单独记录** `Weights`、`Incentive`、`ConsensusByMechanism`、`Bonds`。
-- **子网合并记录** `ValidatorTrust` 和 `Dividends`。各机制的 `Active` 按逻辑或合并，只要一个机制判为活跃，合并结果就为真。
+核对削平结果需要结算前一刻的许可、更新时间、目标注册块与未过期提交队列，用它们复原有效评分行后再与对应机制的 `ConsensusByMechanism` 逐格比对；仅凭结算后的 metagraph 无法逆推被削去或屏蔽的原始输入：
 
-核对削平结果，需要结算前的许可、更新时间、目标注册块和未过期的提交。用它们复原有效评分行，再与对应机制的 `ConsensusByMechanism` 逐格比较。行和只能辅助检查，仅凭结算后的 metagraph 无法还原所有输入。
+```bash
+# 查看指定子网当前结算后的汇总元图指标
+btcli query metagraph --netuid 1 --json
+```
+
+```python
+import bittensor as bt
+
+sub = bt.Subtensor(network="archive")
+block, netuid, mecid = 9_805_628, 1, 0
+bh = sub.substrate.get_block_hash(block)
+idx = netuid + 4096 * mecid
+consensus = sub.substrate.query("SubtensorModule", "ConsensusByMechanism", [idx], block_hash=bh).value
+incentive = sub.substrate.query("SubtensorModule", "Incentive", [idx], block_hash=bh).value
+dividends = sub.substrate.query("SubtensorModule", "Dividends", [netuid], block_hash=bh).value
+vtrust = sub.substrate.query("SubtensorModule", "ValidatorTrust", [netuid], block_hash=bh).value
+print(f"block={block} SN{netuid} mec={mecid}: non-zero incentive={sum(x>0 for x in incentive)}, dividends={sum(x>0 for x in dividends)}, vtrust_len={len(vtrust)}, consensus_len={len(consensus)}")
+```
 
 ## 自测练习
 
@@ -207,6 +224,12 @@ B 的份额   = 0.66 ÷ (0.20 + 0.66) = 33/43 ≈ 76.74%
 因为 `β`（`bonds_penalty`）只在第六步更新验证者历史评分记录（`bonds`）并计算验证者分红（`dividends`）时使用；第五步计算矿工激励（`incentive`）始终使用严格按共识上限 `C` 削平后的票 `min(W, C)`，完全不读取 `β`。
 
 </details>
+
+## 来源
+
+- 官方：[Yuma Consensus 内部设计](https://www.bittensor.com/docs/internals/consensus)、[Weight Copying in Bittensor](https://blog.bittensor.com/weight-copying-in-bittensor-422585ab8fa5)（2024-05-29）、[Yuma 3 三代设计回顾](https://guides.learnbittensor.org/learn/yc3-blog)
+- 源码：[`v602` `pallets/subtensor/src/epoch/run_epoch.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs)、[`math.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/math.rs)
+- 学术与三方：[Lui & Sun, arXiv:2507.02951](https://arxiv.org/html/2507.02951)、[Grey Area Labs](https://greyarealabs.co/2026/03/23/what-is-bittensor)、[Inference Labs SN2 实测](https://inference-labs.medium.com/battle-testing-yuma3-a8136c797d1f)
 
 [^version]: 官方：[yuma_version](https://www.bittensor.com/docs/hyperparameters/yuma-version)。源码：[版本号与结算类型](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/rpc_info/subnet_info.rs#L567-L581)、[注册时写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/subnet.rs#L565-L582)。
 [^epoch]: 源码：[生产路径的共识、削平和分红](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L990-L1128)、[按矿工预算分配整数余数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1196-L1212)。
