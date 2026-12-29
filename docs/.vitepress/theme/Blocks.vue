@@ -23,6 +23,7 @@ const props = withDefaults(
 const emit = defineEmits<{ "update:lit": [key?: string]; pick: [key?: string]; drag: [key: string, value: number] }>();
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
+const box = ref<HTMLElement>();
 const size = ref({ width: 688, height: 400 });
 const wide = computed(() => size.value.width / size.value.height);
 const turned = ref([0, 0]); // 比默认的角度多转了多少
@@ -166,7 +167,6 @@ function press(event: PointerEvent) {
   if (!event.button) turn = { x: event.clientX, y: event.clientY, on: false };
 }
 function move(event: PointerEvent) {
-  const box = canvas.value!.getBoundingClientRect();
   if (turn) {
     const [dx, dy] = [event.clientX - turn.x, event.clientY - turn.y];
     const mouse = event.pointerType === "mouse"; // 手指上下划是翻页，只有鼠标能上下转
@@ -176,7 +176,8 @@ function move(event: PointerEvent) {
     turn = { x: event.clientX, y: event.clientY, on: true };
     return;
   }
-  const at = touch(view.value, wide.value, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, solids.value);
+  const { left, top, width, height } = box.value!.getBoundingClientRect();
+  const at = touch(view.value, wide.value, (event.clientX - left) / width, (event.clientY - top) / height, solids.value);
   lamp = [at.x, 2.4, at.z];
   const key = props.solids[at.found]?.key;
   emit("update:lit", key);
@@ -201,7 +202,7 @@ onMounted(() => {
   resize = new ResizeObserver(([{ contentRect: { width, height } }]) => {
     if (!width) return;
     const ratio = Math.min(devicePixelRatio, 2);
-    size.value = { width, height };
+    size.value = { width: box.value!.clientWidth, height };
     canvas.value!.width = width * ratio;
     canvas.value!.height = height * ratio;
     if (seen) paint();
@@ -227,7 +228,7 @@ watch(isDark, () => nextTick(dress));
 </script>
 
 <template>
-  <div class="blocks" :class="{ rising: grown[0] < 0.8 }">
+  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
@@ -294,12 +295,15 @@ svg {
   width: 100%;
   height: 100%;
 }
+/* 画布比图宽，伸进外框两边的留白，影子在那里慢慢淡出 */
 canvas {
+  left: calc(var(--bleed, 0px) * -1);
+  width: calc(100% + var(--bleed, 0px) * 2);
   cursor: grab;
   touch-action: pan-y;
-  /* 影子伸到画布边上时淡出，不留一条直边 */
+  --edge: calc(var(--bleed, 0px) + 16px);
   mask:
-    linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000) intersect,
+    linear-gradient(90deg, #0000, #000 var(--edge) calc(100% - var(--edge)), #0000) intersect,
     linear-gradient(#0000, #000 16px calc(100% - 16px), #0000);
 }
 canvas:active {

@@ -1,6 +1,7 @@
 /* 计算器：标题、结果、图、控件，从上到下各占一行。细节收在折叠栏里。 */
 .vp-doc figure.lab {
   --behind: var(--ground);
+  --bleed: 28px; /* 立体图的画布伸进两边的留白 */
   margin: 24px 0;
   padding: 20px 28px 8px;
   background: var(--ground);
@@ -158,6 +159,7 @@
 
 @media (max-width: 720px) {
   .vp-doc figure.lab {
+    --bleed: 16px;
     padding: 16px 16px 4px;
   }
 
