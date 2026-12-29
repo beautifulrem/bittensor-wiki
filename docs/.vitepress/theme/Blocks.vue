@@ -78,7 +78,7 @@ const slope = (handle: Pick<Handle, "at" | "along">) => {
   return Math.atan2(dy, dx) + "rad";
 };
 function set({ key, min, max, step }: Handle, value: number) {
-  const next = clamp(Math.round((value - min) / step) * step + min, min, max);
+  const next = value >= max ? max : clamp(Math.round((value - min) / step) * step + min, min, max);
   emit("drag", key, +next.toFixed(6));
 }
 // 按下后把手该在的地方，图上的把手跟着弹簧走，会慢一点。指针减去 off 就是把手的中心
@@ -196,9 +196,9 @@ onMounted(() => {
   resize.observe(canvas.value!);
   sight = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    if (entry.intersectionRatio > 0.3) shown.value = true;
+    if (entry.intersectionRatio > 0.12) shown.value = true;
     refresh();
-  }, { threshold: [0, 0.35] });
+  }, { threshold: [0, 0.15] });
   sight.observe(canvas.value!);
 });
 onUnmounted(() => {
@@ -339,7 +339,7 @@ polygon {
   translate: -50% calc(-100% - 8px);
   transition: opacity 0.2s;
 }
-.rising .mark {
+.rising :is(.mark, .handle) {
   opacity: 0;
 }
 .mark small {
