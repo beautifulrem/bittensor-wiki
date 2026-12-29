@@ -24,7 +24,7 @@ onMounted(() => {
 <template>
   <DefaultTheme.Layout>
     <template #layout-top>
-      <i class="landing" aria-hidden="true" />
+      <i class="landing" :class="{ beside: hasSidebar }" aria-hidden="true" />
       <ReadingBar v-if="hasSidebar || loading" class="on-nav" :class="{ beside: hasSidebar }" />
     </template>
     <template #doc-before>

@@ -247,19 +247,22 @@ button:focus-visible {
 .landing {
   position: fixed;
   top: 0;
-  height: 50px;
   visibility: hidden;
 }
 
+.landing.beside {
+  height: 50px;
+}
+
 @media (min-width: 960px) {
-  .landing {
-    height: 112px;
+  .landing.landing {
+    height: 68px;
   }
 }
 
-@media (min-width: 1280px) {
-  .landing {
-    height: 68px;
+@media (min-width: 960px) and (max-width: 1279px) {
+  .landing.beside {
+    height: 112px;
   }
 }
 
