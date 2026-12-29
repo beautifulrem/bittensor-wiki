@@ -51,7 +51,7 @@ import LabBench from "./.vitepress/theme/LabBench.vue"
 </template>
 <template #business>
 
-把客户付款从 0 往上拖，看哪个名次的团队和矿工最先都够开支。算法见 [最低订单额](analysis/new-subnet-economics.md#反推两边都能维持运营的最低订单额)。
+把客户付款从 0 往上拖，看第 60 名和第 80 名各要付到多少才够开支。算法见 [最低订单额](analysis/new-subnet-economics.md#反推两边都能维持运营的最低订单额)。
 
 </template>
 </LabBench>
