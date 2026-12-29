@@ -18,8 +18,8 @@ const shelves: { text: string; z: number }[] = [];
 const pages = sections.flatMap(({ text: group, items }) => {
   let end = 0;
   deep += 1.25;
-  shelves.push({ text: group, z: deep });
-  return items
+  const top = deep;
+  const shelf = items
     .filter(({ link }) => link !== "/directory/")
     .map(({ text, link }) => {
       const { size, lead, parts } = data[link];
@@ -29,6 +29,8 @@ const pages = sections.flatMap(({ text: group, items }) => {
       end += long;
       return { link, text, group, x: end - long / 2, z: deep, long, lead, inside: [...asks, ...parts.map(([title]) => title)] };
     });
+  shelves.push({ text: group, z: (top + deep) / 2 }); // 占两排的一章，章名写在中间
+  return shelf;
 });
 const narrow = useNarrow();
 const LONG = 0.245; // 一分钟多长
@@ -223,6 +225,7 @@ onMounted(() => (seen.value = opened()));
   color: var(--blue);
 }
 .about {
+  display: flow-root;
   min-height: 164px;
 }
 .vp-doc .about h2 {
