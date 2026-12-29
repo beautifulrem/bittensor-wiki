@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useData } from "vitepress";
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
-import { data } from "./articles.data";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { useNarrow } from "./narrow";
@@ -10,18 +9,18 @@ import { lengthOf } from "./minutes";
 import type { Handle, Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
-// 长的路线排在后面，短的排在前面，互相不挡。
+// 短的路线排在后面，右上角空出来写说明。
 const routes = stories
   .map(({ id, label, title, intro, steps }) => {
     let at = 0;
-    const stairs = steps.map(([ask, name, href], n) => {
+    const stairs = steps.map(([ask, name, href, says], n) => {
       const long = lengthOf(href);
-      return { key: `${id}-${n}`, n, ask, name, href, path: href.split("#")[0], from: at, long, end: (at += long) };
+      return { key: `${id}-${n}`, n: n + 1, ask, name, href, says, path: href.split("#")[0], from: at, long, end: (at += long) };
     });
     return { id, label, title, intro, stairs, total: at };
   })
-  .sort((a, b) => b.total - a.total);
-const longest = routes[0].total;
+  .sort((a, b) => a.total - b.total);
+const longest = routes.at(-1)!.total;
 
 const { hash } = useData();
 const seen = ref<string[]>([]);
@@ -32,36 +31,51 @@ const step = computed(() => route.value.stairs.find(({ end }) => minute.value < 
 const stand = ({ from, long }: { from: number; long: number }) => (minute.value = from + long / 2);
 stand(route.value.stairs[0]);
 
-// 左右是阅读时间，前后是七条路线，一级台阶是一篇。
+// 左右是阅读时间，前后是七条路线，一块是一篇。窄屏只摆选中的那条，占满整行。
 const narrow = useNarrow();
-const long = computed(() => (narrow.value ? 7.4 : 13.4)); // 窄屏把路线收短，图才占得满
-const X = (n: number) => (n / longest - 0.5) * long.value;
-const Z = (row: number) => row - 3;
-const row = computed(() => routes.indexOf(route.value));
-const high = (path: string, n: number) => (seen.value.includes(path) ? 0.1 : 0.3 + n * 0.16);
-const flat = routes.flatMap((from, r) => from.stairs.map((stair) => ({ ...stair, r, route: from })));
-const drawn = useSpring(() => [X(minute.value), high(step.value.path, step.value.n), Z(row.value)], 800);
-const heights = useSpring(() => flat.map(({ path, n }) => high(path, n)));
+const rows = computed(() => (narrow.value ? [route.value] : routes));
+const flat = computed(() => rows.value.flatMap((from, r) => from.stairs.map((stair) => ({ ...stair, r, route: from }))));
+const LABEL = 1.1; // 左边留给路线名
+const scale = computed(() => (narrow.value ? 7 / route.value.total : 13 / longest));
+const X = (n: number) => (narrow.value ? n * scale.value - 3.5 : n * scale.value - 6.5 + LABEL / 2);
+const Z = (r: number) => (r - (rows.value.length - 1) / 2) * 1.02;
+const DEEP = 0.86;
+
+const lit = ref<string>();
+const shown = computed(() => flat.value.find(({ key }) => key === lit.value) ?? { ...step.value, route: route.value });
+// 选中的路线高出一截，正在说明的那一块最高
+const high = (key: string, of = route.value) => (key === shown.value.key ? 1.1 : of === route.value ? 0.8 : 0.5);
+const heights = useSpring(() => flat.value.map(({ key, route: of }) => high(key, of)));
+const drawn = useSpring(() => [X(minute.value), high(step.value.key), Z(rows.value.indexOf(route.value))], 800);
 const solids = computed(() =>
-  flat.map(({ key, r, from, long: mine, path }, i): Solid => ({
+  flat.value.map(({ key, r, from, end, path }, i): Solid => ({
     key,
-    x: X(from + mine / 2),
+    x: X((from + end) / 2),
     z: Z(r),
-    w: X(from + mine) - X(from) - 0.04,
-    d: 0.77,
+    w: X(end) - X(from) - 0.05,
+    d: DEEP,
     h: heights.value[i],
-    tone: r === row.value || path === step.value.path ? 0 : 0.5,
-    blue: Number(path === step.value.path),
+    tone: seen.value.includes(path) || key === shown.value.key ? 0 : 0.5,
+    blue: Number(key === shown.value.key),
   })),
 );
-const marks = computed(() =>
-  routes.map(({ id, label }, r): Mark => ({ key: id, at: [X(0), 0.2, Z(r)], text: label, side: "left", blue: r === row.value })),
-);
+const marks = computed((): Mark[] => {
+  const top = Z(rows.value.indexOf(route.value));
+  return [
+    ...(narrow.value ? [] : routes.map(({ id, label }, r): Mark => ({
+      key: id, at: [X(0) - 0.55, 0.3, Z(r)], text: label, side: "left", blue: label === shown.value.route.label,
+    }))),
+    // 序号和下面的清单对应，把手站着的那一块不写
+    ...route.value.stairs.filter(({ key }) => key !== step.value.key).map(({ key, n, from, end, path }): Mark => ({
+      key, at: [X((from + end) / 2), high(key), top], text: String(n), side: "on", pale: seen.value.includes(path) || key === lit.value,
+    })),
+  ];
+});
 const handles = computed((): Handle[] => [
   {
     key: "walk",
-    at: [drawn.value[0], drawn.value[1] + (narrow.value ? 0.9 : 0.3), drawn.value[2]],
-    along: [long.value / longest, 0, 0],
+    at: [drawn.value[0], drawn.value[1] * 0.6, drawn.value[2] + DEEP / 2],
+    along: [scale.value, 0, 0],
     value: minute.value,
     min: 0,
     max: route.value.total,
@@ -71,11 +85,8 @@ const handles = computed((): Handle[] => [
   },
 ]);
 
-const slowest = computed(() => Math.max(...route.value.stairs.map((stair) => stair.long)));
-const lit = ref<string>();
-const shown = computed(() => flat.find(({ key }) => key === lit.value) ?? { ...step.value, route: route.value });
 function pick(key?: string) {
-  const found = flat.find((stair) => stair.key === key);
+  const found = flat.value.find((stair) => stair.key === key);
   if (!found) return;
   route.value = found.route;
   stand(found);
@@ -115,18 +126,18 @@ onMounted(() => {
         </a>
       </nav>
     </header>
-    <p class="how">一级台阶是一篇文章，长度是阅读时间，按每分钟 400 字估算。打开过的会压平。</p>
+    <p class="how">一块是一篇文章，越长读得越久，按每分钟 400 字估算。灰色的还没打开过。</p>
     <div class="board">
       <Blocks
         :lit="lit"
         :solids="solids"
-        :marks="narrow ? [] : marks"
+        :marks="marks"
         :handles="handles"
-        :stage="[long, 1, 7]"
-        :yaw="-0.17"
-        :pitch="0.64"
-        :pad="narrow ? [14, 0, 14] : [66, 14, 14]"
-        alt="七条阅读路线，每条是一排台阶。一级台阶是一篇文章，长度是阅读时间。"
+        :stage="narrow ? [7, 1.1, 1] : [13 + LABEL, 0.7, 7]"
+        :yaw="narrow ? -0.1 : 0.08"
+        :pitch="narrow ? 0.62 : 0.7"
+        :pad="narrow ? [4, 4, 10] : [4, 8, 6]"
+        alt="七条阅读路线，每条是一排积木。一块是一篇文章，长度是阅读时间。"
         @drag="(_, value) => walk(value)"
         @pick="pick"
         @update:lit="lit = $event ?? lit"
@@ -134,7 +145,7 @@ onMounted(() => {
       />
       <section class="here">
         <h2>{{ shown.ask }}</h2>
-        <p>{{ data[shown.path].lead }}</p>
+        <p>{{ shown.says }}</p>
         <a :href="shown.href">读{{ shown.name }}，约 {{ shown.long }} 分钟</a>
       </section>
     </div>
@@ -142,7 +153,7 @@ onMounted(() => {
       <h2>{{ route.title }}</h2>
       <p>{{ route.intro }}</p>
       <ol>
-        <li v-for="stair in route.stairs" :key="stair.key" :class="{ now: shown.key === stair.key }" :style="{ '--long': stair.long / slowest }">
+        <li v-for="stair in route.stairs" :key="stair.key" :class="{ now: shown.key === stair.key }">
           <a :href="stair.href" @pointerenter="lit = stair.key" @pointerleave="lit = undefined" @focus="stand(stair)">
             <b>{{ stair.ask }}</b>
             <small>{{ stair.name }}，{{ stair.long }} 分钟{{ seen.includes(stair.path) ? "，打开过" : "" }}</small>
@@ -208,23 +219,29 @@ nav a[aria-current] small {
   color: inherit;
 }
 .board {
-  --tall: 500px;
+  --tall: 470px;
+  --tall-phone: 145px;
   position: relative;
 }
+.board :deep(.on) {
+  -webkit-text-stroke: 0;
+}
+/* 暗色下积木都是浅的，序号一律用深字 */
+.dark .board :deep(.on) {
+  color: var(--paper);
+}
+/* 高度固定，沿路线拖动时按钮不动 */
 .here {
   position: absolute;
+  top: -8px;
   right: 0;
-  bottom: 12px;
   width: 400px;
 }
 .vp-doc .here h2 {
   margin: 0 0 6px;
 }
-.here p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+.vp-doc .map .here p {
+  min-height: 3.4em;
 }
 .vp-doc .map .here a {
   display: inline-block;
@@ -233,6 +250,7 @@ nav a[aria-current] small {
   background: var(--blue);
   color: var(--paper);
   font-weight: 600;
+  text-autospace: normal;
   transition: scale .12s var(--ease-out);
 }
 .here a:active {
@@ -251,34 +269,33 @@ nav a[aria-current] small {
   grid-column: 1 / 3;
   display: flex;
   gap: 4px;
-  margin: 14px 0 0;
+  min-height: 84px; /* 标题占两行时 */
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 .vp-doc .route li {
   flex: 1 1 0;
   margin: 0;
-}
-/* 长度也是阅读时间 */
-li::before {
-  content: "";
-  display: block;
-  width: calc(100% * var(--long));
-  height: 14px;
-  background: var(--ink);
-}
-li.now::before {
-  background: var(--blue);
+  counter-increment: step;
 }
 li a {
   display: block;
-  padding: 10px 16px 10px 0;
+  position: relative;
+  padding: 8px 12px 8px 24px;
   line-height: 1.5;
+}
+li a::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font-weight: 600;
 }
 li b {
   font-weight: 600;
 }
-li.now b {
+li.now b,
+li.now a::before {
   color: var(--blue);
 }
 @media (max-width: 1100px) {
@@ -291,8 +308,20 @@ li.now b {
     padding-inline: 10px;
     scrollbar-width: none;
   }
+  .board {
+    --tall: clamp(300px, 38vw, 380px);
+  }
   .here {
-    width: 340px;
+    position: static;
+    width: auto;
+  }
+  .route {
+    margin-top: 28px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .board :deep(.blocks) {
+    margin-left: 28px; /* 图变小，路线名的字没有变小 */
   }
 }
 @media (max-width: 860px) {
@@ -302,17 +331,11 @@ li.now b {
   .vp-doc .map h1 {
     font-size: 32px;
   }
-  .board {
-    --tall: 360px;
-  }
-  .here {
-    position: static;
-    width: auto;
-    min-height: 210px;
+  .vp-doc .here h2 {
+    font-size: 21px;
   }
   .route {
     grid-template-columns: 1fr;
-    margin-top: 28px;
   }
   .vp-doc .route ol {
     grid-column: 1;
@@ -320,7 +343,7 @@ li.now b {
     gap: 0;
   }
   li a {
-    padding: 6px 0 14px;
+    padding: 6px 0 14px 24px;
   }
 }
 </style>

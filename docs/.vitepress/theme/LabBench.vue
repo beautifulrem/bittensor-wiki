@@ -40,7 +40,13 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
     id: "issuance",
     name: "减半",
     ask: "下一次减半还有多远？",
-    solids: [b(-1.5, 0, 1.4, 2, 2.4), b(0, 0, 1.4, 2, 1.2, blue), b(1.5, 0, 1.4, 2, 0.6, gray)],
+    solids: [
+      b(-1.4, 0, 1.6, 2, 2.4, blue),
+      b(-0.3, 0, 0.5, 2, 1.2, blue),
+      b(0.45, 0, 0.9, 2, 1.2, gray),
+      b(1.6, 0, 1.3, 2, 0.4, gray),
+      b(1.6, 0, 1.3, 2, 0.25, { ...cut, y: 0.42 }),
+    ],
   },
   {
     id: "allocation",
@@ -137,7 +143,7 @@ function step(event: KeyboardEvent) {
             aria-hidden="true"
             :solids="lab.solids"
             :stage="[4.2 * S, 2 * S, 2.4 * S]"
-            :yaw="near === lab.id || wanted === lab.id ? -0.75 : -0.3"
+            :yaw="near === lab.id || wanted === lab.id ? 0.25 : -0.3"
             :pitch="0.55"
             :pad="[11, 6, 9]"
             alt=""
@@ -148,17 +154,18 @@ function step(event: KeyboardEvent) {
       </nav>
     </div>
     <div class="vp-doc stage">
-      <component :is="views[shown]" :key="shown" />
       <div class="try"><slot :name="shown" /></div>
+      <component :is="views[shown]" :key="shown" />
     </div>
   </div>
 </template>
 
 <style scoped>
-.bench {
+.VPDoc.bench {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   margin-top: 28px;
+  padding-top: 0;
 }
 .VPDoc.bench .vp-doc :deep(h1) {
   margin: 0 0 16px;
@@ -215,14 +222,19 @@ nav a:focus-visible {
   background: var(--ground);
 }
 .VPDoc .stage :deep(figure.lab) {
-  --tall: 440px;
+  --tall: 400px;
   margin: 0;
 }
+/* 先读要做什么，再看结果 */
 .try {
-  padding: 0 28px;
+  padding: 14px 28px 0;
+}
+.vp-doc .try :deep(p) {
+  margin: 0;
+  line-height: 1.6;
 }
 @media (max-width: 1100px) {
-  .bench {
+  .VPDoc.bench {
     grid-template-columns: 224px minmax(0, 1fr);
   }
   .vp-doc nav a {
@@ -230,7 +242,7 @@ nav a:focus-visible {
   }
 }
 @media (max-width: 860px) {
-  .bench {
+  .VPDoc.bench {
     display: block;
     margin-top: 20px;
   }
@@ -273,11 +285,10 @@ nav a:focus-visible {
 }
 @media (max-width: 720px) {
   .VPDoc .stage :deep(figure.lab) {
-    --tall-phone: 300px;
     padding-inline: 24px;
   }
   .try {
-    padding: 0 24px;
+    padding: 12px 24px 0;
   }
 }
 </style>

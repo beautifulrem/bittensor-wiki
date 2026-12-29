@@ -125,3 +125,9 @@ test("字数不含脚注和标记，二级标题包括它下面的小节", () =>
   ]);
   assert.equal(size, 2 + 4 + 6 + 2 + 3 + 2 + 3 + 2 + 1);
 });
+
+test("目录里的说明跳过半句和指路的句子，保留占位符，过长时停在句号", () => {
+  assert.equal(measure("来源带以下标签：\n\n用 `btcli --netuid <n>` 查。见 [源码](a.md)。下图可拖动。").lead, "用 btcli --netuid <n> 查。");
+  assert.equal(measure(`${"长".repeat(60)}。${"长".repeat(60)}。`).lead, "长".repeat(60) + "。");
+  assert.equal(measure("---\ndescription: 八个计算器。\n---\n\n正文。").lead, "八个计算器。");
+});

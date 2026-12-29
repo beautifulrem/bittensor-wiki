@@ -12,26 +12,31 @@ import type { Mark, Solid } from "./solids";
 import { stories } from "./stories";
 
 const asked = stories.flatMap(({ steps }) => steps);
-const ROW = 9; // 一排最多摆几块，多的换到下一排
-let deep = 0;
+const ROOM = 36; // 一排最多摆几分钟，多的换到下一排
+let deep = -1.25;
 const shelves: { text: string; z: number }[] = [];
 const pages = sections.flatMap(({ text: group, items }) => {
+  let end = 0;
+  deep += 1.25;
   const top = deep;
-  shelves.push({ text: group, z: top });
-  deep += Math.ceil(items.length / ROW);
-  return items
+  const shelf = items
     .filter(({ link }) => link !== "/directory/")
-    .map(({ text, link }, i) => {
+    .map(({ text, link }) => {
       const { size, lead, parts } = data[link];
       const asks = asked.filter(([, , href]) => href.split("#")[0] === link).map(([ask]) => ask);
-      const [x, z] = [(i % ROW) - (ROW - 1) / 2, top + Math.floor(i / ROW)];
-      return { link, text, group, x, z, size, lead, inside: [...asks, ...parts.map(([title]) => title)] };
+      const long = minutes(size);
+      if (end + long > ROOM) [end, deep] = [0, deep + 1];
+      end += long;
+      return { link, text, group, x: end - long / 2, z: deep, long, lead, inside: [...asks, ...parts.map(([title]) => title)] };
     });
+  shelves.push({ text: group, z: (top + deep) / 2 }); // 占两排的一章，章名写在中间
+  return shelf;
 });
 const narrow = useNarrow();
-const label = computed(() => (narrow.value ? 0 : 2.4)); // 左边留给章名
-const X = (n: number) => n * 0.86 + label.value / 2;
-const Z = (n: number) => (n - (deep - 1) / 2) * 0.72;
+const LONG = 0.245; // 一分钟多长
+const label = computed(() => (narrow.value ? 2.7 : 1.8)); // 左边留给章名
+const X = (n: number) => (n - ROOM / 2) * LONG + label.value / 2;
+const Z = (n: number) => (n - deep / 2) * 0.64;
 type Page = (typeof pages)[number];
 
 const query = ref("");
@@ -41,10 +46,9 @@ const found = computed(() =>
   pages
     .filter(({ text, group, lead, inside }) => words.value.every((word) => has([group, text, lead, ...inside].join("\n"), word)))
     .map((page) => {
-      // 标题里没有的词，指出它在哪个小节或导语里
+      // 标题里没有的词，指出它在哪个小节
       const rest = words.value.filter((word) => !has(page.group + page.text, word));
-      const hint = rest.length ? (page.inside.find((title) => rest.some((word) => has(title, word))) ?? around(page.lead, rest[0])) : "";
-      return { ...page, hint };
+      return { ...page, hint: page.inside.find((title) => rest.some((word) => has(title, word))) ?? page.lead };
     }),
 );
 const groups = computed(() =>
@@ -52,10 +56,6 @@ const groups = computed(() =>
     .map(({ text }) => ({ text, items: found.value.filter(({ group }) => group === text) }))
     .filter(({ items }) => items.length),
 );
-function around(text: string, word: string) {
-  const at = Math.max(0, text.toLowerCase().indexOf(word) - 6);
-  return (at ? "…" : "") + text.slice(at, at + 16) + "…";
-}
 // 把一段文字按匹配的词切开，奇数段是匹配的部分。
 function split(text: string) {
   if (!words.value.length) return [text];
@@ -67,28 +67,22 @@ const lit = ref<string>();
 const shown = computed((): Page | undefined => pages.find(({ link }) => link === lit.value) ?? (words.value.length ? found.value[0] : undefined));
 const seen = ref<string[]>([]);
 
-// 一块是一篇，高度是字数。不匹配的压到底板上，选中的长高一截，露到前排上面。
+// 一块是一篇，长度是阅读时间。查到的变蓝，没查到的压平，正在看的那块最高。
 const tall = useSpring(() => {
   const kept = new Set(found.value.map(({ link }) => link));
-  const up = shown.value?.link;
-  return pages.map(({ link, size }) => (kept.has(link) ? 0.1 + size / 3000 : 0.05) + (link === up ? 0.4 : 0));
+  return pages.map(({ link }) => (link === shown.value?.link ? 0.95 : kept.has(link) ? 0.5 : 0.06));
 });
-const solids = computed(() =>
-  pages.map(({ link, x, z }, i): Solid => ({
-    key: link,
-    x: X(x),
-    z: Z(z),
-    w: 0.76,
-    d: 0.56,
-    h: tall.value[i],
-    tone: found.value.some((page) => page.link === link) ? 0 : 0.5,
-    blue: Number(link === shown.value?.link),
-  })),
-);
+const solids = computed(() => {
+  const kept = new Set(words.value.length ? found.value.map(({ link }) => link) : []);
+  return pages.map(({ link, x, z, long }, i): Solid => {
+    const blue = link === shown.value?.link || kept.has(link);
+    return { key: link, x: X(x), z: Z(z), w: long * LONG - 0.035, d: 0.56, h: tall.value[i], tone: blue || seen.value.includes(link) ? 0 : 0.5, blue: Number(blue) };
+  });
+});
 
 const marks = computed(() =>
   shelves.map(({ text, z }): Mark => ({
-    key: text, at: [X(-ROW / 2), 0.05, Z(z)], text, side: "left", blue: text === shown.value?.group,
+    key: text, at: [X(0), 0.15, Z(z) + 0.1], text, side: "left", blue: text === shown.value?.group,
   })),
 );
 
@@ -132,12 +126,12 @@ onMounted(() => (seen.value = opened()));
       </div>
       <Blocks
         :solids="solids"
-        :marks="narrow ? [] : marks"
-        :stage="[ROW * 0.86 + label, 0.6, Z(deep) * 2]"
-        :yaw="-0.2"
+        :marks="marks"
+        :stage="[ROOM * LONG + label - 0.8, 0.5, Z(deep) * 2 + 0.56]"
+        :yaw="0"
         :pitch="0.92"
-        :pad="[6, 6, 10]"
-        alt="全部文章的积木图。一排是一章，一块是一篇，高度是字数。"
+        :pad="[2, 14, 6]"
+        alt="全部文章的积木图。一排是一章，一块是一篇，长度是阅读时间。"
         @update:lit="lit = $event ?? lit"
         @pointerleave="$event.pointerType === 'mouse' && (lit = undefined)"
         @pick="enter"
@@ -145,15 +139,15 @@ onMounted(() => (seen.value = opened()));
       <section class="about">
         <template v-if="shown">
           <h2><a :href="shown.link">{{ shown.text }}</a></h2>
-          <small>{{ shown.group }}，约 {{ minutes(shown.size) }} 分钟{{ seen.includes(shown.link) ? "，打开过" : "" }}</small>
+          <small>{{ shown.group }}，约 {{ shown.long }} 分钟{{ seen.includes(shown.link) ? "，打开过" : "" }}</small>
           <p>{{ shown.lead }}</p>
         </template>
         <p v-else>
-          一排是一章，一块是一篇，越高越长。全部文章<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>。
+          一排是一章，一块是一篇，越长读得越久。灰色的还没打开过。全部文章<a href="/mechanisms/parameters/">按 2026-12-26 的主网核对，运行时 v602</a>。
         </p>
       </section>
     </div>
-    <nav ref="index" aria-label="全部目录">
+    <nav ref="index" aria-label="全部目录" :class="{ hits: words.length }">
       <section v-for="group in groups" :key="group.text" :id="group.text">
         <h2>{{ group.text }}</h2>
         <a
@@ -167,7 +161,7 @@ onMounted(() => (seen.value = opened()));
           @blur="lit = undefined"
         >
           <template v-for="(part, i) in split(page.text)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template>
-          <small v-if="page.hint"><template v-for="(part, i) in split(page.hint)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template></small>
+          <small v-if="words.length"><template v-for="(part, i) in split(page.hint)" :key="i"><mark v-if="i % 2">{{ part }}</mark><template v-else>{{ part }}</template></template></small>
         </a>
       </section>
       <p v-if="!found.length">
@@ -186,8 +180,8 @@ onMounted(() => (seen.value = opened()));
   margin-top: 28px;
 }
 .desk {
-  --tall: 500px;
-  --tall-phone: 330px;
+  --tall: 480px;
+  --tall-phone: 300px;
   position: sticky;
   top: calc(var(--vp-nav-height) + 20px);
 }
@@ -231,6 +225,7 @@ onMounted(() => (seen.value = opened()));
   color: var(--blue);
 }
 .about {
+  display: flow-root;
   min-height: 164px;
 }
 .vp-doc .about h2 {
@@ -248,13 +243,9 @@ nav small {
   font-size: 13px;
 }
 .vp-doc .about p {
-  display: -webkit-box;
-  overflow: hidden;
   margin: 6px 0 0;
   font-size: 15px;
   line-height: 1.65;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
 }
 nav {
   columns: 3;
@@ -262,13 +253,13 @@ nav {
 }
 nav section {
   margin-bottom: 14px;
+  break-inside: avoid;
 }
 .vp-doc nav h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   line-height: 30px;
-  break-after: avoid;
 }
 .vp-doc nav a {
   display: block;
@@ -277,14 +268,32 @@ nav section {
   font-size: 15px;
   line-height: 24px;
   text-decoration: none;
-  break-inside: avoid;
+}
+/* 查到的排成一栏，章名在左，标题下面写明在哪里查到 */
+.hits {
+  columns: 1;
+}
+.hits section {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.vp-doc .hits h2 {
+  grid-row: 1 / 99;
+  line-height: 24px;
+  padding-top: 10px;
+}
+.vp-doc .hits a {
+  grid-column: 2;
+  padding: 10px 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 nav small {
   display: block;
-  overflow: hidden;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 400;
+  line-height: 20px;
 }
 nav mark {
   background: none;
@@ -309,7 +318,10 @@ nav p button {
     grid-template-columns: 380px minmax(0, 1fr);
     gap: 36px;
   }
-  nav {
+  .desk {
+    --tall: 390px;
+  }
+  nav:not(.hits) {
     columns: 2;
   }
 }
@@ -323,10 +335,10 @@ nav p button {
     position: static;
   }
   .about {
-    min-height: 108px;
+    min-height: 90px;
   }
-  .vp-doc .about p {
-    -webkit-line-clamp: 2;
+  .about small + p {
+    display: none; /* 下面就是清单 */
   }
   .vp-doc .index h1 {
     margin-bottom: 8px;
@@ -337,6 +349,9 @@ nav p button {
   }
   .vp-doc nav h2 {
     line-height: 40px;
+  }
+  .hits section {
+    grid-template-columns: 84px 1fr;
   }
   .vp-doc nav a {
     padding: 12px 0;

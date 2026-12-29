@@ -14,6 +14,7 @@ const asked = computed(() => decodeURIComponent(route.path).replace(/\.html$/, "
 const word = computed(() => asked.value.split("/").filter(Boolean).at(-1)?.replace(/[-_]+/g, " ") ?? "");
 
 const near = computed(() => nearest(asked.value, articles, ({ link }) => [link]));
+const offered = computed(() => (near.value.length ? near.value : sections[0].items.slice(0, 3)));
 
 const chosen = ref("");
 watch(
@@ -27,18 +28,18 @@ const chapter = computed(() => sections.find(({ text }) => text === chosen.value
 
 const lit = ref<string>();
 function point(link?: string) {
-  lit.value = link;
+  lit.value = matchMedia("(hover: hover)").matches ? link : undefined; // 触屏上一篇太薄，只选到章
   const group = sections.find(({ items }) => items.some((item) => item.link === link));
   if (group) chosen.value = group.text;
 }
-// 鼠标点一下就打开。触屏先点一下看篇名，再点一下打开。
+// 鼠标点一下就打开。触屏点一摞是选章，从下面的清单打开。
 const router = useRouter();
 let held = { x: 0, link: lit.value };
 function open(event: MouseEvent) {
   if (lit.value && lit.value === held.link && Math.abs(event.clientX - held.x) < 6) router.go(lit.value);
 }
 
-const TALL = 0.24; // 每篇的高度
+const TALL = 0.32; // 每篇的高度
 const GAP = 0.4; // 指着一块时，它上面的几块抬起这么高
 const opened = useSpring(() => articles.map(({ link }) => Number(link === lit.value)), 380);
 const solids = computed((): Solid[] => {
@@ -46,8 +47,8 @@ const solids = computed((): Solid[] => {
   const stacks = sections.flatMap(({ text, items }, i) => {
     let y = 0;
     return items.map(({ link }, j) => {
-      const blue = Number(lit.value ? link === lit.value : text === chosen.value);
-      const seat = { key: link, x: i - 6, z: -j * 0.022, y, w: 0.84, d: 1.5, h: TALL - 0.04, blue };
+      const blue = lit.value ? link === lit.value : text === chosen.value;
+      const seat = { key: link, x: i - 6, z: -j * 0.022, y, w: 0.84, d: 1.5, h: TALL - 0.04, blue: Number(blue), tone: blue ? 0 : 0.5 };
       y += TALL + GAP * opened.value[n++];
       return seat;
     });
@@ -61,12 +62,14 @@ const marks = computed((): Mark[] => {
   return [
     {
       key: "chosen",
-      at: [i - 6, items.length * TALL + (title ? GAP : 0), -0.75],
+      at: [i - 6, 0, 0.75], // 写在脚下，不会压到旁边更高的一摞
       text: title ?? text,
       note: title ? "点开阅读" : `${items.length} 篇`,
+      side: "bottom",
       blue: true,
     },
-    { key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" },
+    // 选中最后一摞时，空位的字让开
+    ...(i === sections.length - 1 ? [] : [{ key: "empty", at: [6, 0, 0.75], text: "空位", side: "bottom" } as Mark]),
   ];
 });
 
@@ -81,12 +84,10 @@ function search() {
     <header>
       <h1>没有这一页</h1>
       <p><code>{{ asked }}</code> 不在目录里。</p>
-      <template v-if="near.length">
-        <p>地址相近的文章：</p>
-        <ul>
-          <li v-for="{ link, text } in near" :key="link"><a :href="link">{{ text }}</a></li>
-        </ul>
-      </template>
+      <p>{{ near.length ? "地址相近的文章：" : "可以从这几篇读起：" }}</p>
+      <ul>
+        <li v-for="{ link, text } in offered" :key="link"><a :href="link">{{ text }}</a></li>
+      </ul>
       <p class="ways">
         <button type="button" @click="search">{{ word ? `搜索“${word}”` : "搜索全站" }}</button>
         <a href="/directory/">全部目录</a>
@@ -96,10 +97,10 @@ function search() {
     <Blocks
       :solids="solids"
       :marks="marks"
-      :stage="[13, 3.84, 1.6]"
+      :stage="[13, 5.5, 1.6]"
       :yaw="0.24"
       :pitch="0.36"
-      :pad="[14, 76, 30]"
+      :pad="[10, 6, 52]"
       :alt="`十二章各有多少篇文章，当前选中${chosen}`"
       :class="{ pointing: lit }"
       @update:lit="point"
