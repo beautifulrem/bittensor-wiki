@@ -150,10 +150,11 @@ function paint() {
 function refresh() {
   if (seen) frame ||= requestAnimationFrame(paint);
 }
-// 还没滚到的图，打印时也要长好
+// 纸上总是浅色，还没滚到的图也要长好
 function finish() {
   shown.value = true;
   grown.value = [1];
+  colors = palette(canvas.value!, false);
   paint();
 }
 function dress() {
@@ -216,11 +217,13 @@ onMounted(() => {
   }, { threshold: [0, 0.35] });
   sight.observe(canvas.value!);
   addEventListener("beforeprint", finish);
+  addEventListener("afterprint", dress);
 });
 onUnmounted(() => {
   resize?.disconnect();
   sight?.disconnect();
   removeEventListener("beforeprint", finish);
+  removeEventListener("afterprint", dress);
   cancelAnimationFrame(frame);
 });
 defineExpose({ drawn });
@@ -229,7 +232,7 @@ watch(isDark, () => nextTick(dress));
 </script>
 
 <template>
-  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 }">
+  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 }" :style="{ '--wide': wide }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />
@@ -437,6 +440,17 @@ polygon {
   }
   .handle::after {
     inset: 16px 14px;
+  }
+}
+/* 纸的宽度和屏幕不同，保持画好时的长宽比，积木才不会压扁 */
+@media print {
+  .blocks {
+    height: auto;
+    aspect-ratio: var(--wide);
+    print-color-adjust: exact; /* 不然字的白边会被加深 */
+  }
+  .handle {
+    display: none;
   }
 }
 </style>

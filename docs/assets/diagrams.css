@@ -541,3 +541,22 @@
     margin-left: 0;
   }
 }
+
+/* 打印：只留文章和画好的图，图和表格的一行不跨页，标题不单独留在页底 */
+@media print {
+  *, ::before, ::after {
+    transition: none !important;
+  }
+
+  .VPNav, .VPLocalNav, .VPDocFooter, .site-footer, .vp-doc .lab :is(.dial, .choices) {
+    display: none;
+  }
+
+  figure, tr, pre {
+    break-inside: avoid;
+  }
+
+  h2, h3, h4 {
+    break-after: avoid;
+  }
+}
