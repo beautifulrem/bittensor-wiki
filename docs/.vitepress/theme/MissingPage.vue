@@ -2,7 +2,7 @@
 // 找不到页面时，把整个目录摆成十二摞，一块是一篇。指着一块，上面的就让开，点一下打开那一篇。
 import { useRoute, useRouter } from "vitepress";
 import { computed, ref, watch } from "vue";
-import { sections } from "../sections";
+import { chapterOf, sections } from "../sections";
 import Blocks from "./Blocks.vue";
 import { useSpring } from "./motion";
 import { articles } from "./place";
@@ -19,9 +19,7 @@ const offered = computed(() => (near.value.length ? near.value : sections[0].ite
 const chosen = ref("");
 watch(
   near,
-  ([best]) => {
-    chosen.value = (sections.find(({ items }) => items.some(({ link }) => link === best?.link)) ?? sections[0]).text;
-  },
+  ([best]) => (chosen.value = (chapterOf(best?.link) ?? sections[0]).text),
   { immediate: true },
 );
 const chapter = computed(() => sections.find(({ text }) => text === chosen.value)!);
@@ -29,8 +27,7 @@ const chapter = computed(() => sections.find(({ text }) => text === chosen.value
 const lit = ref<string>();
 function point(link?: string) {
   lit.value = matchMedia("(hover: hover)").matches ? link : undefined; // 触屏上一篇太薄，只选到章
-  const group = sections.find(({ items }) => items.some((item) => item.link === link));
-  if (group) chosen.value = group.text;
+  chosen.value = chapterOf(link)?.text ?? chosen.value;
 }
 // 鼠标点一下就打开。触屏点一摞是选章，从下面的清单打开。
 const router = useRouter();
