@@ -81,7 +81,7 @@ function cliff(): Thing {
   const h = (share: number) => share * 4.6;
   const dividend = (n: number) => settle(n, true, 1, 1).modern[2];
   return {
-    note: `评分不动，只把丙的质押从 40% 加到 60%。按 Yuma 3 的第一轮，49% 时他分到 ${(dividend(49) * 100).toFixed(0)}% 的分红，51% 时是 ${(dividend(51) * 100).toFixed(0)}%。`,
+    note: `评分不动，丙的质押从 40% 加到 60%。Yuma 3 第一轮里，49% 时他分到 ${(dividend(49) * 100).toFixed(0)}% 的分红，51% 时是 ${(dividend(51) * 100).toFixed(0)}%。`,
     pieces: range(21).flatMap((i) => [
       { x: X(40 + i), z: -0.7, w: 0.31, d: 1.1, h: h((40 + i) / 100), tell: `质押 ${40 + i}%` },
       { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1, tell: `质押 ${40 + i}%，分红 ${(dividend(40 + i) * 100).toFixed(0)}%` },
