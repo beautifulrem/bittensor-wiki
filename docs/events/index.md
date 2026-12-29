@@ -4,10 +4,10 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 
 # 事件总表
 
-> **核对**：2026-12-24  
+> **核对**：2026-12-28  
 > **相关**：[运行时版本表](../history/runtime-releases.md)、[按角色汇总的教训](../lessons/index.md)
 
-从 2020 年的论文到 2026 年 12 月，共 47 件，2026 年占 29 件。其中十五件单独成页，写明经过、影响、争议和教训，其余在表里说完。来源等级见 [来源与证据等级](../reference/sources.md)。
+从 2020 年的论文到 2026 年 12 月，共 50 件，2026 年占 32 件。其中十六件单独成页，写明经过、影响、争议和教训，其余在表里说完。来源等级见 [来源与证据等级](../reference/sources.md)。
 
 <EventRecord>
 
@@ -29,7 +29,7 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 
 | 日期 | 事件 | 类型 |
 |---|---|---|
-| 01 月 | 拍到 Polkadot 平行链插槽（租期 2023-02 至 2024-12），3 月改走独立链 |  |
+| 01 月 | 自筹锁定 76,148 DOT 拍下 Polkadot 第 36 次平行链插槽（租期 2023-02 至 2024-12），3 月改走独立主权链 |  |
 | 03-20 | 迁移到 Finney，即现在的主网 |  |
 | 06 月 | [短暂归零后，排放降至每块 0.1 TAO](2023-06-miner-collusion.md)。串通指控未证实 | 评分争议 |
 | 10-02 | 开放用户自建子网，名额 12 个，同月提到 32 |  |
@@ -46,7 +46,7 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 
 | 日期 | 事件 | 类型 |
 |---|---|---|
-| 02-13 | dTAO 上线，每个子网有了代币 |  |
+| 02-13 | [dTAO 上线，64 个存量子网建立独立代币与兑换池](2025-02-dtao-launch.md) |  |
 | 02-20 | Coinbase 上线 TAO |  |
 | 02 月 | [SN28 变成按持币发奖的 meme 子网，基金会动用根权重压制](2025-02-sn28-meme.md) | 评分争议 |
 | 05-21 | v3.0.0 发布说明写明修复一个严重漏洞，细节未公开 |  |
@@ -87,6 +87,9 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 | 12-17 | 出块节点改用后量子签名 |  |
 | 12-18 | 新资金折扣在主网启用 |  |
 | 12-21 | [sudo 密钥移交给新的 2-of-3 多签，没有正式公告](2026-12-sudo-handover.md) | 治理争议 |
+| 12-24 | SN12 Horde 子网主卖出约 73.4 万美元 alpha 并离场（单一来源：Maestro） | 治理争议 |
+| 12-26 | 全网池税累计销毁 TAO 突破 10,000 枚 |  |
+| 12-27 | v603 发布，修正信用流量中的空头回补与跨子网循环购买 Gamma 记账 |  |
 
 </EventRecord>
 

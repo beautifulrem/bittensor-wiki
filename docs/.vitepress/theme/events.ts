@@ -33,6 +33,14 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
       { value: 32395, top: "32,395", foot: "7 月 2 日", look: "lost" },
     ],
   },
+  "2025-02-dtao-launch": {
+    fact: "区块 4,920,351 上线 dTAO，64 个子网各以 1 TAO 兑 1 alpha 开池，根网有效权重从 100% 随增发自然稀释。",
+    bars: [
+      { value: 100, top: "100%", foot: "首块根网权重" },
+      { value: 50, top: "约 50%", foot: "约 110 天后", look: "settled" },
+      { value: 5.7, top: "约 5.7%", foot: "2026 年底成熟网", look: "settled" },
+    ],
+  },
   "2025-02-sn28-meme": {
     fact: "矿工不做任何工作，持币越多得分越高。据一篇署名分析，基金会用根网质押影响评分后，币价几小时内跌约 98%。",
     bars: [

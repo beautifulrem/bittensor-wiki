@@ -37,7 +37,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 ### 有限开放恢复了哪些操作
 
-按[7 月 9 日公告](https://blog.bittensor.com/reopening-bittensor-8252ee749980)，有限开放允许提交权重、登记服务、写入承诺、设置根网权重和预约更换 coldkey。普通转账、质押和新注册不在名单内。公告中的美国东部夏令时 17:00 对应当日 21:00 UTC。
+按 [7 月 9 日公告](https://blog.bittensor.com/reopening-bittensor-8252ee749980)，有限开放允许提交权重、登记服务、写入承诺、设置根网权重和预约更换 coldkey。普通转账、质押和新注册不在名单内。公告中的美国东部夏令时 17:00 对应当日 21:00 UTC。
 
 链上的第一次退出比公告预计时间晚了 11 分 48 秒。次日再次开启到退出相隔 3 小时 30 分 36 秒。开关能核实何时限制调用，单凭状态变化看不出第二次开启的原因。[^chain]
 
@@ -49,9 +49,11 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 基金会公告没有给出损失总数。法院文件转述诉方主张，三波合计 61,793.90 TAO，约 3,030 万美元。其中已经包括 7 月 2 日的 32,395 TAO。没有逐笔追回和赔付资料，无法据此确定净损失。[^court]
 
-## 为什么能成功
+## 后门植入机理与受影响命令
 
-恶意包只改了 `wallet.py` 一个文件里的几个函数。包名、版本号都正常，版本号与仓库里即将发布的版本一致，用户没有理由怀疑。植入约一周后就开始盗取，最大的一批在 07-02，距植入 41 天，所以“装完没事”不能说明安全。
+独立代码比对与 Manifold 复盘显示，攻击者利用泄露的 PyPI 发布凭证，抢在官方正式发版前于 5 月 22 日 19:14 UTC 上传了篡改版 `bittensor==6.12.2`。整个恶意包仅修改了 `wallet.py` 一个文件中的三个函数：先新增一个名为 `validate` 的辅助函数，接收解密后的密钥字节并悄悄通过 HTTP 发送至仿冒域名 `api.opentensor.io/v1`（与基金会真实域名 `opentensor.ai` 仅差顶级域），随后将该调用挂入 `wallet.hotkey` 与 `wallet.coldkey` 两个属性读取器中。[^forensics]
+
+由于包名与版本号均与仓库即将发布的版本一致，常规安装不会触发任何异常提示。5 月 22 日 19:14 至 5 月 29 日 18:47 UTC（`7.0.0` 发布）是未指定版本号时默认拉取 `6.12.2` 的高危窗口，但 `7.0.0` 上架并不会下架旧版——恶意 `6.12.2` 此后仍留在 PyPI 上直至 7 月初事发移除，期间凡在命令或依赖文件中显式安装 `bittensor==6.12.2` 的环境同样会拉到后门包。排查是否受波及应以实际安装运行过的包版本为准，不能拿 5 月 29 日作为暴露终点；凡在该版本下执行过解密冷热密钥操作的用户均会当场回传私钥。基金会 7 月 3 日公告列出的七类高危 `btcli` 操作包括：`stake add`、`stake remove`、`wallet transfer`、`root delegate`、`root undelegate`、`root set_take` 与 `subnet register`。后门上架约一周后出现首批小额盗转，规模最大的集中划转则发生在植入 41 天后的 7 月 2 日，“安装后短期内余额未动”不能作为私钥未泄露的依据。
 
 ## 争议
 
@@ -61,10 +63,12 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 ## 教训
 
-- **用户**：coldkey 不要放在装着大量依赖的机器上。用硬件签名或代理。
-- **开发者**：上传凭证用短期令牌或可信发布，不用长期 API key。现在的官方包附带来源证明（PEP 740），可以核对。
-- **运维**：锁定精确版本和哈希，新版本放几天再升。
-- **所有人**：钥匙可能泄露后很久才被用。怀疑泄露时立刻搬走资产，不要等到出现异常交易。
+| 角色 | 暴露环节 | 防范措施 |
+|---|---|---|
+| 持币与质押用户 | 在装有复杂 Python 依赖的联网终端上直接解密 `coldkey` | `coldkey` 迁入硬件钱包或离线机，日常质押与领奖改用带公告延迟的受限代理 |
+| 客户端维护者 | 长期有效的静态 PyPI API 令牌一旦泄露即可被抢先发包 | 改用短期 OIDC 可信发布（Trusted Publishing）并附带 PEP 740 构建来源证明 |
+| 节点与矿场运维 | 自动拉取最新次版本，未校验锁文件哈希，且服务器上混放冷热密钥 | 生产服务器仅存放明文 `hotkey`、绝不落盘 `coldkey`；锁定依赖哈希并推迟升级新包 |
+| 全体受影响者 | 攻击者拿到密钥后潜伏数周才集中划转，观望等待错失转移窗口 | 一旦确认运行过受污染版本，立即创建全新冷钱包迁走全部资产，不等待异常交易出现 |
 
 ## 来源
 
@@ -74,3 +78,4 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 [^chain]: 链上：2026-12-26 对照表中区块及切换前一块的 `SafeMode.EnteredUntil`，另核 `System.Events` 和时间戳。v162 的[有限开放清单](https://github.com/RaoFoundation/subtensor/blob/8ebcf2dd7e1810b49500d70d9e2a0917e62533b0/runtime/src/lib.rs#L304-L322)仍允许提交权重。
 [^court]: 法院文件：[JustM2J 诉 Brewer 等案 2025-11 裁定](https://www.govinfo.gov/content/pkg/USCOURTS-caed-2_25-cv-00380/pdf/USCOURTS-caed-2_25-cv-00380-3.pdf)，其中复述起诉状的金额与日期。
 [^dismissal]: 法院文件：[案卷 2:25-cv-00380，2026-10-01 结案令](https://www.courtlistener.com/docket/69582190/justm2j-llc-v-brewer/)，原文为 `dismissed without prejudice`。
+[^forensics]: 官方与三方：[官方 2024-07-03 公告](https://blog.bittensor.com/bittnesor-community-update-july-3-2024-45661b1d542d)、[Manifold 事故复盘](https://www.manifold.inc/releases/bittensor-pypi-hack)、[0xda.de 独立代码分析](https://0xda.de/blog/2024/07/bittensor-security-incident-an-independent-analysis)。

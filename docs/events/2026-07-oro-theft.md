@@ -29,7 +29,11 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 </Sequence>
 
-ORO 团队称有“高度把握”认定攻击者是朝鲜背景的 Sapphire Sleet。[Lazarus.day 的摘要](https://lazarus.day/reports/oro-hack-post-mortem-the-sapphire-sleet-intrusion-O5OtH)沿用团队报告的判断。截至 2026-12-26，未查到独立调查确认这一归因。
+按团队复盘披露，6 月 18 日植入的恶意 AppleScript 刻意潜伏了 5 天，直到受害者早已淡忘那次“会议音频故障”后，才在 6 月 22 日向机器上的全部浏览器配置文件静默安装恶意扩展。该扩展具备三项窃密能力：记录键盘输入与剪贴板历史；每 30 秒截取屏幕、完整网页内容、浏览记录及 `localStorage` / `sessionStorage` 外传至远程服务器；向网页实时注入 JavaScript（可在前端动态替换加密货币收款地址）。[^postmortem]
+
+团队在报告第 5 节公开承认了导致资产失守的关键管理失误：最初取得 SN15 子网席位时，原计划将验证者密钥与子网主密钥全部存入硬件钱包；验证者签名密钥按计划落入了硬件钱包（事发全程未受波及），但因当时 Bittensor 工具链对子网主管理操作的硬件钱包支持尚不完善，团队将子网主 `coldkey` 临时建成了软件钱包存放在办公电脑上，且此后未及时迁出。
+
+ORO 团队称根据受控主机回连 IP、载荷特征与基础设施和微软威胁情报公开的 macOS 攻击活动高度重合，有“高度把握”将攻击归因于朝鲜背景组织 Sapphire Sleet。[Lazarus.day 的摘要](https://lazarus.day/reports/oro-hack-post-mortem-the-sapphire-sleet-intrusion-O5OtH)沿用团队报告的判断，报告本身未公开具体威胁指标（IoC）数值；截至 2026-12-26，未查到独立第三方取证确认这一归因。
 
 ## 影响
 
@@ -52,4 +56,6 @@ ORO 团队称有“高度把握”认定攻击者是朝鲜背景的 Sapphire Sle
 ## 来源
 
 - [ORO 事故报告](https://x.com/oroagents/status/2079371018880041257)，2026-07-21
-- 金额估算：[Protos](https://protos.com/ai-firm-oro-says-north-korean-hacker-stole-600k-worth-of-crypto) 等媒体，2026-07
+- 金额估算与转述：[Protos](https://protos.com/ai-firm-oro-says-north-korean-hacker-stole-600k-worth-of-crypto)、[TAO Media](https://www.tao.media/oro-attributes-sn15-wallet-hack-to-north-korean-threat-group-sapphire-sleet)、[TAO Daily](https://taodaily.io/oro-publishes-post-mortem-after-147000-sn15-wallet-breach)，2026-07
+
+[^postmortem]: 官方（子网团队）：[ORO 2026-07-21 完整复盘帖](https://x.com/oroagents/status/2079371018880041257) 及 [TAO Media 全文整理](https://www.tao.media/oro-attributes-sn15-wallet-hack-to-north-korean-threat-group-sapphire-sleet)。

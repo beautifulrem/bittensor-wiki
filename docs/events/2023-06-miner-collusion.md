@@ -37,7 +37,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 ## 争议来自哪里
 
-2023 年 11 月的一篇[同期回顾](https://theknower.substack.com/p/a-short-report-on-bittensor-and-ai)保存了[6 月社群说明的截图](https://substack-post-media.s3.amazonaws.com/public/images/faed475b-57f0-4b4e-a5a2-d909c7640e3a_2032x983.png)。截图描述的是 1 号网络的合成题目重复，部分矿工之间共享已有回答，在评测中占优。截图把降低排放和等待修复联系起来，属单一转引，未独立取得原帖。
+2023 年 11 月的一篇[同期回顾](https://theknower.substack.com/p/a-short-report-on-bittensor-and-ai)保存了 [6 月社群说明的截图](https://substack-post-media.s3.amazonaws.com/public/images/faed475b-57f0-4b4e-a5a2-d909c7640e3a_2032x983.png)。截图描述的是 1 号网络的合成题目重复，部分矿工之间共享已有回答，在评测中占优。截图把降低排放和等待修复联系起来，属单一转引，未独立取得原帖。
 
 “矿工和验证者互相打高分”是更强的指控。共享回答与验证者合谋是两件事，截图没有证实后者。[官方 10 月月报](https://blog.bittensor.com/october-network-update-29abbcf13a87)确认 10 月 2 日上线子网，也没有把上线归因于这次争议。
 

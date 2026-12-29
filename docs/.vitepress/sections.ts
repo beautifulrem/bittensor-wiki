@@ -83,6 +83,7 @@ export const sections = [
       { text: "2021-05 Kusanagi 停摆", link: "/events/2021-05-kusanagi-halt/" },
       { text: "2023-06 评分争议与排放骤降", link: "/events/2023-06-miner-collusion/" },
       { text: "2024-07 PyPI 恶意包盗币", link: "/events/2024-07-pypi-theft/" },
+      { text: "2025-02 dTAO 上线", link: "/events/2025-02-dtao-launch/" },
       { text: "2025-02 SN28 变成 meme 子网", link: "/events/2025-02-sn28-meme/" },
       { text: "2025-12 首次减半", link: "/events/2025-12-first-halving/" },
       { text: "2026-04 Covenant AI 退出", link: "/events/2026-04-covenant-exit/" },
