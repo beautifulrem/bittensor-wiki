@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import Plot from "../.vitepress/theme/Plot.vue";
+</script>
+
 # Gamma 服务积分
 
 > **状态**：现行（v488 于 2026-11-05 上主网，11-09 打开全网开关）  
@@ -36,13 +40,14 @@ Gamma 让买家按美元安排算力预算，也让子网能核对铸造和消�
 | 铸造 | `0.72 × 200 = 144` Gamma |
 
 <figure class="diagram">
-  <strong>花了相当于 200 美元的 TAO，为什么只铸出 144 Gamma？</strong>
-  <div class="bars">
-    <div style="--end: 100"><span>实付折美元</span><i class="said" style="--size: 100"></i><b>200</b></div>
-    <div style="--end: 90"><span>9 枚按现价</span><i class="rest" style="--size: 90"></i><b>180</b></div>
-    <div style="--end: 72"><span>9 枚按慢价</span><i class="paid" style="--size: 72"></i><b>144</b></div>
-  </div>
-  <figcaption>先看买到了几枚，再看每枚按哪一个价格折算。中间一行是假设按 0.10 计价的对照。实际用较低的 0.08，最后一行才是积分面额。</figcaption>
+  <strong>现价再高，烧掉 9 枚 alpha 能铸出多少 Gamma？</strong>
+  <Plot :to="0.16" :step="0.005" :start="0.1" :top="288"
+    :solids="[{ f: (spot) => 1800 * spot, tone: 'rest' }, { f: (spot) => 1800 * Math.min(spot, 0.08), tone: 'paid' }]"
+    :x="[[0, '现价 0'], [0.04, '0.04'], [0.08, '慢价 0.08'], [0.12, '0.12'], [0.16, '0.16 TAO']]"
+    :y="[[72, '72'], [144, '144'], [288, '288']]"
+    :say="(spot) => `现价 ${spot.toFixed(3)}，值 ${Math.round(1800 * spot)} 美元，铸 ${Math.round(1800 * Math.min(spot, 0.08))} Gamma`"
+  />
+  <figcaption>灰块是 9 枚按买入前现价折成的美元，蓝块是铸出的 Gamma。慢价固定在 0.08 TAO，采纳价每 TAO 200 美元。</figcaption>
 </figure>
 
 若要求最少拿到 150 Gamma，这笔铸造失败。预算换成了多少 alpha、销毁的 alpha 按什么价格折算，都会影响结果。
