@@ -215,11 +215,11 @@
   padding: 14px 0;
 }
 
-/* 代码和宽表右边还有内容时露出一道黑边，拉到头就盖住。 */
+/* 代码和宽表右边还有内容时露出一道黑边，拉到头就盖住。黑边两头各短 1px，免得从盖子边上漏出来。 */
 .vp-doc :is([class*="language-"] pre, .wide) {
   background:
     linear-gradient(var(--behind, var(--paper)) 0 0) right / 12px 100% no-repeat local,
-    linear-gradient(var(--ink) 0 0) right / 3px 100% no-repeat scroll;
+    linear-gradient(var(--ink) 0 0) right / 3px calc(100% - 2px) no-repeat scroll;
 }
 
 .vp-doc [class*="language-"] code {
