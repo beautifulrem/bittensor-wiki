@@ -121,7 +121,7 @@ const marks = computed((): Mark[] => {
     ...VALIDATORS.flatMap((name, i): Mark[] =>
       stake[i] < (narrow.value ? 0.22 : 0.1) ? [] : [{ key: "n" + i, at: [EDGE, 0, rows[i].z], text: `${name} ${whole(stake[i])}`, side: "left" }],
     ),
-    { key: "half", at: [SIDE + 0.6, 0, MID], text: narrow.value ? "50%" : "一半质押", side: "right" },
+    { key: "half", at: [SIDE + 0.6, 0, MID], text: narrow.value ? "一半" : "一半质押", side: "right" },
     { key: "cap", at: [SIDE - 0.05, PLATE + caps[E], FRONT], text: "共识", note: whole(cap[E]), side: "right", blue: true },
     ...(i === undefined
       ? []
@@ -135,7 +135,7 @@ const handles = computed((): Handle[] => {
   if (bribed.value[3])
     list.push({
       key: "stake",
-      at: [EDGE + 0.5, PLATE, rows[3].z + rows[3].d / 2],
+      at: [EDGE + 0.6, PLATE, rows[3].z + rows[3].d / 2],
       along: [0, 0, DEEP / 100],
       value: percent.value,
       min: 5,
@@ -189,7 +189,7 @@ function pick(key?: string) {
       :stage="[7.8, TALL, 6.8]"
       :yaw="0.34"
       :pitch="narrow ? 0.72 : 0.56"
-      :pad="narrow ? [20, 16, 40] : [48, 16, 44]"
+      :pad="narrow ? [20, 16, 40] : [56, 16, 44]"
       alt="四行是验证者，五列是矿工。每行的厚度是质押，黑块的高度是分数，高出共识的部分被削掉。前排蓝色是五名矿工的奖励占比。"
       @drag="pull"
       @pick="pick"
@@ -305,6 +305,11 @@ input:disabled {
 header p:last-child {
   min-height: 5em;
 }
+@media (max-width: 1000px) {
+  fieldset button {
+    padding-inline: 4px;
+  }
+}
 @media (max-width: 860px) {
   .machine {
     grid-template: none / minmax(0, 1fr);
@@ -322,7 +327,6 @@ header p:last-child {
   }
   fieldset button {
     flex: 1;
-    padding-inline: 4px;
   }
 }
 </style>
