@@ -25,11 +25,19 @@ const emit = defineEmits<{ "update:lit": [key?: string]; pick: [key?: string]; d
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const size = ref({ width: 688, height: 400 });
 const wide = computed(() => size.value.width / size.value.height);
-const turned = ref([0, 0]);
-const pose = useSpring(() => [
-  clamp(props.yaw + turned.value[0], -1.2, 1.2),
-  clamp(props.pitch + turned.value[1], 0.18, 1.35),
-], 260);
+const turned = ref([0, 0]); // 比默认的角度多转了多少
+// 扁长的场地转多了会缩成一条，字也挤在一起，越方的才能转得越多。左右两侧都看得到
+const most = computed(() => {
+  const [w, , d] = props.stage;
+  const side = Math.max(clamp(1.35 - 0.45 * Math.max(w / d, d / w), 0.4, 0.9), Math.abs(props.yaw) + 0.15);
+  return [[-side - props.yaw, side - props.yaw], [Math.max(-0.25, 0.18 - props.pitch), 0.25]];
+});
+const within = (n: number, i: number, over = 0) => clamp(n, most.value[i][0] - over, most.value[i][1] + over);
+// 到头以后还能再拉动一点，松手就退回来
+const pose = useSpring(
+  () => turned.value.map((n, i) => [props.yaw, props.pitch][i] + within(n, i) + (n - within(n, i)) * 0.25),
+  600,
+);
 const view = computed(() => {
   const { width, height } = size.value;
   const [side, top, bottom] = props.pad;
@@ -153,19 +161,19 @@ function dress() {
   refresh();
 }
 
-let turn: { x: number; y: number; from: number[]; on: boolean } | undefined;
+let turn: { x: number; y: number; on: boolean } | undefined;
 function press(event: PointerEvent) {
-  if (!event.button) turn = { x: event.clientX, y: event.clientY, from: turned.value, on: false };
+  if (!event.button) turn = { x: event.clientX, y: event.clientY, on: false };
 }
 function move(event: PointerEvent) {
   const box = canvas.value!.getBoundingClientRect();
   if (turn) {
     const [dx, dy] = [event.clientX - turn.x, event.clientY - turn.y];
-    if (!turn.on && Math.abs(dx) < 6) return;
-    if (!turn.on) canvas.value!.setPointerCapture(event.pointerId);
-    turn.on = true;
-    const mouse = event.pointerType === "mouse";
-    turned.value = [turn.from[0] - dx * 0.006, turn.from[1] + (mouse ? dy * 0.004 : 0)];
+    const mouse = event.pointerType === "mouse"; // 手指上下划是翻页，只有鼠标能上下转
+    if (turn.on) turned.value = [dx * -0.006, mouse ? dy * 0.004 : 0].map((n, i) => within(turned.value[i] + n, i, 0.3));
+    else if ((mouse ? Math.hypot(dx, dy) : Math.abs(dx)) < 6) return;
+    else canvas.value!.setPointerCapture(event.pointerId);
+    turn = { x: event.clientX, y: event.clientY, on: true };
     return;
   }
   const at = touch(view.value, wide.value, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, solids.value);
@@ -178,6 +186,7 @@ function move(event: PointerEvent) {
 function release(event: PointerEvent) {
   const tapped = turn && !turn.on && event.type === "pointerup";
   turn = undefined;
+  turned.value = turned.value.map((n, i) => within(n, i));
   if (tapped) move(event);
 }
 function leave(event: PointerEvent) {
@@ -241,6 +250,7 @@ watch(isDark, () => nextTick(dress));
       @pointerup="release"
       @pointercancel="release"
       @pointerleave="leave"
+      @dblclick="turned = [0, 0]"
     ></canvas>
     <span
       v-for="mark in marks"
