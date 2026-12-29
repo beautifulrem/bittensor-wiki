@@ -63,13 +63,13 @@
     <span class="said" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>你的 30 β</span>
     <span class="rest" style="flex-grow: 7; --n: 7"><i v-for="n in 7"></i>其他人的 70 β</span>
   </div>
-  <div class="brace" style="--from: 0; --size: 30"><b>你的 1/3</b></div>
+  <div class="brace" style="--from: 0; --size: 30"><b>赎回 1/3</b></div>
   <div class="slabs">
     <span class="empty" style="flex-grow: 1; --n: 1"><i v-for="n in 1"></i>赎回</span>
     <span class="said" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>还剩 20 β</span>
     <span class="rest" style="flex-grow: 7; --n: 7"><i v-for="n in 7"></i>其他人的 70 β</span>
   </div>
-  <div class="brace under" style="--from: 0; --size: 100"><b>全篮子的 1/10</b></div>
+  <div class="brace under" style="--from: 0; --size: 100"><b>赎回 1/10</b></div>
   <figcaption>一格代表 10 β。份额按你的三格算，卖出篮中资产按全部十格算。</figcaption>
 </figure>
 

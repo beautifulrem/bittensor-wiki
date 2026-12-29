@@ -54,7 +54,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 | 120 天 | 13.53 | 0.25 | 13.29 |
 
 <figure class="diagram">
-  <strong>两条线都在降，信用流量为什么先升后降？</strong>
+  <strong>N 和 U 都在降，信用流量为什么先升后降？</strong>
   <Plot :to="120" :step="1" :start="33" :top="100"
     :solids="[{ f: (d) => 100 * Math.exp(-d / 60), tone: 'rest' }, { f: (d) => 100 * (Math.exp(-d / 60) - Math.exp(-d / 20)), tone: 'paid' }]"
     :x="[[0, '买入'], [30, '30 天'], [60, '60 天'], [90, '90 天'], [120, '120 天']]"

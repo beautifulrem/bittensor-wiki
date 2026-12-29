@@ -47,7 +47,7 @@ Gamma 让买家按美元安排算力预算，也让子网能核对铸造和消�
     :y="[[72, '72'], [144, '144'], [288, '288']]"
     :say="(spot) => `现价 ${spot.toFixed(3)}，值 ${Math.round(1800 * spot)} 美元，铸 ${Math.round(1800 * Math.min(spot, 0.08))} Gamma`"
   />
-  <figcaption>灰块是 9 枚按买入前现价折成的美元，蓝块是铸出的 Gamma。慢价固定在 0.08 TAO，采纳价每 TAO 200 美元。</figcaption>
+  <figcaption>灰块是 9 枚按现价折成的美元，蓝块是铸出的 Gamma。慢价固定在 0.08 TAO，采纳价每 TAO 200 美元。</figcaption>
 </figure>
 
 若要求最少拿到 150 Gamma，这笔铸造失败。预算换成了多少 alpha、销毁的 alpha 按什么价格折算，都会影响结果。
