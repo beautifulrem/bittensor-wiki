@@ -232,6 +232,10 @@ figure.record {
   white-space: nowrap;
 }
 @media (max-width: 720px) {
+  .record :deep(.mark) {
+    font-size: 13px;
+    line-height: 1; /* 远处的年份只隔 13 像素 */
+  }
   .VPDoc .vp-doc .record .result {
     min-height: 5.6em;
     font-size: 17px;
