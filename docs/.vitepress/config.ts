@@ -110,7 +110,10 @@ export default defineConfig({
         const token = tokens[i];
         const href = token.attrGet("href") ?? "";
         const label = token.attrGet("aria-label")?.match(/^Permalink to "(.*)"$/s);
-        if (label) token.attrSet("aria-label", `本节链接：${label[1]}`);
+        if (label) {
+          const clean = label[1].replace(/\s*\{#[^}]+\}\s*$/, "").replaceAll("`", "");
+          token.attrSet("aria-label", `本节链接：${clean}`);
+        }
         if (!/^(?:[a-z]+:|\/)/i.test(href) && /\.md(?:#|$)/.test(href)) {
           const prefix = env.realPath && env.path !== env.realPath ? "../" : "";
           token.attrSet("href", prefix + (directory(href) || "./"));

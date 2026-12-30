@@ -58,18 +58,20 @@ function arrive() {
 }
 watch(shield, () => (arrivals.value = []));
 
+function jiaStatus() {
+  if (now.value < DAY) return left(0) > 0 ? `甲还剩 ${hours(left(0))} 小时免疫期` : "甲也已过免疫期";
+  return shield.value > DAY ? "免疫期覆盖了首次评分结算，甲已拿到排放" : `甲已拿到首次评分，但中途曾有 ${hours(DAY - shield.value)} 小时失去免疫保护`;
+}
+
 function reason(target: Seat, lost?: number) {
-  if (target.uid === NEWCOMER && lost === undefined) {
-    return left(0) > 0
-      ? "过免疫期的旧席位不足 11 个，回退在免疫期内淘汰注册最早的零排放席位。"
-      : "免疫期已过而首次评分尚未结算，甲当前排放为 0。";
-  }
   if (lost !== undefined) return `甲已在第 ${hours(lost)} 小时被新节点顶替。`;
-  if (now.value < DAY) {
-    const why = left(target.born) > 0 ? "过免疫期的旧席位不足 11 个，回退在免疫期内按排放与注册先后淘汰" : "该席位在已过免疫期的节点中排放最低";
-    return `${why}；${left(0) > 0 ? `甲还剩 ${hours(left(0))} 小时免疫期` : "甲也已过免疫期"}。`;
+  const fallback = "已过免疫期的旧席位不足 11 个（触发保留下限），改为在免疫期内按排放与注册先后淘汰";
+  if (target.uid === NEWCOMER) {
+    if (left(0) > 0) return `${fallback}。`;
+    return now.value < DAY ? "甲已过免疫期，且首次评分尚未结算（当前排放为 0）。" : "甲已过免疫期，且当前排放在已过免疫期的席位中最低。";
   }
-  return shield.value > DAY ? "免疫期撑到了首次评分结算，甲已拿到排放。" : `甲已拿到首次评分，但中途有 ${hours(DAY - shield.value)} 小时失去免疫保护。`;
+  const why = left(target.born) > 0 ? fallback : "该席位在已过免疫期的节点中排放最低";
+  return `${why}；${jiaStatus()}。`;
 }
 
 // 刚来过人就报结果，否则报现在来人会怎样。小字说下一个轮到谁。

@@ -68,7 +68,7 @@ const handles = computed((): Handle[] => [
     min: 40,
     max: 160,
     step: 1,
-    name: "拖动 UID 1 的质押，UID 0 是 100",
+    name: "拖动验证者 UID 1 的质押（UID 0 固定 100）",
     text: `${stake.value}，UID ${chosen.value} 当选`,
   },
 ]);
@@ -90,7 +90,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.24"
       :pitch="0.36"
       :pad="[8, 24, 42]"
-      alt="左右两组分别对应两名验证者，每组从左到右为质押额、分红、投出的权重与目标矿工拿到的激励；只有质押更高那名验证者的权重算数。"
+      alt="左右两组分别对应两名验证者，每组从左到右为质押额、分红、投出的权重与目标矿工拿到的激励；仅质押较高一方的权重计入结算。"
       @drag="(_, value) => (stake = value)"
     />
     <div class="choices" role="group" aria-label="当选者的权重行">

@@ -76,7 +76,7 @@ const handles = computed((): Handle[] => [
     min: 0,
     max: 100,
     step: 1,
-    name: "调节甲截留的矿工奖励比例",
+    name: "拖动甲截留的矿工奖励比例",
     text: `截留 ${burned.value}%`,
   },
 ]);

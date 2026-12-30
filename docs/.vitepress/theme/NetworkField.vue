@@ -414,7 +414,7 @@ function jump(to: number) {
         {{ live.on ? "停止实时更新" : "连接主网" }}
       </button>
     </p>
-    <p v-if="failed" class="live">当前设备未启用 WebGL 硬件加速，三维沙盘已省略。</p>
+    <p v-if="failed" class="live">当前设备未启用 WebGL 硬件加速，三维视图已省略。</p>
     <p class="source">
       每根柱子代表一个非根子网（共 {{ subnets.length }} 个），高度表示折算日排放 TAO，顶面按各 UID 拿到的激励比例切开；斜纹切块归子网主名下席位，其余归外部矿工。可拖动画面旋转或点击柱子放大。数据取自机制 0 在主网区块
       {{ network.block.toLocaleString("en-US") }} 的快照。

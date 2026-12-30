@@ -171,7 +171,7 @@ function reset() {
       :yaw="-0.34"
       :pitch="0.42"
       :pad="[16, 24, 46]"
-      alt="减半阶梯：横轴为日期，各阶高度对应单块新铸 TAO，正面面积对应累计发行总量；蓝色为已发行，灰色为待发行，斜纹为移除额度。"
+      alt="按减半周期逐级减半的单块新铸速率阶梯，各阶面积对应期间累计发行量；蓝色为已发行，灰色为待发行，斜纹为移除额度。"
       @drag="(_, value) => (day = value)"
     />
     <Dial v-model="removed" name="每日移除量" :max="3600" :step="50" :text="`${removed.toLocaleString()} TAO`" />

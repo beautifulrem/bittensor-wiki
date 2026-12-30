@@ -89,6 +89,6 @@ const handles = computed((): Handle[] => [
     <div class="choices" role="group" aria-label="甲给 Y 的分数">
       <button v-for="n in [0, 0.001, 0.1]" :key="n" type="button" :aria-pressed="given === n" @click="given = n">{{ n ? `给 ${n}` : "不给" }}</button>
     </div>
-    <figcaption>每组左边是占六成质押的验证者甲，右边是占四成质押的验证者乙。正面面积对应加权排名分，给 0 分时底部垫条为灰色，蓝色窄柱为分到的矿工奖励比例。</figcaption>
+    <figcaption>每组左边是占六成质押的验证者甲，右边是占四成质押的验证者乙。柱宽乘柱高对应质押加权排名分，给 0 分时底部垫条为灰色，蓝色窄柱为分到的矿工奖励比例。</figcaption>
   </figure>
 </template>

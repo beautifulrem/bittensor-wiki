@@ -93,14 +93,14 @@ const marks = computed((): Mark[] => {
       :yaw="0.24"
       :pitch="0.36"
       :pad="[10, 6, 52]"
-      :alt="`十二章各有多少篇文章，当前选中${chosen}`"
+      :alt="`十二章收录篇数分布，当前选中${chosen}`"
       :class="{ pointing: lit }"
       @update:lit="point"
       @pointerdown="held = { x: $event.clientX, link: lit }"
       @click="open"
     />
     <section>
-      <div class="chapters" role="group" aria-label="选一章">
+      <div class="chapters" role="group" aria-label="章节列表">
         <button
           v-for="{ text } in sections"
           :key="text"

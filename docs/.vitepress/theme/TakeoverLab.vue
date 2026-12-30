@@ -99,7 +99,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.22"
       :pitch="0.42"
       :pad="[8, 24, 26]"
-      alt="88 根柱体对应 88 个子网按由低到高排列的接管成本。低于预算横杆的标蓝，右侧斜纹柱表示池内 alpha 不足以凑满门槛。"
+      alt="88 个子网按接管成本由低到高排列；低于预算横杆的标蓝，右侧斜纹柱表示池内 alpha 不足以凑满门槛。"
       @drag="(_, value) => (notch = value)"
     />
     <div class="choices" role="group" aria-label="易主规则">

@@ -39,7 +39,7 @@ const tags = computed(() =>
     alt="两格容器各需十小格装满，每小格代表 1 亿个 EVM 最小单位。凑满十小格标蓝并记入 1 rao，不满十小格的斜纹尾数在换算时舍掉。"
     :to="2 * FULL"
     :step="1"
-    name="总共转多少亿个 EVM 最小单位"
+    name="转账总额（亿个 EVM 最小单位）"
     :text="`${total} 亿个最小单位，入账 ${rao} rao，舍弃 ${lost} 亿`"
     :bars="bars"
     :tags="tags"

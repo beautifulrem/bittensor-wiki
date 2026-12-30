@@ -94,7 +94,7 @@ const handles = computed((): Handle[] => [
     min: 1,
     max: TEMPO,
     step: 1,
-    name: "在第 40 轮第几块提交",
+    name: "第 40 轮内的提交区块",
     text: `第 ${sent.value} 块`,
   },
 ]);
