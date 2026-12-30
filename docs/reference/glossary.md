@@ -29,16 +29,16 @@
 | 抽成 | take | 验证者向名下质押者派发分红前先行扣留的佣金比例 |
 | 许可 | validator permit | 允许席位提交计入共识的有效权重并参与验证者分红的资格标记 |
 | tempo | | 子网执行一次共识结算与代币分发的基础区块周期，默认 360 块（约 72 分钟） |
-| epoch | | tempo 届满时触发的单次链上共识与奖励结算过程 |
+| epoch | | 每个 tempo 结束时执行的单次链上共识与奖励结算 |
 | UID | | 单个子网内部从 0 递增分配的神经元席位编号 |
 | 免疫期 | immunity period | 新注册 UID 或新建子网免于按末位规则被淘汰的保护区块数 |
-| 注册费 | burn / registration cost | 获取子网 UID 时支付且不予退还的销毁或回收费用 |
+| 注册费 | burn / registration cost | 注册子网 UID 时支付、不可退还的销毁或回收费用 |
 | 注册押金 | collateral | 开启押金机制的子网在注册费中划出锁定、满足条件可赎回的部分 |
 | 锁定金 | lock cost | 注册新子网时注入该网兑换池且不再退还的初始 TAO 成本 |
 | coldkey / hotkey | | 托管本金与管理权限的冷密钥；用于日常设权、接单及归集质押的热密钥 |
 | childkey | | 按约定分成比例借用父 hotkey 质押权重参与子网共识的子热钥 |
 | 代理 | proxy | 仅允许代为发起指定类别链上调用的受限签名授权 |
-| 信念值 | conviction | 质押者锁定 alpha 后按时间半衰期渐近累积的链上治理权重，用于子网易主判定 |
+| 信念值 | conviction | 质押者锁定 alpha 后按时间半衰期逐步积累的治理权重，用于判定子网易主 |
 | 信用流量 | credited flow | [按 43 天半衰期折算成熟度的净资金流入](../mechanisms/credited-flow.md) |
 | 限价单 | limit order | [设成交价边界、跨区块分批撮合的兑换指令](../mechanisms/mev-and-orders.md) |
 | 时间锁加密 | timelock encryption | [绑定 Drand 轮次、到期自动解密的权重或赛题承诺](../mechanisms/commit-reveal.md) |

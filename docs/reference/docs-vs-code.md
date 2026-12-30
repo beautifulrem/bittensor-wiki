@@ -18,7 +18,7 @@
 | 子网指南 | UID 免疫期默认 4,096 块 | 新子网初始化时设为 `5,000` 块 |
 | 子网指南 | dTAO 上线后注册的子网注销时一律不退锁定金 | 真实分界为区块 `6,573,966`（2025-10-02），此前注册的老子网仍保留差额退还资格 |
 | 子网指南 | 注销清算时池内 `SubnetAlphaIn` 一律计入分母 | 仅对区块 `8,334,450`（2026-06-04）之后注册的子网计入分母 |
-| 超参数索引与注册说明 | PoW 难度按 `adjustment_interval` 与 `adjustment_alpha` 周期调节，且 `min_difficulty` 仅根权限可改 | `v602` `registration.rs` 中 PoW 难度已改为与销毁注册共用 `BurnIncreaseMult`（注册即跳升）和 `BurnHalfLife`（逐块指数衰减）；`min_difficulty` 子网主亦可修改 |
+| 超参数索引与注册说明 | PoW 难度按 `adjustment_interval` 与 `adjustment_alpha` 周期调节，且 `min_difficulty` 仅根权限可改 | `v602` `registration.rs` 中 PoW 难度已改为与销毁注册共用 `BurnIncreaseMult`（注册即跳升）和 `BurnHalfLife`（逐块指数衰减）；`min_difficulty` 子网主也可修改 |
 | 子网指南与发放概念页 | 拆分向量中矿工槽位至少占 33%，每周最多改一次 | `v505` 已取消矿工下限并放开直接销毁/回收槽位；修改冷却期主网设为 `360` 块（约 72 分钟） |
 | 发放概念页 | 链上自动把子网主截留比例同步进 `burn` 或 `recycle` 槽 | 同步辅助函数已弃用，结算路径不再调用 |
 | 子网指南 | 新子网 `yuma3_enabled` 默认 `false`，`max_allowed_validators` 默认 128 | `v602` 新子网初始化默认开启 `yuma3_enabled = true`，`max_allowed_validators = 64` |
