@@ -53,6 +53,12 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 由于包名与版本号均与仓库即将发布的版本一致，常规安装不会触发任何异常提示。5 月 22 日 19:14 至 5 月 29 日 18:47 UTC（`7.0.0` 发布）是未指定版本号时默认拉取 `6.12.2` 的高危窗口，但 `7.0.0` 上架并不会下架旧版：恶意 `6.12.2` 此后仍留在 PyPI 上直至 7 月初事发移除，期间凡在命令或依赖文件中显式安装 `bittensor==6.12.2` 的环境同样会拉到后门包。排查是否受波及应以实际安装运行过的包版本为准，不能拿 5 月 29 日作为暴露终点；凡在该版本下执行过解密冷热密钥操作的用户均会当场回传私钥。基金会 7 月 3 日公告列出的七类高危 `btcli` 操作包括：`stake add`、`stake remove`、`wallet transfer`、`root delegate`、`root undelegate`、`root set_take` 与 `subnet register`。后门上架约一周后出现首批小额盗转，规模最大的集中划转则发生在植入 41 天后的 7 月 2 日，“安装后短期内余额未动”不能作为私钥未泄露的依据。
 
+<figure class="illustration">
+  <strong>PyPI 6.12.2 恶意包窃密链路与链级熔断处置</strong>
+  <span class="plate"><img src="/images/pypi-6122-supply-chain.webp" alt="从左至右分三段：1. 攻击者利用泄露的静态 PyPI 令牌于 5 月 22 日抢发篡改 wallet.py 的 bittensor==6.12.2，在用户解密 coldkey 或读取 hotkey 时经 HTTP 向仿冒域名 api.opentensor.io 外传私钥字节；2. 潜伏至 7 月 2 日集中划转后，出块节点 35 分钟内切入防火墙并于区块 3,308,883 开启链上 SafeMode；3. 防御基线包含 OIDC 可信发布、服务器仅存明文 hotkey 与锁定依赖哈希、离线冷钥配合延迟代理。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>后门仅挂接在钱包密钥读取属性上，潜伏数周后集中划转资产；生产节点须彻底隔离离线 <code>coldkey</code> 并用哈希锁文件校验第三方依赖。</figcaption>
+</figure>
+
 ## 争议
 
 按基金会时间线，首笔异常转出到限制网络访问约 35 分钟，发现异常到限制访问约 16 分钟。链上的安全模式进入事件要晚几个小时。三种起止点不能混用，响应速度本身也不能证明[全部出块节点由谁运营](../mechanisms/chain-consensus.md)。

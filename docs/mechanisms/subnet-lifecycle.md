@@ -22,6 +22,12 @@ import PriceLab from "../.vitepress/theme/PriceLab.vue"
 
 官方子网指南里的 128 个名额、180 天免疫期、1,000 TAO 最低锁定金都是旧值。
 
+<figure class="illustration">
+  <strong>子网注册、启动与满员注销状态转移</strong>
+  <span class="plate"><img src="/images/subnet-lifecycle-states.webp" alt="从左至右分四阶段：1. 按成交翻倍、每块 1/14400 线性回落的动态锁定金入队，所付锁定金成为新池初始 TAO 储备；2. 建网成交分配 netuid 并即刻起算 432,000 块（60 天）免疫期（未启动前慢线保持 0 且照常消耗免疫期）；3. 调用 start-call 写入首发块，开启 alpha 交易、慢线累积与逐块排放；4. 满 160 个非根子网且新网成交时，在已过免疫期子网中淘汰原始慢线最低者并进入分块清算。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>60 天免疫期自建网成交起算，平滑慢线则要等显式调用 <code>start-call</code> 后才从零累积；满员替换按未打成熟度折扣的原始平滑价格升序淘汰。</figcaption>
+</figure>
+
 ## 锁定金
 
 每次注册后价格翻倍，再线性回落：

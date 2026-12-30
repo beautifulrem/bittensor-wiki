@@ -1,6 +1,6 @@
 // 事件页里“换一种情形会怎样”的图：一个能拖的量，加上几种情形。数字都取自所在页面。
-import { lasting } from "./incidents.ts";
 import type { Vector } from "./board.ts";
+import { lasting } from "./incidents.ts";
 import type { Handle, Mark, Solid } from "./solids.ts";
 
 interface Scene {
@@ -24,11 +24,6 @@ export interface Comparison {
 
 const part = (n: number) => Math.min(1, Math.max(0, n));
 const list = <T>(length: number, make: (i: number) => T) => Array.from({ length }, (_, i) => make(i));
-// 满高的柱子，得到的一截是蓝色，被截掉的画斜线
-const column = (key: string, at: Pick<Solid, "x" | "z" | "w" | "d">, tall: number, got: number): Solid[] => [
-  { ...at, key, h: tall * got, y: 0.08, blue: 1 },
-  { ...at, key: key + " cut", h: tall * (1 - got), y: 0.08 + tall * got, tone: 1 },
-];
 
 const W = 9; // 各图一样宽
 const START = 35; // 09-14 14:35，从 14:00 数的分钟
@@ -75,49 +70,6 @@ export const comparisons: Record<string, Comparison> = {
     lines: 2,
     pitch: 0.62,
     caption: "按正文算例数值绘制。",
-  },
-
-  "covenant-emission": {
-    ask: "流量均值转负后的入池 TAO 与参与者 alpha",
-    dial: { name: "流量均值", min: -1, max: 1, step: 0.05, start: -0.6, read: (value) => value.toFixed(2).replace("-", "−") },
-    tell: (value) => [
-      value > 0 ? "入池 TAO 与参与者 alpha 正常发放，每块 *1 枚 alpha*" : "入池 TAO 归零，参与者仍分每块 *1 枚 alpha*",
-      value > 0 ? "入池 TAO 随净流入均值按比例增减。" : "三个子网规则相同，个人到手枚数另在 tempo 结算。",
-    ],
-    goal: (value) => [value],
-    draw([flow], value, _, narrow) {
-      const [left, zero] = [-3.4, 1.15];
-      const swing = 1.05 * flow;
-      const nets = [["SN39", 9102], ["SN3", 274201], ["SN81", 966552]] as const;
-      const spot = (i: number) => 2.3 * i - 0.85;
-      return {
-        solids: [
-          { key: "zero", x: left, z: 0, w: 2.2, d: 1.9, h: 0.07, y: zero - 0.07, tone: 0.5, loose: true },
-          ...[-1, 1].map((side) => ({ key: "post" + side, x: left + side * 1.06, z: 0, w: 0.09, d: 0.09, h: zero - 0.07 })),
-          { key: "flow", x: left, z: 0, w: 1.3, d: 1.2, h: Math.abs(swing), y: swing > 0 ? zero : zero - 0.07 + swing },
-          { key: "base", x: spot(1), z: 0, w: 6.9, d: 2.5, h: 0.08, tone: 0.5 },
-          ...nets.flatMap(([name, rao], i): Solid[] => [
-            ...column(name, { x: spot(i), z: -0.6, w: 1.9, d: 1 }, (2.1 * rao) / 966552, part(flow)),
-            { key: "alpha" + i, x: spot(i), z: 0.65, w: 1.9, d: 0.9, h: 0.62, y: 0.08, blue: 1 },
-          ]),
-        ],
-        marks: [
-          { key: "zero", at: [left - 1.1, zero, 0.95], text: "0", side: "right" },
-          { key: "flow", at: [left, 0, 1.25], text: "流量均值", side: "bottom" },
-          ...nets.flatMap(([name, rao], i): Mark[] => [
-            { key: name, at: [spot(i), 0, 1.25], text: name, side: "bottom" },
-            { key: name + "tao", at: [spot(i), 0.08 + (2.1 * rao) / 966552, -0.6], text: Math.round(rao * part(value)).toLocaleString("en-US") + " rao" },
-            { key: name + "alpha", at: [spot(i), 0.4, 1.1], text: narrow ? "1 枚" : "1 枚 alpha", side: "on", pale: true },
-          ]),
-        ],
-        handle: { at: [left, zero + swing, 0.6], along: [0, 1.05, 0] },
-      };
-    },
-    stage: [W + 0.1, 2.3, 2.6],
-    tall: [350, 250],
-    lines: 2,
-    pitch: 0.42,
-    caption: "后排为各子网入池 TAO（斜纹表示停发，流量均值为 1 时对应归零前一块的数值），前排为每块发给参与者的 alpha。",
   },
 
   "wallet-outage": {
@@ -217,64 +169,4 @@ export const comparisons: Record<string, Comparison> = {
     pitch: 0.58,
     caption: "方块数量仅作示意；官方周报未公布误扣押金总额。",
   },
-
-  "limit-gate": {
-    ask: "名额扩至 160 与价格门槛移至第 48 名",
-    cases: ["扩容之前", "名额扩至 160", "门槛移至第 48 名"],
-    dial: { name: "本子网占全网", min: 0.2, max: 4, step: 0.1, start: 1, read: (value) => value + "%" },
-    tell(value, n) {
-      const gate = n < 2 ? 2 : 1;
-      const pass = percent(gate, value);
-      const note = ["基准第 32 名占 2%。", "新增 32 个子网空位，价格门槛维持第 32 名（2%）。", "基准第 48 名占 1%。"][n];
-      return [`占 ${value}% 时，通过系数 *${pass}*`, `${note}1 ÷ (1 + (${gate} ÷ ${value})³) = ${pass}`];
-    },
-    goal: (value, n) => [value, n < 2 ? 2 : 1, n ? 160 : 128, passed(n < 2 ? 2 : 1, value)],
-    draw([own, gate, seats, pass], value, n, narrow) {
-      const tall = 2;
-      const [cell, floor] = [0.225, { z: 0, d: 3, h: 0.08, tone: 0.5 }];
-      return {
-        solids: [
-          { ...floor, key: "field", x: -3.1, w: 2.8 },
-          { ...floor, key: "stand", x: 0.1, w: 3.3 },
-          { ...floor, key: "end", x: 3.3, w: 2.4 },
-          ...list(160, (i): Solid => ({
-            key: "seat" + i,
-            x: -3.1 + ((i % 12) - 5.5) * cell,
-            z: (Math.floor(i / 12) - 6.5) * 0.205,
-            w: cell - 0.04,
-            d: 0.165,
-            y: 0.08,
-            h: 0.06 + 0.45 * part(seats - i),
-            tone: seats > i ? 0 : 0.5,
-          })),
-          { key: "gate", x: -0.75, z: 0, w: 1.3, d: 2.2, y: 0.08, h: (tall * gate) / 4, tone: 0.5 },
-          { key: "own", x: 0.85, z: 0, w: 1.3, d: 2.2, y: 0.08, h: (tall * own) / 4 },
-          { key: "line", x: 0.1, z: 1.16, w: 3.1, d: 0.08, y: 0.05 + (tall * gate) / 4, h: 0.06, blue: 1, loose: true },
-          ...column("pass", { x: 3.3, z: 0, w: 1.8, d: 2.2 }, tall, pass),
-        ],
-        marks: [
-          { key: "seats", at: [-3.1, 0.6, -1.4], text: narrow ? String(n ? 160 : 128) : `${n ? 160 : 128} 个名额` },
-          { key: "gate", at: [-0.75, 0.08 + (tall * gate) / 4, -1.1], text: (narrow ? "" : `第 ${n < 2 ? 32 : 48} 名 `) + `${n < 2 ? 2 : 1}%` },
-          { key: "own", at: [0.85, 0.08 + (tall * own) / 4, -1.1], text: (narrow ? "" : "本子网 ") + value + "%" },
-          { key: "pass", at: [3.3, 0.08 + tall, -1.1], text: percent(n < 2 ? 2 : 1, value), blue: true },
-          { key: "seatname", at: [-3.1, 0, 1.55], text: "名额", side: "bottom" },
-          { key: "share", at: [0.1, 0, 1.55], text: "占全网的比例", side: "bottom" },
-          { key: "passname", at: [3.3, 0, 1.55], text: "通过系数", side: "bottom" },
-        ],
-        handle: { at: [0.85, 0.08 + (tall * own) / 4, 1.1], along: [0, tall / 4, 0] },
-      };
-    },
-    stage: [W, 2.1, 3],
-    tall: [350, 260],
-    lines: 1,
-    pitch: 0.46,
-    caption: "蓝色横杆为门槛占比（两档名次占比取算例假定值）；通过系数还要乘上折扣后价格，再与全网子网一起归一化，才得到最终排放份额。",
-  },
 };
-
-function passed(gate: number, own: number) {
-  return 1 / (1 + (gate / own) ** 3);
-}
-function percent(gate: number, own: number) {
-  return (passed(gate, own) * 100).toFixed(1) + "%";
-}

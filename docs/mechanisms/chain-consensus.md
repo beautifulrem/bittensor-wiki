@@ -37,6 +37,12 @@ subtensor 底层采用双层链级共识，由授权节点轮转出块（Aura）
 
 Aura 出块与 GRANDPA 终局分属两套独立流程：若同时有 7 个及以上 GRANDPA 节点离线（在线票重不足 14），GRANDPA 无法凑够三分之二多数，已终局高度会停滞不前，但其余在线的 Aura 节点仍会按各自分配的时隙继续出块，拉长未终局区块队列；极端故障下需由 `Root`（管理密钥）强制变更 GRANDPA 授权集恢复终局。
 
+<figure class="illustration">
+  <strong>Aura 时隙轮转出块与 GRANDPA 祖先终局</strong>
+  <span class="plate"><img src="/images/aura-grandpa-finality.webp" alt="上层为 20 个 PoA 授权节点的 Aura 12 秒时隙轮转出块流水线（ML-DSA-44 抗量子签名，离线节点触发空时隙漏块、下一时隙顺延推进最新高度）；下层为独立的 GRANDPA 拜占庭容错投票层（总票重 20，集齐至少 14 票严格超三分之二多数后一次性确认整条祖先链终局，若 7 席及以上离线则终局暂停而出块照常继续）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>Aura 按固定 12 秒时隙轮转推进最新区块高度，GRANDPA 另行收集严格超三分之二票重（主网至少 <code>14 / 20</code>）一次性确认祖先链终局。</figcaption>
+</figure>
+
 ### 用两次读数区分漏块和终局滞后
 
 沿用四节点轮转排班，假设观察同一条分支且时隙长度 12 秒，三次观测点（均为教学设定值）的最新高度、时隙号与已终局高度如下：[^slot]

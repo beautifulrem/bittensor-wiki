@@ -27,6 +27,12 @@ TAO 总发行上限为 2,100 万枚，零预挖、无首次代币销售；每当
 - 只要链上存在回收（`Recycle`），减半发生的具体区块高度无法事先写死，只能按当时的净增长速度动态逼近。
 - 一旦协议把移除模式切到销毁（`Burn`，主网自 v508 起默认如此），代币从流通余额中消失，却不再从减半计数中扣回，销毁从此只减少流通盘，不再推迟减半。
 
+<figure class="illustration">
+  <strong>TAO 与不同时间上线子网 alpha 的独立供应减半曲线</strong>
+  <span class="plate"><img src="/images/papers/dtao-supply-halving.webp" alt="纵轴为代币供应量（上限 2.1 × 10⁷），横轴为年数（0 至 24 年）：蓝色 TAO 曲线自第 0 年起按累计发行阶梯式减半，红色 Alpha1 与绿色 Alpha2 分别在更晚年份建网起步，各自沿独立累计发行量跨过 1,050 万与 1,575 万门槛并收敛至 2,100 万上限。" width="1440" height="1031" loading="lazy" decoding="async" /></span>
+  <figcaption>全网 TAO 与各非根子网 alpha 分别维护独立发行计数，晚建网的子网从零累计并在各自跨过 1,050 万门槛时独立触发首次减半（来源：Rao Foundation，<a href="https://bittensor.com/dtao-whitepaper">Dynamic TAO 白皮书</a> 图 5，收录于 <a href="https://github.com/RaoFoundation/subtensor"><code>RaoFoundation/subtensor</code></a>，<a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0 许可</a>，原图转换 WebP）。</figcaption>
+</figure>
+
 ## 计算方法
 
 链在每块开始铸币时读取 `SubtensorModule.TotalIssuance`，按 32 位小数定点数（`I96F32`）求取减半档位与单块产量：[^code]

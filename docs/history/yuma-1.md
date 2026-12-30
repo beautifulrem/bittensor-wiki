@@ -98,7 +98,7 @@ X 和 Y 同分，X 得到的奖励约为 Y 的 2.72 倍。门槛以下的 Y 仍�
 <figure class="illustration">
   <strong>半数质押中位数对少数合谋的截断</strong>
   <span class="plate"><img src="/images/papers/subtensor-consensus-median.webp" alt="Subtensor 早期共识文档中的三联曲线：左起依次展示少数派故意压低诚实多数派权重、按累计质押占比读取 κ 多数派支持上限 w，以及少数派合谋自投高分在 κ 分界处被截断至共识上限。" width="1646" height="512" loading="lazy" decoding="async" /></span>
-  <figcaption>将目标矿工收到的评分按高低排序并累加验证者质押占比后，少数合谋席位报出的自评高分在 <code>κ</code> 半数门槛处被直接削平（来源：Opentensor Foundation，<a href="https://github.com/RaoFoundation/subtensor"><code>RaoFoundation/subtensor</code></a> 共识规范文档，<a href="https://opensource.org/licenses/MIT">MIT 许可</a>，原图补白底转换 WebP）。</figcaption>
+  <figcaption>将目标矿工收到的评分按高低排序并累加验证者质押占比后，少数合谋席位报出的自评高分在 <code>κ</code> 半数门槛处被直接削平（来源：Opentensor Foundation，<a href="https://github.com/RaoFoundation/subtensor"><code>RaoFoundation/subtensor</code></a> 共识规范文档，<a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0 许可</a>，原图补白底转换 WebP）。</figcaption>
 </figure>
 
 ### 三种 trust 指标的度量口径对照

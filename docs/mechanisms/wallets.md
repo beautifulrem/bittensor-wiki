@@ -158,9 +158,9 @@ for p in proxies:
 5. 子网主将所有权冷钥迁入 2-of-3 多签，日常超参数调整统一通过 `Owner` 代理发起。
 
 <figure class="illustration">
-  <strong>冷钥、延迟代理与服务器热钥隔离</strong>
-  <span class="plate"><img src="/images/wallets-proxy-defense.webp" alt="从左至右分四层隔离：离线硬件钱包或多签主冷钥 coldkey、带公告延迟且支持冷钥随时调用 reject_announcement 否决的 NonTransfer 代理层、窄权限的 Staking 与 Owner 业务子代理层，以及部署在挖矿与评测服务器上的明文热钥 hotkey。" width="1536" height="864" loading="lazy" decoding="async" /></span>
-  <figcaption>通过离线冷钥、带公告延迟的 <code>NonTransfer</code> 代理与窄权限业务子代理逐层收窄签名范围；服务器明文 <code>hotkey</code> 泄露时虽可消耗绑定存款内的 Gamma 或提交异常权重，但无法转走冷钥 TAO 与质押本金。</figcaption>
+  <strong>冷钥分权代理链与在线热钥隔离</strong>
+  <span class="plate"><img src="/images/wallets-proxy-defense.webp" alt="左侧离线安全域为主冷钥 coldkey（硬件钱包或 2-of-3 多签），向右分出两条平行授权支路：上路为 pallet-proxy 链上代理分权，先授权启用 36 小时公告延迟且支持 reject_announcement 否决的 NonTransfer 代理，再按单一职责派生 Staking 与 Owner 业务子代理；下路为 SubtensorModule 席位绑定，跨越在线服务器边界将明文热钥 hotkey 部署于挖矿与评测服务器，仅限提交权重与服务签名。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>离线主 <code>coldkey</code> 将链上管理调用收窄至带公告延迟的代理链，并与在线服务器上的席位签名热钥 <code>hotkey</code> 分支隔离；服务器热钥泄露无法转走冷钥 TAO 与质押本金。</figcaption>
 </figure>
 
 ## 来源

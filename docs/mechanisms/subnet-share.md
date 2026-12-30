@@ -18,6 +18,12 @@ import Plot from "../.vitepress/theme/Plot.vue";
 
 这一阶段衔接全网铸造与子网入池两套账目：[发行与减半](issuance.md)决定当块全网可分配的 TAO 总额，各子网取得自身份额后，一部分 TAO 配对注入[兑换池](alpha-pool.md)，超出配池上限的余量则由协议在池内直接买入 alpha。
 
+<figure class="illustration">
+  <strong>子网 TAO 排放份额的三道计算流水线</strong>
+  <span class="plate"><img src="/images/subnet-share-gates.webp" alt="从左至右分四段推进：1. 发放资格初筛（排除根网，校验首发块、Subtoken 与普通注册开关）；2. 按约 13.9 天半衰期给平滑慢线 SubnetMovingPrice 乘上未成熟资金折扣；3. 代入每 360 块刷新缓存的第 48 名正份额三次方价格门槛；4. 全网权重归一化切分当块 0.5 TAO 预算（第三道资金流排名门槛 FlowGate 已部署未启用）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>平滑慢线先扣减未成熟资金占比，再经过第 48 名三次方价格门槛并归一化（关闭 <code>SubnetEmissionEnabled</code> 的子网在初筛后置零重归一）。</figcaption>
+</figure>
+
 ## 参与 TAO 分配的子网资格
 
 v602 先排除根网，再检查 `FirstEmissionBlockNumber` 有值、`SubtokenEnabled` 为真、`NetworkRegistrationAllowed` 为真。单开工作量证明注册不能替代最后一项。随后检查管理密钥控制的 `SubnetEmissionEnabled`：关闭该开关会让子网分不到 TAO，但仍可走参与者的 alpha 发放流程。[^emit]

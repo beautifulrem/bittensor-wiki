@@ -73,6 +73,12 @@ v3.2.8-320 曾维护独立的综合淘汰分，v602 则直接比较上一轮记�
 
 席位易手复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册的差额抵扣)，以及绑定在 `hotkey` 上的元数据承诺 `CommitmentOf`，均留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
 
+<figure class="illustration">
+  <strong>UID 动态注册路径与满员席位淘汰漏斗</strong>
+  <span class="plate"><img src="/images/uid-pruning-funnel.webp" alt="左侧为付费注册（成交涨价 1.26 倍、360 块减半，非押金部分买 alpha 回收）与算力注册两条入口；中间为满员席位淘汰漏斗（先排除子网主豁免席位，优先在已过 5,000 块免疫期的老席位中淘汰上一轮排放最低者，老席位不足保留下限时退回免疫期内新席位淘汰末位）；右侧区分按 UID 编号清空的共识与端点记录及留在原 hotkey 名下的质押、押金与承诺。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>席位满员替换时仅清空绑定在该 UID 编号上的权重、债券与网络端点；原 <code>hotkey</code> 名下的份额池质押与注册押金保留在原账户不随编号转移。</figcaption>
+</figure>
+
 如果子网评一次分要一天，而免疫期不到 17 小时，新注册节点会在取得首个评分前被替换出局。子网主调整评分周期时应同步调整免疫期。
 
 <SeatLab />

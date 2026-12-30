@@ -80,6 +80,12 @@ v602 按两项指标共同判定锁记录是否小到可清理（按最小单位
 
 若胜出 hotkey 尚未持有该子网 UID，链先尝试为它自动注册席位，注册成功后才改写子网主 hotkey 与 coldkey 并发出 `SubnetOwnerChanged`；中途任一步失败则整笔回滚。[^change]
 
+<figure class="illustration">
+  <strong>信念锁指数累积与链上易主三项门控</strong>
+  <span class="plate"><img src="/images/conviction-handover.webp" alt="从左至右分三段：1. 对比永久锁（锁量不变，按约 43 天时间常数指数逼近 100% 信念）与衰减锁（锁量按约 130 天常数衰减，约 3 个月达 56.7% 峰值后回落，锁向现任子网主主热钥则瞬时成熟）；2. 结算块检查三项易主门控（建网满 365 天、头名单个 hotkey 信念严格超过合格流通 alpha 的 18%、绑定有效外部 coldkey 且通过席位校验）；3. 发出 SubnetOwnerChanged 并移交超参数权限与当轮已快照的子网主分成。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>链上易主仅统计排名第一的单个 <code>hotkey</code> 信念值是否严格跨过合格流通 alpha 的 <code>18%</code>；同轮换主成功时，已快照的当轮子网主分成全额划归新任所有者。</figcaption>
+</figure>
+
 ### 三版易主门槛算例
 
 v411 已有锁定机制，但主流程里检查易主的调用当时还在注释中。v430 提案代码启用了调用，主网随 v432 执行。2026-08-14 的 v446 和 v447 又连续改了两个不同的条件。[^versions]

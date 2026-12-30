@@ -20,6 +20,12 @@ Bittensor 的链上质押分普通非根子网与根网（`netuid 0`）两套记
 
 全额退出时，`all` 入口会触发 `withdrawal_drains_member` 清理尾差。照抄事件里的金额可能超过实际可用数。
 
+<figure class="illustration">
+  <strong>验证者份额池分红记账与两类移仓路径</strong>
+  <span class="plate"><img src="/images/staking-sharepool-paths.webp" alt="上排展示验证者 SharePool 常数级记账：质押者换入 alpha 折为池份额，每轮毛分红先将验证者抽成 take 铸为新份额，再将净分红一次累加进总资产 TotalHotkeyAlpha；下排对比同子网更换验证者（原池销份额、目标池按净值铸份额，不进出兑换池）与跨子网 move_stake_limit（来源池卖出扣一次兑换费，达复投下限再买入目标池）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>每对 <code>(hotkey, netuid)</code> 独立维护份额池，结算时只改写池总资产而无需遍历名下质押账户；跨子网移仓仅在来源侧收取一次兑换费。</figcaption>
+</figure>
+
 ### 抽成先入池带来的分母差异
 
 沿用 [TAO 质押、分红与兑换](../start/one-tao.md#质押者份额池分红折算) 的算例：设验证者池内原有 1,000 枚 alpha、对应总份额 1,000 份，某质押者持有其中 10 份；当轮本地毛分红为 50 枚，验证者抽成率 10%，且无注册押金缺口。

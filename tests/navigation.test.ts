@@ -23,7 +23,21 @@ test("目录与侧栏恰好收录每篇文章一次", () => {
   assert.deepEqual(links.sort(), pages.sort());
 });
 
-test("正文示意图文件齐全且带尺寸与替代文本，单篇试算器不超过一个", () => {
+function webpSize(path: string): [width: number, height: number] {
+  const buf = readFileSync(path);
+  assert.equal(buf.toString("ascii", 0, 4), "RIFF", `${path} 非 RIFF 容器`);
+  assert.equal(buf.toString("ascii", 8, 12), "WEBP", `${path} 非 WebP 图像`);
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
+  }
+  assert.equal(chunk, "VP8 ", `${path} 未知的 WebP 块类型：${chunk}`);
+  return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+}
+
+test("正文示意图文件齐全且尺寸与二进制一致，单篇交互组件不超过一个", () => {
   const pages = readdirSync("docs", { recursive: true, encoding: "utf8" }).filter(
     (path) => path.endsWith(".md") && !path.startsWith("."),
   );
@@ -32,21 +46,23 @@ test("正文示意图文件齐全且带尺寸与替代文本，单篇试算器�
     const source = readFileSync("docs/" + path, "utf8")
       .replace(/```[\s\S]*?```/g, "")
       .replace(/`[^`\n]+`/g, "");
-    const labs = source.match(/<[A-Z][A-Za-z]*Lab\b/g) ?? [];
-    assert.ok(labs.length <= 1, `${path} 嵌入了多个试算器：${labs.join(", ")}`);
+    const widgets = source.match(/<(?:[A-Z][A-Za-z]*Lab|CaseSwitch|Sequence)\b/g) ?? [];
+    assert.ok(widgets.length <= 1, `${path} 嵌入了多个三维试算器或时间轴：${widgets.join(", ")}`);
     for (const tag of source.match(/<img\b[^>]*>/g) ?? []) {
       const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
       const alt = tag.match(/\balt="([^"]+)"/)?.[1]?.trim();
       const width = Number(tag.match(/\bwidth="(\d+)"/)?.[1]);
       const height = Number(tag.match(/\bheight="(\d+)"/)?.[1]);
-      assert.ok(src?.startsWith("/images/"), `${path} 图片路径异常：${tag}`);
-      assert.ok(existsSync("docs/public" + src), `${path} 缺少图片文件：${src}`);
+      assert.ok(src?.startsWith("/images/") && src.endsWith(".webp"), `${path} 图片路径异常：${tag}`);
+      const file = "docs/public" + src;
+      assert.ok(existsSync(file), `${path} 缺少图片文件：${src}`);
       assert.ok(alt && alt.length >= 10, `${path} 图片缺少完整 alt：${src}`);
-      assert.ok(width > 0 && height > 0, `${path} 图片缺少像素宽高：${src}`);
+      const [actualWidth, actualHeight] = webpSize(file);
+      assert.deepEqual([width, height], [actualWidth, actualHeight], `${path} 图片宽高与文件头不符：${src}`);
       images++;
     }
   }
-  assert.ok(images >= 20, `全站正文示意图数量不足：${images}`);
+  assert.ok(images >= 35, `全站正文示意图数量不足：${images}`);
 });
 
 test("匿名脚注与同名数字标签各有独立的往返链接", async () => {

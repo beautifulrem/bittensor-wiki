@@ -22,6 +22,12 @@ import Plot from "../.vitepress/theme/Plot.vue";
 
 铸造阶段销毁本网 alpha，消费阶段扣减账户 Gamma 存款；服务商在链下是否另获分成取决于各子网自身的结算规则，仅凭链上 `GammaSpent` 总额无法反推服务商实收的法币或代币净额。
 
+<figure class="illustration">
+  <strong>Gamma 服务积分的双重限速铸造与免手续费核销</strong>
+  <span class="plate"><img src="/images/gamma-mint-spend.webp" alt="从左至右分三步：1. 取 SubnetGammaPrice 慢价与兑换池现价中的较小值，乘上 300 块有效期内的 TAO/USD 预言机采纳价，不可逆销毁本网 alpha 按 1 美元面值铸造 Gamma；2. 存入 coldkey 自由余额或配置每日消费限额（按 7,200 块线性恢复）的专用付款 hotkey 存款；3. 调用免链上交易费的 spend_gamma 向已登记服务商核销积分并累加 GammaSpent。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>铸造端通过慢价封顶与预言机上调限速抑制瞬时拉价套铸，消费端由专用付款 <code>hotkey</code> 免交易费直接核销存款且不向服务商增发新代币。</figcaption>
+</figure>
+
 ## 铸造
 
 ```text

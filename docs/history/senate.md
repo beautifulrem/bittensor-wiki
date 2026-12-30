@@ -22,7 +22,7 @@
 
 <figure class="illustration">
   <strong>早期双院表决与 sudo 直通通道</strong>
-  <span class="plate"><img src="/images/senate-bicameral.webp" alt="上路为 2023 年 3 月至 2025 年 11 月内置的双院治理模块（基金会指定 3 账户的三人执政团垄断提案，前 12 席高质押验证者组成的参议院冷钥代签一席一票、满 7 票通过）；下路为基金会 sudo 管理多签以 Root 权限单块直接升级与调参的通道，双院模块最终于 2025 年 11 月随 v3.2.10-334 移除。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <span class="plate"><img src="/images/senate-bicameral.webp" alt="上路为 2023 年 3 月至 2025 年 11 月内置的双院治理模块（基金会指定 3 账户的三人执政团垄断提案，根网前 12 席高质押验证者组成的参议院冷钥代签一席一票、满 7 票通过）；下路为基金会 sudo 管理多签以 Root 权限单块直接改写 Subtensor 主网运行时与超参数的通道，双院模块在长期闲置后于 2025 年 11 月随 v3.2.10-334 移除。" width="1536" height="864" loading="lazy" decoding="async" /></span>
   <figcaption>提案发起权限定于 <code>Triumvirate</code> 三个指定账户，且链级升级与高频调参长期直接走 <code>sudo</code> 多签通道，双院模块在闲置后随 <code>v3.2.10-334</code> 移除。</figcaption>
 </figure>
 

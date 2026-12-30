@@ -36,9 +36,9 @@ btcli evm balance -w <wallet>
 若矿工或验证者需要把一个 EVM 地址与自己在某子网的 `hotkey` 关联，需先读取当前区块高度 `block_number`，用 EVM 私钥对 `hotkey_pubkey (32B) ++ keccak256(SCALE_u64(block_number))` 生成 EIP-191 签名，再由 `hotkey` 提交原生交易 `associate_evm_key`（`btcli evm associate --netuid <n>`）。
 
 <figure class="illustration">
-  <strong>原生账户镜像与预编译跨层网关</strong>
-  <span class="plate"><img src="/images/evm-precompile-bridge.webp" alt="左侧为 Substrate 原生层（9 位小数 rao 的 SS58 账户与质押、兑换池、子网参数、Gamma 原生模块），右侧为 Frontier EVM 层（18 位小数 wei 的 H160 账户与 Solidity 合约），中间经单向镜像映射、尾数截断换算及带 v452 调用帧校验的 21 个专属预编译合约双向连通。" width="1536" height="864" loading="lazy" decoding="async" /></span>
-  <figcaption>未登记后量子保护别名的 <code>H160</code> 地址通过 <code>blake2_256</code> 派生原生镜像账户并按 <code>1 rao = 10⁹ wei</code> 换算精度；Solidity 合约经 <code>0x800–0x814</code> 预编译读写原生模块时须通过 <code>v452</code> 调用帧校验。</figcaption>
+  <strong>原生账户单向镜像与预编译跨层网关</strong>
+  <span class="plate"><img src="/images/evm-precompile-bridge.webp" alt="左侧为 Substrate 原生层（9 位小数 rao 的 SS58 账户与质押、兑换池、子网参数、Gamma 原生模块），右侧为 Frontier EVM 层（18 位小数 wei 的 H160 账户与 Solidity 合约）；中间上路标注 H160 向 SS58 的单向 blake2_256 镜像派生，以及原生转账充值、0x800 预编译或截断公钥 EVM.withdraw 取回的双向资金通道；中间下路为带 v452 调用帧校验的 21 个专属预编译网关（0x800–0x814）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption><code>H160</code> 地址单向派生 <code>blake2_256</code> 原生镜像账户，资金回流原生 <code>SS58</code> 则分别走 <code>0x800</code> 预编译或截断公钥 <code>EVM.withdraw</code>；有状态预编译在入口执行 <code>v452</code> 调用帧校验以拦截跨帧 <code>DELEGATECALL</code>。</figcaption>
 </figure>
 
 ## 小数位与 Gas 计费

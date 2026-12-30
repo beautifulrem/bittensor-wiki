@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import CallerLab from "../.vitepress/theme/CallerLab.vue";
 import Facts from "../.vitepress/theme/Facts.vue";
 import Sequence from "../.vitepress/theme/Sequence.vue";
 </script>
@@ -32,7 +31,11 @@ import Sequence from "../.vitepress/theme/Sequence.vue";
 
 公告列出 `v452` 之前受影响的全部 12 个有状态签名预编译地址：`0x06`（`Dispatch`）、`0x800`（`BalanceTransfer`）、`0x801`（`Staking` V1）、`0x803`（`Subnet`）、`0x804`（`Neuron`）、`0x805`（`Staking` V2）、`0x808`（`Alpha`）、`0x809`（`Crowdloan`）、`0x80a`（`Leasing`）、`0x80b`（`Proxy`）、`0x80d`（`VotingPower`）与 `0x80e`（`Balance`）（`0x814` `Gamma` 在更晚的 `v498` 上线时已纳入同一保护）。PR `#3130` 在 `Precompiles::execute` 中先确认目标属于已注册预编译地址（避免误拦普通代理合约自身的 `DELEGATECALL`），随后拦截所有未列入 `accepts_foreign_frame` 白名单且 `code_address != context.address` 的调用，仅放行无状态密码学预编译与纯只读查询预编译。
 
-<CallerLab />
+<figure class="illustration">
+  <strong>普通 CALL 与跨帧 DELEGATECALL 的预编译身份差异</strong>
+  <span class="plate"><img src="/images/evm-delegatecall-frames.webp" alt="三行对照：第一行正常 CALL 由中间合约调用预编译，context.caller 为中间合约地址，只能操作合约自身镜像资产；第二行 v452 修复前恶意合约通过 DELEGATECALL 保留外层用户 context.caller，冒用用户镜像划转 TAO、移动质押或写入持久化 Proxy；第三行运行时 v452（PR #3130）在 Precompiles::execute 核验 code_address 与 accepts_foreign_frame 白名单，有状态预编译当场拒绝跨帧调用并回滚。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption><code>DELEGATECALL</code> 保留上一层调用帧的发起人地址；<code>v452</code> 在预编译入口拦截 <code>code_address != context.address</code> 的有状态调用，阻断跨帧身份冒用。</figcaption>
+</figure>
 
 ## 同期的其他公告
 

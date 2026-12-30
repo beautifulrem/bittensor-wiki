@@ -52,9 +52,9 @@ import YumaLab from "../.vitepress/theme/YumaLab.vue"
 各步除法只在行和、列和或全体得分之和大于零时执行，空列不产生贡献。若整轮矿工份额全为零，矿工实付为零，未用的本地矿工预算并入本地验证者预算；若验证者分红也全为零，写回的 `Dividends` 保持零，实际发放权重依次回退到活跃有效质押、再回退到过最低门槛但未按活跃与许可屏蔽的质押，仍无人可分则回收。[^zero]
 
 <figure class="illustration">
-  <strong>Yuma 共识五步结算流水线</strong>
-  <span class="plate"><img src="/images/yuma-pipeline.webp" alt="从左至右依次执行五道前置过滤、权重矩阵按行归一化、半数质押加权中位数截断（输出矿工激励表 Incentive）、EMA 历史债券矩阵更新（区分 Yuma 2 列归一与 Yuma 3 平滑评分）以及验证者分红表 Dividends 结算。" width="1536" height="864" loading="lazy" decoding="async" /></span>
-  <figcaption>矿工激励在当轮半数质押截断后即时确定，验证者分红则经历史债券矩阵 <code>Bonds</code> 平滑后加权输出。</figcaption>
+  <strong>Yuma 共识五阶段结算流水线</strong>
+  <span class="plate"><img src="/images/yuma-pipeline.webp" alt="从左至右分五阶段推进：1. 五道前置过滤（质押门槛、验证者许可、活跃窗口、剔除自评与晚注册目标、待揭示提交块校验）；2. 权重矩阵按行归一化 W 与有效质押占比向量 S；3. 按列半数质押（κ = 0.5）定出共识上限 C 并生成削平矩阵 W̄；4. 按 Sᵀ·W̄ 归一化即时结算矿工激励 Incentive，同时以 EMA 更新历史债券 Bonds（区分 Yuma 2 列归一份额与 Yuma 3 平滑评分）；5. 结合历史债券与当轮激励输出验证者分红占比 Dividends。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>五道前置过滤剔除无效行列后，矿工激励由半数质押削平矩阵 <code>W̄</code> 与当轮质押占比 <code>S</code> 即时确定；验证者分红则经历史债券 <code>Bonds</code> 平滑后结算（第 3 版在求分红时才乘入当轮有效质押 <code>S</code>）。</figcaption>
 </figure>
 
 ## 三验证者单轮截断算例

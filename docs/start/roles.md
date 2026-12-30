@@ -22,8 +22,8 @@ import ChildkeyLab from "../.vitepress/theme/ChildkeyLab.vue"
 
 <figure class="illustration">
   <strong>冷热密钥隔离与四类子网身份</strong>
-  <span class="plate"><img src="/images/roles-key-hierarchy.webp" alt="左侧为离线冷钥 coldkey 保管本金、质押与所有权并连接质押者份额池；右侧跨越离线与在线权限边界，分为热钥签名的矿工席位、子网验证者（含 childkey 投票权重借用）与子网主三类在线角色。" width="1536" height="864" loading="lazy" decoding="async" /></span>
-  <figcaption>资产所有权与资金划转留在离线 <code>coldkey</code>，部署在业务服务器上的 <code>hotkey</code> 仅承担席位在线签名与权重提交；<code>childkey</code> 仅借出投票与分红核算权重，底层代币留存原账户。</figcaption>
+  <span class="plate"><img src="/images/roles-key-hierarchy.webp" alt="以离线与在线权限边界分隔：左侧离线冷钥域包含主冷钥 coldkey（保管本金、增减质押、持有子网所有权）、由冷钥或 Owner 代理签名的子网主（销毁锁定金建网、设定拆分向量与超参数）以及质押者；右侧在线热钥域包含运行明文 hotkey 的矿工席位与子网验证者（挂载质押者 SharePool 份额池并支持向子热钥 childkey 借出投票权重）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>资产所有权、质押与子网主超参数签名均留在离线 <code>coldkey</code>（或受限代理）域内，质押者资金挂入验证者 <code>SharePool</code> 份额池；业务服务器上的明文 <code>hotkey</code> 仅承担矿工席位与验证者权重在线签名。</figcaption>
 </figure>
 
 ## 矿工

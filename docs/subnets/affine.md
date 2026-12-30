@@ -108,6 +108,12 @@ n 是配对题数。两题算出加权平均增益 `(4 × 0.5 − 2 × 0.5) / 6 
 
 `credit > 0` 时该候选升任新主模型并记分，否则原主模型留任且本轮无席位得分；`1.5` 次方的超线性指数压低了分拆收益：拆成多个 `hotkey` 重复提交近似策略，期望总回报低于集中交出单份更强改进。链上权重最后按各 `hotkey` 历史 `credit` 的 **6 小时半衰期**（`2^(−age_hours / 6)`，超过 30 小时忽略）衰减求和并归一化；全网无有效正分时，权重打向 `UID 0` 销毁（首个产生正分的同步轮次跑完前，暂沿用切换前的旧权重）。
 
+<figure class="illustration">
+  <strong>SN120 Affine 验证端重训隔离与配对盲测门控</strong>
+  <span class="plate"><img src="/images/affine-retrain-eval.webp" alt="左侧为 Null 共识下 80% 总排放销毁及剩余矿工预算按 9∶1 拆给模型训练（机制 1）与出题（机制 0）；中间为矿工提交训练语料批次、验证端在自有 GPU 上从干净底座重新训练候选 LoRA；右侧对比 9B 赛季初评加换题复评两道 z 检验门槛与第 8 期同步轮次 7 份候选同测 2,000 配对题的超线性头名晋级规则。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>验证端从统一干净底座重训矿工提交的数据批次，再通过换题复评或同轮 2,000 题配对置信下界抑制单题集过拟合与多热钥拆单刷分。</figcaption>
+</figure>
+
 **状态页与指南不同步的现象仍在延续**：12 月 28 日核对时，已完成同步轮次数为 `0`，指南 `llms.txt` 已切换为同步轮次规范，但公开状态接口 [`epoch-status.json`](https://affine.io/public/epoch-status.json) 仍滞后显示旧的 `continuous` 模式与 `v10` 标签。[^sync]
 
 ## 来源

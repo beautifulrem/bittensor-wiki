@@ -1,5 +1,4 @@
 <script setup>
-import CaseSwitch from "../.vitepress/theme/CaseSwitch.vue"
 import Facts from "../.vitepress/theme/Facts.vue"
 import Sequence from "../.vitepress/theme/Sequence.vue"
 </script>
@@ -33,8 +32,6 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 | SN39 | 04-08 15:03:00 | 7,924,104 | 9,102 → 0 | 1 → 1 |
 | SN3 | 04-09 23:04:00 | 7,933,708 | 274,201 → 0 | 1 → 1 |
 | SN81 | 04-09 23:06:12 | 7,933,719 | 966,552 → 0 | 1 → 1 |
-
-<CaseSwitch id="covenant-emission" />
 
 入池 TAO 与参与者侧 alpha 两列均按“前一块 → 归零块”对比列出。v393 对每个符合条件的子网先算 TAO 份额，再按该子网自己的发行计数算参与者侧的 alpha。六个区块中，`SubnetAlphaOutEmission` 都是 1,000,000,000 个最小单位。即使入池 TAO 降到 0，矿工和验证者仍有待分的 alpha，个人到账另看结算。[^separate]
 

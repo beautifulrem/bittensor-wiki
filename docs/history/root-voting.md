@@ -118,6 +118,12 @@ v1.2.5 的根网和参议院（Senate）分别维护名单。根网设有 64 个
 
 dTAO 上线后，根网质押按 `TaoWeight = 0.18` 折算进各子网的验证者质押权重，影响的是子网内部谁有话语权和分红，不再决定子网之间的 TAO 份额，见 [SN28 的两种权重](../events/2025-02-sn28-meme.md#跨子网份额与子网内权重的双层结构)。旧文献中提到“根网验证者决定子网排放”，须先核对所指时期早于还是晚于 2025 年 2 月 13 日。
 
+<figure class="illustration">
+  <strong>不同 TaoWeight 折算系数下根网质押所获子网 alpha 占比衰减</strong>
+  <span class="plate"><img src="/images/papers/dtao-root-alpha-share.webp" alt="纵轴为根网持有的子网 alpha 累计占比（0% 至 50%），横轴为 dTAO 上线后第 1 至第 4 年，五条曲线依次对比 tao weight 取 0.01、0.05、0.1、0.2 与 0.3 时的根网份额自然稀释轨迹，主网选定的 0.18 落在紫色 0.2 曲线略下方。" width="1440" height="976" loading="lazy" decoding="async" /></span>
+  <figcaption>白皮书按不同 <code>tao weight</code> 模拟根网质押随子网新铸 alpha 扩容的自然稀释速度；主网自升级首块起固定取 <code>0.18</code>，使根网话语权在无需人工调参的条件下随时间平滑移交本地 alpha 质押（来源：Rao Foundation，<a href="https://bittensor.com/dtao-whitepaper">Dynamic TAO 白皮书</a> 图 3，收录于 <a href="https://github.com/RaoFoundation/subtensor"><code>RaoFoundation/subtensor</code></a>，<a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0 许可</a>，原图转换 WebP）。</figcaption>
+</figure>
+
 原来的 `set_root_weights` 在 v2.0.0（2025-02-13）改名为 `set_tao_weights` 并改成空操作，v3.2.7（2025-09-10）删除。2026-08-27 到 09-17 有过一个同名的 `set_root_weights`，管的是篮子配置，与投票无关。
 
 [^oct]: 链上：归档节点的 `SubnetLimit`、`NetworkLastLockCost`、`NetworkMinLockCost`，区块 1,405,000 至 1,460,000。
