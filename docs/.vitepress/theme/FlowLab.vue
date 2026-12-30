@@ -123,7 +123,7 @@ function point(key?: string) {
       :yaw="0.3"
       :pitch="0.52"
       :pad="[18, 6, 30]"
-      alt="四根方柱分别表示矿工 A、B 在两套机制中分到的 alpha 枚数，可切换按矿工合并或按机制排开。"
+      alt="四个色块叠成左右两列，分别表示矿工 A、B 在两套机制中分到的 alpha 枚数，可切换按矿工合并或按机制排开。"
       @update:lit="point"
       @drag="(_, value) => (percent = value)"
     />

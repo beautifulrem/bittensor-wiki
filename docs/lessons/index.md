@@ -64,7 +64,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 
 - 付费注册席位前先查三项链上数据：拿到非零激励的外部冷钱包数、主验证者最近一次权重揭示高度，以及近期评分代码改动频率。（[角色](../start/roles.md#矿工)）
 - 避开免疫期短于验证者实际评测周期的子网，否则新节点还没等来第一次评分就会被淘汰。（[UID 注册](../mechanisms/uid-registration.md)）
-- 席位注册费销毁后不退，提交注册交易前先在本地跑通子网评测基准与网络连通性测试。（[角色](../start/roles.md)）
+- 席位注册费中的非押金部分回收后不退（未启用注册押金的子网全额不退），提交注册交易前先在本地跑通子网评测基准与网络连通性测试。（[角色](../start/roles.md)、[注册押金](../mechanisms/collateral.md)）
 - 算回本周期时直接读验证端源码里的稀释拐点与扣分系数，不单看宣传页面或均值估算。（[Targon](../subnets/targon.md)、[Lium](../subnets/lium.md)）
 - 签机器租约按不利行情留余量：浅池里头名席位也可能亏电费，部分预训练矿池在全局损失未创新低时还会将整日奖励清零。（[Apex](../subnets/cases.md)、[IOTA](../subnets/iota.md)）
 - 进场前看清 [链上注册押金](../mechanisms/collateral.md) 的解锁条件及淘汰后重注册的抵扣规则；对 SN7 这类另收业务押金的子网，分开核对用户退款与矿工赔付两本账。（[SN7](../events/2026-10-sn7-collateral.md)）
