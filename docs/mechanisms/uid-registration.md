@@ -28,7 +28,7 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 
 热门子网抢席位时价格跳得快，v500 起 `btcli` 的注册命令默认带 5% 的价格上限。
 
-### 同区块并发注册的逐笔涨价与限价拦截 {#同一块里谁先成功}
+### 同区块并发注册的逐笔涨价与限价拦截
 
 假设本块报价已回落到 1 TAO，涨价倍数是 1.26，甲和乙都把注册限价设为 1.05。甲先成功后，乙执行时的完整报价已经涨到约 1.26，触发 `RegistrationPriceLimitExceeded`。即使乙有押金可以抵扣，也先检查完整报价，再算补款。[^price]
 
@@ -71,7 +71,7 @@ v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 
 
 子网主豁免名单与矿工奖励扣留名单并不重合：假设子网主 `coldkey` 名下注册了三个 `hotkey`，而 `owner_immune_neuron_limit` 设为 1，则只有排进豁免名额的那一个席位免受淘汰，但三个席位分到的矿工奖励都会被销毁或回收（其余两个席位既可能被淘汰，也领不到矿工奖励）。[^owner]
 
-席位易手复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册还要交多少)以及按 `hotkey` 存放的元数据承诺 `CommitmentOf` 则留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
+席位易手复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册的差额抵扣)以及按 `hotkey` 存放的元数据承诺 `CommitmentOf` 则留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
 
 如果子网评一次分要一天，而免疫期不到 17 小时，新注册节点会在取得首个评分前被替换出局。子网主调整评分周期时应同步调整免疫期。
 
@@ -95,7 +95,7 @@ Python SDK v11 虽已移除旧版 `axon`、`dendrite` 与 `synapse` 通信封装
 
 提交 `serve_axon` 由该席位的 `hotkey` 签名，`serving.rs` 校验四项条件：`ip_type` 必须为 `4`（IPv4）或 `6`（IPv6）；IP 地址必须为合法公网单播地址（拒绝 `0.0.0.0`、回环、私网、链路本地与广播/组播段）；`port` 大于 0；距该席位上次更新端点的区块间隔不低于子网 `serving_rate_limit`（新建子网默认 50 块，设为 0 则不限频）。
 
-## 同一主体注册多席位 {#一人多号}
+## 同一主体注册多席位
 
 链不限制同一个 coldkey 占多少席位。注册费低的子网容易被同一主体用几十个 UID 占满。常见对策是调高 `min_burn`、开押金、在验证者代码里按成果去重。按 IP 或 coldkey 去重挡不住分散 IP 与批量生成钱包的刷号者。实例见 [刷排放的手法史](../analysis/gaming.md)。
 

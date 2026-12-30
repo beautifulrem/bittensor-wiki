@@ -23,7 +23,7 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 |---|---|---|
 | 01-03 | 第一条网络 Kusanagi 启动，无预挖 |  |
 | 05 月 | [Kusanagi 因共识问题停摆](2021-05-kusanagi-halt.md) |  |
-| 11-02 | Nakamoto 从区块 0 启动，按 [Taostats 的记录](2021-05-kusanagi-halt.md#高度从零开始余额怎样核对)带入 546,113 TAO |  |
+| 11-02 | Nakamoto 从区块 0 启动，按 [Taostats 的记录](2021-05-kusanagi-halt.md#创世高度重置与跨链余额核对)带入 546,113 TAO |  |
 
 ## 2023
 

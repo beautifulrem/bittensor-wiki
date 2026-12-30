@@ -66,7 +66,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 提交与揭示之间若发生席位更替，为防止新注册矿工继承投给旧矿工的延迟权重，`v602` 在 `run_epoch.rs` 中额外执行一道提交块列掩码：开启提交揭示后，收集每名验证者在 `WeightCommits`（CRv2）和 `TimelockedWeightCommits`（CRv4）中未过期提交的最早 `commit_block`，若目标矿工的注册块号晚于提交块（`commit_block < block_at_registration`），将该验证者给该 UID 的权重清零。[^col-mask]
 
-## 双时钟模型与三种揭示结局 {#两个时钟}
+## 双时钟模型与三种揭示结局
 
 时间锁揭示受两个相互独立的时钟共同约束：**子网轮次时钟**（`SubnetEpochIndex`，按区块和 `tempo` 推进）决定链在何时取出哪一批密文；**Drand 脉冲时钟**（按 3 秒墙钟推进）决定取出的密文能否解开。
 
@@ -106,7 +106,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 核对批次号时需区分两处递增时点：读取当前轮次的辅助函数一旦判定本区块已达结算条件，会在存储计数基础上预先加 `1` 返回，但实际将轮次计数加 `1` 写回存储发生在自动揭示步骤之后的结算阶段；若某子网在该块因单块结算上限被延期，自动揭示会一并跳过，顺延至区块 `1,001` 执行时不会重复跳轮。
 
-如果两套机制共用这个 tempo，目标批次号都为 40，队列却各自存放。同一块中，第一套可以写入新票，第二套仍可能等待自己的脉冲。查不到某一行时，先查[是否轮到这个子网](../start/one-tempo.md#结算不会同时发生)，再查机制编号、目标批次和这一笔的揭示结果。
+如果两套机制共用这个 tempo，目标批次号都为 40，队列却各自存放。同一块中，第一套可以写入新票，第二套仍可能等待自己的脉冲。查不到某一行时，先查[是否轮到这个子网](../start/one-tempo.md#子网结算错峰与延期调度)，再查机制编号、目标批次和这一笔的揭示结果。
 
 [^schedule]: 源码：[v602 块内执行顺序](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L20-L38)、[延期集合](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L520-L545)、[跳过延期子网](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L183-L195)、[轮次预读](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L1664-L1679)、[逐机制选批](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/reveal_commits.rs#L39-L89)。
 

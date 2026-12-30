@@ -87,7 +87,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 
 - 读外部文章先对发布日期与引用的运行时版本号，2026 年 12 月中旬以前写的子网排放文章大多没算进现行未成熟资金折扣。（[排放规则变迁](../history/emission-rules.md)）
 - 官方文档站常有滞后，超参数数值与边界分支一律以链上存储和当前运行版本的标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
-- GitHub 合入主干不等于已在主网生效，有些合入后在发版前撤掉的逻辑从未上过主网。（[烧毁惩罚](../history/burn-penalty.md#一处容易查错的地方)）
+- GitHub 合入主干不等于已在主网生效，有些合入后在发版前撤掉的逻辑从未上过主网。（[烧毁惩罚](../history/burn-penalty.md#未上链的-8-月撤销提交记录)）
 - 统计商业收入时分清链上 Gamma 直接划拨、团队自报开票额与链上回购三套口径，不跨口径混加或直接相减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）
 - 同一市场或安全事件的跌幅与损失额常因时间窗口和计价币种不同而有几组数字，引用时一并写清出处与截取时段。（[Covenant](../events/2026-04-covenant-exit.md)、[PyPI](../events/2024-07-pypi-theft.md)）
 - 碰到“排放归零”先看指的是哪一层：[首次减半](../events/2025-12-first-halving.md) 管全网单块 TAO 发行档位，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零) 指注入兑换池的 TAO，而 [SN100](../events/2026-10-sn100-validator.md) 只指单个矿工席位的 `incentive` 读数，三者不能混用。

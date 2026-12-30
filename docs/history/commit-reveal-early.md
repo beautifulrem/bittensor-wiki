@@ -80,7 +80,7 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
 
 `v1.1.7` 用队列替换了单槽，并用按子网轮次计量的 `RevealPeriodEpochs`（默认 `1`）替代固定块数 `WeightCommitRevealInterval`。存储项 `WeightCommits` 的值变为 `VecDeque<(H256, u64, u64, u64)>`，四元组依次存放摘要、提交块、最早揭示块与最晚揭示块，单名验证者在单个子网最多保留 10 笔未揭示提交（`commits.len() < 10`，超限返回 `TooManyUnrevealedCommits`）。[^v117-queue]
 
-### 窗口公式与跨轮算例 {#窗口公式与手算表}
+### 窗口公式与跨轮算例
 
 `v1.1.7` 将区块映射到子网的轮次编号（与子网错峰结算偏移量 `netuid + 1` 一致），并据此计算揭示起止块：[^v117-formula]
 
@@ -105,7 +105,7 @@ last_reveal_block  = first_reveal_block + tempo
 
 `v1.1.7` 同步引入了两项行为细节：`do_commit_weights` 入队时即更新该 UID 的 `LastUpdate`；`do_reveal_weights` 在队列中找到匹配摘要的索引 `position` 后，会把队首至 `position` 之间的全部更早提交一并弹出（`0..=position`），并新增 `do_batch_reveal_weights` 支持一次揭示多笔提交。[^v117-behavior]
 
-## 手动揭示的两个问题 {#手动揭示的两大根本缺陷}
+## 手动揭示的两个问题
 
 CRv2 解决了单槽卡顿与轮次对齐，但只要第二笔揭示交易仍由提交者自己发，就有两处绕不开的漏洞。
 

@@ -13,7 +13,7 @@
 | 子网与方案 | 矿工提交载荷 | 权重合并与晋级规则 |
 |---|---|---|
 | [Templar 的 72B 训练](templar.md) | 完整模型副本在本地训练前后的二值化稀疏差值（压约 146.3 倍） | 通过留出集抽检的更新取平均后写入全局动量 |
-| [Teutonic 的两种比赛](teutonic.md) | 早期交完整模型；12-20 至 12-26 交 LoRA；12-27 Run 6 起交 `TEU2` 稀疏增量或 LoRA | Run 6 按 Split A 定步长，在独立 Split B 上顺序检定 `μ − 2 × SE > 0` 后逐份累加 |
+| [Teutonic 的两类赛制](teutonic.md) | 早期交完整模型；12-20 至 12-26 交 LoRA；12-27 Run 6 起交 `TEU2` 稀疏增量或 LoRA | Run 6 按 Split A 定步长，在独立 Split B 上顺序检定 `μ − 2 × SE > 0` 后逐份累加 |
 | [Affine 的训练与复评](affine.md) | 9B 赛季与第 8 期均交训练题、推理轨迹和奖励数据 | 12-28 同步轮次每轮至多收 7 份重训 LoRA，同测 2,000 题，仅第一名过 `2 × SE` 门槛才换主 |
 | [IOTA 的流水线预训练](iota.md) | 按编排器切分的流水线阶段计算并互传压缩激活值，合轮时分片归约权重 | 同层矿工按重叠分片执行 Butterfly All-Reduce（实验网试行 Streaming DiLoCo） |
 
@@ -41,7 +41,7 @@
 
 [Affine-I-9B 技术报告](https://affine.io/paper.html)在展示数学与推理涨分的同时，也如实列出了落后于参照模型 Qwen3.5-9B 的评测项，例如 IFEval 宽松判定得分 `87.8` 对 `94.3`（两侧均取两套采样参数中的较高值）。[^affine]
 
-该网的文档与状态接口曾多次不同步。2026 年 12 月中旬暂停训练提交当天，状态页显示停止，项目指南仍写着开放；12 月 22 日至 27 日第 8 期短暂试行 8 进程连续训练，随后在 12 月 28 日 06:43 UTC 合并代码改走同步轮次（每轮至多 7 份提交、同测 2,000 题、仅单轮第一名按 `max(0, δ − 2.0 × SE)^1.5` 计分）。然而截至 12 月 28 日核对时，线上指南 `affine.io/llms.txt` 已更新为同步轮次，状态接口 `epoch-status.json` 却仍标着旧的 `continuous` 模式和 `v10` 计分号，详见 [Affine 的训练与复评](affine.md#12-月下旬的连续训练)。[^affine]
+该网的文档与状态接口曾多次不同步。2026 年 12 月中旬暂停训练提交当天，状态页显示停止，项目指南仍写着开放；12 月 22 日至 27 日第 8 期短暂试行 8 进程连续训练，随后在 12 月 28 日 06:43 UTC 合并代码改走同步轮次（每轮至多 7 份提交、同测 2,000 题、仅单轮第一名按 `max(0, δ − 2.0 × SE)^1.5` 计分）。然而截至 12 月 28 日核对时，线上指南 `affine.io/llms.txt` 已更新为同步轮次，状态接口 `epoch-status.json` 却仍标着旧的 `continuous` 模式和 `v10` 计分号，详见 [Affine 的训练与复评](affine.md#12-月下旬从连续训练切到同步轮次)。[^affine]
 
 ## SN8 Vanta 的逐笔奖金账本与收支倒挂
 
@@ -84,7 +84,7 @@ SN15 ORO 举办智能体代码竞赛。2026 年 7 月发生 [子网主钱包失�
 
 工程规范并未自动转化为分散激励或外部付费客户：区块 9,786,638 时该网 `99.3%` 的外部矿工激励集中在同一个 coldkey 名下，公开渠道未见已付款客户。2026 年 12 月 22 日，团队称已向一家未具名客户交付试点并等待回款，同时宣布暂停矿工竞赛（单一来源）。[^oro]
 
-## SN1 Apex 的单仓库竞赛 {#sn1-apex一个仓库装下一场竞赛}
+## SN1 Apex 的单仓库竞赛
 
 SN1 Apex 将每场算法竞赛的规则、评测器与参考基线收进单一轻量仓库，矿工本地运行的评测程序与裁判完全一致。2026 年 12 月 1 日启动的维基文本无损压缩赛规定，解压输出只要错一个字节即整单记零分。[^apex]
 
@@ -115,5 +115,5 @@ SN62 Ridges 曾是提交最活跃的智能体代码竞赛之一，主仓库累�
 [^engy-hippius]: 源码与官方：[`hanlinai/engy` `SN53_ONE_PAGER.md`](https://github.com/hanlinai/engy/blob/main/docs/SN53_ONE_PAGER.md)、[`VALIDATOR.md`](https://github.com/hanlinai/engy/blob/main/docs/VALIDATOR.md)、[Hippius 架构文档](https://docs.hippius.com/pallets/bittensor)。三方链上核验：[`SN75_HIPPIUS_ANALYSIS.md`](https://github.com/mikyoch/bittensor-subnet-analyses/blob/main/subnets/SN75_HIPPIUS_ANALYSIS.md)。
 [^oro]: 官方与事件：[2026-07 ORO 子网主钱包失窃](../events/2026-07-oro-theft.md)；链上：主网区块 9,786,638 SN15 `Incentive`；社群暂停公告见 [1t1b 日报（2026-12-22，单一来源）](http://1t1b.ai/2026-12-22/)。
 [^apex]: 链上：主网区块 9,786,638 SN1 `SubnetTaoInEmission`、`SubnetExcessTao` 与 `Incentive`；开赛前四天损益为社群单一来源统计（2026-12-05）。
-[^teutonic]: 官方与链上：[`teutonic.ai` 状态与协议归档](https://teutonic.ai/)、主网区块 9,786,876 与 9,820,880 SN3 激励读数，详见 [Teutonic 的两种训练比赛](teutonic.md)。
+[^teutonic]: 官方与链上：[`teutonic.ai` 状态与协议归档](https://teutonic.ai/)、主网区块 9,786,876 与 9,820,880 SN3 激励读数，详见 [Teutonic 的两类训练赛制](teutonic.md)。
 [^pivots]: 链上与三方：区块 9,786,638 SN62、SN44、SN114 `Incentive` 与 `SubnetEmissionWeights`；[`ridges.ai` 仓库提交记录](https://github.com/ridgesai/ridges)；SN12 Horde 离场统计引自 [1t1b / Maestro（2026-12-24，单一来源）](http://1t1b.ai/2026-12-25/)。

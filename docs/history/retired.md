@@ -38,7 +38,7 @@
 
 | 子网 | 已停用的内部方案 | 停用节点与现行替代 |
 |---|---|---|
-| SN3 Teutonic | 整模对决（2026-04 至 08）及 35B LoRA 批次合并（12-20 至 12-26 标为 `RETIRED protocols`） | 经 5 次发散重置后于 12-27 改走双留出集同步残差协议（Run 6），见 [Teutonic 的两种训练比赛](../subnets/teutonic.md) |
+| SN3 Teutonic | 整模对决（2026-04 至 08）及 35B LoRA 批次合并（12-20 至 12-26 标为 `RETIRED protocols`） | 经 5 次发散重置后于 12-27 改走双留出集同步残差协议（Run 6），见 [Teutonic 的两类训练赛制](../subnets/teutonic.md) |
 | SN120 Affine | 9 月整模对决，以及 12 月 22 至 27 日短暂试行的 8 进程连续训练 | 12 月 28 日改走每轮至多 7 份提交的同步轮次，见 [Affine 的训练与复评](../subnets/affine.md) |
 | SN64 Chutes | 第一代基于显存矩阵工作量的 `GraVal` 显卡核验 | 2026 年 10 至 11 月全网强制切换为 Intel TDX 与 NVIDIA SPDM 硬件远程证明（`sek8s`），见 [Chutes 的机密容器推理](../subnets/chutes.md) |
 | SN7 Allways | 早期跨链兑换押金罚没与流动性激励（归档至 `allways-old` 分支） | 2026 年 10 月事故后先改按 24 小时手续费封顶，后改为将 `100%` 权重固定打给金库席位 `TREASURY_UID = 78`，见 [2026-10 SN7 履约押金误扣](../events/2026-10-sn7-collateral.md) |

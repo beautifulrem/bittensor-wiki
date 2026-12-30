@@ -119,7 +119,7 @@ Gamma 采用“coldkey 余额 + hotkey 存款”两层存放结构。每个存�
 
 [^dust]: 源码：[v602 最小金额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L348)、[消费、移动与转空](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L604-L702)、[关闭空存款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L544-L559)。
 
-## 跨子网排放购买 Gamma {#用排放买别家的-gamma}
+## 跨子网排放购买 Gamma
 
 2026-11-20 起（代码自 v490，白名单当天打开），子网主可以在拆分向量里划出至多 10% 给另一个子网，链会用这部分去买对方的 Gamma，存进子网主的存款。最多 16 个目标，目标子网要在根权限的白名单里。
 

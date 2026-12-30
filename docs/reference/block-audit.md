@@ -6,13 +6,13 @@
 
 Finney 主网区块 `9,805,628`（2026 年 12 月 26 日，运行时 `v602`）单块新增发行计数 `500,000,000 rao`（`0.5 TAO`），全网非根子网实收配池注资 `209,393,681 rao` 与协议自动买入 `290,606,230 rao`，定点取整尾差为 `89 rao`。该高度排放份额第一的 [SN51 Lium](../subnets/lium.md) 共分得 `68,747,640 rao`（约 `0.0687 TAO`），其中 `76.59%` 经由协议自动买入路径入账。
 
-## 总发行增量与双账本恒等式 {#先核发行量}
+## 总发行增量与双账本恒等式
 
-`SubtensorModule.TotalIssuance` 从区块 `9,805,627` 到 `9,805,628` 净增 `500,000,000 rao`，即 `0.5 TAO`。同一高度下，将余额模块总发行量（`Balances.TotalIssuance`）、子网模块累计销毁量（`TotalTaoBurned`）与历史记账差额（`IssuanceAccountingGap`）三项相加，结果精确等于 `SubtensorModule.TotalIssuance`。这组读数直接验证了 [两本发行账](../mechanisms/issuance.md#同名的两本账) 的恒等关系。
+`SubtensorModule.TotalIssuance` 从区块 `9,805,627` 到 `9,805,628` 净增 `500,000,000 rao`，即 `0.5 TAO`。同一高度下，将余额模块总发行量（`Balances.TotalIssuance`）、子网模块累计销毁量（`TotalTaoBurned`）与历史记账差额（`IssuanceAccountingGap`）三项相加，结果精确等于 `SubtensorModule.TotalIssuance`。这组读数直接验证了 [两本发行账](../mechanisms/issuance.md#子网模块与余额模块的双发行账本) 的恒等关系。
 
 `TotalIssuance` 的相邻块差值反映**净增量**。区块 `9,805,628` 处于 `Burn` 模式，净增量与出块铸币公式一致；若换到启用 `Recycle`（回收抵扣发行计数）的历史区段，仅把相邻两块的 `TotalIssuance` 相减会漏掉当块回收冲抵的数额。
 
-## 配池注资与协议买入拆分 {#再把两条路径分开}
+## 配池注资与协议买入拆分
 
 | 链上入账字段 | 全网非根子网合计（rao） | 其中 SN51（rao） |
 |---|---:|---:|

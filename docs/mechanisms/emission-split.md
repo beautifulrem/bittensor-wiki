@@ -44,7 +44,7 @@ subtensor 每个区块为非根子网铸造参与者侧 alpha 预算，按子网
 | 验证者 | 2.4 | 2 | 3 |
 | 矿工 | 2.4 | 2 | 2 |
 
-先分了 5 个，还剩 1 个。小数部分大的优先，小数相同看权重，权重也相同才看槽位顺序。验证者排在矿工前面，因此拿到第 6 个。这里的取整方法和[按机制拆预算](multi-mechanism.md#一笔预算怎样拆两次)、[按 UID 发给矿工](null.md#手算一笔-11-个单位的预算)都不同。[^round]
+先分了 5 个，还剩 1 个。小数部分大的优先，小数相同看权重，权重也相同才看槽位顺序。验证者排在矿工前面，因此拿到第 6 个。这里的取整方法和[按机制拆预算](multi-mechanism.md#预算向机制与矿工的两级切分)、[按 UID 发给矿工](null.md#11-个最小单位的过滤与整数取整算例)都不同。[^round]
 
 ### 本块记账与本轮发放
 
@@ -52,7 +52,7 @@ subtensor 每个区块为非根子网铸造参与者侧 alpha 预算，按子网
 
 跨网 Gamma 槽位还需在各目标子网之间做二次切分（如待分 11 个最小单位按 `2∶1` 分得 7 与 3，余 1 留存待分账户）；单个目标兑换失败时对应余额留待下轮重试，若子网主整组替换目标表，则先按旧比例结清存量，再将被移除目标尚未兑出的余额划入待发矿工奖励池。[^gamma]
 
-## 验证者槽位中的根网基线扣减 {#根网先拿走一块}
+## 验证者槽位中的根网基线扣减
 
 根网份额先从验证者槽位中划出（算式中采用近似比例，根网 TAO 折算系数取自本页主网快照）：
 
@@ -102,13 +102,13 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 
 A 占矿工预算的 53%，占毛额的 21.73%。若只看到机制 0 上的 75%，直接乘 410 会多算 90.2 枚。把五项合起来，`180 + 100 + 310 + 217.3 + 192.7 = 1,000`。
 
-余下的 310 枚本地分红与 100 枚根网预算按各自通道结算。设两名有效验证者甲、乙本轮分红占比分别为 60% 与 40%，抽成（`take`）均为 10%：本地分红的 310 枚中，甲分得 `310 × 60% = 186` 枚毛分红，扣除 10% 抽成 18.6 枚归甲本人后，余下 167.4 枚注入甲在该子网的[份额池](staking.md#分红怎样落到个人账户份额池sharepool)（占甲本地池 1% 的质押者分得约 1.674 枚）；乙同理分走 124 枚（抽成 12.4 枚、份额池 111.6 枚）。根网预算的 100 枚同样先按各验证者的 `take` 扣下抽成（直接记为该验证者在本子网的本地 alpha 质押），扣剩的本网 alpha 划入对应根网验证者的[篮子](root.md)铸造 β 份额，由根网 TAO 质押者按比例分享。
+余下的 310 枚本地分红与 100 枚根网预算按各自通道结算。设两名有效验证者甲、乙本轮分红占比分别为 60% 与 40%，抽成（`take`）均为 10%：本地分红的 310 枚中，甲分得 `310 × 60% = 186` 枚毛分红，扣除 10% 抽成 18.6 枚归甲本人后，余下 167.4 枚注入甲在该子网的[份额池](staking.md#份额池sharepool记账)（占甲本地池 1% 的质押者分得约 1.674 枚）；乙同理分走 124 枚（抽成 12.4 枚、份额池 111.6 枚）。根网预算的 100 枚同样先按各验证者的 `take` 扣下抽成（直接记为该验证者在本子网的本地 alpha 质押），扣剩的本网 alpha 划入对应根网验证者的[篮子](root.md)铸造 β 份额，由根网 TAO 质押者按比例分享。
 
 真实主网子网未必保留默认的 18 / 41 / 41。例如区块 9,805,628 的 GPU 子网 SN51 将拆分向量设为子网主 9%、验证者槽位 31%、矿工 60%（一轮 360 枚中子网主 32.4 枚、矿工 216 枚、验证者槽位 111.6 枚）。
 
-若只把机制 1 改成所有矿工得分为零，按 [Yuma 的零分回退](yuma.md#步骤)，矿工实际只分出 246。于是本地分红预算变为 `410 + 310 − 246 = 474`，合计仍是 1,000。换成 [Null 的空行](null.md#手算一笔-11-个单位的预算)，矿工预算会在注册 UID 之间均分，不能照搬这个结果。
+若只把机制 1 改成所有矿工得分为零，按 [Yuma 的零分回退](yuma.md#步骤)，矿工实际只分出 246。于是本地分红预算变为 `410 + 310 − 246 = 474`，合计仍是 1,000。换成 [Null 的空行](null.md#11-个最小单位的过滤与整数取整算例)，矿工预算会在注册 UID 之间均分，不能照搬这个结果。
 
-[^ledger]: 官方：[发行到结算的各层预算](https://www.bittensor.com/docs/concepts/emissions)。源码：[根网基线与上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L376-L417)、[v602 分机制传入预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L859-L907)、[按激励比例分配矿工预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1195-L1212)。逐笔取整参见[多机制](multi-mechanism.md#一笔预算怎样拆两次)。
+[^ledger]: 官方：[发行到结算的各层预算](https://www.bittensor.com/docs/concepts/emissions)。源码：[根网基线与上限](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L376-L417)、[v602 分机制传入预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/mechanism.rs#L859-L907)、[按激励比例分配矿工预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1195-L1212)。逐笔取整参见[多机制](multi-mechanism.md#预算向机制与矿工的两级切分)。
 
 ## 发给子网主 UID 的矿工奖励
 
@@ -137,7 +137,7 @@ btcli subnets emission set --netuid 4 --owner 18% --validator 20% --miner 62% --
 
 假设按旧向量完成最后一次分摊后，甲账上已有 12 枚、乙有 8 枚未兑换的源网 alpha，矿工待发 80 枚。第二种操作后，甲仍有 12，乙的 8 转回矿工待发使其变成 88。第三种操作后，两笔余额仍是 12 和 8，矿工待发仍为 80。**是否留在新目标表中**决定旧余额的去向。新比例只管后续分摊。
 
-这 8 枚从未完成兑换。已经铸成并存入的 [Gamma](gamma.md#用排放买别家的-gamma) 不在这笔转回里。复盘一次修改要同时留存更新前后的目标表与矿工待发量，单看新向量里的 44% 解释不了这次增加。
+这 8 枚从未完成兑换。已经铸成并存入的 [Gamma](gamma.md#跨子网排放购买-gamma) 不在这笔转回里。复盘一次修改要同时留存更新前后的目标表与矿工待发量，单看新向量里的 44% 解释不了这次增加。
 
 [^retarget]: 源码：[v602 局部合并和整组替换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L676-L782)、[先按旧表分摊，再取出已移除目标的余额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs#L783-L822)。
 

@@ -25,7 +25,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 </Sequence>
 
-在 9,773,541 的交易索引 10 能看到 `Sudo.KeyChanged`。9,773,892 的索引 16 和 9,781,144 的索引 25 都出现两次多签执行、一次管理调用成功和一次代码更新。两层签名怎样配合，见[部署多签与管理多签](../mechanisms/governance.md#两层多签分别需要谁同意)。
+在 9,773,541 的交易索引 10 能看到 `Sudo.KeyChanged`。9,773,892 的索引 16 和 9,781,144 的索引 25 都出现两次多签执行、一次管理调用成功和一次代码更新。两层签名怎样配合，见[部署多签与管理多签](../mechanisms/governance.md#部署与管理的两层多签)。
 
 ## 已知与未知
 

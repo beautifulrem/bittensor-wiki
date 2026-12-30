@@ -28,7 +28,7 @@ import Facts from "../.vitepress/theme/Facts.vue";
 
 ### 64 个存量子网统一从零慢线起步
 
-单读 `v2.0.0` 标签下的 `migrate_rao.rs`，代码确实写有把升级前各子网的 `EmissionValues` 除以 `10⁹` 折算为初始慢线价格 `SubnetMovingPrice` 的过渡逻辑。但核查 Finney 主网归档节点可知，升级前夕各子网的 `EmissionValues` 已被提前清零；到区块 4,920,351 执行迁移时，全部 64 个非根子网写入的 `SubnetMovingPrice` 均为 `0`，所有老子网均从同一零慢线起跑积累平滑价格。详见[源码写法与主网升级块的实际差异](../history/root-voting.md#怎么结束的源码写法与主网升级块的实际差异)。
+单读 `v2.0.0` 标签下的 `migrate_rao.rs`，代码确实写有把升级前各子网的 `EmissionValues` 除以 `10⁹` 折算为初始慢线价格 `SubnetMovingPrice` 的过渡逻辑。但核查 Finney 主网归档节点可知，升级前夕各子网的 `EmissionValues` 已被提前清零；到区块 4,920,351 执行迁移时，全部 64 个非根子网写入的 `SubnetMovingPrice` 均为 `0`，所有老子网均从同一零慢线起跑积累平滑价格。详见[源码写法与主网升级块的实际差异](../history/root-voting.md#源码写法与主网升级块的差异)。
 
 ### 固定系数 `TaoWeight = 0.18` 与动态稀释的根网权重占比
 

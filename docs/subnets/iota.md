@@ -2,7 +2,7 @@
 
 > **状态**：现行（SN9，由 Macrocosmos 运营）  
 > **核对**：论文 `arXiv:2507.17766`、官方技术博客（2026-12-16）、源码与矿池文档读于 2026-12-29  
-> **相关**：[头部子网一览](overview.md)、[个案笔记](cases.md)、[Templar 与 Covenant-72B](templar.md)、[Teutonic 的两种训练比赛](teutonic.md)
+> **相关**：[头部子网一览](overview.md)、[个案笔记](cases.md)、[Templar 与 Covenant-72B](templar.md)、[Teutonic 的两类训练赛制](teutonic.md)
 
 SN9 IOTA（Incentivised Orchestrated Training Architecture）是采用**流水线并行加数据并行**路线的大模型预训练子网（2026 年 12 月下旬排放份额约 3.0%）。与要求每名矿工在本地容纳完整模型副本的 [Templar](templar.md) 和 [Teutonic](teutonic.md) 不同，IOTA 由中心化编排器把模型按层切成多个流水线阶段，单卡 16 GB 显存或苹果电脑即可承担其中一段；链上 256 个席位中仅有 3 个 UID 获得非零激励，真正参与计算的 700 余台机器作为链外矿池节点按日结算 SN9 alpha。[^arch]
 

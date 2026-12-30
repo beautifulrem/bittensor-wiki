@@ -72,7 +72,7 @@ btcli evm balance -w <wallet>
 
 ### 限价的分母
 
-买入时若每枚 alpha 最多付 `0.12 TAO`，限价参数填 `120,000,000`（rao）。跨子网移动质押时若每枚来源 alpha 至少换 `1.2` 枚目标 alpha，限价填 `1,200,000,000`，代表两种 alpha 的数量比。`v602` 的 `moveStakeLimit` 只移动已有质押，不接受随调用附带 `msg.value`，详见 [跨池算例](staking.md#跨两个兑换池时看哪个价格)。[^limit]
+买入时若每枚 alpha 最多付 `0.12 TAO`，限价参数填 `120,000,000`（rao）。跨子网移动质押时若每枚来源 alpha 至少换 `1.2` 枚目标 alpha，限价填 `1,200,000,000`，代表两种 alpha 的数量比。`v602` 的 `moveStakeLimit` 只移动已有质押，不接受随调用附带 `msg.value`，详见 [跨池算例](staking.md#跨池移仓的双腿限价与单次计费)。[^limit]
 
 ## 预编译合约
 

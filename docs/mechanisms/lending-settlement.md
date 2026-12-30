@@ -16,7 +16,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
 
 ### 做空
 
-沿用[开仓例子](lending.md#做空时的三笔钱)。先结息，再检查买回 5,000 枚 alpha 所需的 TAO，报价要为向上取整留出余量。超过自定上限会报 `SlippageExceeded`，超过可用金额则报 `CloseInsolvent`。主动平仓失败会回滚。[^close]
+沿用[开仓例子](lending.md#lift-模式下的做空开仓资金流)。先结息，再检查买回 5,000 枚 alpha 所需的 TAO，报价要为向上取整留出余量。超过自定上限会报 `SlippageExceeded`，超过可用金额则报 `CloseInsolvent`。主动平仓失败会回滚。[^close]
 
 平仓还有一笔兑换池的账。开仓时取出 500 TAO，又卖出 alpha 拿走 495 TAO，兑换池共少了 995 TAO。假设平仓归还配套的 500 TAO，加上回购后实际进池的 540 TAO，净多出 45 TAO。协议从兑换池中销毁这 45 TAO，持有人不用再付第二遍。[^burn]
 

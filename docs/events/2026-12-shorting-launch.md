@@ -46,7 +46,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 ### 担保系数降到 25% 的 15 小时 49 分钟
 
-假设等权池对应的子网一共发行 10,000 枚 alpha，借款占池内 TAO 的 2%。[抛售覆盖量](../mechanisms/lending.md#担保系数-75-用在哪里)在乘系数之前约为 `10,000 × (2 × 0.02 − 0.02²) = 396` 枚。系数 25% 时这项为 99 枚，调回 75% 后为 297 枚。
+假设等权池对应的子网一共发行 10,000 枚 alpha，借款占池内 TAO 的 2%。[抛售覆盖量](../mechanisms/lending.md#抛售覆盖与利息预留公式)在乘系数之前约为 `10,000 × (2 × 0.02 − 0.02²) = 396` 枚。系数 25% 时这项为 99 枚，调回 75% 后为 297 枚。
 
 还需另加利息预留量，池中随借款配出的 alpha 也算担保。个人要另交多少，单凭 25% 这个系数算不出。见 [v508 公式](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L181-L198)和[两次检查](https://github.com/RaoFoundation/subtensor/blob/v508/pallets/lending/src/longs.rs#L299-L311)。
 

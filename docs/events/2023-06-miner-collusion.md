@@ -35,7 +35,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 起止两端相隔 `764,194 − 625,765 = 138,429` 块：按单块固定 0.1 TAO 推算，期间分配预算共 `13,842.9 TAO`，较单块 1 TAO 基准少发 `124,586.1 TAO`；同期两端 `TotalIssuance` 实际净增约 `13,043.50 TAO`，两项差额源于分配预算与总发行量净增口径不同，未做逐笔归因。
 
-## 社群截图与合谋指控的证据边界 {#争议来自哪里}
+## 社群截图与合谋指控的证据边界
 
 2023 年 11 月的一篇[同期回顾](https://theknower.substack.com/p/a-short-report-on-bittensor-and-ai)保存了 [6 月社群说明的截图](https://substack-post-media.s3.amazonaws.com/public/images/faed475b-57f0-4b4e-a5a2-d909c7640e3a_2032x983.png)。截图描述的是 1 号网络的合成题目重复，部分矿工之间共享已有回答，在评测中占优。截图把降低排放和等待修复联系起来，属单一转引，未独立取得原帖。
 

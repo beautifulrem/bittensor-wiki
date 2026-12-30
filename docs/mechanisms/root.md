@@ -21,7 +21,7 @@
 
 ## 收益来源与净值估算
 
-每个子网在付给自己的验证者之前，先把根网基线那一份切出来，公式见 [子网内部拆分](emission-split.md#根网先拿走一块)。其他条件相同时，子网的 alpha 发行总量越大，根网比例越低。这里的[发行总量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)包括池内、池外和协议暂存的 alpha。根网实得还受验证者槽位和分红开关限制。
+每个子网在付给自己的验证者之前，先把根网基线那一份切出来，公式见 [子网内部拆分](emission-split.md#验证者槽位中的根网基线扣减)。其他条件相同时，子网的 alpha 发行总量越大，根网比例越低。这里的[发行总量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)包括池内、池外和协议暂存的 alpha。根网实得还受验证者槽位和分红开关限制。
 
 篮子的净值按“现在全部卖掉能拿到多少”计算，已经扣掉滑点。浅池不能把账面价值撑高。
 
