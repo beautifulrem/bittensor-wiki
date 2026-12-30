@@ -144,7 +144,7 @@ function eras(): Thing {
     return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.6, blue: Number(i === starts.length - 1) };
   });
   return {
-    note: "子网间 TAO 分配经历六次大改，每段宽度表示主网运行时长，蓝色为现行带成熟度折扣的价格门槛规则。",
+    note: "子网间 TAO 分配先后走过六个时期，每段宽度表示主网运行时长，蓝色为现行带成熟度折扣的价格门槛规则。",
     pieces: parts.map(({ name, date, x, w, h, blue }) => ({ x, z: 0, w, d: 2.6, h, blue, tone: blue ? 0 : 0.5, tell: `${name}，${date} 起` })),
     marks: parts.map(({ name, x, h, blue }) => ({ at: [x, h, -1.3], text: name, blue: !!blue })),
   };

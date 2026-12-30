@@ -48,7 +48,7 @@ Aura 出块与 GRANDPA 终局分属两套独立流程：若同时有 7 个及以
 | 丙 | 1,002 | 2,003 | 1,002 | 0 |
 
 <figure class="diagram">
-  <strong>四时隙内的漏块（2,002）与终局高度追平</strong>
+  <strong>四时隙内的漏块（时隙 2,001）与终局高度追平</strong>
   <b>时隙</b>
   <div class="slabs">
     <span class="rest" style="flex-grow: 1" data-k="0"><i>2,000</i></span>

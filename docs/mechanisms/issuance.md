@@ -133,7 +133,7 @@ TAO 减半不会直接把这笔参与者毛额除以二。若减半前后都触�
 <details>
 <summary>算例：协议买入占比高低对子网 alpha 减半进度的影响</summary>
 
-设甲、乙两个同日启动的子网每块分到的 TAO 相同、alpha 现价相同且内部回收率均为 `0`，但甲因配池上限较低，大部分 TAO 转为协议买入；乙的配池上限更高，全部 TAO 均按现价配对新铸 alpha 入池。此时两网每块面向参与者新铸的 `alpha_out` 同为 `1` 枚，而乙每块按 `TAO / 现价` 足额新铸了更多配池 `alpha_in`；甲超出上限的部分走协议买入，仅从池内买出既有储备记入 `SubnetProtocolAlpha`、不新铸任何 alpha，故乙的 `SubnetAlphaIn + SubnetAlphaOut` 会更早触达 1,050 万枚首次减半门槛（若两网 TAO 预算或现价不同，则须直接比较每块实际新铸的 `alpha_in` 绝对量）。
+设甲、乙两个同日启动的子网每块分到的 TAO 相同、alpha 现价相同且内部回收率均为 `0`，但甲因配池上限较低，大部分 TAO 转为协议买入；乙的配池上限更高，全部 TAO 均按现价配对新铸 alpha 入池。此时两网每块面向参与者新铸的 `alpha_out` 同为 `1` 枚，而乙每块按 `TAO / 现价` 足额新铸了更多配池 `alpha_in`。甲超出上限的部分走协议买入，只从池内买出既有储备记入 `SubnetProtocolAlpha`，不新铸任何 alpha，因此乙的 `SubnetAlphaIn + SubnetAlphaOut` 会更早达到 1,050 万枚首次减半门槛（若两网 TAO 预算或现价不同，则须直接比较每块实际新铸的 `alpha_in` 绝对量）。
 
 </details>
 

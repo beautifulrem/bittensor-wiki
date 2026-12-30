@@ -73,7 +73,8 @@ const handles = computed((): Handle[] => [
     <p class="result">
       验证者甲占 {{ first }}% 质押，<span>给子网丙 0.1% 正票后折算权重变为 <b>{{ times.toFixed(times < 1.05 ? 2 : times < 10 ? 1 : 0) }} 倍</b></span>
       <small v-if="first > 50">验证者乙只占 {{ 100 - first }}%（不到一半），甲多给 0.1% 虽然只把原始分提高 {{ show(results[1].score - results[0].score, 2) }}，却把支持度从 {{ show(results[0].support, 0) }} 拉满到 100%。</small>
-      <small v-else>验证者乙已占 {{ 100 - first }}%（达到或过半），甲再给 0.1% 虽然也把支持度从 {{ show(results[0].support, 0) }} 拉到 100%，但共识系数本来就高，折算权重变化不大。</small>
+      <small v-else-if="first === 50">验证者乙恰好占 50%（压在半数线上，原共识系数仅 0.5），甲多给 0.1% 把支持度拉满到 100%，折算权重从 {{ show(results[0].weight, 1) }} 升至 {{ show(results[1].weight, 1) }}。</small>
+      <small v-else>验证者乙已占 {{ 100 - first }}%（超过半数线），甲再给 0.1% 把支持度从 {{ show(results[0].support, 0) }} 拉到 100%，折算权重从 {{ show(results[0].weight, 1) }} 升至 {{ show(results[1].weight, 1) }}。</small>
     </p>
     <Blocks
       :solids="solids"

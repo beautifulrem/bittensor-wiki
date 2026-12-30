@@ -65,6 +65,6 @@ const bars = computed(() =>
         <button v-if="gone" type="button" @click="gone = undefined">重置公告</button>
       </div>
     </template>
-    每格代表 10 块，灰色表示还未走到的区块。第 700 块只是图的右边界，延迟期满后公告不会过期。
+    每格代表 10 块；灰色高柱是还未走到的区块，灰色矮格表示当时还不能执行或公告已结束。第 700 块只是图的右边界，延迟期满后公告不会过期。
   </WalkLab>
 </template>

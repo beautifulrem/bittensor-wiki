@@ -61,7 +61,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 </Sequence>
 
-离开 Bittensor 后，原 Covenant 团队于 2026 年 8 月独立推出分布式训练平台 **Crucible**，11 月在 32 张 A100 上完成 30B 混合专家（MoE）模型训练测试，并自 11 月 26 日起扩展至 64 张 A100 训练 122B 参数模型（截至 12 月 2 日跨过 300 亿 token）。与此同时，由新团队接手的 SN3 Teutonic 也继续推进循环语言模型训练，两套路线分别在链外与链上独立推进。
+离开 Bittensor 后，原 Covenant 团队于 2026 年 8 月独立推出分布式训练平台 **Crucible**，11 月在 32 张 A100 上完成 30B 混合专家（MoE）模型训练测试，并自 11 月 26 日起扩展至 64 张 A100 训练 122B 参数模型（截至 12 月 2 日跨过 300 亿 token）；由新团队接手的 [SN3 Teutonic](../subnets/teutonic.md) 则留在链上转向循环语言模型训练。
 
 ## 教训
 

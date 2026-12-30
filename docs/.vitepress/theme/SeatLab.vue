@@ -25,10 +25,11 @@ const start: Seat[] = Array.from({ length: SEATS }, (_, uid) => {
   return uid === NEWCOMER ? { uid, born: 0, emission: 0 } : { uid, born: -9000 - uid, emission: 0.1 + 1.5 * (seed / 2147483647) ** 4 };
 });
 const arrivals = ref<number[]>([]); // 每个新人在第几块到
+const left = (born: number, block = now.value) => shield.value + born - block;
 // 老席位多于 10 个就在里面选，否则选新席位。排放最低的先走，相同则注册早的先走，再相同则编号小的先走。
 // UID 0 归子网主，受保护。
 function leaves(seats: Seat[], block: number) {
-  const [old, fresh] = [true, false].map((done) => seats.filter(({ uid, born }) => uid && block - born >= shield.value === done));
+  const [old, fresh] = [true, false].map((done) => seats.filter(({ uid, born }) => uid && left(born, block) <= 0 === done));
   return (old.length > 10 ? old : fresh).sort((a, b) => a.emission - b.emission || a.born - b.born || a.uid - b.uid)[0].uid;
 }
 const state = computed(() => {
@@ -57,20 +58,35 @@ function arrive() {
 }
 watch(shield, () => (arrivals.value = []));
 
+function reason(target: Seat, lost?: number) {
+  if (target.uid === NEWCOMER && lost === undefined) {
+    return left(0) > 0
+      ? "过免疫期的旧席位不足 11 个，回退在免疫期内淘汰注册最早的零排放席位。"
+      : "免疫期已过而首次评分尚未结算，甲当前排放为 0。";
+  }
+  if (lost !== undefined) return `甲已在第 ${hours(lost)} 小时被新节点顶替。`;
+  if (now.value < DAY) {
+    const why = left(target.born) > 0 ? "过免疫期的旧席位不足 11 个，回退在免疫期内按排放与注册先后淘汰" : "该席位在已过免疫期的节点中排放最低";
+    return `${why}；${left(0) > 0 ? `甲还剩 ${hours(left(0))} 小时免疫期` : "甲也已过免疫期"}。`;
+  }
+  return shield.value > DAY ? "免疫期撑到了首次评分结算，甲已拿到排放。" : `甲已拿到首次评分，但中途有 ${hours(DAY - shield.value)} 小时失去免疫保护。`;
+}
+
 // 刚来过人就报结果，否则报现在来人会怎样。小字说下一个轮到谁。
 const told = computed(() => {
-  const { lost, taken, last, next } = state.value;
-  const then = `下一笔新注册将替换${who(next).trimEnd()}。`;
+  const { seats, lost, taken, last, next } = state.value;
   if (last === now.value) {
+    const then = `下一笔新注册将替换${who(next).trimEnd()}。`;
     return lost === last && taken === NEWCOMER
       ? { text: "", blue: "甲被淘汰，席位转归新节点", more: `UID ${NEWCOMER} 改绑新 hotkey，原注册费不退。${then}` }
       : { text: `UID ${taken} 被淘汰，席位转归新节点`, blue: "", more: `UID 编号保留，历史权重记录清零。${then}` };
   }
-  if (next === NEWCOMER && lost === undefined) return { text: "此时若有新注册，", blue: "最先淘汰甲", more: "免疫期已过而首次评分尚未结算，甲当前排放为 0。" };
-  const forecast = { text: `此时若有新注册，最先淘汰 UID ${next}`, blue: "" };
-  if (lost !== undefined) return { ...forecast, more: `甲已在第 ${hours(lost)} 小时被新节点顶替。` };
-  if (now.value < DAY) return { ...forecast, more: `该席位在已过免疫期的节点中排放最低；甲还剩 ${hours(shield.value - now.value)} 小时免疫期。` };
-  return { ...forecast, more: shield.value > DAY ? "免疫期撑到了首次评分结算，甲已拿到排放。" : `甲已拿到首次评分，但中途有 ${hours(DAY - shield.value)} 小时失去免疫保护。` };
+  const newcomerNext = next === NEWCOMER && lost === undefined;
+  return {
+    text: newcomerNext ? "此时若有新注册，" : `此时若有新注册，最先淘汰 UID ${next}`,
+    blue: newcomerNext ? "最先淘汰甲" : "",
+    more: reason(seats[next], lost),
+  };
 });
 
 const CELL = 0.8;
@@ -152,7 +168,7 @@ const handles = computed((): Handle[] => [
       <small v-if="!pointed">{{ told.more }}</small>
       <small v-else-if="!pointed.uid">UID 0 归子网主，固定豁免，不参与淘汰排序。</small>
       <small v-else>
-        {{ who(pointed.uid).trim() }}：{{ now - pointed.born < shield ? `还剩 ${hours(shield + pointed.born - now)} 小时免疫期` : "已过免疫期" }}，{{ pointed.emission ? "上一轮已有排放" : "还没赶上首次评分，当前排放为 0" }}。
+        {{ who(pointed.uid).trim() }}：{{ left(pointed.born) > 0 ? `还剩 ${hours(left(pointed.born))} 小时免疫期` : "已过免疫期" }}，{{ pointed.emission ? "上一轮已有排放" : "还没赶上首次评分，当前排放为 0" }}。
       </small>
     </p>
     <Blocks

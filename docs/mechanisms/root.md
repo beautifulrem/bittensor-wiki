@@ -58,7 +58,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
 假设整个篮子共 100 β，甲持有 30 β，打算赎回 10 β。甲用掉了自身份额的三分之一，对应取出整个篮子底层资产的十分之一。直接买来的 β 与分红铸出的 β 合并记账。直接赎回不动原有的根网 TAO 本金，也不顺带领取单独记账的递延分红。
 
 <figure class="diagram">
-  <strong>个人赎回 1/3 持仓与全篮子卖出 1/10 资产</strong>
+  <strong>个人赎回 1/3 持仓与提取全篮子 1/10 资产</strong>
   <b>赎回前，全篮子 100 β</b>
   <div class="slabs">
     <span class="said" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>甲的 30 β</span>
@@ -71,7 +71,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
     <span class="rest" style="flex-grow: 7; --n: 7"><i v-for="n in 7"></i>其他人的 70 β</span>
   </div>
   <div class="brace under" style="--from: 0; --size: 100"><b>赎回 1/10</b></div>
-  <figcaption>一格代表 10 β。个人扣减按甲的三格算，卖出篮中资产按全部十格算。</figcaption>
+  <figcaption>一格代表 10 β。个人扣减按甲的三格算，提取或变现篮中资产按全部十格算。</figcaption>
 </figure>
 
 | 篮子中的项目 | 整项估值 | 赎回 10 β 对应的权益 | 例中实际处理 |
