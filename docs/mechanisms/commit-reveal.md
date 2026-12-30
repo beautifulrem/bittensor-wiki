@@ -8,7 +8,7 @@ import RevealLab from "../.vitepress/theme/RevealLab.vue"
 > **核对**：v602（2026-12-22），主网区块 9,805,628（2026-12-26）  
 > **相关**：[早期手动提交揭示](../history/commit-reveal-early.md)、[Yuma 共识](yuma.md)、[MEV 防护与限价单](mev-and-orders.md)、[刷排放的手法史](../analysis/gaming.md)
 
-subtensor 通过两套独立模块处理链上延迟揭示与元数据存证：**权重提交揭示**（现行默认第 4 版 CRv4）要求验证者先提交绑定自身热钥的 Drand 时间锁密文，到期后由链自动解密写入权重；**成果承诺模块**（`pallets/commitments`）则供矿工登记模型摘要、仓库地址或付费频道载荷。主网区块 9,805,628 上 `CommitRevealWeightsVersion` 为 4，144 个非根子网中有 103 个启用权重提交揭示（11 个 Null 子网中 SN37、SN116 开启，SN3、SN120 关闭）；早期手动哈希方案（CRv1、CRv2）见 [早期手动提交揭示](../history/commit-reveal-early.md)。
+subtensor 通过两套独立模块处理链上延迟揭示与元数据存证：**权重提交揭示**（现行默认第 4 版 CRv4）要求验证者先提交绑定自身热钥的 Drand 时间锁密文，到期后由链自动解密写入权重；**成果承诺模块**（`pallets/commitments`）则供矿工登记模型摘要、仓库地址或付费频道载荷。主网区块 9,805,628 上 `CommitRevealWeightsVersion` 为 4，144 个非根子网中有 103 个启用权重提交揭示（11 个 Null 子网中 SN37、SN116 开启，SN3、SN120 关闭），替代了早期的两代[手动哈希提交揭示](../history/commit-reveal-early.md)（CRv1、CRv2）。
 
 | 机制对象 | 提交阶段上链数据 | 生效前置条件 | 揭示触发方 |
 |---|---|---|---|
@@ -36,7 +36,7 @@ subtensor 通过两套独立模块处理链上延迟揭示与元数据存证：*
 ### 加密、入队与自动解密步骤
 
 1. 客户端读取子网当前的 `tempo`、`RevealPeriodEpochs` 与当前块号，推算目标揭示轮次（`commit_epoch + reveal_period`）大约落在未来多少个区块之后，再按 12 秒/块换算为未来 Unix 时间戳 `t_target`，按公式 `round = ⌊(t_target − 1,692,803,367) / 3⌋ + 1` 选出目标 Drand 轮次。
-2. 客户端把明文载荷序列化，用 Quicknet 公钥与目标 `reveal_round` 做 BLS12-381 IBE 时间锁加密（对称流密码为 `AES-GCM`），调用 `commit_timelocked_weights`（或机制变体 `commit_timelocked_mechanism_weights`）上链。`v602` 检查 `commit_reveal_version == CommitRevealWeightsVersion`（主网为 4）、速率限制、Yuma 子网单笔密文上限 5,000 字节（`MAX_CRV3_COMMIT_SIZE_BYTES = 32,768` 字节供 Null 子网按机制数平分）以及单 hotkey 同轮次队列上限（默认 10 笔），通过后将 `(who, cur_block, commit, reveal_round)` 写入 `TimelockedWeightCommits(netuid_index, cur_epoch)`，并发出 `TimelockedWeightsCommitted` 事件。[^commit-entry]
+2. 客户端把明文载荷序列化，用 Quicknet 公钥与目标 `reveal_round` 做 BLS12-381 IBE 时间锁加密（对称流密码为 `AES-GCM`），调用 `commit_timelocked_weights`（或机制变体 `commit_timelocked_mechanism_weights`）上链。`v602` 依次检查版本等于 `CommitRevealWeightsVersion`（主网为 4）、速率限制、单笔密文体积上限（Yuma 子网 5,000 字节；Null 子网按机制数平分 `MAX_CRV3_COMMIT_SIZE_BYTES = 32,768` 字节）及单 `hotkey` 同轮队列上限（默认 10 笔），通过后将 `(who, cur_block, commit, reveal_round)` 写入 `TimelockedWeightCommits(netuid_index, cur_epoch)`，并发出 `TimelockedWeightsCommitted` 事件。[^commit-entry]
 3. 每个区块的 `block_step` 调用 `reveal_crv3_commits_for`，跳过因 `MaxEpochsPerBlock` 上限被延期的子网，对其余子网遍历所有机制执行 `reveal_crv3_commits_for_subnet`。链取出 `reveal_epoch = cur_epoch - reveal_period` 批次的全部密文，逐条查询 `pallet_drand::Pulses(round_number)`；签名已到时校验证书头长度（`v.len() == 32` 且 `w.len() == 32`），执行 `tld::<TinyBLS381, AESGCMStreamCipherProvider>(commit, sig)` 解密，再解码载荷并调用 `do_set_mechanism_weights` 写入权重，成功则发出 `TimelockedWeightsRevealed`。[^reveal-flow]
 
 ## CRv3 与 CRv4 的关键差异：密文抄袭漏洞与身份绑定
@@ -95,7 +95,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 ### 结算延期时的自动揭示时序
 
-沿用第 40 轮提交、延迟 2 轮（目标第 42 轮脉冲）的算例：设区块 999 结束时链上已写入脉冲轮次 41，区块 1,000 原定触发该子网结算，因当块并发结算配额耗尽而顺延至区块 1,001，且所需第 42 轮脉冲在区块 1,000 前已到达：[^schedule]
+沿用第 40 轮提交、延迟 2 轮（目标第 42 轮脉冲）的算例。设区块 999 结束时链上已写入脉冲轮次 41，区块 1,000 原定触发该子网结算，因当块并发结算配额耗尽而顺延至区块 1,001，且所需第 42 轮脉冲在区块 1,000 前已到达：[^schedule]
 
 | 区块 | 调度器判定状态 | 自动揭示执行动作 |
 |---|---|---|

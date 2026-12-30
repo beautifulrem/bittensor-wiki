@@ -8,7 +8,7 @@ import UpgradeLab from "../.vitepress/theme/UpgradeLab.vue"
 > **核对**：v602 官方发布流程与主网升级事件，2026-12-26
 > **相关**：[链级权限与质押集中度](../analysis/decentralisation.md)、[sudo 密钥移交](../events/2026-12-sudo-handover.md)、[运行时版本表](../history/runtime-releases.md)
 
-subtensor 的链级参数调整与常规运行时升级不设持币者链上公投：最高管理账户（`sudo`）掌握余额改写、全网超参数与授权出块名单权限，2026 年 12 月移交后由一组抗量子 2-of-3 多签控制，常规运行时升级则需持续集成密钥（CI）与 `sudo` 多签组成外层 2-of-2 部署多签共同签署。早期内置的 [Senate 与 Triumvirate 双院投票模块](../history/senate.md) 已于 2025 年 11 月从运行时源码中移除。
+subtensor 的链级参数调整与常规运行时升级不设持币者链上公投：最高管理账户（`sudo`）掌握余额改写、全网超参数与授权出块名单权限，2026 年 12 月移交后由一组抗量子 2-of-3 多签控制；常规运行时升级须由外层 2-of-2 部署多签共同签署（由持续集成密钥 CI 与 `sudo` 多签组成）。早期内置的 [Senate 与 Triumvirate 双院投票模块](../history/senate.md) 已于 2025 年 11 月从运行时源码中移除。
 
 ## 权限划分
 
@@ -44,7 +44,7 @@ GitHub 工作流环境中的人工审批仅控制发布流水线是否继续推�
 4. 再一次人工批准后，CI 在主网提交升级提案。
 5. 管理签名人在 GitHub 之外批准。链上执行写入代码后，再检查后续区块采用的运行时版本。
 
-同一份可复现构建的 wasm 产物贯穿开发网至主网全程（体积须受单块写入上限约束，例如 `v603` 专门合入 PR #3574 裁剪运行时体积），外部节点均可在本地用 `srtool` 重建并比对哈希。常规升级要求 `spec_version` 严格递增且无自动回滚机制，即便回退旧逻辑也须递交更高版本号的修复包；按官方文档说明，“重要测试通过”与“独立重建哈希一致”两项检查在流水线中仅作告警提示，不硬性阻断发布。[^version]
+同一份可复现构建的 wasm 产物从开发网一直用到主网（体积受单块写入上限约束，例如 `v603` 专门合入 PR #3574 裁剪运行时体积），外部节点均可在本地用 `srtool` 重建并比对哈希。常规升级要求 `spec_version` 严格递增且无自动回滚机制，即便回退旧逻辑也须递交更高版本号的修复包；按官方文档说明，流水线对“重要测试通过”与“独立重建哈希一致”两项只作告警，不硬性阻断发布。[^version]
 
 代码合并至主网激活的周期无固定公示等待期，例如 2026 年 12 月 9 日至 22 日的两周内仓库共打出 11 个版本标签。
 
@@ -107,7 +107,7 @@ v496 开始把主网根参数写进仓库的 [`sudo/mainnet.toml`](https://githu
 
 ## 升级与参数跟踪渠道
 
-跟踪协议变更可交叉核对四处记录：[GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)（正式标签通常在主网升级执行后发布）、官方[发布页](https://www.bittensor.com/releases)（大版本机制说明）、仓库 `sudo/mainnet.toml` 提交历史（根参数基线），以及链上 `System.LastRuntimeUpgrade`、`Sudo` 事件和 `SafeMode` 存储项：
+跟踪协议变更可交叉核对四处记录：[GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)（正式标签通常在主网升级执行后发布）、官方[发布页](https://www.bittensor.com/releases)（大版本机制说明）、仓库 `sudo/mainnet.toml` 提交历史（根参数基线），以及链上 `System.LastRuntimeUpgrade`、`Sudo` 事件和 `SafeMode` 存储项。当前管理公钥、最新升级版本、安全模式与代理列表可通过 Python SDK 直接读取（历史 `Sudo` 事件需按目标区块单独查询）：
 
 ```python
 import bittensor as bt

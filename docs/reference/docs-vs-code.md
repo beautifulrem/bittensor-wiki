@@ -4,7 +4,7 @@
 > **核对**：`bittensor.com/docs`、各子网官方文档与 `v602` / `v603` 源码及主网存储，2026-12-29<br>
 > **相关**：[参数速查](../mechanisms/parameters.md)、[来源与证据等级](sources.md)、[已失效的说法](outdated-claims.md)
 
-官方文档指南、发布说明与实际部署的运行时代码偶尔存在参数滞后或口径差异。规则表述发生冲突时，固定按“主网实测存储 → 已部署版本源码 → GitHub 发布页 → 官方概念指南”的优先级采信；上游文档可能随后续维护修订。
+官方文档指南、发布说明与实际部署的运行时代码偶尔存在参数滞后或口径差异。核对当前参数与状态取值时以主网实测存储为准；核对执行规则及存储项是否仍在调用路径内，则以已部署版本源码为准，其次参考 GitHub 发布页与官方概念指南，上游文档可能随后续维护修订。
 
 ## 链级协议文档偏差
 
@@ -36,7 +36,7 @@
 | 子网与文档位置 | 文档写法 | 源码或现网实测 |
 |---|---|---|
 | [SN4 Targon](../subnets/targon.md) `docs/miner/miner.md` | 在线卡数低于 `target_cards` 时，每张卡均能拿满单价上限 `max_price`；示例端点指向 `tower.targon.com/api/v1/auctions` 且配置写成测试网 | 验证者 `weights.go` 在 `N* = (target_price × target_cards) / max_price`（远低于 `target_cards`）处即开始稀释单卡报酬；`/v1/auctions` 已返回 `HTTP 410` |
-| [SN64 Chutes](../subnets/chutes.md) 安全架构页与早期简介 | 称核心代码开源可审计，`cllmv` 逐 token 拦截偷换模型，且矿工按过去 7 天积分结算 | `chutes-api` 已于 2026-09-03 归档停更；最后公开源码中 `INSTANCES_QUERY` 实为滑动 **24 小时**，网关默认剥离普通请求的 `logprobs`，且 `tee=True` 实例在 `cllmv` 失败后仅打警告日志并继续流式返回结果 |
+| [SN64 Chutes](../subnets/chutes.md) 安全架构页与早期简介 | 称核心代码开源可审计，`cllmv` 逐 token 拦截偷换模型，且矿工按过去 7 天积分结算 | `chutes-api` 自 2026-09-03 最后一次公开提交后停更并归档为只读；最后公开源码中 `INSTANCES_QUERY` 实为滑动 **24 小时**，网关默认剥离普通请求的 `logprobs`，且 `tee=True` 实例在 `cllmv` 失败后仅打警告日志并继续流式返回结果 |
 
 ## 历史遗留与易误读存储项
 

@@ -39,7 +39,7 @@ import ChildkeyLab from "../.vitepress/theme/ChildkeyLab.vue"
 
 ## 子网验证者
 
-普通 Yuma 子网在结算时先剔除质押权重低于全网门槛（主网 `StakeThreshold = 1,000`）的席位，再从余下非零权重节点中截取前 K 名授予验证者许可（子网主关联 UID 享有免检例外）；采用 [Null](../mechanisms/null.md) 共识的子网每轮则仅由质押权重最高的一席单独决选。1,000 仅为 Yuma 普通验证者的准入下限，竞争激烈子网的前 K 名截断线通常远高于该数值；官方文档另提及的社区回本经验值不构成链上许可条件。[^validating]
+普通 Yuma 子网在结算时先剔除质押权重低于全网门槛（主网 `StakeThreshold = 1,000`）的席位；余下非零权重节点按权重取前 K 名授予验证者许可（子网主关联 UID 享有免检例外），采用 [Null](../mechanisms/null.md) 共识的子网每轮则仅由质押权重最高的一席单独决选。1,000 仅为 Yuma 普通验证者的准入下限，竞争激烈子网的前 K 名截断线通常远高于该数值；官方文档另提及的社区回本经验值不构成链上许可条件。[^validating]
 
 验证者的质押权重由本地 alpha 与折算后的根网 TAO 共同构成，两种代币单位不同，不可直接相加。在无子热钥借权重的前提下，设某验证者在本子网持有 820 枚 alpha、在根网持有 1,000 TAO，按取样时的折算系数 `TaoWeight ≈ 0.18` 计算，其综合质押权重约为 `820 + 1,000 × 0.18 = 1,000`；若存在父子热钥借用，须先从本地与根网两部分各自扣减借出比例，再加上从父节点借入的份额，临界值应按链上定点精度复核。[^permit]
 
@@ -63,7 +63,7 @@ import ChildkeyLab from "../.vitepress/theme/ChildkeyLab.vue"
 
 <ChildkeyLab />
 
-**子热钥抽成仅针对借入权重所产生的那部分分红计收。** 在上述 50% 出借、且甲乙两个 `hotkey` 分属不同 `coldkey` 的设定下，若子热钥乙拿到许可并在某轮分到 110 枚 alpha 毛分红，则父热钥甲出借的 800 权重对应 `110 × 800 ÷ 1,100 = 80` 枚，乙按 10% 子热钥抽成率从中截留 8 枚，而乙自有 300 权重对应的 30 枚无需重复抽成。[^childkey] 经此切分后，回流至父热钥甲池的毛额为 72 枚，留在子热钥乙池的毛额为 38 枚；两侧随后各自扣除验证者抽成（`take`），再按 [份额池（SharePool）](../mechanisms/staking.md#份额池sharepool记账) 向名下质押者结算（本例沿用区块 9,805,628 的 `CKBurn = 0`，忽略定点舍入）。
+子热钥抽成仅对借入权重对应的那部分分红计收。在上述 50% 出借、且甲乙两个 `hotkey` 分属不同 `coldkey` 的设定下，若子热钥乙拿到许可并在某轮分到 110 枚 alpha 毛分红，则父热钥甲出借的 800 权重对应 `110 × 800 ÷ 1,100 = 80` 枚，乙按 10% 子热钥抽成率从中截留 8 枚，而乙自有 300 权重对应的 30 枚无需重复抽成。[^childkey] 经此切分后，回流至父热钥甲池的毛额为 72 枚，留在子热钥乙池的毛额为 38 枚；两侧随后各自扣除验证者抽成（`take`），再按 [份额池（SharePool）](../mechanisms/staking.md#份额池sharepool记账) 向名下质押者结算（本例沿用区块 9,805,628 的 `CKBurn = 0`，忽略定点舍入）。
 
 <details>
 <summary>边界算例：出借比例由 50% 下调至 40% 时的许可失效</summary>
@@ -86,7 +86,7 @@ import ChildkeyLab from "../.vitepress/theme/ChildkeyLab.vue"
 
 ## 其他网络身份
 
-除单个子网内部的四类参与者外，协议还包含三类跨子网或链级身份：根网验证者在 `netuid 0` 持有席位并调配一篮子子网 alpha 分红，见 [根网与篮子](../mechanisms/root.md)；Gamma 服务商与调用方用锚定美元的链上积分，结算推理或算力账单，见 [Gamma 服务积分](../mechanisms/gamma.md)；负责打包出块与 GRANDPA 终局投票的 20 个授权节点由链级管理密钥静态指定，不对外开放注册，见 [出块与终局](../mechanisms/chain-consensus.md)。
+除单个子网内部的四类参与者外，协议还包含三类跨子网或链级身份：根网验证者在 `netuid 0` 持有席位并调配一篮子子网 alpha 分红，见 [根网与篮子](../mechanisms/root.md)；Gamma 服务商与调用方用锚定美元的链上积分，结算推理或算力账单，见 [Gamma 服务积分](../mechanisms/gamma.md)；打包出块与 GRANDPA 终局投票的 20 个授权节点，由链级管理密钥静态指定，不对外开放注册，见 [出块与终局](../mechanisms/chain-consensus.md)。
 
 [^survey]: 链上：主网区块 9,786,638（142 个子网）与区块 9,820,880（145 个子网，`SubnetworkN`、`MaxAllowedUids`、`Incentive`、`Keys`、`Owner`），统计口径见 [头部子网一览](../subnets/overview.md#全网情况)。
 [^quantize]: 源码：[v602 随附 SDK 的取整](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/bittensor/intents/weights.py#L116-L142)、[两条提交路径及最小项数](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/bittensor/intents/weights.py#L304-L369)、[精确比例测试](https://github.com/RaoFoundation/subtensor/blob/v602/sdk/python/tests/unit/test_null_weights.py#L13-L39)。官方：[权重提交说明](https://www.bittensor.com/docs/tx/set-weights)。

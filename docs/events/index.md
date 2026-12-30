@@ -7,7 +7,7 @@ import EventRecord from "../.vitepress/theme/EventRecord.vue"
 > **核对**：2026-12-29<br>
 > **相关**：[运行时版本表](../history/runtime-releases.md)、[按角色汇总的教训](../lessons/index.md)
 
-本页按时间顺序收录 2020 年 3 月初版白皮书上传至 2026 年 12 月的 52 起协议升级、安全事故与治理争议（其中 2026 年占 34 起）。涉及跨子网机制改动或典型安全教训的 16 起事件另设专篇，其余直接列在各年表格中；引用材料分级见 [来源与证据等级](../reference/sources.md)。
+2020 年 3 月初版白皮书上传至 2026 年 12 月间，Bittensor 共经历 52 起协议升级、安全事故与治理争议（其中 2026 年占 34 起）。涉及跨子网机制改动或典型安全教训的 16 起事件另设复盘专篇，其余按年份编入编年表，并按 [来源与证据等级](../reference/sources.md) 标注依据。
 
 <EventRecord>
 

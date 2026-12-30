@@ -95,7 +95,7 @@ TAO 对美元汇率预言机由管理权限指定。下调立即跟随，上调�
 
 ## 存放、服务登记与花费
 
-Gamma 采用“coldkey 余额 + hotkey 存款”两层存放结构。每个存款由一个 coldkey 拥有并绑定一个专用于签发付款请求的 hotkey（单个 coldkey 在同一子网最多开立 64 个存款）；自 v498 起，Gamma 也可直接存放在不挂 hotkey 的 coldkey 余额中，用于跨账户流转或按需划入存款，不能直接用于服务扣费。建议为每个存款单独生成专用付款 hotkey，避免与质押或出块用的 hotkey 混用。
+Gamma 采用“`coldkey` 余额 + `hotkey` 存款”两层存放结构。每笔存款归一个 `coldkey` 所有，并绑定一把专用 `hotkey` 签发付款请求（单个 `coldkey` 在同一子网最多开立 64 个存款）；自 v498 起，Gamma 也可直接存放在不挂 `hotkey` 的 `coldkey` 余额中，用于跨账户流转或按需划入存款，不能直接用于服务扣费。建议为每个存款单独生成专用付款 `hotkey`，避免与质押或出块用的 `hotkey` 混用。
 
 存款支持配置每日花费上限，已耗额度按 7,200 块（约 24 小时）线性恢复，上限设为 0 即暂停支出。服务商（任意控制服务 hotkey 的 coldkey，或子网主指定的网关）须先在该子网调用 `register_gamma_service` 把服务 hotkey 登记入 `GammaServices`；付款 hotkey 调用 `spend_gamma` 向已登记服务扣费时免收链上交易费（`Pays::No`，付款 hotkey 无需持有 TAO），自 v602（PR #3498）起顶层直接调用 `close_gamma_deposit` 关闭空存款也免收手续费。
 

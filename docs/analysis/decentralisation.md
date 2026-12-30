@@ -69,7 +69,7 @@ Opentensor 联合创始人 Jacob Steeves（const）在 2026 年 6 月 22 日公�
 
 ## 集中权限的应急处置速度
 
-集中权限在紧急止损与快速纠偏上反应极快。[2024 年 7 月 PyPI 恶意包盗币事故](../events/2024-07-pypi-theft.md)中，基金会通报从监测到异常转出到切断公开 RPC 写入约耗时 35 分钟（链上正式进入安全模式的区块记录稍晚）；[2026 年 8 月接管成本计算缺陷](../events/2026-08-takeover-cost.md)引发老子网门槛骤降后，核心团队也在同一天发版修复。单凭这两次抢险记录，算不出换一种链上投票治理要多花多少时间。
+集中权限在紧急止损与快速纠偏上反应极快。[2024 年 7 月 PyPI 恶意包盗币事故](../events/2024-07-pypi-theft.md)中，基金会通报称，从监测到异常转出到切断公开 RPC 写入约耗时 35 分钟（链上正式进入安全模式的区块记录稍晚）；[2026 年 8 月接管成本计算缺陷](../events/2026-08-takeover-cost.md)引发老子网门槛骤降后，核心团队也在同一天发版修复。单凭这两次抢险记录，算不出换一种链上投票治理要多花多少时间。
 
 ## 集中权限的治理与核验风险
 
@@ -85,7 +85,7 @@ Opentensor 联合创始人 Jacob Steeves（const）在 2026 年 6 月 22 日公�
 
 1. 出块节点改由链上质押选举产生并在主网实际接管出块；
 2. `pallet-sudo` 从运行时彻底移除，或每次调用均受公开链上投票与时间锁刚性约束；
-3. 至少出现一次由核心团队发起、但遭链上持币或验证者表决正式否决的争议参数变更。
+3. 至少出现一次争议参数变更，由核心团队发起，随后被链上持币或验证者表决正式否决。
 
 [^engy]: 源码：[`hanlinai/engy` 主验证者与轻验证者分工](https://github.com/hanlinai/engy/blob/4352c08e6ca8d1f7be9561de11bf46af037d32eb/docs/ANNOUNCEMENT.md#L77-L100)、[汇总签名核验步骤](https://github.com/hanlinai/engy/blob/ba18a8aa3b4f0eaa3d0dc374f5f12b4f4a1833ef/README.md#L114-L126) 及 [`docs/SN53_ONE_PAGER.md`](https://github.com/hanlinai/engy/blob/main/docs/SN53_ONE_PAGER.md)。
 [^math]: 源码：[v602 默认 `κ` 参数](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1466-L1468)、[定点转换](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1311-L1314)、[加权中位数、削平与归一化](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L995-L1018)。

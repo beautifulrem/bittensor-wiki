@@ -40,7 +40,7 @@
 | [SubnetLedger](https://subnetledger.com) | 链上 Gamma 支付穿透统计与真实下单试购记录 | 不覆盖链下银行卡及直售 API 渠道 |
 | [SubnetRadar](https://subnetradar.com) | 子网实时排放流向、项目调研页与故障动态 | 部分子网故障与封号记录属单一汇总源 |
 | [Grey Area Labs](https://greyarealabs.co) | 首次减半机制拆解、质押集中度与头部子网深度评述 | 注意核对文章发布日之后的规则补丁 |
-| [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure) | 2026 年春夏季子网采用率与 Covenant 离场背景 | 报告合著方经营生态内数据业务（文中已披露利益关系） |
+| [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure) | 2026 年春夏季子网采用率与 Covenant 离场背景 | 报告合著方经营子网数据业务（文中已披露利益关系） |
 | [Cyber Capital](https://www.cyber.capital/research/zh/bittensor-subsidies-versus-demand) | 补贴与真实需求失衡的代表性批评 | 写于 2026 年 4 月（`v481` 放开拆分向量之前），部分前提已变 |
 | [Payout Junction](https://payoutjunction.com/firms/vanta-trading) | 读取链上主验证者公开记录核验 SN8 Vanta 过关率与存活数 | 仅覆盖自营交易类子网 |
 | [Parachains.info](https://parachains.info/details/bittensor) | 2023 年 1 月 Polkadot 第 36 次平行链插槽拍卖历史记录 | 静态历史归档 |
@@ -49,6 +49,6 @@
 
 ## 本站核查基线与边界
 
-核心机制条目以 `v602` 标签（提交 `2b776f21d01e`，2026-12-22）及 `v603` 标签（2026-12-27，修正信用流量计算）的 Rust 源码为准。链上超参数与全网分布通过 Python SDK `11.3.17` 直接查询主网归档节点（基准区块 `9,786,638`、`9,805,628` 及 `9,820,830` / `9,820,880`）；重大历史转折（如区块 `4,920,351` dTAO 激活、区块 `9,066,680` 签名扩展升级）均回到对应历史高度与当时版本标签核对，不用主分支提交时间倒推上线时间。头部子网专篇于 2026 年 12 月 28 至 29 日逐一核对了公开仓库，并抓取了免鉴权统计接口。
+核心机制条目以 `v602` 标签（提交 `2b776f21d01e`，2026-12-22）及 `v603` 标签（2026-12-27，修正信用流量计算）的 Rust 源码为准。链上超参数与全网分布通过 Python SDK `11.3.17` 直接查询主网归档节点（基准区块 `9,786,638`、`9,805,628` 及 `9,820,830` / `9,820,880`）；重大历史转折（如区块 `4,920,351` dTAO 激活、区块 `9,066,680` 签名扩展升级）均回到对应历史高度，对照当时版本标签核实，不用主分支提交时间倒推上线时间。头部子网专篇于 2026 年 12 月 28 至 29 日逐一核对了公开仓库，并抓取了免鉴权统计接口。
 
 未覆盖的核查边界：本站未在本地重跑 `subtensor` 完整 Cargo 集成测试套件；也未审计任何子网团队的银行法币流水、Stripe 后台或闭源网关二进制文件。

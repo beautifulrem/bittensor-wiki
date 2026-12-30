@@ -27,9 +27,9 @@ Bittensor 首条主网 Kusanagi 于 2021 年 1 月 3 日启动，同年 5 月中
 
 ## 影响与三次换链沿革
 
-从 Kusanagi 到 Finney 的两次换链，分别解决了早期共识与单网容量两类限制。按[基金会 2023 年 9 月回顾](https://blog.bittensor.com/tao-token-economy-explained-17a3a90cd44e)，第一条网络零预挖、无代币销售启动，2021 年 5 月因早期共识问题由团队暂停出块（公开仓库未留存当年微代码级的故障复盘，旧创世文件也已在后续清理中移除）。
+从 Kusanagi 到 Finney 的两次换链，分别解决了早期共识与单网容量两类限制。按[基金会 2023 年 9 月回顾](https://blog.bittensor.com/tao-token-economy-explained-17a3a90cd44e)，第一条网络零预挖、无代币销售启动；2021 年 5 月因早期共识问题由团队暂停出块（公开仓库未留存当年微代码级故障复盘，旧创世文件也已在后续清理中移除）。
 
-2021 年 11 月重启的 Nakamoto 基于重构后的 Substrate 权威证明（Aura 出块加 GRANDPA 终局）恢复运行，但仍只有单一全局张量网络，既没有多子网划分，也不支持原生链上质押到验证者（delegated staking）。随着席位数量增长，单网内核里的激励矩阵运算触及性能与容量上限，团队在 2023 年初启动了 Finney 迁移。
+2021 年 11 月重启的 Nakamoto 基于重构后的 Substrate 权威证明（Aura 出块加 GRANDPA 终局）恢复运行，但仍只有单一全局张量网络，既没有多子网划分，也不支持原生链上质押到验证者（delegated staking）。席位数量持续增加后，单网内核里的激励矩阵运算触及性能与容量上限，团队在 2023 年初启动了 Finney 迁移。
 
 ### Polkadot 第 36 次插槽竞拍与独立主网路线
 

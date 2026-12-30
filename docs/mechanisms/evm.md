@@ -39,7 +39,7 @@ btcli evm balance -w <wallet>
 
 原生 TAO 使用 9 位小数（`1 TAO = 10⁹ rao`），EVM 侧遵循以太坊的 18 位小数（`1 TAO = 10¹⁸ wei`），因此 **`1 rao = 10⁹ wei = 1 gwei`**。从 EVM 最小单位折算到原生单位时整数除以 `10⁹`；预编译函数参数若已声明按 `rao` 传参，则直接填 `rao` 整数，合约转发 `msg.value` 时需先除以 `10⁹`。
 
-单块 EVM Gas 上限（`BLOCK_GAS_LIMIT`）为 `75,000,000`。基础费率由 `pallet-base-fee` 动态调节：`DefaultBaseFeePerGas` 自运行时 `467` 起设为 `10 gwei`（即每单位 Gas `10 rao`），理想区块填充率阈值设为 `50%`、弹性系数 `12.5%`，空闲区块的基础费率稳定在约 `5 gwei`（`5 rao / gas`）。自 `v601` 起，EVM 交易扣取的手续费与原生交易一样支付给当块授权出块节点（无法支付时按全局移除模式销毁）。[^gas]
+单块 EVM Gas 上限（`BLOCK_GAS_LIMIT`）为 `75,000,000`。基础费率由 `pallet-base-fee` 动态调节：`DefaultBaseFeePerGas` 自运行时 `467` 起设为 `10 gwei`（即每单位 Gas `10 rao`），理想区块填充率阈值设为 `50%`、弹性系数 `12.5%`，空闲区块的基础费率稳定在约 `5 gwei`（`5 rao / gas`）。自 `v601` 起，EVM 交易手续费与原生交易相同，统一付给当块授权出块节点（无法支付时按全局移除模式销毁）。[^gas]
 
 ### 同一笔 0.25 TAO 的两种写法
 
@@ -97,7 +97,7 @@ btcli evm balance -w <wallet>
 | `0x80f`–`0x813` | `IScheduler`、`IDrand`、`ITimestamp`、`IRuntimeConfiguration`、`IPrecompileRegistry` | 只读 | 读取调度器、Drand 脉冲、链上时间戳、费用常量与预编译注册状态 |
 | `0x814` | `IGamma` | 有状态签名 | Gamma 服务积分转移与存款操作（`v498` 新增） |
 
-官方合约部署指南建议 Solidity 编译器使用 `0.8.24` 或更低版本、EVM 目标设为 `Cancun`（本地开发网另可配置部署白名单开关）。[^net]
+官方合约部署指南建议，Solidity 编译器取 `0.8.24` 或更低版本、EVM 目标设为 `Cancun`（本地开发网另可配置部署白名单开关）。[^net]
 
 ## 委托调用防护
 

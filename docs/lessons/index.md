@@ -8,7 +8,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 > **核对**：2026-12-29<br>
 > **相关**：[事件总表](../events/index.md)、[刷排放的手法史](../analysis/gaming.md)、[个案笔记](../subnets/cases.md)
 
-本页收录的每条经验都来自已公开的链上事故、源码核查或机制改版，没有具体事件出处的泛泛建议不收。
+各参与角色的操作与风控经验，均提炼自已公开的主网事故、源码核查或机制改版记录，不收录无具体事件出处的泛泛建议。
 
 <LessonBoard>
 
@@ -67,7 +67,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 - 席位注册费中的非押金部分回收后不退（未启用注册押金的子网全额不退），提交注册交易前先在本地跑通子网评测基准与网络连通性测试。（[角色](../start/roles.md)、[注册押金](../mechanisms/collateral.md)）
 - 算回本周期时直接读验证端源码里的稀释拐点与扣分系数，不单看宣传页面或均值估算。（[Targon](../subnets/targon.md)、[Lium](../subnets/lium.md)）
 - 签机器租约按不利行情留余量：浅池里头名席位也可能亏电费，部分预训练矿池在全局损失未创新低时还会将整日奖励清零。（[Apex](../subnets/cases.md)、[IOTA](../subnets/iota.md)）
-- 进场前看清 [链上注册押金](../mechanisms/collateral.md) 的解锁条件及淘汰后重注册的抵扣规则；对 SN7 这类另收业务押金的子网，分开核对用户退款与矿工赔付两本账。（[SN7](../events/2026-10-sn7-collateral.md)）
+- 进场前核清 [链上注册押金](../mechanisms/collateral.md) 解锁条件与重注册抵扣规则；对 SN7 这类另收业务押金的子网，分开核对用户退款与矿工赔付两本账。（[SN7](../events/2026-10-sn7-collateral.md)）
 - 算力集群不要全押在单一子网，避免主导团队撤出或一天内多次重置模型检查点导致算力白跑。（[Covenant](../events/2026-04-covenant-exit.md)、[Teutonic](../subnets/teutonic.md)）
 - 提交模型或权重承诺时把自身 `hotkey` 混入哈希盐值或用时间锁加密，防止别的席位照抄公开提交物。（[提交揭示](../mechanisms/commit-reveal.md)）
 - 每天到账的子网 alpha 按风控计划及时变现或锁仓，长期裸持相当于单边押注子网运营团队。（[护城河与退出](../analysis/moat-and-exit.md)）
@@ -85,7 +85,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 
 ## 资料核查者
 
-- 读外部文章先对发布日期与引用的运行时版本号，2026 年 12 月中旬以前写的子网排放文章大多没算进现行未成熟资金折扣。（[排放规则变迁](../history/emission-rules.md)）
+- 读外部文章先对发布日期与引用的运行时版本号；2026 年 12 月中旬以前的子网排放文章，大多未计入现行未成熟资金折扣。（[排放规则变迁](../history/emission-rules.md)）
 - 官方文档站常有滞后；核对超参数数值与边界分支时，一律以链上存储和当前运行版本的标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
 - GitHub 合入主干不等于已在主网生效，有些合入后在发版前撤掉的逻辑从未上过主网。（[烧毁惩罚](../history/burn-penalty.md#未上链的-8-月撤销提交记录)）
 - 统计商业收入时，分清链上 Gamma 直接划拨、团队自报开票额与链上回购三套口径，不跨口径混加或直接相减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）

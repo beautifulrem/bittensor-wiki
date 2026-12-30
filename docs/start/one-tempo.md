@@ -14,9 +14,9 @@ import TempoLab from "../.vitepress/theme/TempoLab.vue"
 
 ## 逐块记账与队列推进
 
-设某子网上一次成功结算落在区块 1,080，下一次正常到期高度即为 1,440：本轮累计覆盖区块 1,081 至 1,440（含首尾共 360 块），且运行时在区块 1,440 内遵循“先记入当块预算、后提取总账结算”的顺序：
+设某子网上一次成功结算落在区块 1,080，下一次正常到期高度即为 1,440。本轮累计覆盖区块 1,081 至 1,440（含首尾共 360 块），运行时在区块 1,440 内遵循“先记入当块预算、后提取总账结算”的顺序：
 
-1. 区块初始化时计算全网当块 [TAO 新发行量](../mechanisms/issuance.md)，并扫描加密权重队列，尝试揭示已达目标轮次的条目（若某子网预计因当块结算名额已满而顺延，则本块一并跳过其自动揭示）。
+1. 区块初始化时计算全网当块 [TAO 新发行量](../mechanisms/issuance.md)，并扫描加密权重队列，尝试揭示到期条目（若某子网预计因当块结算满额顺延，则本块一并跳过自动揭示）。
 2. 按各子网 [竞争份额](../mechanisms/subnet-share.md) 切分当块新铸 TAO：设当块全网发行 0.5 TAO、该子网占 2%，即分到 0.01 TAO，全额用于 [兑换池双边注资或协议买入](../mechanisms/alpha-pool.md)，不进入矿工奖励池。
 3. 按该子网自身的累计发行档位铸造参与者侧 alpha（设每块铸 1 枚），先按 [拆分向量](../mechanisms/emission-split.md) 扣除直接销毁与回收份额，再将其余槽位累加至各待发暂存项。
 4. 遍历所有非根子网是否到达结算高度；即便某子网在到期当块已无新增铸币，此前累积在待发池中的余额仍会触发结算划拨。
@@ -75,7 +75,7 @@ import TempoLab from "../.vitepress/theme/TempoLab.vue"
 
 ### 验证者质押占比与实际分红的偏离
 
-验证者持有 60% 有效质押并不直接对应 60% 的分红份额：分红权重由历史债券（`bonds`）累积值与所投矿工的当轮最终激励交叉相乘得出，随后再按该验证者的本地 alpha 与折算根网 TAO 比例切分流向。设某验证者经矩阵结算分得本地毛分红 50 枚、抽成率设为 10% 且无押金缺口，运行时先向该验证者划拨 5 枚抽成，余下 45 枚注入其本地质押份额池。[^div]
+验证者持有 60% 有效质押并不直接对应 60% 的分红份额：分红权重由历史债券（`bonds`）与所投矿工的当轮激励交叉相乘得出，随后再按该验证者的本地 alpha 与折算根网 TAO 比例切分流向。设某验证者经矩阵结算分得本地毛分红 50 枚、抽成率设为 10% 且无押金缺口，运行时先向该验证者划拨 5 枚抽成，余下 45 枚注入其本地质押份额池。[^div]
 
 根网侧的 19.44 枚同样属于抽成前毛预算。扣除各验证者抽成后，待存入 [根网篮子](../mechanisms/root.md) 的 alpha 先进入全局待冲刷队列；链每个区块至多出队处理一位 `hotkey` 的待存款项（同一 `hotkey` 跨多个子网的待存额可单次合并入篮），因此本子网 epoch 结束当块，根网篮子未必已经入账。个人质押者如何从本地 45 枚净分红中折算个人所得，见 [TAO 质押、分红与兑换](one-tao.md#质押者份额池分红折算)。
 
@@ -91,7 +91,7 @@ import TempoLab from "../.vitepress/theme/TempoLab.vue"
 - [Yuma 2](../mechanisms/yuma-2.md#首轮无历史时的行和捷径与适用前提) 先将评分乘以质押（取最右列）再按列归一化：验证者甲在矿工甲列占 `0.30 ÷ 0.40 = 3/4`，在矿工乙列占 `0.30 ÷ 0.50 = 3/5`，加权矿工激励后分得 `3/4 × 4/9 + 3/5 × 5/9 = 2/3`（约 `66.67%`）。
 - [Yuma 3](../mechanisms/yuma-3.md#三席验证者的分红逐格复算) 先对未乘质押的评分列做归一化，最后一步才乘当轮质押：验证者甲在矿工甲列占 `0.50 ÷ 0.75 = 2/3`、在矿工乙列占 `1/2`，未加权债券得分为 `2/3 × 4/9 + 1/2 × 5/9 = 31/54`（验证者乙为 `23/54`）；末尾乘以各自质押后比例变为 `31 × 0.6 ∶ 23 × 0.4 = 93 ∶ 46`，验证者甲分得 `93 / 139`（约 `66.91%`）。
 
-上述两组比例仅覆盖算力单套机制；在线率机制虽已知矿工最终占比为 `1/3` 与 `2/3`，但未给定各验证者的原始选票与历史债券，单凭矿工入账额无法反推验证者甲在两套机制合并后的总分红（前例演示抽成所用的 50 枚也是单独给定的数值）。
+上述两组比例仅覆盖算力单套机制；在线率机制虽已知矿工最终占比为 `1/3` 与 `2/3`，但未给定各验证者的原始选票与历史债券，仅凭矿工入账额，无法反推验证者甲在两套机制合并后的总分红（前例演示抽成所用的 50 枚也是单独给定的数值）。
 
 ### 无有效权重时的 Yuma 与 Null 回退分支
 
@@ -127,7 +127,7 @@ v482 新增保护规则：到期的 Null 子网优先抢占，并将当块并发
 | 输入状态异常（`EpochSkipped`） | 原数保留，等待后续区块补试 | 锚点更新，轮次计数加 1 |
 | 正常结算完成 | 全额提取并按权重矩阵发放 | 锚点更新，轮次计数加 1 |
 
-自 v438 起，只要当前区块距上次成功结算的间隔计数严格大于本子网 `tempo`，就算不是整周期倍数块也能触发补试（例如第 360 块因输入异常跳过后，若第 361 块异常已解除且当块有空余名额，即可立即补结算）；但该间隔计数器封顶于 `tempo + 1`，无法单凭该字段反推历史停摆总时长。[^retry]
+自 v438 起，只要当前区块距上次成功结算的间隔严格大于本子网 `tempo`，非整周期倍数块也可触发补试（如第 360 块因输入异常跳过，第 361 块异常解除且有空余名额时立即补算）；但该间隔计数器封顶于 `tempo + 1`，无法单凭该字段反推历史停摆总时长。[^retry]
 
 ### 调整周期与提前结算
 
@@ -144,7 +144,7 @@ btcli query metagraph --netuid 1
 btcli subnets emission show --netuid 1
 ```
 
-主网区块 9,805,628 上，144 个非根子网中有 140 个维持 `Tempo = 360`；例外包括历史遗留的 SN1（`Tempo = 99`，低于现行接口允许新设的 360 下限），以及主动拉长周期的 SN18（`1,800`）、SN19（`7,200`）和 SN38（`1,440`）；源码中的参数范围仅约束新发起的修改交易，不能据此推定早期已落库的历史配置均在该区间内。查询进度时还要区分预计值与落库值：`epoch-status` 返回的是理论倒计时，某子网因同块并发满额顺延到下一块时，返回值可能停在剩余 `0` 块；核实结算是否真正落地，需结合链上事件与 `LastMechansimStepBlock`（记录最近成功执行高度，保留上游源码拼写）交叉确认。[^read]
+主网区块 9,805,628 上，144 个非根子网中有 140 个维持 `Tempo = 360`；例外包括历史遗留的 SN1（`Tempo = 99`，低于现行接口允许新设的 360 下限），以及主动拉长周期的 SN18（`1,800`）、SN19（`7,200`）和 SN38（`1,440`）；源码中的参数范围仅约束新发起的修改交易，不能据此推定早期已落库的历史配置均在该区间内。查询进度时还要区分预计值与落库值：`epoch-status` 返回的是理论倒计时，某子网因同块并发满额顺延到下一块时，返回值可能停在剩余 `0` 块；核实结算是否真正执行，需结合链上事件与 `LastMechansimStepBlock`（记录最近成功执行高度，保留上游源码拼写）交叉确认。[^read]
 
 [^block]: 源码：[`block_step_for`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L12-L54)、[延期跳过自动揭示](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/block_step.rs#L183-L196)、[v602 `run_coinbase_for` 先记后取](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L96-L135)、[配池及买入预算](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L327-L372)。
 [^sequence]: 源码：[v602 轮次预读](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/weights.rs#L1667-L1678)、[按轮次选取提交](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/reveal_commits.rs#L39-L67)、[v602 重复检查](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/epoch/run_epoch.rs#L1992-L2003)、[取款与易主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L600-L638)、[发放时读取子网主](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs#L740-L772)。
