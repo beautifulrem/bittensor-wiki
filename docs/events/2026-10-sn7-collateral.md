@@ -52,5 +52,5 @@ SN7 Allways 是无桥接原生跨链兑换子网：结算状态由部署在 Sola
 - 三方：[Bittensor Weekly，2026-10-23](https://newsletter.bittensor.quest/p/bittensor-weekly-october-23-2026)
 - 官方（子网团队）：[Allways 架构文档](https://docs.all-ways.io/how-it-works.html)、[`entrius/allways` GitHub 仓库](https://github.com/entrius/allways)
 
-[^arch]: 子网官方文档：[Allways — How It Works](https://docs.all-ways.io/how-it-works.html)（Solana `allways_swap_manager` 结算合约与 `sol` / `tao` 双枢纽模型）。
+[^arch]: 子网官方文档：[Allways: How It Works](https://docs.all-ways.io/how-it-works.html)（Solana `allways_swap_manager` 结算合约与 `sol` / `tao` 双枢纽模型）。
 [^repo]: 三方与源码：[Bittensor Weekly 2026-10-23](https://newsletter.bittensor.quest/p/bittensor-weekly-october-23-2026)（`UID 189` 赔付、2 倍日手续费上限与源钱包验签取舍）；[`entrius/allways` 主分支 README 与 `constants.py`](https://github.com/entrius/allways)（`TREASURY_UID = 78` 与 `allways-old` 归档说明）。

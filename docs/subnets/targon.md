@@ -16,7 +16,7 @@ SN4 Targon 是全网排放份额排名第三的机密计算云子网（2026 年 
 |---|---|
 | CPU 内存加密 | 租户独占完整机密虚拟机（非共享内核容器），运行于 Intel TDX Trust Domain 或 AMD SEV-SNP 内，内存由 CPU 硬件密钥加密，宿主机系统与物理机主无法读取明文 |
 | CPU↔GPU 总线与显存加密 | 在 Hopper 与 Blackwell 显卡上开启 NVIDIA Confidential Computing（PPCIE），加密跨 PCIe 总线的数据流与显存 |
-| 启动度量与远程证明释放密钥 | TargonOS 与虚拟机启动时测量完整启动链，生成 CPU Quote 与显卡硬件证明（配套开源库 `targon-nvidia-attest`）交由闭源控制面 `tower.targon.com` 与密钥代理服务（KBS）核验，匹配后方下发磁盘解密密钥 |
+| 启动度量与远程证明释放密钥 | TargonOS 与虚拟机启动时测量完整启动链，生成 CPU Quote 与显卡硬件证明（配套开源库 `targon-nvidia-attest`）交由闭源控制面 `tower.targon.com` 与密钥代理服务（KBS）核验，校验匹配后才下发磁盘解密密钥 |
 
 链上交互仅保留基础寻址与设权：矿工仅在 `7777` 端口运行一个轻量 Go 进程，向质押达标（`min_stake = 1,000`）的验证者返回名下机密节点 IP 列表；验证者自身也必须运行在 AMD SEV-SNP 承载的 `vali-cpu` 机密虚拟机内，拉取矿工硬件证明并经 `tower.targon.com` 核验。激励计算仓库 `manifold-inc/targon` 以 MIT 协议开源，但虚拟机编排层与 `tower.targon.com` 证明及调参后台均为闭源。[^arch]
 

@@ -30,7 +30,7 @@ SN9 IOTA（Incentivised Orchestrated Training Architecture）是采用**流水�
 |---|---|
 | 计分逻辑在编排器服务端闭源执行 | 公开仓库中的验证者不在本地独立核算矿工贡献，运行时从编排器 `/validator/get_validator_code` 拉取经 SHA-256 白名单校验的闭源评分包执行抽检，并直接读取 `/validator/global_miner_scores` 返回的全局分数调用 `set_weights` 上链，10 席活跃验证者提交字节级一致的权重向量 |
 | 数据中心显卡强制 TEE 准入 | 主算力平台 `macrocosmos.ai/compute` 要求接入的 Hopper 与 Blackwell GPU 开启可信执行环境（TEE），源码在节点注册、拉取权重、合并分片与提交激活四类接口上均绑定硬件远程证明挑战 |
-| 链上 UID 与矿池机器分轨记账 | 链上满额 256 个 UID 中仅有 3 个非零激励席位（含 1 个销毁位）；实际参训的 700 余台跨国机器不占用链上 UID，统一登记 `payout_coldkey` 由矿池后台按日发放代币 |
+| 链上 UID 与矿池机器分开记账 | 链上满额 256 个 UID 中仅有 3 个非零激励席位（含 1 个销毁位）；实际参训的 700 余台跨国机器不占用链上 UID，统一登记 `payout_coldkey` 由矿池后台按日发放代币 |
 
 ## Train at Home 消费级矿池与八月停发迁移
 

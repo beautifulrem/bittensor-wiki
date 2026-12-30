@@ -42,7 +42,7 @@
 | [Grey Area Labs](https://greyarealabs.co) | 首次减半机制拆解、质押集中度与头部子网深度评述 | 注意核对文章发布日之后的规则补丁 |
 | [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure) | 2026 年春夏季子网采用率与 Covenant 离场背景 | 报告合著方经营生态内数据业务（文中已披露利益关系） |
 | [Cyber Capital](https://www.cyber.capital/research/zh/bittensor-subsidies-versus-demand) | 补贴与真实需求失衡的代表性批评 | 写于 2026 年 4 月（`v481` 放开拆分向量之前），部分前提已变 |
-| [Payout Junction](https://payoutjunction.com/firms/vanta-trading) | 读取链上主验证者公开记录核验 SN8 Vanta 过关率与存活数 | 仅覆盖自营交易赛道 |
+| [Payout Junction](https://payoutjunction.com/firms/vanta-trading) | 读取链上主验证者公开记录核验 SN8 Vanta 过关率与存活数 | 仅覆盖自营交易类子网 |
 | [Parachains.info](https://parachains.info/details/bittensor) | 2023 年 1 月 Polkadot 第 36 次平行链插槽拍卖历史记录 | 静态历史归档 |
 | [tao.media](https://www.tao.media) / [Bittensor Weekly](https://newsletter.bittensor.quest) | 运行时升级资讯与子网商业动态 | 升级上线前撰写的预告稿可能与最终合并代码有出入 |
 | [1t1b.ai](http://1t1b.ai) | Discord 各子网频道每日中文摘要 | 属于社群消息二次整理，无其他佐证时须标注“单一来源” |

@@ -47,7 +47,7 @@ SN64 先后采用过两代硬件核验方案。早期运行的 **GraVal** 显卡
 
 商业侧分两条计费线：公有模型无最低月费，按每百万输入、缓存命中输入与输出 token 计费（`GET https://llm.chutes.ai/v1/models` 同时返回美元与 TAO 实时单价），支持法币刷卡、TAO 充值并通过 OpenRouter 分发流量；私有独占容器（Private Chutes）按所选 TEE 显卡小时单价折算到秒计费，另在启动时一次性加收 **3 倍小时单价**的部署费。[^pricing]
 
-外部核查面临两项信息断层：核心控制面与验证计分仓库 `chutesai/chutes-api` 自 2026 年 9 月 3 日提交 `3b5609f4` 后在 GitHub 正式归档，现网闭源运行的计分与网关代码是否已调整 `cllmv` 或存活计分逻辑无法从外部复核；第三方独立监控页 `status.paxhistoria.co` 记录 Chutes 在 2026 年 5 月 29 日 01:00 至 5 月 30 日 23:57 UTC 曾发生持续近 47 小时的服务中断（SubnetRadar 亦记录 5 月与 7 月各有 1 至 3 天故障），而官方状态页 `status.chutes.ai` 的 2026 年 4 月至 12 月历史归档全部显示 `No incidents reported`。[^status]
+外部核查面临两项信息断层：核心控制面与验证计分仓库 `chutesai/chutes-api` 自 2026 年 9 月 3 日提交 `3b5609f4` 后在 GitHub 正式归档，现网闭源运行的计分与网关代码是否已调整 `cllmv` 或存活计分逻辑无法从外部复核；第三方独立监控页 `status.paxhistoria.co` 记录 Chutes 在 2026 年 5 月 29 日 01:00 至 5 月 30 日 23:57 UTC 曾发生持续近 47 小时的服务中断（SubnetRadar 也记录了 5 月与 7 月各有 1 至 3 天故障），而官方状态页 `status.chutes.ai` 的 2026 年 4 月至 12 月历史归档全部显示 `No incidents reported`。[^status]
 
 ```bash
 # 查询当前在线公有模型列表、TEE 标记与美元/TAO 单价
@@ -66,7 +66,7 @@ curl -s https://api.chutes.ai/invocations/stats/llm | jq '.[0:3]'
 [^miner]: 源码：[`rayonlabs/chutes`](https://github.com/rayonlabs/chutes) 与 [`rayonlabs/chutes-miner`](https://github.com/rayonlabs/chutes-miner)（`gepetto` 调度器与 k3s 控制面架构）。
 [^routing]: 官方：[Chutes Multi-Model Routing](https://chutes.ai/agents/routing) 与 [`chutes-agent-toolkit` API 参考](https://github.com/chutesai/chutes-agent-toolkit/blob/main/docs/api-reference.md)。
 [^tee]: 官方与源码：[`chutes-miner` README](https://github.com/rayonlabs/chutes-miner)（2026-12-28，声明全网 TEE-exclusive 并停用 GraVal）、[Miner Overview](https://chutes.ai/docs/miner-resources/overview)（`1 GB RAM / 1 GB VRAM` 与独立公网 IP 要求）。
-[^zoan]: 三方密码学与源码核验：[zoan.space — Chutes Confidential Compute Verification](https://zoan.space/llm-verification/chutes.html)（复现 `MRTD = 261CE538…`、核查 `RTMR3` 边界、客户端 E2EE 零验签及 `util.py` / `router.py` 行为）。
+[^zoan]: 三方密码学与源码核验：[zoan.space: Chutes Confidential Compute Verification](https://zoan.space/llm-verification/chutes.html)（复现 `MRTD = 261CE538…`、核查 `RTMR3` 边界、客户端 E2EE 零验签及 `util.py` / `router.py` 行为）。
 [^scoring]: 源码与三方：[`chutes-api` `metasync/constants.py` 与 `api/constants.py`](https://github.com/chutesai/chutes-api)（24 小时 `INSTANCES_QUERY`、乘数公式与 1 小时 5 次禁用删实例规则）；[SN64 公开实例调用分布统计](https://github.com/mikyoch/bittensor-subnet-analyses/blob/main/subnets/SN64_CHUTES_ANALYSIS.md)。
 [^pricing]: 官方：[Chutes Pricing](https://chutes.ai/pricing?tab=plans)（公有按 token 计费与私有容器 3 倍时薪一次性部署费）。
 [^status]: 三方监控与官方状态页对照：[Pax Historia 故障记录 #907672（2026-05-29 至 05-30）](https://status.paxhistoria.co/incident/907672) 对照 [`status.chutes.ai/incidents`](https://status.chutes.ai/incidents)（2026-12-29 抓取）。

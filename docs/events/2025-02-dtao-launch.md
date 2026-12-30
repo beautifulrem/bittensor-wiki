@@ -45,7 +45,7 @@ import Facts from "../.vitepress/theme/Facts.vue";
 
 ## 影响与后续改版
 
-dTAO 消除了 64 个根网席位跨数十个行业人工打分的瓶颈，新增子网名额得以在 2025 年 9 月（`v3.2.8`）扩至 128 个、2026 年 11 月扩至 160 个，同时把押注单一赛道的波动收束在对应子网的兑换池内。
+dTAO 消除了 64 个根网席位跨数十个行业人工打分的瓶颈，子网名额上限随后在 2025 年 9 月（`v3.2.8`）扩至 128 个、2026 年 11 月扩至 160 个，同时把押注单一子网业务的波动收束在各自兑换池内。
 
 纯粹按平滑价格发奖也在上线首周暴露出新博弈：2025 年 2 月 [SN28 被改成按持币量发奖的 meme 子网](2025-02-sn28-meme.md)，趁早期 `SubnetAlphaOut` 极小、根网权重仍占绝对优势的过渡窗口，基金会动用根网质押介入子网评分将其压下。此后二十二个月里，针对买盘自循环与平滑价格惯性两项失真，协议先后迭代了 [TaoFlow 净流入分配](../history/taoflow.md)（2025-11）、[烧毁惩罚](../history/burn-penalty.md)（2026-06）、三次方价格门槛（2026-07）、根网[篮子 Root Reborn](../mechanisms/root.md)（2026-08）、[池税](../mechanisms/alpha-pool.md#池税)与[资金成熟度折扣](../mechanisms/credited-flow.md)（2026-12）。
 
@@ -60,6 +60,6 @@ dTAO 消除了 64 个根网席位跨数十个行业人工打分的瓶颈，新�
 - 官方：[Emissions 概念文档](https://www.bittensor.com/docs/concepts/emissions)、[Dynamic TAO 说明](https://docs.learnbittensor.org/dynamic-tao)、[`v2.0.0` GitHub Release（2025-02-13）](https://github.com/RaoFoundation/subtensor/releases/tag/v2.0.0)
 - 源码：[`v2.0.0` `migrate_rao.rs`](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/migrations/migrate_rao.rs)、[PR #1274](https://github.com/RaoFoundation/subtensor/pull/1274)
 
-[^launch]: 官方：[Emissions — Alpha emission](https://www.bittensor.com/docs/concepts/emissions)（明确标注首个 dTAO 区块为 `4,920,351`）、[`v2.0.0` Release（2025-02-13T20:59:21Z）](https://github.com/RaoFoundation/subtensor/releases/tag/v2.0.0)。
+[^launch]: 官方：[Emissions: Alpha emission](https://www.bittensor.com/docs/concepts/emissions)（明确标注首个 dTAO 区块为 `4,920,351`）、[`v2.0.0` Release（2025-02-13T20:59:21Z）](https://github.com/RaoFoundation/subtensor/releases/tag/v2.0.0)。
 [^migrate]: 源码：[`v2.0.0` `pallets/subtensor/src/migrations/migrate_rao.rs` 第 80–115 行](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/migrations/migrate_rao.rs#L80-L115)（设置 `NetworkMinLockCost = 10^9`、退还超出 1 TAO 的历史 `SubnetLocked`、写入 `1 TAO : 1 alpha` 初始储备）、[PR #1274](https://github.com/RaoFoundation/subtensor/pull/1274)。
 [^taoweight]: 源码：[`migrate_rao.rs` 第 80–85 行](https://github.com/RaoFoundation/subtensor/blob/v2.0.0/pallets/subtensor/src/migrations/migrate_rao.rs#L80-L85)（`// Set global weight to 18% from the start`，写入 `3_320_413_933_267_719_290`）、[`v602` `runtime/src/lib.rs` 默认常量 `SubtensorInitialTaoWeight`](https://github.com/RaoFoundation/subtensor/blob/v602/runtime/src/lib.rs#L1527)。三方：[Chain of Thought：dTAO After 120 Days 社区电话会纪要（2025-07）](https://podcasts.chainofthought.xyz/podcast-summaries/dtao-after-120-days-tao-weight-debate-bittensor-community-call)。

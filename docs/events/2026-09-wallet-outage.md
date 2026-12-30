@@ -27,7 +27,7 @@ import Facts from "../.vitepress/theme/Facts.vue"
 | 时间（UTC） | 区块与版本 | 事件 |
 |---|---|---|
 | 09-14 14:35 前后 | 区块 9,066,680（v456）、9,066,681（v457） | 连续两次运行时升级后，开启元数据哈希校验的硬件钱包与前端平台交易全部被节点拒绝 |
-| 09-14 15:27 | — | 社区研究者提交 [Issue #3159](https://github.com/RaoFoundation/subtensor/issues/3159)，附链上 WASM 构件离线复现证据 |
+| 09-14 15:27 | 链下提交 | 社区研究者提交 [Issue #3159](https://github.com/RaoFoundation/subtensor/issues/3159)，附链上 WASM 构件离线复现证据 |
 | 09-14 16:27 前后 | 运行时 458（PR #3160） | 重新编译补入元数据哈希的运行时上链生效，钱包与平台恢复正常提交 |
 
 ## 技术根因：RFC-0046 签名扩展与编译特性漏参
@@ -49,7 +49,7 @@ Subtensor 的 `runtime/build.rs` 通过条件编译控制摘要注入：只有�
 
 - Substrate 链上运行时升级单块全网生效，外部硬件钱包与网页客户端没有灰度缓冲窗口，仅靠内部测试网出块正常不足以覆盖生态签名兼容性。
 - 子网重大变更与大额资金调仓宜避开主网运行时升级窗口，操作前可核对链上 `System.LastRuntimeUpgrade` 与 [GitHub Releases](https://github.com/RaoFoundation/subtensor/releases)。
-- 核心发布流水线须在构建阶段强制断言 `CheckMetadataHash`（`mode = 1`）签名交易验签通过，第三方客户端开发者亦应在测试网升级阶段提前执行自动化回归。
+- 核心发布流水线须在构建阶段强制断言 `CheckMetadataHash`（`mode = 1`）签名交易验签通过，第三方客户端开发者也应在测试网升级阶段提前跑完回归测试。
 - 运维与持仓人员宜在本地保留配置妥当的官方 `btcli` 命令行环境，以便在第三方网页前端或硬件钱包扩展报错时应急发送交易。
 
 ## 来源
