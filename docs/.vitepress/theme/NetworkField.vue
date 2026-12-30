@@ -86,41 +86,11 @@ const swell = useSpring(() => {
   ];
 });
 
-// 按时间走的动作：开场升起、新区块发放 TAO、结算后重切。
-const events = new Map<number, number>(); // 子网序号对应的结算时刻
-const swaps: number[] = []; // 各子网等着重切的计时
-const SINK = 380;
-const SETTLE = 3600;
-const SWEEP = 2200;
-let opened = 0;
-let minted = -SWEEP; // 最近一个新区块到达的时刻
-let still = false;
-
-function blocks(now: number): Block[] {
+function blocks(): Block[] {
   const list = homes.value.map(({ x, z }, n) => {
     const on = picked.value[n];
-    let height = heights[n] + swell.value[n] + 0.4 * on;
-    let tint = on;
-    if (!still) {
-      const delay = Math.hypot(x, z) * 55;
-      const rise = clamp((now - opened - delay) / 900, 0, 1);
-      height *= 1 - (1 - rise) ** 4;
-      // 每个新区块都给子网发 TAO，分得越多鼓得越高
-      const front = ((now - minted) / SWEEP - 0.5) * (columns.value + 6);
-      height += (0.05 + 0.45 * (heights[n] - 0.26)) * Math.exp(-((x + z * 0.4 - front) ** 2) / 1.6);
-      for (const [m, start] of events) {
-        const t = now - start - SINK;
-        if (m === n) {
-          const left = t < 0 ? -t / SINK : clamp(t / 700, 0, 1);
-          height *= t < 0 ? left : 1 - (1 - left) ** 3;
-          tint = Math.max(tint, clamp(1.4 - t / (SETTLE - 900), 0, 1));
-        } else if (t > 0) {
-          const far = Math.hypot(x - homes.value[m].x, z - homes.value[m].z);
-          height += 0.34 * Math.exp(-((far - t / 260) ** 2) / 1.1 - t / 1100);
-        }
-      }
-    }
-    return { x, z, height, spread: on, tint };
+    const height = heights[n] + swell.value[n] + 0.4 * on;
+    return { x, z, height, spread: on, tint: on };
   });
   // 选中的积木散开时，邻居让出位置。
   picked.value.forEach((on, m) => {
@@ -170,15 +140,13 @@ function paint(now: number) {
     clearTimeout(rest);
     rest = window.setTimeout(() => {
       fit(1);
-      render(performance.now());
+      render();
     }, 200);
   }
-  render(now);
-  for (const [n, start] of events) if (now - start > SETTLE + SINK) events.delete(n);
-  if (!still && (events.size || now - opened < 1900 || now - minted < SWEEP)) refresh();
+  render();
 }
-function render(now: number) {
-  shown = blocks(now);
+function render() {
+  shown = blocks();
   const at = pointer.value;
   const ids = at?.block === row.value ? at : undefined;
   let hovered = -1;
@@ -272,24 +240,16 @@ function connect() {
     {
       block(height) {
         live.value = { ...live.value, on: true, block: height };
-        minted = performance.now();
-        refresh();
       },
       settled(netuid, incentive) {
         const n = subnets.findIndex((s) => s.netuid === netuid);
         const paid = incentive.map((share, uid) => [uid, share]).filter(([, share]) => share);
         if (!paid.length) return;
-        const swap = () => {
-          if (pointer.value?.block === n) pointer.value = undefined; // 指着的切片可能已经没有了
-          seats.value[n] = incentive.length;
-          cuts.value = cuts.value.map((pieces, m) => (m === n ? cut(paid, subnets[n].owned) : pieces));
-          board?.fill(cuts.value);
-          refresh();
-        };
+        if (pointer.value?.block === n) pointer.value = undefined; // 指着的切片可能已经没有了
+        seats.value[n] = incentive.length;
+        cuts.value = cuts.value.map((pieces, m) => (m === n ? cut(paid, subnets[n].owned) : pieces));
+        board?.fill(cuts.value);
         live.value.latest = nameOf(n);
-        if (still) return swap();
-        events.set(n, performance.now());
-        swaps[n] = window.setTimeout(swap, SINK);
         refresh();
       },
       closed: disconnect,
@@ -317,8 +277,6 @@ function build() {
 let resize: ResizeObserver | undefined;
 let sight: IntersectionObserver | undefined;
 onMounted(() => {
-  still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  opened = performance.now();
   build();
   resize = new ResizeObserver(([entry]) => {
     size.value = { width: entry.contentRect.width, height: entry.contentRect.height };
@@ -338,7 +296,6 @@ onBeforeUnmount(() => {
   sight?.disconnect();
   cancelAnimationFrame(frame);
   clearTimeout(rest);
-  swaps.forEach((timer) => clearTimeout(timer));
   disconnect();
   // 浏览器同时只留十几个绘图环境，不交还会挤掉文章里的图
   canvas.value!.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();

@@ -101,7 +101,64 @@ function bind(figure: HTMLElement) {
 }
 
 export function figures() {
+  let zoom: HTMLDialogElement | undefined;
+  let zoomTitle: HTMLElement | undefined;
+  let zoomImg: HTMLImageElement | undefined;
+  let zoomNote: HTMLElement | undefined;
+
+  function openZoom(figure: HTMLElement, img: HTMLImageElement) {
+    if (!zoom) {
+      zoom = document.body.appendChild(document.createElement("dialog"));
+      zoom.className = "illustration-zoom";
+      const head = zoom.appendChild(document.createElement("div"));
+      head.className = "zoom-head";
+      zoomTitle = head.appendChild(document.createElement("strong"));
+      const close = head.appendChild(document.createElement("button"));
+      close.type = "button";
+      close.textContent = "关闭";
+      close.addEventListener("click", () => zoom!.close());
+      const body = zoom.appendChild(document.createElement("div"));
+      body.className = "zoom-body";
+      zoomImg = body.appendChild(document.createElement("img"));
+      zoomNote = zoom.appendChild(document.createElement("p"));
+      zoomNote.className = "zoom-note";
+      zoom.addEventListener("click", (event) => {
+        if (event.target === zoom) zoom!.close();
+      });
+    }
+    zoomTitle!.textContent = figure.querySelector("strong")?.textContent ?? "";
+    zoomImg!.src = img.currentSrc || img.src;
+    zoomImg!.alt = img.alt;
+    zoomImg!.width = img.naturalWidth || img.width;
+    zoomImg!.height = img.naturalHeight || img.height;
+    const caption = figure.querySelector("figcaption");
+    zoomNote!.innerHTML = caption?.innerHTML ?? "";
+    zoomNote!.hidden = !caption;
+    if (!zoom.open) zoom.showModal();
+  }
+
+  function bindIllustration(figure: HTMLElement) {
+    if (bound.has(figure)) return;
+    const plate = figure.querySelector<HTMLElement>(".plate");
+    const img = plate?.querySelector<HTMLImageElement>("img");
+    if (!plate || !img) return;
+    bound.add(figure);
+    const title = figure.querySelector("strong")?.textContent?.trim();
+    plate.tabIndex = 0;
+    plate.role = "button";
+    plate.ariaLabel = `${title ? title + "，" : ""}放大查看原图`;
+    plate.addEventListener("click", () => openZoom(figure, img));
+    plate.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openZoom(figure, img);
+      }
+    });
+  }
+
   onContentUpdated(() => {
+    if (zoom?.open) zoom.close();
     document.querySelectorAll<HTMLElement>(".vp-doc figure.diagram").forEach(bind);
+    document.querySelectorAll<HTMLElement>(".vp-doc figure.illustration").forEach(bindIllustration);
   });
 }
