@@ -84,7 +84,7 @@ v3.2.10-334 用现价和慢线中较小的一个作为初值。v3.2.11-338 先�
 | 自然增长子网乙 | 矿工卖压 `8 TAO` | 外部买盘 `14 TAO` | `+6 TAO` | `60%` |
 | 自循环子网丙（矿工奖励全归子网主 UID 销毁） | 矿工卖压 `0 TAO` | 团队每天花 `4 TAO` 自购 | `+4 TAO` | `40%` |
 
-三种资金状态持续数个半衰期后，初值影响消退，平滑均值 `S` 与每日净流成正比：甲为负，经 `L = 0` 下限截为 0，乙、丙按 `6∶4` 瓜分全网份额。调节不同每日净流组合可直接对比三网的稳态排放占比：
+三种资金状态持续数个半衰期后，初值影响消退，平滑均值 `S` 与每日净流成正比：甲为负，经 `L = 0` 下限截为 0，乙、丙按 `6∶4` 瓜分全网份额。不同每日净流组合下的三网稳态排放占比如下：
 
 <FlowShareLab />
 
@@ -109,7 +109,7 @@ v3.2.10-334 用现价和慢线中较小的一个作为初值。v3.2.11-338 先�
 
 ## 替代者
 
-2026 年 6 月 23 日的 v421 回到平滑价格，同时加入烧毁惩罚，直接针对第二条。半年后，资金净流约束以另一种形式重新引入：12 月启用的 [资金成熟度折扣](../mechanisms/subnet-share.md#第一步资金成熟度折扣) 按流入时长对慢线打折，另有一项资金流排名门槛已部署于运行时但尚未启用。
+2026 年 6 月 23 日上线的 v421 切回平滑价格以解除净流出断供（对应第二类失真），并同步引入烧毁惩罚压低截留销毁子网的份额（对应第一类失真）。半年后，资金净流约束以另一种形式重新引入：12 月启用的 [资金成熟度折扣](../mechanisms/subnet-share.md#第一步资金成熟度折扣) 按流入时长对慢线打折，另有一项资金流排名门槛已部署于运行时但尚未启用。
 
 [^src]: 三方：销毁数字见 [FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)（引 taostats 2026-04-16 数据）。77 个子网排放为零见链上读数（区块 8,305,598）。
 [^init]: 源码：[v3.2.10-334 `get_ema_flow`](https://github.com/RaoFoundation/subtensor/blob/v3.2.10-334/pallets/subtensor/src/coinbase/subnet_emissions.rs#L36-L75)、[平滑系数默认值](https://github.com/RaoFoundation/subtensor/blob/v3.2.10-334/pallets/subtensor/src/lib.rs#L1300-L1317)。

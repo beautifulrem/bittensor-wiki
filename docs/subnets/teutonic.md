@@ -18,13 +18,13 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
 2. 从这些差值中有放回地抽取同样多项，算一个均值，重复 10,000 次（即自助抽样 Bootstrap，用于衡量平均优势对样本抽样的波动敏感度）。
 3. 取这些均值的 0.1% 分位数作为置信下界。按报告的默认规则，下界要**严格大于** 0.0015 才能换主。
 
-| 假设的一场比赛 | 平均优势 | 下界 | 结果 |
+| 对决情形 | 平均优势 | 下界 | 结果 |
 |---|---:|---:|---|
 | 每条都领先 0.002 | 0.002 | 0.002 | 换主 |
 | 少数题领先很多，其余差异很小 | 0.003 | 0.001 | 保留擂主 |
 | 恰好卡线 | 0.004 | 0.0015 | 保留擂主 |
 
-表中的门槛用于解释判定。旧报告图 2 另记载 7 月 21 日从 0.0025 下调至 0.0015。这条日期只在报告的缓存版本中查到，原站旧报告已无法直接打开。[^archive]
+旧技术报告图 2 另记载换主下界曾于 7 月 21 日从 `0.0025` 下调至 `0.0015`（该日期仅见于旧报告检索缓存，原站页面已失效）。[^archive]
 
 ### 五任擂主滑动奖励窗口与外部基准对照
 
@@ -69,12 +69,12 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
     <span class="paid" style="flex-grow: 11; --n: 11"><i v-for="n in 11"></i>合并 11</span>
     <span style="flex-grow: 7"></span>
   </div>
-  <figcaption>每格一份文件，按结果分组。第 58 轮有 4 份单测过关但没合并，3 份单测没过，共 7 份没进入模型。第 59 轮全部进入。图中不比较两轮的损失值。</figcaption>
+  <figcaption>每格代表一份提交文件：第 58 轮中 11 份合并、4 份单测达标但未入组合、3 份单测淘汰；第 59 轮 11 份全部合入模型。</figcaption>
 </figure>
 
-**第 58 轮**用固定系数做比较。15 份通过单测，去掉一份后其余仍各乘 `1/15`。计分先减去两倍标准误，负值按零计。用文件中未四舍五入的数字算，`(0.00445578 − 2 × 0.00014496) / 0.05 ≈ 0.083317`。[^old]
+**第 58 轮**采用等权固定系数：15 份通过单测，留一比较时其余各乘 `1/15`，计分先扣减两倍标准误（负值记零）；代入文件未舍入原值得 `(0.00445578 − 2 × 0.00014496) / 0.05 ≈ 0.083317`。[^old]
 
-**第 59 轮**改为在限定时间内试不同的非负合并系数，逐项调整，目标是降低组合损失。这轮跑了 74 次评测，记录为 `converged=false`。算分直接用正的边际增益除以 0.05，结果为 `0.00421672 / 0.05 ≈ 0.084334`。文件仍有置信下界字段，若拿它计分就会算出 0.067952，和实际记录不符。[^new]
+**第 59 轮**改为在限时预算内搜索非负合并系数以最小化组合损失（当轮执行 74 次评测，状态记为 `converged=false`），计分直接以正边际增益除以 `0.05`，得 `0.00421672 / 0.05 ≈ 0.084334`；输出文件虽保留置信下界字段，但若按该字段折算会得出 `0.067952`，与实发记录不符。[^new]
 
 这一轮 11 份更新的边际增益合计约 0.014529，整个组合相对原模型改善约 0.027667。每次拿掉一份的对照模型都不同，各份贡献不能简单相加来还原总改善。
 
@@ -93,7 +93,7 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
 
 2026-12-23 17:29:24 UTC，第 9,786,876 块可查到 SN3 的 `WeightsSet`。在前后两块比较，SN3 最大的 `LastUpdate` 从 9,786,180 变为 9,786,876。取当块更新的那一行，每项按 UID 对齐项目第 60 轮的 `rolling_weights.normalized_weights`。[^chain]
 
-例如最大的一项为 `0.2418926663 × 65,535 ≈ 15,852.44`，四舍五入得 15,852，链上也是 15,852。**18 项逐项相符，链上整数合计 65,535**。这次核对从公开表追到了链上投票。后面还要按[矿工预算](../mechanisms/emission-split.md)和 [Null 结算规则](../mechanisms/null.md)分配，所以单轮的 0.084334 不能解释为拿到了整个子网排放的 8.43%。
+例如最大的一项为 `0.2418926663 × 65,535 ≈ 15,852.44`，四舍五入得 15,852，链上也是 15,852。**18 项逐项相符，链上整数合计 65,535**。链上权重写入后还须经[子网矿工预算拆分](../mechanisms/emission-split.md)与 [Null 结算](../mechanisms/null.md)折算，因此单轮奖励权重 `0.084334` 并不等于分走全子网总排放的 `8.43%`。
 
 ## 12 月下旬的多次重置与 Run 6 顺序残差协议
 
@@ -115,9 +115,9 @@ Teutonic-I 项目报告称，6 月 2 日至 8 月 10 日完成 2,163 场对决�
 
 ## 来源
 
-旧比赛的成绩和 35B 评测记录由项目方提供。本文核对算术和权重写入，未重训模型或独立复跑评测。
+整模对决统计与 35B 评测记录由项目方提供。本文核对算术和权重写入，未重训模型或独立复跑评测。
 
-[^model]: 项目方：[比赛统计](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L13-L21)、[参数数目](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L21-L37)、[模型元数据](https://huggingface.co/api/models/dendriteholdings/Teutonic-I)。
+[^model]: 项目方：[对决统计](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L13-L21)、[参数数目](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L21-L37)、[模型元数据](https://huggingface.co/api/models/dendriteholdings/Teutonic-I)。
 [^duel]: 项目方：[Teutonic-I 模型卡，训练方法](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L41-L55)、[模型卡的配对重抽样规则](https://huggingface.co/dendriteholdings/Teutonic-I/blob/e283467bb19cc3bcab6c5c9cedc1b0a61a0f50c5/README.md#L45-L53)。
 [^archive]: 项目方：《Teutonic-I 10B》技术报告图 2 的检索缓存，单一来源。可直接核对的[项目博客](https://blog.teutonic.ai/)与模型卡列出默认门槛。
 [^reward]: 项目方：[五席窗口演示](https://blog.teutonic.ai/#rewards-title)。

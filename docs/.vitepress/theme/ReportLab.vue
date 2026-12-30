@@ -23,7 +23,7 @@ function count(stopped: string[]) {
   const there = VOTERS.filter(({ name }) => !stopped.includes(name));
   const total = there.reduce((sum, { stake }) => sum + stake, 0);
   if (!total) return { total, half: 50, caps: [0, 0], incentive: [0, 0], high: [0, 0] };
-  // 算数的质押从左数到一半，停在哪里
+  // 有效质押从左累加到一半的位置
   let left = total / 2;
   const middle = there.find(({ stake }) => (left -= stake) <= 0)!;
   const half = middle.from + middle.stake + left;
@@ -64,7 +64,7 @@ const solids = computed((): Solid[] => {
   ];
 });
 const pointed = computed(() => VOTERS.find(({ name }) => name === lit.value?.[0]));
-// 没有票算数时只写名字
+// 无有效票时仅显示矿工名称
 const split = (m: number) => (now.value.total ? { text: pct(now.value.incentive[m]), note: MINERS[m] } : { text: MINERS[m] });
 const marks = computed((): Mark[] => [
   ...VOTERS.map(({ name, from, stake, report }): Mark => ({

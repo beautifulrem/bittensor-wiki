@@ -43,11 +43,11 @@ subtensor 通过两套独立模块处理链上延迟揭示与元数据存证：*
 
 CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `LegacyWeightsTlockPayload` 只包含三个字段：`uids`、`values`、`version_key`，没有绑定提交者身份。[^payload-diff]
 
-2025 年 7 月至 8 月，Inference Labs 在 SN2 实战测试 Yuma 3 时发现，即便开启了 CRv3，仍有搭便车验证者持续拿满共识权重。联合排查揭露了三类问题：客户端库 `bittensor-drand` 的加密密钥随机性不足导致密文可提前解开，揭示轮次计算偏早使密文在提交当轮就已可解，以及载荷缺少 `hotkey` 绑定。最后一项意味着即便密码学完全安全，攻击者也无需解密，只要监听交易池或区块里的诚实验证者密文，把相同的 `(commit, reveal_round)` 字节原样提交上链即可。等到目标轮次脉冲入链，链会用同一个 Drand 签名把两份密文同时解出相同的权重向量，抄袭者即可拿走与诚实验证者完全一致的分数。[^il-yuma3]
+2025 年 7 月至 8 月，Inference Labs 在 SN2 实战测试 Yuma 3 时发现，即便开启了 CRv3，仍有搭便车验证者持续拿满共识权重。联合排查定位出三项缺陷：客户端库 `bittensor-drand` 的加密密钥随机性不足导致密文可提前解开、揭示轮次计算偏早使密文在提交当轮即已可解，以及载荷缺少 `hotkey` 绑定。由于缺少身份绑定，攻击者无需破解密文，只需监听交易池或区块中的诚实验证者提交并原样重放相同的 `(commit, reveal_round)` 字节；待目标轮次脉冲入链，运行时会用同一 Drand 签名将两份密文解出完全相同的权重向量，使重放者直接取得与诚实验证者一致的共识得分。[^il-yuma3]
 
 2025 年 8 月发布的 `v3.2.4`（2025-08-12）与 `v3.2.5`（2025-08-19）连同 SDK `v9.9.0` 修复了上述问题，并将默认协议版本升至 4（CRv4）：
 
-| 对比维度 | CRv3（`v1.2.2`） | CRv4（`v3.2.4` / `v3.2.5` 及 `v602`） |
+| 对比项目 | CRv3（`v1.2.2`） | CRv4（`v3.2.4` / `v3.2.5` 及 `v602`） |
 |---|---|---|
 | 密文载荷结构 | `LegacyWeightsTlockPayload { uids, values, version_key }` | `WeightsTlockPayload { hotkey, uids, values, version_key }` |
 | 密文原样复制攻击 | 抄袭者提交他人密文可同步解密并生效 | 解密后逐字节比对 `decoded_hotkey == who`，不匹配直接丢弃 |
@@ -91,11 +91,11 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 `do_commit_timelocked_weights` 在密文入队时就会调用 `set_last_update_for_uid(netuid_index, neuron_uid, commit_block)`，而 `internal_set_weights` 在开启提交揭示时跳过了末尾的 `LastUpdate` 更新。[^last-update]
 
-这一设计保证验证者在等待揭示期间不会被误判为长期不活跃，但也意味着单看链上的 `LastUpdate` 无法区分“仅入队但揭示时被丢弃”和“已成功写入新权重”。核实一次权重提交是否真正生效，必须同时核对入队事件 `TimelockedWeightsCommitted`、揭示成功事件 `TimelockedWeightsRevealed` 以及目标机制的 `Weights` 存储行。
+入队即刷新活跃度可防止验证者在等待揭示期间被误判为离线，但单凭链上 `LastUpdate` 已无法区分“仅密文入队、揭示时因校验失败被丢弃”与“新权重已成功落盘”。核实一次权重提交是否真正生效，须同时查验入队事件 `TimelockedWeightsCommitted`、揭示成功事件 `TimelockedWeightsRevealed` 及目标机制的 `Weights` 存储行。
 
 ### 结算延期时的自动揭示时序
 
-沿用第 40 轮提交、延迟 2 轮的例子。假设块 999 结束时，已记入的轮次为 41。块 1,000 原定结算，但本块能处理的子网名额已用完。假定下一块有名额，且需要的脉冲在块 1,000 之前就已到齐。[^schedule]
+沿用第 40 轮提交、延迟 2 轮（目标第 42 轮脉冲）的算例：设区块 999 结束时链上已写入脉冲轮次 41，区块 1,000 原定触发该子网结算但因当块并发结算配额耗尽而顺延至区块 1,001，且所需第 42 轮脉冲在区块 1,000 前已到达：[^schedule]
 
 | 区块 | 调度器判定状态 | 自动揭示执行动作 |
 |---|---|---|
@@ -124,7 +124,7 @@ CRv3 上线后虽然消除了手动丢盐与选择性弃权，但早期载荷 `L
 
 `v494`（2026-11-21）新增 `set_commitment_to(netuid, mecid, channel, hotkey, info, max_burn)`（SDK 封装为 `SetChannelCommitment`），引入按 `(netuid, mecid, channel)` 隔离的频道命名空间。两套承诺接口的规则差异如下：[^comm-channel]
 
-| 对比维度 | 普通承诺 `set_commitment` | 频道承诺 `set_commitment_to` |
+| 对比项目 | 普通承诺 `set_commitment` | 频道承诺 `set_commitment_to` |
 |---|---|---|
 | 签名与付费账户 | 已注册 `hotkey` 签名，成功执行免交易费（`Pays::No`） | 拥有该 `hotkey` 的 `coldkey` 签名，支付交易费、押金与销毁费 |
 | 命名空间与标志 | 单子网每 hotkey 仅一条 `CommitmentOf`；允许携带 `ResetBondsFlag` | 按 `(netuid, mecid, channel)` 隔离，互不覆写；禁止携带 `ResetBondsFlag` |

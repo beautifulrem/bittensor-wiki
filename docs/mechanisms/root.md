@@ -21,7 +21,7 @@
 
 ## 收益来源与净值估算
 
-每个子网在付给自己的验证者之前，先把根网基线那一份切出来，公式见 [子网内部拆分](emission-split.md#验证者槽位中的根网基线扣减)。其他条件相同时，子网的 alpha 发行总量越大，根网比例越低。这里的[发行总量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)包括池内、池外和协议暂存的 alpha。根网实得还受验证者槽位和分红开关限制。
+每个子网在向本地验证者结算分红前，先按根网权重占比划出根网基线份额，公式见 [子网内部拆分](emission-split.md#验证者槽位中的根网基线扣减)。其他条件相同时，子网的 alpha 发行总量越大，根网比例越低。这里的[发行总量](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L34-L38)包括池内、池外和协议暂存的 alpha。根网实得还受验证者槽位和分红开关限制。
 
 篮子的净值按“现在全部卖掉能拿到多少”计算，已经扣掉滑点。浅池不能把账面价值撑高。
 
@@ -104,7 +104,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
 
 主网在 v468 开放篮子调仓。验证者通过 `swap_basket` 卖出一项、买入另一项，不再填一张目标权重表等链代为调仓。检验单笔调仓须同时核对四项约束。
 
-| 约束维度 | 校验口径与恢复机制 |
+| 约束项目 | 校验口径与恢复机制 |
 |---|---|
 | 价格带 | 本次主网设置取现价、快线、慢线。买入用最低者加 5%，卖出用最高者减 5% |
 | 换手 | 整个篮子的可用交易预算，按 7,200 块恢复，不能把它理解为每天零点清空 |

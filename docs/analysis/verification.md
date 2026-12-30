@@ -87,7 +87,7 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 
 ## 三条验证降本路线与信任取舍
 
-一旦全量评测的算力开销接近甚至超过矿工跑任务本身的成本，多名验证者各自全量重跑就算不过账。主网子网目前主要采取三条降本路线：
+一旦全量评测的算力开销接近甚至超过矿工跑任务本身的成本，由多名验证者各自全量重跑在经济上便难以持续。主网子网目前主要采取三条降本路线：
 
 | 降本路线 | 主网代表子网 | 削减的验证开销 | 转移后的信任与风险边界 |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 
 ## 作者的判断
 
-评估一个子网的评测可信度时，名义注册的验证者数量远不如“无特权第三方能否离线复算上一轮得分”可靠。若数十名 Yuma 验证者仅转发单一闭源控制面的签名得分，其信任边界仍收敛于项目方网关；反之，即便采用单席决选的 `Null` 共识，只要项目方按轮完整归档输入种子、矿工提交哈希与逐样本损失明细，外部研究者仍可独立验出异常改分或跳步。
+评估一个子网的评测可信度时，名义注册的验证者数量远不如“无特权第三方能否离线复算上一轮得分”可靠。若数十名 Yuma 验证者仅转发单一闭源控制面的签名得分，实际信任锚点仍集中在项目方网关；反之，即便采用单席决选的 `Null` 共识，只要项目方按轮完整归档输入种子、矿工提交哈希与逐样本损失明细，外部研究者仍可独立验出异常改分或跳步。
 
 [^affine]: 项目方：[Affine 第 219 轮与第 221 轮题单](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L373-L379)、[重放工具的限制](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L411-L417)。
 [^template]: 官方历史示例：[归档声明](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/README.md#L1-L6)、[抽样与回填](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/forward.py#L38-L62)、[判题](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/reward.py#L24-L55)、[更新整行](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L319-L364)、[归一化与后续处理](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L234-L280)。新旧接口差异见[官方迁移指南](https://www.bittensor.com/docs/migration)。

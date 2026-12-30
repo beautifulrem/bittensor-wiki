@@ -16,7 +16,7 @@ const show = (n: number) => n.toFixed(1);
 
 const LONG = 8;
 const drawn = useSpring(() => [subnet.value / 100, miner.value / 100], 420);
-// 两笔预算各是一条长台，分出去的那份在台上再垒一层
+// 两笔预算各画一条横条，划出的份额叠在上方
 const rows = computed(() => [
   { key: "subnet", z: 1.25, part: drawn.value[0], value: subnet, max: 40, name: "子网占全网 TAO 份额" },
   { key: "miner", z: -1.25, part: drawn.value[1], value: miner, max: 60, name: "矿工占本网 alpha 比例" },

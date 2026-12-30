@@ -9,7 +9,7 @@ import type { Handle, Mark, Solid } from "./solids";
 
 const burned = ref(50); // 甲扣下的矿工奖励，百分比
 const shares = computed(() => burnShares(burned.value / 100));
-// how 写出算式，left 是甲没扣的那一份
+// how 写出算式，left 为甲未截留的矿工奖励比例
 const versions = [
   { key: "v421", text: "v421", how: (left: number) => `¼ × ${left} ÷ (¼ × ${left} + ½)` },
   { key: "v432", text: "v432", how: (left: number) => `${left} ÷ (${left} + 1)` },

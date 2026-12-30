@@ -67,11 +67,11 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
   <b>先交 H2，再揭示 H1</b>
   <div class="slabs" style="align-items: end">
     <span class="said" style="flex-grow: 1"><i>H1</i></span>
-    <span class="said" style="flex-grow: 1"><i class="cut" style="margin-bottom: 20px"><span style="padding: 1px 7px; background: var(--paper)">H1 被顶掉</span></i><i>H2</i></span>
+    <span class="said" style="flex-grow: 1"><i class="cut" style="margin-bottom: 20px"><span style="padding: 1px 7px; background: var(--paper)">H1 被覆写</span></i><i>H2</i></span>
     <span class="said" style="flex-grow: 1"><i>H2</i></span>
   </div>
   <div class="axis"><span style="--at: 0">执行前</span><span style="--at: 33.33">第一笔后</span><span style="--at: 66.67">第二笔后</span></div>
-  <figcaption>从第 2,100 块画起，每段标出单槽里存着的摘要。上行先揭示 H1 再写 H2，顺序正常；下行提前写入 H2 顶掉了 H1，回头再拿 H1 原值去揭示就会因不匹配而失败（仅限 CRv1）。</figcaption>
+  <figcaption>从第 2,100 块起标出单槽中保存的哈希摘要：上行先揭示 H1 再写入 H2，顺序正常；下行提前写入 H2 覆写了 H1，随后提交 H1 原值揭示将因摘要不匹配而失败（仅限 CRv1）。</figcaption>
 </figure>
 
 子网主若将 `interval` 设为大于 `tempo`（例如 1,000 块对应近 3 个 `tempo`），验证者在整个 1,000 块区间内最多只能提交一次，且进入下一个区间后必须先完成上一批揭示，才能提交下一批，否则新提交会覆盖旧槽。代码中的 `do_reveal_weights` 在 `try_mutate_exists` 内部也没有将已揭示的槽位显式清零，只能依赖下一个区间的 `can_commit` 覆写。
@@ -107,7 +107,7 @@ last_reveal_block  = first_reveal_block + tempo
 
 ## 手动揭示的两个问题
 
-CRv2 解决了单槽卡顿与轮次对齐，但只要第二笔揭示交易仍由提交者自己发，就有两处绕不开的漏洞。
+CRv2 解决了单槽阻塞与轮次对齐，但只要第二笔揭示交易仍需提交者自行发送，便存在两项结构局限。
 
 ### 进程重启丢盐与漏发第二笔交易
 
