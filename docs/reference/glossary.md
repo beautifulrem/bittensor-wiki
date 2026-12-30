@@ -39,7 +39,7 @@
 | childkey | | 按约定分成比例借用父 hotkey 质押权重参与子网共识的子热钥 |
 | 代理 | proxy | 仅允许代为发起指定类别链上调用的受限签名授权 |
 | 信念值 | conviction | 质押者锁定 alpha 后按时间半衰期逐步积累的治理权重，用于判定子网易主 |
-| 信用流量 | credited flow | [按 43 天半衰期折算成熟度的净资金流入](../mechanisms/credited-flow.md) |
+| 信用流量 | credited flow | [按 30 天成熟与 60 天衰减双时钟折算的净资金流入](../mechanisms/credited-flow.md) |
 | 限价单 | limit order | [设成交价边界、跨区块分批撮合的兑换指令](../mechanisms/mev-and-orders.md) |
 | 时间锁加密 | timelock encryption | [绑定 Drand 轮次、到期自动解密的权重或赛题承诺](../mechanisms/commit-reveal.md) |
 | 篮子 | basket | 根网验证者集中托管各子网 alpha 分红的储备组合 |

@@ -72,7 +72,7 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 - [SN51 Lium](../subnets/lium.md) 仅由团队运营 1 名主验证者，每 15 分钟 SSH 巡检在线显卡；矿工端镜像硬编码了该主验证者公钥，外部机器无法自行抽检矿工。其余约 11 个持有许可的席位运行轻量审计器 `sn51-auditor`，直接从 `lium.io` 接口拉取官方已验证结果写链。链上多行一致权重并不代表多次独立探测。[^lium]
 - SN53 engy 在官方仓库 `docs/SN53_ONE_PAGER.md` 中写明，现网生产环境未启用任何逐响应推理证明（`TOPLOC` 流水线已移除），仅靠机器准入审核与网关日志结算；社区轻量验证者无需 GPU，只校验主验证者的 `sr25519` 签名并原样转发权重，详见 [四名验证者的算例](decentralisation.md#上游评测复用与质押权重集中)。[^engy]
 - [SN64 Chutes](../subnets/chutes.md) 自 2026 年 10 月起强制校验 Intel TDX 与 NVIDIA GPU 远程证明（`sek8s`），但承载计分与网关路由的 `chutes-api` 仓库已在 2026 年 9 月 3 日归档；最后公开版本按 24 小时实例存活时长计分，网关主动剥离普通调用的 `logprobs`，且 `cllmv` 逐 token 校验在 `tee=True` 实例上失败后仅记日志警告。[^chutes]
-- [SN3 Teutonic](../subnets/teutonic.md) 与 [SN120 Affine](../subnets/affine.md) 在链上均启用 `Null` 共识，全网仅子网主 1 个席位持有验证许可。外部研究者能用公开状态文件逐项复算 [Teutonic 第 60 轮滚动权重](../subnets/teutonic.md#从第-60-轮追到链上)与 [Affine 换题复评结果](../subnets/affine.md#第-191-轮与第-282-轮)，但若要从头重跑 LoRA 训练或 `Split B` 留出集损失，仍须取得完整提交载荷与同等 H100/B200 算力。
+- [SN3 Teutonic](../subnets/teutonic.md) 与 [SN120 Affine](../subnets/affine.md) 在链上均启用 `Null` 共识，全网仅子网主 1 个席位持有验证许可。外部研究者可凭公开状态文件，逐项复算 [Teutonic 第 60 轮滚动权重](../subnets/teutonic.md#从第-60-轮追到链上)与 [Affine 换题复评结果](../subnets/affine.md#第-191-轮与第-282-轮)，但若要从头重跑 LoRA 训练或 `Split B` 留出集损失，仍须取得完整提交载荷与同等 H100/B200 算力。
 - SN68 NOVA 的每轮蛋白靶点与反应库由起始区块哈希确定性派生，矿工用 Drand 时间锁加密提交后，多名在线验证者各自在 GPU 上运行 Boltz-2 与 BoltzGen，再通过分数共享接口取全网均值定胜负，属于少数由多台验证者真正重复运行推理模型的子网。[^nova]
 - SN15 ORO 规定由多名验证者各自运行并取有效运行的平均通过率（2026 年 10 月 22 日起按单题通过或失败计分），重算整轮结果需取得当轮隐藏题单与有效运行清单；SN1 Apex 则将任务和评测器打包进同一公开仓库，无损压缩还原结果可在任意本地机器逐字节核验，见 [SN1 单仓库竞赛](../subnets/cases.md#sn1-apex-的单仓库竞赛)。[^oro]
 
@@ -87,7 +87,7 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 
 ## 三条验证降本路线与信任取舍
 
-一旦全量评测的算力开销接近甚至超过矿工跑任务本身的成本，由多名验证者各自全量重跑在经济上便难以持续。主网子网目前主要采取三条降本路线：
+一旦全量评测开销接近甚至超过矿工自身的执行成本，由多名验证者各自全量重跑在经济上便难以持续。主网子网目前主要采取三条降本路线：
 
 | 降本路线 | 主网代表子网 | 削减的验证开销 | 转移后的信任与风险边界 |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 
 ## 作者的判断
 
-评估一个子网的评测可信度时，名义注册的验证者数量远不如“无特权第三方能否离线复算上一轮得分”可靠。若数十名 Yuma 验证者仅转发单一闭源控制面的签名得分，实际信任锚点仍集中在项目方网关；反之，即便采用单席决选的 `Null` 共识，只要项目方按轮完整归档输入种子、矿工提交哈希与逐样本损失明细，外部研究者仍可独立验出异常改分或跳步。
+评估一个子网的评测可信度时，名义注册的验证者数量，远不如“外部第三方能否无特权离线复算上轮得分”可靠。若数十名 Yuma 验证者仅转发单一闭源控制面的签名得分，实际信任锚点仍集中在项目方网关；反过来，即便子网采用单席决选的 `Null` 共识，只要项目方按轮完整归档输入种子、矿工提交哈希与逐样本损失明细，外部研究者仍可独立验出异常改分或跳步。
 
 [^affine]: 项目方：[Affine 第 219 轮与第 221 轮题单](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L373-L379)、[重放工具的限制](https://github.com/AffineFoundation/affine/blob/969a9a67f586fd3437e19736ce964d91961e3d16/v2/REPLICATE.md#L411-L417)。
 [^template]: 官方历史示例：[归档声明](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/README.md#L1-L6)、[抽样与回填](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/forward.py#L38-L62)、[判题](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/validator/reward.py#L24-L55)、[更新整行](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L319-L364)、[归一化与后续处理](https://github.com/opentensor/bittensor-subnet-template/blob/539b77c30d60dea236ab1c48a3bde7f495caf516/template/base/validator.py#L234-L280)。新旧接口差异见[官方迁移指南](https://www.bittensor.com/docs/migration)。

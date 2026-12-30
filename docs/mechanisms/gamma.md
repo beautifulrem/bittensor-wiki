@@ -8,7 +8,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 > **核对**：v602，主网区块 9,805,628（2026-12-26）<br>
 > **相关**：[子网内部拆分](emission-split.md)、[补贴与真实需求](../analysis/subsidy-vs-demand.md)
 
-**Gamma** 是各子网用于结算链下 API 或算力服务费的美元锚定消费积分：买方销毁折合 1 美元的本子网 alpha 即可铸出 1 个该网 Gamma，向已登记服务商发起免手续费扣款时链上直接核销积分并累加 `GammaSpent` 消费统计，而不会向服务商账户铸造或转入新的链上代币。
+**Gamma** 是各子网用于结算链下 API 或算力服务费的美元锚定消费积分：买方销毁折合 1 美元的本子网 alpha 即可铸出 1 个该网 Gamma；向已登记服务商发起免手续费扣款时，链上直接核销积分并累加 `GammaSpent` 消费统计，不会向服务商账户铸造或转入新的链上代币。
 
 铸造折算基准同时受[兑换池](alpha-pool.md)现价、单向限速慢价与 TAO/USD 预言机报价三重约束；链上 `GammaSpent` 仅记录积分核销数量，核实服务商实际商业营收仍须查验链下订单与收款流水。
 
@@ -147,7 +147,7 @@ Gamma 一旦铸出即不可兑回 alpha 或 TAO；若所属子网被注销，该
 ## 来源
 
 - 官方：[Gamma](https://www.bittensor.com/docs/guides/gamma)，[V487](https://www.bittensor.com/releases/v487-upgrade)、[V493](https://www.bittensor.com/releases/v493-upgrade)、[V498](https://www.bittensor.com/releases/v498-upgrade) 发布页
-- 链上：按表中高度读取 `System.LastRuntimeUpgrade`、`GammaEnabled` 和 `TaoUsdPrice`，2026-12-26 复查。
+- 链上：按各升级节点高度读取 `System.LastRuntimeUpgrade`、`GammaEnabled` 和 `TaoUsdPrice`，2026-12-26 复查。
 
 [^mark]: 源码：[v602 价格和退款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L194-L233)、[两种铸造及最低输出](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L397-L463)。官方：[报价字段](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/gamma.mdx#L91-L96)。
 [^slow]: 源码：[v602 慢价格递推](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/staking/stake_utils.rs#L160-L180)、[半衰期](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L294-L296)。官方：[更新频率](https://github.com/RaoFoundation/subtensor/blob/v602/docs/guides/gamma.mdx#L81-L89)。

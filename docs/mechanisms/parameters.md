@@ -110,7 +110,7 @@
 
 ## 子网实际采用的共识
 
-三个配置存储项虽可同时读取，执行时则按严格优先级分流：先读 `SubnetEpochConsensus`，值为 `Null` 时直接走 [Null](null.md) 结算；值为 `Yuma` 时再看 `Yuma3On`（关闭走 Yuma 2，开启走 Yuma 3），且仅在 Yuma 3 分支下才会继续检查 `LiquidAlphaOn`。[^branch]
+三个配置存储项虽可同时读取，执行时则按严格优先级分流：先读 `SubnetEpochConsensus`，值为 `Null` 时直接走 [Null](null.md) 结算；值为 `Yuma` 时继续读 `Yuma3On`（关闭走 Yuma 2，开启走 Yuma 3），且仅在 Yuma 3 分支下才会检查 `LiquidAlphaOn`。[^branch]
 
 | 区块 9,829,430 的配置 | 非根子网数 | 其中已启动 | 其中打开 Liquid Alpha 标志 |
 |---|---:|---:|---:|

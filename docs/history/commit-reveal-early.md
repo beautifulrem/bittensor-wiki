@@ -117,7 +117,7 @@ CRv2 解决了单槽阻塞与轮次对齐，但只要第二笔揭示交易仍需
 
 提交者不发送揭示交易不会受罚：提交哈希只付普通交易费，没有押金罚没机制。揭示窗口打开后，若其他验证者率先发送 `reveal_weights` 暴露明文，后揭示的验证者可以先比对本轮共识走势；一旦发现自己先前承诺的权重偏离共识太多、揭示后会拉低验证者信任度或 `bonds`，提交者可以直接放弃第二笔交易，让旧提交静默过期，保留上一轮的权重或 `bonds` 状态。
 
-这两类漏洞促使 Bittensor 在一个多月后的 `v1.2.2`（2024-12-16）引入基于 Drand 的时间锁加密（CRv3），将何时揭示、是否揭示的控制权从提交者移交给链上自动解密。在 `v602` 主网（全局 `CommitRevealWeightsVersion = 4`）下，虽然运行时代码中仍保留 `commit_weights` / `reveal_weights` 分发入口，但在开启提交揭示的子网调用旧手动哈希接口会因协议版本不匹配返回 `IncorrectCommitRevealVersion` 错误。现行机制见 [提交揭示与承诺](../mechanisms/commit-reveal.md)。
+这两类漏洞促使 Bittensor 在一个多月后的 `v1.2.2`（2024-12-16）引入基于 Drand 的时间锁加密（CRv3），将何时揭示、是否揭示的控制权从提交者移交给链上自动解密。在 `v602` 主网（全局 `CommitRevealWeightsVersion = 4`）下，虽然运行时代码中仍保留 `commit_weights` / `reveal_weights` 分发入口，但在开启提交揭示的子网调用旧手动哈希接口时，会因协议版本不匹配返回 `IncorrectCommitRevealVersion` 错误。现行机制见 [提交揭示与承诺](../mechanisms/commit-reveal.md)。
 
 ## 来源
 

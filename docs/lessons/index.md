@@ -17,10 +17,10 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 ### 密钥与权限隔离
 
 - 子网主 `coldkey` 用硬件钱包或多签保管，日常调整超参数改用受限 `Owner` 代理，临时过渡所用的软件钱包也要开启公告延迟。（[ORO](../events/2026-07-oro-theft.md)）
-- 存私钥的机器与日常办公隔离，不在上面开音视频会议、装浏览器扩展或跑未经检查的第三方脚本。（[ORO](../events/2026-07-oro-theft.md)）
+- 存私钥的机器与日常办公隔离，不在同机开音视频会议、装浏览器扩展或跑未经检查的第三方脚本。（[ORO](../events/2026-07-oro-theft.md)）
 - 团队持有的大额 alpha 仓位平时加上信念锁或延时限制，避免私钥失窃后在几小时内被集中抛售。（[ORO](../events/2026-07-oro-theft.md)）
 - 代理调用与内部接口设好白名单，所有能代发签名交易的 EVM 预编译合约都要拦截 `DELEGATECALL` 与重入回调。（[EVM 漏洞及同期公告](../events/2026-08-evm-delegatecall.md)）
-- 链下矿池的自动分账服务不在后端服务器明文存放付款钱包助记词。（[IOTA](../subnets/iota.md)）
+- 链下矿池自动分账时，后端服务器不以明文存放付款钱包助记词。（[IOTA](../subnets/iota.md)）
 
 ### 评测与计分设计
 
@@ -29,7 +29,7 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 - 自动罚没比发放奖励风险更高：罚没须留延迟窗口、罚金不直接划给交易对手方，单日激励总额按真实业务手续费封顶。（[SN7](../events/2026-10-sn7-collateral.md)）
 - 修补计分或结算漏洞后，先拿历史异常交易样本离线重放一遍，核对无误再上线。（[SN7](../events/2026-10-sn7-collateral.md)）
 - 验证端落盘记录每次提交时间、跑完的评测批次和覆盖的新注册矿工；若多名验证者交出完全相同的权重行，先查上游共用数据源是否停更。（[SN100](../events/2026-10-sn100-validator.md)）
-- 任务协议上线前先写明作弊剔除、网络中断与评测程序故障时的当轮权重回退规则。（[SN105](../analysis/gaming.md)、SN55）
+- 任务协议上线前，先写明作弊剔除、网络中断与评测故障时的当轮权重回退规则。（[SN105](../analysis/gaming.md)、SN55）
 - 批量分子或样本提交加上结构查重与多样性下限，防止矿工围着单个已知高分母核微改刷分。（[NOVA](../subnets/cases.md)）
 
 ### 运维与对外披露
@@ -74,22 +74,22 @@ import LessonBoard from "../.vitepress/theme/LessonBoard.vue";
 
 ## 质押者
 
-- 子网账面市值与排放排名不等于真实业务收入，换入 alpha 前先看该子网的评分源码与外部收款集中度。（[SN28](../events/2025-02-sn28-meme.md)）
+- 子网账面市值与排放排名不等于真实业务收入，换入 alpha 前先查该子网的评分源码与外部收款集中度。（[SN28](../events/2025-02-sn28-meme.md)）
 - 评估仓位变现价值须计入退出流动性而非仅看边际现价：赎回前用 `btcli query quote-unstake` 查扣除滑点后的实收 TAO，大单进出拆单或挂限价单防三明治夹击。（[质押](../mechanisms/staking.md)、[MEV 防护与限价单](../mechanisms/mev-and-orders.md)）
-- 持仓期间持续留意子网主关联地址的信念锁比例与近期大额解质押卖出记录。（[Covenant](../events/2026-04-covenant-exit.md)）
+- 持仓期间持续跟踪子网主关联地址的信念锁比例，以及近期大额解质押卖出记录。（[Covenant](../events/2026-04-covenant-exit.md)）
 - 大额质押冷钥用硬件钱包离线签名；2024 年恶意 PyPI 包上架一周后才开始首波盗转，最大一笔更是在第 41 天才动手。（[PyPI](../events/2024-07-pypi-theft.md)）
 - 在根网选验证者相当于选主动管理篮子的基金经理，重点看其 `β` 篮子的子网持仓与历史净值，不只比抽成高低。（[根网与篮子](../mechanisms/root.md)）
-- 定期查看 subtensor 的 GitHub Releases 与链上超参数变动：治理结构、子网名额上限、免疫期与价格门槛都有过无长预告直接修改的先例。（[名额 160](../events/2026-11-limit-160.md)、[参议院退役](../history/senate.md)）
+- 定期查看 subtensor 的 GitHub Releases 与链上超参数变动：治理结构、子网名额上限、免疫期与价格门槛，都有过未提前长期预告便直接修改的先例。（[名额 160](../events/2026-11-limit-160.md)、[参议院退役](../history/senate.md)）
 - 借贷、做空等新金融模块上线首周常有密集改参与边界修补，大额资金等参数稳定后再进场。（[做空与杠杆做多上线](../events/2026-12-shorting-launch.md)）
 - 面对高年化质押收益率时先核对分红资金来源：多数子网分红来自本网 alpha 增发稀释，而非外部客户买盘回流。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)）
 
 ## 资料核查者
 
 - 读外部文章先对发布日期与引用的运行时版本号，2026 年 12 月中旬以前写的子网排放文章大多没算进现行未成熟资金折扣。（[排放规则变迁](../history/emission-rules.md)）
-- 官方文档站常有滞后，超参数数值与边界分支一律以链上存储和当前运行版本的标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
+- 官方文档站常有滞后；核对超参数数值与边界分支时，一律以链上存储和当前运行版本的标签源码为准。（[不一致清单](../reference/docs-vs-code.md)）
 - GitHub 合入主干不等于已在主网生效，有些合入后在发版前撤掉的逻辑从未上过主网。（[烧毁惩罚](../history/burn-penalty.md#未上链的-8-月撤销提交记录)）
-- 统计商业收入时分清链上 Gamma 直接划拨、团队自报开票额与链上回购三套口径，不跨口径混加或直接相减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）
-- 同一市场或安全事件的跌幅与损失额常因时间窗口和计价币种不同而有几组数字，引用时一并写清出处与截取时段。（[Covenant](../events/2026-04-covenant-exit.md)、[PyPI](../events/2024-07-pypi-theft.md)）
-- 碰到“排放归零”先看指的是哪一层：[首次减半](../events/2025-12-first-halving.md) 管全网单块 TAO 发行档位，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零) 指注入兑换池的 TAO，而 [SN100](../events/2026-10-sn100-validator.md) 只指单个矿工席位的 `incentive` 读数，三者不能混用。
+- 统计商业收入时，分清链上 Gamma 直接划拨、团队自报开票额与链上回购三套口径，不跨口径混加或直接相减。（[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[Lium](../subnets/lium.md)）
+- 同一市场或安全事件常因时间窗口、计价币种不同而出现多组跌幅与损失数字，引用时一并注明出处与截取时段。（[Covenant](../events/2026-04-covenant-exit.md)、[PyPI](../events/2024-07-pypi-theft.md)）
+- 遇到“排放归零”的表述时，先区分所指层级：[首次减半](../events/2025-12-first-halving.md) 管全网单块 TAO 发行档位，[Covenant 的三个观测点](../events/2026-04-covenant-exit.md#三次排放归零) 指注入兑换池的 TAO，而 [SN100](../events/2026-10-sn100-validator.md) 只指单个矿工席位的 `incentive` 读数，三者不能混用。
 
 </LessonBoard>

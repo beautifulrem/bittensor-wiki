@@ -63,7 +63,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
     <span class="paid" style="flex-grow: 7150"><i>可处理 7,150 块</i></span>
   </div>
   <div class="axis"><span style="--at: 0">开仓 1,250</span><span style="--at: 58.31">最早 11,250</span><span style="--at: 100">最迟 18,399</span></div>
-  <figcaption>从开仓开始按块数画。开仓时已进入该批次 50 块，余下的处理窗口因此比 7,200 块少 50 块，首尾都算。</figcaption>
+  <figcaption>横轴从开仓块起按块数绘制：开仓时已进入当前批次 50 块，剩余处理窗口因此比 7,200 块少 50 块（首尾区块均计入）。</figcaption>
 </figure>
 
 运行时在到期窗口内随机选取执行区块；若持仓期间管理密钥修改全局期限参数，存量未结仓位的到期窗口也会随之平移。[^time]
@@ -105,7 +105,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
   <figcaption>原仓位都是 100 枚，只统计本仓位新增的缺口。</figcaption>
 </figure>
 
-第三行满足 `100 = 80 + 12 + 8` 恒等式；若仅观察从兑换池实际买回的枚数，后两行读数完全一致。强制保留池内最低储备是为了维持存续子网兑换池的有效报价；而在子网整体注销清算时，兑换池即将解散，未结空头改走平滑价格定债公式。
+第三行满足 `100 = 80 + 12 + 8` 恒等式；若仅观察从兑换池实际买回的枚数，后两行读数完全一致。池内强制留出最低储备，是为了让存续子网的兑换池继续保持有效报价；而在子网整体注销清算时，兑换池即将解散，未结空头改走平滑价格定债公式。
 
 [^shortfall]: 官方：[v508 到期处理变更](https://www.bittensor.com/releases/v508-upgrade)。源码：[v602 到期转入违约处理](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/expiry.rs#L195-L230)、[按来源计算差额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/interest.rs#L375-L414)、[储备下限与余额写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/lending/src/positions.rs#L441-L481)。
 

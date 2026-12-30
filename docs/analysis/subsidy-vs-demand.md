@@ -57,7 +57,7 @@
 
 补贴缩水不会只发生在四年一次的减半日。价格门槛采用连续的三次方曲线，刚跨过第 48 名时系数只平滑过渡；即便全网每块 `0.5 TAO` 发行速率不变，只要 TAO 对美元市价跌去一半，或者子网折扣后的慢线滑落到第 48 名下方的陡坡区，几周内折算成美元的协议补贴就会缩减过半。
 
-纯靠排放维持算力的子网，一旦矿工变现所得低于机房电费，诚实算力便率先撤离，场内只剩近乎零硬件成本的刷分脚本瓜分剩余 alpha。已有正毛利外部订单的子网则有不同走向：补贴退潮迫使边缘闲置机器退出后，留存机器的真实订单利用率反而上升；只要客户支付的美元单价高于机器边际电费与折旧（如 Lium 将 `95%` 实收租金结给机主），即便链上补贴降到零，核心供给仍有商业现金流支撑。衡量抗跌能力可直接计算“月度经核实外部收入 ÷ 活跃矿工与评测节点的月度最低硬件硬成本”，也可在 [新子网成本与收支测算](new-subnet-economics.md#第-486080-名与减半情景下的外部订单补缺) 中代入参数测算。
+纯靠排放维持算力的子网，一旦矿工变现所得低于机房电费，诚实算力便率先撤离，场内只剩近乎零硬件成本的刷分脚本瓜分剩余 alpha。已有正毛利外部订单的子网则有不同走向：补贴退潮迫使边缘闲置机器退出后，留存机器的真实订单利用率反而上升；只要客户支付的美元单价高于机器边际电费与折旧（如 Lium 将 `95%` 实收租金结给机主），即便链上补贴降到零，核心供给仍有商业现金流支撑。衡量抗跌能力可直接计算“月度经核实外部收入 ÷ 活跃矿工与评测节点月度最低硬成本”，也可在 [新子网成本与收支测算](new-subnet-economics.md#第-486080-名与减半情景下的外部订单补缺) 中代入参数测算。
 
 ## 客户实付款与协议补贴的分账口径
 
@@ -69,11 +69,11 @@
 
 Cyber Capital 的 Justin Bons 在 2026 年 4 月 18 日撰文提出三项批评：全网增发是实际收入的二十余倍；去中心化推理的真实成本最高可达中心化方案的 `3.5` 倍，补贴掩盖了差价；子网主在拿走 `18%` 排放之外还独占全部营业收入。[^bons]
 
-第三条已不能概括现行规则。2026 年 10 月 `v481` 起子网主分成可在上限内下调乃至设为零，Lium 等算力市场也将绝大部分租金分给机主。分析单个子网时需分别核对客户实付额、团队留存比例以及 alpha 持有人是否享有收益权；协议层并未强制团队向代币持有人分红。
+第三条已不能概括现行规则。2026 年 10 月 `v481` 起子网主分成可在上限内下调甚至设为零，Lium 等算力市场也将绝大部分租金分给机主。[^etao] 分析单个子网时需分别核对客户实付额、团队留存比例以及 alpha 持有人是否享有收益权；协议层并未强制团队向代币持有人分红。
 
 ## FalconX 的冷启动类比与产权边界
 
-早期用增发换取供给冷启动在基础设施网络中并不罕见。FalconX 在研究报告中认为，“排放是否过度”带有主观判断，同样的追问也可指向依赖风险投资补贴推理价格的中心化 AI 实验室。[^falconx]
+早期用增发换取供给冷启动在基础设施网络中并不罕见。FalconX 在研究报告中认为，“排放是否过度”带有主观判断；中心化 AI 实验室靠风险投资补贴推理单价，同样面对这一追问。[^falconx]
 
 这一类比存在产权边界：风险投资机构按轮次分期出资，股权与清算优先权受法律合同保护；买入并持有 TAO 或子网 alpha 本身不赋予对子网链下营业收入的法定索取权。
 
@@ -91,12 +91,12 @@ Cyber Capital 的 Justin Bons 在 2026 年 4 月 18 日撰文提出三项批评�
 | [Vanta](https://www.khala.io/data/state-of-bittensor-2026-carbon-nova-404gen-reax-targon-vanta-engy/sob-wb15-vanta-d5.csv) | 211,191（至 27 日） | 183,598 | 780,398 | 截止日不同 | 23.5% |
 | [engy](https://www.khala.io/data/state-of-bittensor-2026-carbon-nova-404gen-reax-targon-vanta-engy/sob-wb15-engy-d5.csv) | 228,546 | 187,658 | 550,099 | 82.1% | 34.1% |
 
-同一笔 engy 回购，除以披露收入得 `82.1%`，除以当月矿工发放则只有 `34.1%`。前者不能证明回购资金全部源自外部客户回款，后者也未记录矿工实际向池内抛售了多少比例。Khala 的回购栏已包含部分 Gamma 兑换销毁，若再与链下收入简单相加会造成重复计算；买入后再执行销毁，在兑换池里也只发生过一次买盘支出。[^events]
+同一笔 engy 回购，除以披露收入得 `82.1%`，除以当月矿工发放则只有 `34.1%`。`82.1%` 不能证明回购资金全部来自外部客户回款，`34.1%` 也未记录矿工实际向池内抛售的比例。Khala 的回购栏已包含部分 Gamma 兑换销毁，若再与链下收入简单相加会造成重复计算；买入后再执行销毁，在兑换池里也只发生过一次买盘支出。[^events]
 
 <details>
 <summary>算例：链下营业收款与链上回购销毁的双重计入排查</summary>
 
-设某推理子网单月收到外部企业客户信用卡付款 `10 万美元`，团队随后将其中 `6 万美元` 购入 TAO 并通过链上铸造 Gamma 销毁对应数量的本网 alpha。此时外部客户注入该子网的新增营业资金仅为 `10 万美元`，后续的 `6 万美元` Gamma 铸造属于对已收营业款的内部划转与回购，并未产生第二笔外部订单；若将两项相加计为 `16 万美元` 总收入即构成双重计入，规范口径应记外部营业收入 `10 万美元`，另注明其中 `6 万美元` 已用于链上回购销毁。
+设某推理子网单月收到外部企业客户信用卡付款 `10 万美元`，团队随后拿其中 `6 万美元` 购入 TAO，在链上铸造 Gamma 并销毁对应数量的本网 alpha。此时外部客户注入该子网的新增营业资金仅为 `10 万美元`，后续的 `6 万美元` Gamma 铸造属于对已收营业款的内部划转与回购，并未产生第二笔外部订单；若将两项相加计为 `16 万美元` 总收入即构成双重计入，规范口径应记外部营业收入 `10 万美元`，另注明其中 `6 万美元` 已用于链上回购销毁。
 
 </details>
 
@@ -113,6 +113,7 @@ Cyber Capital 的 Justin Bons 在 2026 年 4 月 18 日撰文提出三项批评�
 [^lium]: 项目方：[Lium 租金分成](https://docs.lium.io/providers/rewards/rental-fees)、[两项结算规则](https://docs.lium.io/providers/rewards/payouts)。算例金额为教学假设。
 [^targon]: 项目方：[Targon 充值与额度划转](https://docs.targon.com/guides/how-to-pay)。
 [^bons]: 三方：[Justin Bons / Cyber Capital *Bittensor: Subsidies Versus Demand*（2026-04-18）](https://www.cyber.capital/research/zh/bittensor-subsidies-versus-demand)。
+[^etao]: 官方：[Etao 发布页（v481，2026-10-19）](https://www.bittensor.com/releases/etao)。源码：[`v602` `emission_weights.rs`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/emission_weights.rs)，详见[子网内部拆分](../mechanisms/emission-split.md)。
 [^falconx]: 三方：[FalconX *State of Bittensor: Subnet Adoption Trends, Network Mechanics, and Covenant's Departure*](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)（作者披露持有子网数据公司权益）。
 [^excess]: 源码与链上：[v602 `run_coinbase.rs` 池内注资与超额买入拆分](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/run_coinbase.rs)，对照主网区块 9,786,638 与 9,805,628 全网 `SubnetTaoInEmission` 及 `SubnetExcessTao` 汇总（如 SN51 单块折算两项分别为 `98.54` 与 `359.88 TAO/天`，全网合计超额买入占新发非根 TAO 约三分之二）。
 [^khala]: 三方：[Khala 2026-12-10 报告](https://www.khala.io/state-of-bittensor-2026-carbon-nova-404gen-reax-targon-vanta-engy)及所引三份分月 CSV。概览页列出的 11 月矿工发放比分月 CSV 分别高 63、34、1,626 美元；分月求和又比累计列多出 Targon 收入 2 美元、回购 1 美元及 engy 收入 1 美元，本文按 CSV 列名原值复算。

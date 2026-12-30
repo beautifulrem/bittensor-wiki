@@ -8,7 +8,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 > **核对**：v602 源码与主网区块 9,805,628（2026-12-26），并附 v603（PR #3566）规则变更
 > **相关**：[子网份额](subnet-share.md)、[早期 TaoFlow](../history/taoflow.md)、[做空与借贷](lending.md)、[Gamma](gamma.md)
 
-**信用流量**（`R`）与**未成熟资金余额**（`U`）是 subtensor 自 `v509` 起按子网汇总维护的双时钟资金账本，用于在[子网份额](subnet-share.md)计算中按约 43 天半衰期折减新进买盘与初始锁定金的价格权重。单笔 100 TAO 普通买入在成交当块的净流入与未成熟余额同增 100 TAO，相减所得信用流量 `R` 初始为零，随后随未成熟余额更快拆封而在约第 33 天升至峰值，再按 60 天时间常数缓慢衰减。
+**信用流量**（`R`）与**未成熟资金余额**（`U`）是 subtensor 自 `v509` 起按子网汇总维护的双时钟资金账本；计算[子网份额](subnet-share.md)时，新进买盘与建网锁定金均按约 13.9 天等效半衰期拆封，按未成熟部分占池内 TAO 的比例折减慢线价格。单笔 100 TAO 普通买入在成交当块的净流入与未成熟余额同增 100 TAO，相减所得信用流量 `R` 初始为零，随后随未成熟余额更快拆封而在约第 33 天升至峰值，再按 60 天时间常数缓慢衰减。
 
 ## 衰减与成熟双时钟
 
@@ -99,7 +99,7 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 ### 空头开仓与回补的流量算例（v602 口径）
 
-单独追踪一次空头交易在 v602 下的账本变化（v603 的简化修正见下一节）。金额单位为 TAO，假设两个时钟保持上述速率，回补上限为衰减后开仓所得的 100%，无其他交易，起点 `N = 500，U = 100，H = 0`。仓位本身的盈亏结算另见[借贷平仓与清算](lending-settlement.md)。[^coverclock]
+单独追踪一次空头交易在 v602 下的账本变化（v603 的简化修正见 [v603 的三项修正](#v603-的三项修正)）。金额单位为 TAO，假设两个时钟保持上述速率，回补上限为衰减后开仓所得的 100%，无其他交易，起点 `N = 500，U = 100，H = 0`。仓位本身的盈亏结算另见[借贷平仓与清算](lending-settlement.md)。[^coverclock]
 
 | 时点 | N | U | H | R = N − U − H |
 |---|---:|---:|---:|---:|
@@ -113,7 +113,7 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 到第 60 天，原开仓所得仅剩 `200 × exp(−1) ≈ 73.58` 的记账额度：回补实付 150 TAO 时只取两者较小值，同时加到 N 和 H（两项在当块相互抵消；若回补仅付 40 TAO，则各加 40），且回补额不进入价格折扣所用的普通 U。
 
-最后一行从回补后重新起算，N 乘 `exp(−0.5)`，U 和 H 都乘 `exp(−1.5)`。单看回补贡献，它已从零升到约 `73.58 × (0.60653 − 0.22313) = 28.21`。整网 R 却下降了，因为其他旧流入也在衰减。表格各列先用未舍入的数计算。
+最后一行从回补后重新起算，N 乘 `exp(−0.5)`，U 和 H 都乘 `exp(−1.5)`：单看回补贡献，已从零升至约 `73.58 × (0.60653 − 0.22313) = 28.21`，但因其他存量流入同步衰减，该子网的 R 仍小幅回落（各列先按未舍入原值计算）。
 
 [^coverclock]: 源码：[v602 普通卖出与借贷流出](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L248-L274)、[回补上限与两处写入](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L323-L341)、[两种待成熟量的更新](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/coinbase/credited_flow.rs#L93-L102)。
 
@@ -123,7 +123,7 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 第一项变更将空头平仓与违约强制结算改为**立即恢复信用流量**。在 v602 中，空头算例第 4 行回补 150 TAO 时虽然给 `N` 加了 73.58，却同时写入 `H`（`U.covers`）并在计算 `R` 时扣掉，导致已完结的空头往返在随后数周内仍被算作净流出。v603 起，平仓或违约回补金额（严格钳制在剩余开仓借记额的 100% 以内，不受高于 10,000 的 `FlowCoverCapBps` 放大）直接贷记回 `FlowNet` 并即刻恢复 `R = N − U`；`U.covers` 仅保留用于核算空头未平仓量上限，不再计入对外查询的未成熟流量 `U`。
 
-第二项变更封堵了**跨子网循环购买 Gamma 刷流量**的路径。两个各有 100 TAO 未成熟流入 `U.withheld` 的子网 A 与 B 若互相把排放花在对方的 Gamma 上，目标网通过 `flow_gamma` 立即增加 `R`；此前来源网卖出 alpha 时未对称扣减 `R`，双方可凭空净增信用流量。v603 将来源网排放资助的 Gamma 卖出统一改走 `flow_borrow_out` 借记 `FlowNet`，直接降低来源网的 `R` 而不冲销 `U.withheld`，使互刷等额排放 Gamma 的净信用流量增量归零（扣除兑换费后略微为负）。
+第二项变更封堵了**跨子网循环购买 Gamma 刷流量**的路径。设子网 A 与 B 各有 100 TAO 未成熟流入 `U.withheld`，若双方互相把排放花在对方的 Gamma 上，目标网通过 `flow_gamma` 立即增加 `R`；此前来源网卖出 alpha 时未对称扣减 `R`，双方可凭空净增信用流量。v603 将来源网排放资助的 Gamma 卖出统一改走 `flow_borrow_out` 借记 `FlowNet`，直接降低来源网的 `R` 而不冲销 `U.withheld`，使互刷等额排放 Gamma 的净信用流量增量归零（扣除兑换费后略微为负）。
 
 第三项变更新增由根权限控制的池深爬坡超参数 `FlowPriceLiquidityK`（单位 rao，默认 `0` 即休眠关闭）。当 `K > 0` 且成熟度折扣强度 `λ = 1` 时，子网份额第一阶段的有效价格乘上池深因子：
 
@@ -135,7 +135,7 @@ v602 的 [`tests/credited_flow.rs`](https://github.com/RaoFoundation/subtensor/b
 
 ## 历史区块解码与链上查询
 
-v509 迁移从零建立流量净额，存量子网的建网锁定金按从注册块到迁移块的时间先衰减一次再写入存储。使用该存储向前递推时必须从记录自带的检查点时钟起算，若从子网注册日重新衰减会造成重复打折。[^migration]
+v509 迁移从零建立流量净额；存量子网的建网锁定金则按注册块至迁移块的间隔先衰减一次，再写入存储。使用该存储向前递推时必须从记录自带的检查点时钟起算，若从子网注册日重新衰减会造成重复打折。[^migration]
 
 直接读取原始运行时接口或存储项时须注意定点数缩放：`EmissionGateInfo` 的价格、通过系数和最终份额均需除以 `2⁶⁴`，`flow_rank` 直接取整数（`0` 表示未参排）；信用流量接口中 `N` 为带符号整数 rao，待成熟量需除以 `2⁶⁴`，`R` 保留符号并除以 `2³²`。例如主网区块 9,805,628 的 SN51，`SubnetInitialFunding` 为空，`FlowUnmatured.withheld` 原始位除以 `2⁶⁴` 约为 17,846.87 TAO（推进到当块时钟前），相对池内 193,180.74 TAO 的 `SubnetTAO` 占比不足一成，当块成熟度价格折扣不到 10%。若所用 SDK 版本已完成定点换算，切勿二次相除。[^wire]
 

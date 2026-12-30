@@ -6,7 +6,7 @@ import IssuanceLab from "../.vitepress/theme/IssuanceLab.vue";
 
 > **状态**：现行  
 > **核对**：v602 源码；主网区块 9,805,628（2026-12-26）
-> **相关**：[子网份额](subnet-share.md)、[首次减半](../events/2025-12-first-halving.md)、[补贴与真实需求](../analysis/subsidy-vs-demand.md)
+> **相关**：[子网份额](subnet-share.md)、[首次减半](../events/2025-12-first-halving.md)、[补贴与真实需求](../analysis/subsidy-vs-demand.md)、[已失效的说法](../reference/outdated-claims.md)
 
 TAO 总发行上限为 2,100 万枚，零预挖、无首次代币销售；每当累计发行计数（`SubtensorModule.TotalIssuance`）跨过剩余未发额度的一半时，单块名义产量即减半一次。首次减半已于累计发行达 1,050 万枚时触发（单块产量由 1 TAO 降至 0.5 TAO），下一道门槛为 1,575 万枚；两次减半间隔的具体区块数取决于期间回收冲减计数的 TAO 数量，而各非根子网的 [alpha](../start/overview.md) 则按本网累计发行量独立触发减半。
 
@@ -74,7 +74,7 @@ n = floor( log2( 1 / (1 − S / 21,000,000) ) )
 
 ### 子网模块与余额模块的双发行账本
 
-`SubtensorModule` 与 `Balances` 模块各自维护一项名为 `TotalIssuance` 的总量存储：前者决定当前所处的减半档位，后者汇总全链账户余额；每块铸造前，运行时取两项存储中的较大值与 `2,100 万` 上限求差，作为当块实际可铸造额度的硬上限。[^supply]
+`SubtensorModule` 与 `Balances` 模块各自维护一项名为 `TotalIssuance` 的总量存储：`SubtensorModule` 的计数决定当前减半档位，`Balances` 的计数汇总全链账户流通余额；每块铸造前，运行时取两项存储中的较大值与 `2,100 万` 上限求差，作为当块实际可铸造额度的硬上限。[^supply]
 
 以主网区块 9,805,628 为例，按最小单位 rao 核对：
 
@@ -175,10 +175,6 @@ alpha_issuance = (
 print(f"TAO Subtensor TI={ti_sub/1e9:,.2f}, Balances TI={ti_bal/1e9:,.2f}, Burned={burned/1e9:,.2f}")
 print(f"SN{netuid} alpha issuance={alpha_issuance/1e9:,.2f}, to 1st halving={(10_500_000 - alpha_issuance/1e9):,.2f}")
 ```
-
-## 参见
-
-- [已失效的说法：每块 1 TAO、每天 7,200](../reference/outdated-claims.md)
 
 ## 来源
 

@@ -24,7 +24,7 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 
 注册无固定报名窗口，报价随实时需求浮动：报价处于 1 TAO 时若连续成交三笔注册，应付费用依次跳升为 1.00、1.26、1.59 TAO；此后若无新注册，报价每过 360 块衰减一半，直至触底 `min_burn`。
 
-席位注册费扣除后不再退回：所付 TAO 进入该子网兑换池买入 alpha，买出的 alpha 随即执行回收（`recycle`，从流通计数与发行计数中同步扣减）；若该子网启用了[注册押金](collateral.md)，注册支出中的押金部分则转为可通过后续排放抵扣解锁的锁定质押。
+未开启[注册押金](collateral.md)时，席位注册费全部不可退还：所付 TAO 进入该子网兑换池买入 alpha，买出的 alpha 随即全额执行回收（`recycle`，从流通计数与发行计数中同步扣减）；若子网启用了注册押金，则仅非押金部分不可退还并当场回收，押金部分转为锁在注册者名下的 alpha 质押，随后续排放逐步解锁。
 
 热门子网抢占席位时单块内报价可能连续跳升，`v500` 起 `btcli` 注册命令默认附带 `5%` 限价保护。
 
@@ -49,13 +49,13 @@ import SeatLab from "../.vitepress/theme/SeatLab.vue"
 
 工作量证明注册提交的区块哈希材料还受 5 块年龄窗口限制：在区块 1,000 提交时，解答所依据的区块号必须严格早于 1,000 且不早于 995（994 及更早的块已过期）。
 
-在 v602 的 `registration.rs` 中，工作量证明难度 `Difficulty` 与付费注册价共用同一套逐笔跳涨与逐块半衰期回落机制：每成功完成一笔 `do_pow_register`，`bump_pow_difficulty_after_registration` 按子网的 `BurnIncreaseMult`（不低于 1）上调难度；每个非创世区块步进时，`update_registration_prices_for` 按子网的 `BurnHalfLife` 对高于下限的难度与注册费同步乘以同一个单块衰减系数（即使工作量证明开关暂时关闭，存量难度仍继续回落），全程钳制在 `[min_difficulty, max_difficulty]` 之间。早期按区间目标注册数批量调难度的 `adjustment_interval` 与 `adjustment_alpha` 虽仍保留在子网参数表中，v602 主流程已不再用它们驱动难度调整。[^perblock]
+在 v602 的 `registration.rs` 中，工作量证明难度 `Difficulty` 与付费注册价共用一套调节逻辑，均按单笔注册跳涨、按区块半衰期回落：每成功完成一笔 `do_pow_register`，`bump_pow_difficulty_after_registration` 按子网的 `BurnIncreaseMult`（不低于 1）上调难度；每个非创世区块步进时，`update_registration_prices_for` 按 `BurnHalfLife` 计算单块衰减系数，对高于下限的难度与注册费同步缩减（即使工作量证明开关暂时关闭，存量难度仍继续回落），全程钳制在 `[min_difficulty, max_difficulty]` 之间。早期按区间目标注册数调难度的 `adjustment_interval` 与 `adjustment_alpha` 虽仍留在子网参数表中，v602 主流程已不再用它们驱动难度调整。[^perblock]
 
 [^perblock]: 源码：[v602 工作量证明注册检查、5 块窗口与 `bump_pow_difficulty_after_registration`](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L87-L227)、[付费注册的检查和计数](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L288-L445)、[新块重置与 `update_registration_prices_for` 共享半衰期衰减](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/registration.rs#L864-L912)。
 
 ## 淘汰规则
 
-v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 `Emission`。判断顺序如下。[^sort]
+v3.2.8-320 曾维护独立的综合淘汰分，v602 则直接比较上一轮记录的 `Emission`，按三步筛选淘汰席位：[^sort]
 
 1. 排除子网主受保护席位（存在多个候选时按注册块高度与 UID 升序选取，并确保已注册的子网主指定 `hotkey` 列入豁免）。
 2. 按 `当前块高度 − 注册块高度` 划分新旧：严格小于 `ImmunityPeriod` 的归入免疫期新席位，恰好等于或大于的归入已过免疫期老席位。
@@ -71,7 +71,7 @@ v3.2.8-320 还在比较专门的淘汰分数。v602 直接取上一轮记录的 
 
 子网主豁免名单与矿工奖励扣留名单并不重合：假设子网主 `coldkey` 名下注册了三个 `hotkey`，而 `owner_immune_neuron_limit` 设为 1，则只有排进豁免名额的那一个席位免受淘汰，但三个席位分到的矿工奖励都会被销毁或回收（其余两个席位既可能被淘汰，也领不到矿工奖励）。[^owner]
 
-席位易手复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册的差额抵扣)以及按 `hotkey` 存放的元数据承诺 `CommitmentOf` 则留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
+席位易手复用原 UID 编号时，`clear_neuron` 与 `replace_neuron` 会按编号清空该 UID 在各机制下的 `Weights`、`Bonds`、`Incentive`、`Consensus`、`ConsensusByMechanism`、`Emission`、`Dividends`、`ValidatorTrust`、`ValidatorPermit`、`StakeWeight`，并一并移除旧热钥在该子网登记的 `Axons`、`NeuronCertificates`、`Prometheus`、`Services` 与 `AssociatedEvmAddress`，改写 `Keys`、`Uids`、`BlockAtRegistration` 和 `LastUpdate`。按 `(hotkey, coldkey)` 记账的 `SharePool` 质押、锁定的[注册押金](collateral.md#重新注册的差额抵扣)，以及绑定在 `hotkey` 上的元数据承诺 `CommitmentOf`，均留在原热钥名下，不会串给接手该 UID 的新热钥。核对历史轮次时须同时核对子网编号、UID、当时的 `hotkey` 与注册块号。[^replace]
 
 如果子网评一次分要一天，而免疫期不到 17 小时，新注册节点会在取得首个评分前被替换出局。子网主调整评分周期时应同步调整免疫期。
 
@@ -97,7 +97,7 @@ Python SDK v11 虽已移除旧版 `axon`、`dendrite` 与 `synapse` 通信封装
 
 ## 同一主体注册多席位
 
-链上协议不限制同一 `coldkey` 持有的席位数量，低注册费子网常被单一主体批量注册数十个 UID。常见抑制手段包括上调 `min_burn`、启用注册押金以及在验证端评分逻辑中按提交成果去重；仅按端点 IP 或 `coldkey` 过滤无法拦截分散代理 IP 与批量派生新钱包的多号提交，具体案例见 [刷排放的手法史](../analysis/gaming.md)。
+链上协议不限制同一 `coldkey` 持有的席位数量，低注册费子网常被单一主体批量注册数十个 UID。常见抑制手段包括上调 `min_burn`、启用注册押金以及在验证端评分逻辑中按提交成果去重；仅按端点 IP 或 `coldkey` 过滤，无法拦住分散代理 IP 与批量派生新钱包的多号提交，具体案例见 [刷排放的手法史](../analysis/gaming.md)。
 
 ## 注册前核查命令
 

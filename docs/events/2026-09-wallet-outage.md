@@ -8,7 +8,7 @@ import Facts from "../.vitepress/theme/Facts.vue"
 > **证据**：社群日报、GitHub issue #3159、链上读数  
 > **相关**：[治理与升级](../mechanisms/governance.md)
 
-2026 年 9 月 14 日约 14:35 至 16:27 UTC，Finney 主网升级至运行时 456 与 457 时因构建漏启 `metadata-hash` 编译特性，导致 Talisman、Taostats、Crucible、Nova、tao.app、TAO.com 及 taoswap 等启用元数据摘要校验的钱包与交易前端在约 112 分钟内无法提交交易。
+2026 年 9 月 14 日约 14:35 至 16:27 UTC，Finney 主网升级至运行时 456 与 457 时，构建过程漏启 `metadata-hash` 编译特性，启用元数据摘要校验的 Talisman、Taostats、Crucible、Nova、tao.app、TAO.com 及 taoswap 等钱包与交易前端，在约 112 分钟内无法提交交易。
 
 <Facts :of='[["开始", "约 14:35", "09-14，UTC"], ["恢复", "约 112 分钟后", "运行时 458"], ["点名受影响", "7 个", "钱包和兑换平台"], ["资产损失", "没有", "链照常出块"]]' />
 
@@ -32,7 +32,7 @@ import Facts from "../.vitepress/theme/Facts.vue"
 
 ## 技术根因：RFC-0046 签名扩展与编译特性漏参
 
-Polkadot RFC-0046 引入了 `CheckMetadataHash` 签名扩展（位于 Subtensor `TxExtension` 元组末尾），用来解决 Ledger 等小内存硬件钱包无法解析完整运行时元数据而不得不“盲签”的问题。每笔链上交易在扩展字节中携带 1 字节模式位：
+Polkadot RFC-0046 引入了 `CheckMetadataHash` 签名扩展（位于 Subtensor `TxExtension` 元组末尾），供 Ledger 等小内存硬件钱包校验元数据摘要，免于在不解析完整运行时元数据时“盲签”。每笔链上交易在扩展字节中携带 1 字节模式位：
 
 | 扩展模式位 | 发送客户端 | 运行时验签行为 |
 |---|---|---|

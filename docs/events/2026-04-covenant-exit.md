@@ -13,7 +13,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 <Facts :of='[["宣布退出", "04-09", "运营三个子网"], ["TAO 当天", "跌 15% 到 24%", "各家窗口不同"], ["SN3 重启", "4 天后", "换成 Teutonic 机制"], ["链上易主", "127 天后", "08-14"]]' />
 
-退出前一个月，团队发表 [Covenant-72B 训练报告](https://arxiv.org/html/2603.08163v2#S4.F5)。全程至少 70 个不同节点的更新被采用。平均每步有 24.4 个活跃节点，实际采用 16.9 个。训练分工和计算见 [Templar](../subnets/templar.md)。
+退出前一个月，团队刚发表 [Covenant-72B 训练报告](https://arxiv.org/html/2603.08163v2#S4.F5)：全程采纳过至少 70 个不同节点的更新，平均每步有 24.4 个活跃节点、实际合入 16.9 个，训练分工与计算细节见 [Templar](../subnets/templar.md)。
 
 ## 双方说法
 
@@ -36,7 +36,7 @@ import Sequence from "../.vitepress/theme/Sequence.vue"
 
 <CaseSwitch id="covenant-emission" />
 
-表中两列都按前一块到本块列出。v393 对每个符合条件的子网先算 TAO 份额，再按该子网自己的发行计数算参与者侧的 alpha。六个区块中，`SubnetAlphaOutEmission` 都是 1,000,000,000 个最小单位。即使入池 TAO 降到 0，矿工和验证者仍有待分的 alpha，个人到账另看结算。[^separate]
+入池 TAO 与参与者侧 alpha 两列均按“前一块 → 归零块”对比列出。v393 对每个符合条件的子网先算 TAO 份额，再按该子网自己的发行计数算参与者侧的 alpha。六个区块中，`SubnetAlphaOutEmission` 都是 1,000,000,000 个最小单位。即使入池 TAO 降到 0，矿工和验证者仍有待分的 alpha，个人到账另看结算。[^separate]
 
 当时只要两种注册开关中至少一种开启，就能通过这项筛选。六个区块的普通注册开关都开着，未见 `Sudo` 或 `AdminUtils` 事件。可以单独关闭 TAO 发放的 `SubnetEmissionEnabled` 到 5 月 28 日的 v411 才加入。不能把后来才有的开关倒推到 4 月。[^switch]
 
