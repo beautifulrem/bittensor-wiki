@@ -1,7 +1,7 @@
-import { nextTick, onMounted, onUnmounted, ref, type Ref } from "vue";
+import { onMounted, onUnmounted, ref, type Ref } from "vue";
 
-// 可以播放、暂停和拖动的时间。平时停在终点；第一次滚到眼前时从 from 走到终点，此后只听读者的。
-export function usePlay(root: Ref<HTMLElement | undefined>, end: () => number, seconds: number, from = () => 0) {
+// 可以播放、暂停和拖动的时间。默认静止在终点，仅在读者主动点击播放或拖动进度时运行。
+export function usePlay(root: Ref<HTMLElement | undefined>, end: () => number, seconds: number) {
   const at = ref(end());
   const playing = ref(false);
   let frame = 0;
@@ -29,22 +29,13 @@ export function usePlay(root: Ref<HTMLElement | undefined>, end: () => number, s
   }
 
   let sight: IntersectionObserver | undefined;
-  let waiting = false; // 还没被看到
   const finish = () => seek(end());
   onMounted(() => {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      waiting = true;
-      nextTick(() => (at.value = from())); // 等弹簧都挂上再改，它们才跟得上
-    }
     sight = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) pause();
-        else if (waiting && entry.intersectionRatio > 0.5) {
-          waiting = false;
-          play();
-        }
+        if (!entry.isIntersecting && playing.value) pause();
       },
-      { threshold: [0, 0.55] },
+      { threshold: 0 },
     );
     sight.observe(root.value!);
     addEventListener("beforeprint", finish);

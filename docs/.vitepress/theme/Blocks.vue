@@ -68,16 +68,12 @@ const view = computed(() => {
   return next;
 });
 
-// 滚到眼前时，积木从底板升到自己的高度。
-const shown = ref(true);
-const grown = useSpring(() => [Number(shown.value)], 90);
 const lift = useSpring(() => props.solids.map((solid) => Number(solid.key === props.lit)), 420);
 const solids = computed(() => {
-  const next = props.solids.map((solid, i) => {
-    const late = (0.5 * i) / props.solids.length;
-    const rise = Math.max(0.12, grown.value[0] * (1 + late) - late);
-    return { ...solid, h: solid.h * rise, y: (solid.y ?? 0) * rise + 0.12 * (lift.value[i] ?? 0) };
-  });
+  const next = props.solids.map((solid, i) => ({
+    ...solid,
+    y: (solid.y ?? 0) + 0.12 * (lift.value[i] ?? 0),
+  }));
   return old && came.value[0] !== 1 ? blend(old.solids, next, came.value[0]) : next;
 });
 
@@ -163,9 +159,8 @@ function refresh() {
   if (printing.value) paint();
   else if (seen) frame ||= requestAnimationFrame(paint);
 }
-// 纸上总是浅色，还没滚到的图也要长好
+// 纸上总是浅色
 function dress() {
-  if (printing.value) shown.value = true;
   colors = palette(canvas.value!, isDark.value && !printing.value);
   refresh();
 }
@@ -207,7 +202,6 @@ function leave(event: PointerEvent) {
 let resize: ResizeObserver | undefined;
 let sight: IntersectionObserver | undefined;
 onMounted(() => {
-  shown.value = canvas.value!.getBoundingClientRect().top < innerHeight;
   dress();
   resize = new ResizeObserver(([{ contentRect: { width, height } }]) => {
     if (!width) return;
@@ -220,9 +214,8 @@ onMounted(() => {
   resize.observe(canvas.value!);
   sight = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
-    if (entry.intersectionRatio > 0.12) shown.value = true;
     refresh();
-  }, { threshold: [0, 0.15] });
+  }, { threshold: 0 });
   sight.observe(canvas.value!);
 });
 onUnmounted(() => {
@@ -245,7 +238,7 @@ watch(printing, dress);
 </script>
 
 <template>
-  <div ref="box" class="blocks" :class="{ rising: grown[0] < 0.8 || came[0] < 0.9 }" :style="{ '--wide': wide, translate: came[0] === 1 ? undefined : `0 ${(1 - came[0]) * drop}px` }">
+  <div ref="box" class="blocks" :class="{ rising: came[0] < 0.9 }" :style="{ '--wide': wide, translate: came[0] === 1 ? undefined : `0 ${(1 - came[0]) * drop}px` }">
     <svg v-if="!drawn" :viewBox="`0 0 ${wide * 100} 100`" aria-hidden="true">
       <pattern :id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <path d="M0 0h1.4v1.4H0z" fill="var(--paper)" />

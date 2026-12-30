@@ -20,7 +20,7 @@ const accounts = [
 const BALLOTS = [40, 120, 210, 300]; // 两位验证者给两套机制各交一张，时刻是示意
 
 const root = ref<HTMLElement>();
-const { at, playing, seek, toggle } = usePlay(root, () => TEMPO, SECONDS, () => 240);
+const { at, playing, seek, toggle } = usePlay(root, () => TEMPO, SECONDS);
 const block = computed(() => Math.floor(at.value));
 const paid = computed(() => block.value >= TEMPO);
 const settled = useSpring(() => [Number(paid.value)], 150);

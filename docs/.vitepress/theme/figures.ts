@@ -101,22 +101,7 @@ function bind(figure: HTMLElement) {
 }
 
 export function figures() {
-  let seen: IntersectionObserver | undefined;
   onContentUpdated(() => {
     document.querySelectorAll<HTMLElement>(".vp-doc figure.diagram").forEach(bind);
-
-    // 从下面滚进来的图画一遍；打开页面就在眼前的不动，免得先有后无。
-    const waiting = new WeakSet<Element>();
-    seen?.disconnect();
-    seen = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
-        if (!isIntersecting) waiting.add(target);
-        else {
-          if (waiting.has(target) && boundingClientRect.top > 0) target.classList.add("enter");
-          seen!.unobserve(target);
-        }
-      }
-    });
-    document.querySelectorAll(".diagram :is(.slabs, .bars, .columns, .plot)").forEach((el) => seen!.observe(el));
   });
 }
