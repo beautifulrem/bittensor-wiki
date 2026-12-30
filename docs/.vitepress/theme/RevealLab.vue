@@ -102,15 +102,15 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure ref="root" class="lab" style="--tall: 320px; --tall-phone: 220px">
-    <strong>第 40 轮提交的 Drand 时间锁密文等待与自动揭示窗口</strong>
+    <strong>时间锁密文的等待与自动解密</strong>
     <p class="result">
       <template v-if="!over">第 {{ 40 + Math.floor((now - 1) / TEMPO) }} 轮，已封存约 {{ about(at) }} 块</template>
       <b v-else-if="opened">第 42 轮第 {{ stop - OPEN + 1 }} 块自动解密</b>
-      <template v-else>第 43 轮届满未解密，整批过期清除</template>
-      <small v-if="!over">第 40 轮内任意高度提交的密文统一归入第 40 批队列。</small>
-      <small v-else-if="pulse.at === OPEN">累计封存约 {{ about(at) }} 块（{{ waited(at) }}）；同轮早交或晚交均在同一高度统一解密。</small>
-      <small v-else-if="opened">累计封存约 {{ about(at) }} 块；第 42 轮首块尚未读到目标脉冲，密文留在队列逐块重试直至脉冲写入。</small>
-      <small v-else>第 42 轮全程未读到目标脉冲；进入第 43 轮首块后，第 40 批密文逾期清除。</small>
+      <template v-else>进入第 43 轮仍未解密，整批过期清除</template>
+      <small v-if="!over">第 40 轮内任意区块提交的密文，统一归入第 40 批队列。</small>
+      <small v-else-if="pulse.at === OPEN">共封存约 {{ about(at) }} 块（{{ waited(at) }}）；同一轮里早交或晚交都在同一区块解密。</small>
+      <small v-else-if="opened">共封存约 {{ about(at) }} 块；第 42 轮首块还未收到目标脉冲，密文留在队列里逐块重试，直到脉冲上链。</small>
+      <small v-else>第 42 轮全程未收到目标脉冲；到第 43 轮首块时，第 40 批密文过期清除。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -120,7 +120,7 @@ const handles = computed((): Handle[] => [
       :yaw="0.22"
       :pitch="0.44"
       :pad="[6, 26, 30]"
-      alt="后排四块基座对应第 40 至 43 轮，前排轨道对应 Drand 脉冲时钟（第 42 轮首块设签名槽位）；黑色立方体代表加密权重，自提交高度向右推进，待目标脉冲落槽后自动开启并释放蓝色权重柱。"
+      alt="后排四段对应第 40 至 43 轮，前排长条为 Drand 脉冲时间轴；黑块表示加密后的权重，随区块向右移动，收到第 42 轮对应的脉冲后解开为蓝色评分柱。"
       @drag="(_, value) => (sent = value)"
     />
     <PlayBar :at="Math.round(at)" :end="stop - sent" :playing="playing" name="入队后经过区块数" :text="waited(at)" @seek="seek" @toggle="toggle" />
@@ -131,7 +131,7 @@ const handles = computed((): Handle[] => [
       </button>
     </div>
     <figcaption>
-      按单轮 360 块、揭示延迟 2 轮、出块间隔 12 秒推算。后排对应子网轮次，前排对应 Drand 脉冲轨道（三根蓝色权重柱为示意）；密文解开后仍须通过热钥匹配与许可校验方可写入权重表。
+      按每轮 360 块、延迟 2 轮揭示、每块 12 秒计算。后排为子网轮次，前排为 Drand 脉冲轨道，三根蓝柱为评分示意；密文解开后还需核对 hotkey 与验证者许可，通过后才写入权重表。
     </figcaption>
   </figure>
 </template>

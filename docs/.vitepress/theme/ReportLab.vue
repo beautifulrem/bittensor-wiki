@@ -79,7 +79,7 @@ const marks = computed((): Mark[] => [
 
 <template>
   <figure class="lab">
-    <strong>上游评测源停更对活跃质押窗口与共识上限的影响</strong>
+    <strong>验证者停更后的活跃质押与截断上限</strong>
     <p class="result" aria-live="polite">
       <template v-if="!stopped.length"><span>四席均在活跃窗口内，</span>甲分到 <b>{{ pct(start) }}</b></template>
       <template v-else-if="!now.total"><span>四席全部停更，</span>窗口内无有效活跃权重</template>
@@ -88,7 +88,7 @@ const marks = computed((): Mark[] => [
       <small v-else-if="now.total">
         活跃窗口内有效质押共 {{ now.total }} 份，其中 {{ now.high[0] }} 份给甲 0.8、{{ now.high[1] }} 份给乙 0.8；截断上限为甲 {{ now.caps[0] }}、乙 {{ now.caps[1] }}。
       </small>
-      <small v-else>点击任意验证者柱体可恢复其活跃权重。</small>
+      <small v-else>点击任意验证者按钮或柱子可恢复更新。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -98,13 +98,13 @@ const marks = computed((): Mark[] => [
       :yaw="-0.2"
       :pitch="0.62"
       :pad="[12, 26, 40]"
-      alt="前排为四席验证者给甲的评分，后排为给乙的评分，柱宽对应质押、柱高对应分数；蓝色立板标示活跃质押半数线，斜纹段为超上限截断部分，右侧两根蓝柱为甲、乙获配的矿工激励占比。"
+      alt="前排为四名验证者给甲的评分，后排为给乙的评分，柱宽表示质押占比、柱高表示分数；蓝板标出活跃质押的半数线，斜纹段为超出上限截掉的部分，右侧两根蓝柱为甲、乙分到的矿工激励比例。"
       @pick="toggle($event?.[0])"
     />
     <div class="choices" role="group" aria-label="切换停更验证者">
       <button v-for="{ name } in VOTERS" :key="name" type="button" :aria-pressed="stopped.includes(name)" @click="toggle(name)">{{ name }} 停更</button>
     </div>
-    <figcaption>柱宽对应质押占比，柱高对应提交评分；蓝色基准线标示活跃质押半数位置，斜纹段为超出共识上限的截断部分。</figcaption>
+    <figcaption>柱宽表示质押占比，柱高表示所给分数；蓝板标出活跃质押的一半位置，斜纹段为超出共识上限截掉的部分。</figcaption>
   </figure>
 </template>
 

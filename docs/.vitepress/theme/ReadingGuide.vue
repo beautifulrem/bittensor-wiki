@@ -128,7 +128,7 @@ onMounted(() => {
         </a>
       </nav>
     </header>
-    <p class="how">每格对应一篇文章，横宽按每分钟 400 字折算阅读时长；灰色表示本机尚未访问。</p>
+    <p class="how">每格对应一篇文章，宽度按每分钟 400 字估算阅读时长；灰色表示本机尚未读过。</p>
     <div class="board">
       <Blocks
         :lit="lit"
@@ -139,7 +139,7 @@ onMounted(() => {
         :yaw="narrow ? -0.1 : 0.08"
         :pitch="narrow ? 0.62 : 0.7"
         :pad="narrow ? [4, 4, 10] : [4, 8, 6]"
-        alt="七条阅读路线排成七行，单格对应一篇文章，横宽代表预计阅读时长。"
+        alt="七条阅读路线排成七行，每格对应一篇文章，宽度表示预计阅读时长。"
         @drag="(_, value) => walk(value)"
         @pick="pick"
         @update:lit="lit = $event ?? lit"

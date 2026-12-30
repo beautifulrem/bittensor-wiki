@@ -261,7 +261,7 @@ const legend = (["harm", "wait", "fix", "calm"] as const).filter((look) => spans
       :yaw="-0.09"
       :pitch="PITCH"
       :pad="[narrow ? 14 : 8, 14, 34]"
-      :alt="`${plan.ask}按实际时长比例绘制的事件时间轴，各节点与时间线记录表一一对应。`"
+      :alt="`${plan.ask}。按实际时长绘制的时间轴，各段与下方表格对应。`"
       @drag="(_, value) => (at = value)"
       @pick="jump"
     />

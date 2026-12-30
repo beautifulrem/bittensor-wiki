@@ -43,12 +43,12 @@ const marks = computed((): Mark[] => [
 
 <template>
   <figure class="lab" style="--tall: 320px; --tall-phone: 240px">
-    <strong>分布式训练节点的本地多步更新与跨机房伪梯度同步</strong>
+    <strong>本地多步训练与跨机房伪梯度同步</strong>
     <p class="result">
       <template v-if="merged">伪梯度聚合后，<span>两份模型权重<b>重新对齐</b></span></template>
       <template v-else-if="at">本地更新第 {{ at }} 步，<span>两份模型权重<b>各自偏离起点</b></span></template>
       <template v-else>轮次起点，<span>两份模型权重<b>完全一致</b></span></template>
-      <small>{{ merged ? "两侧节点从共同起点减去聚合后的平均伪梯度，进入下一轮本地训练。" : at < STEPS ? "机房内部多卡通过高速互联并行计算，跨机房节点间暂不通信。" : "满 30 步本地更新后，各机房上传一次稀疏压缩伪梯度。" }}</small>
+      <small>{{ merged ? "两边节点从同一起点减去平均伪梯度，进入下一轮训练。" : at < STEPS ? "机房内多张显卡高速互联并行训练，机房之间暂不通信。" : "本地跑满 30 步后，各机房上传一次稀疏压缩后的伪梯度。" }}</small>
     </p>
     <Blocks
       :solids="solids"
@@ -57,9 +57,9 @@ const marks = computed((): Mark[] => [
       :yaw="-0.2"
       :pitch="0.34"
       :pad="[8, 8, 46]"
-      alt="两侧机房各设八张显卡，上方蓝色柱高代表各卡分片的参数偏移幅值；本地步数越多两侧偏差越大，伪梯度聚合同步后重新恢复一致。"
+      alt="左右两处机房各有八张显卡，上方蓝柱高度表示各卡模型参数相对本轮起点的变化量；本地步数越多两边差异越大，聚合伪梯度后恢复一致。"
     />
     <Dial v-model="at" name="本轮训练步数" :max="STEPS + 1" :text="merged ? '聚合同步后' : `第 ${at} 步`" />
-    <figcaption>基座横条代表 GPU 卡，顶部蓝块代表该卡分片持有的参数偏移幅值（高度为示意）；跨机房伪梯度实际经对象存储中转。</figcaption>
+    <figcaption>下层黑块表示显卡，上方蓝块高度示意该卡分片的参数变化量；跨机房伪梯度实际通过对象存储中转。</figcaption>
   </figure>
 </template>

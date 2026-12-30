@@ -104,7 +104,7 @@ function walk(key = "") {
 
 <template>
   <figure class="lab" style="--tall-phone: 250px">
-    <strong>验证者质押跨过 50% 阈值时的两代 Yuma 首轮分红差异</strong>
+    <strong>验证者质押跨过 50% 时的两代 Yuma 首轮分红</strong>
     <p class="result">
       <span>丙占 {{ stake }}% 质押，</span><span @pointerenter="lit = 'now0'" @pointerleave="lit = undefined">Yuma 2 分得 <b>{{ percent(now.shares[0]) }}</b>，</span
       ><span @pointerenter="lit = 'now1'" @pointerleave="lit = undefined">Yuma 3 分得 <b>{{ percent(now.shares[1]) }}</b></span>
@@ -119,7 +119,7 @@ function walk(key = "") {
       :yaw="-0.55"
       :pitch="0.42"
       :pad="[narrow ? 34 : 60, 20, 24]"
-      alt="两排按质押比例排列的分红柱体，横轴为丙的质押占比，柱高为丙的首轮分红占比，两排均在 50% 处阶跃上升。"
+      alt="前后两排按质押占比排列的分红柱子，横轴为丙的质押占比，柱高为丙的首轮分红占比，两排都在 50% 处跳升。"
       @drag="(_, value) => (stake = value)"
       @pick="walk"
     />
@@ -146,8 +146,8 @@ function walk(key = "") {
       </table>
     </details>
     <figcaption>
-      保持评分矩阵不变，乙固定占 30% 质押，甲让出的份额全部转归丙（自稳态历史 50 / 30 / 20 迁移后的首个结算轮，β = 100%）。<a
-        href="/mechanisms/yuma-2/">Yuma 2</a> 先乘质押再平滑历史份额，<a href="/mechanisms/yuma-3/">Yuma 3</a> 先平滑评分再乘当轮质押。
+      评分矩阵不变，乙固定占 30% 质押，甲减掉的质押全部转给丙，看从 50 / 30 / 20 稳态迁移后的第一轮（β = 100%）。<a
+        href="/mechanisms/yuma-2/">Yuma 2</a> 先乘质押再与历史债券平滑，<a href="/mechanisms/yuma-3/">Yuma 3</a> 先平滑评分再乘当轮质押。
     </figcaption>
   </figure>
 </template>

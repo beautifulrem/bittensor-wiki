@@ -63,7 +63,7 @@ const marks = computed((): Mark[] => [
         : []),
     ];
   }),
-  ...(none.value[0] > 0.5 ? [{ key: "none", at: [PAID.value, TALL / 2, 0], text: "均无获配", side: "on" } as Mark] : []),
+  ...(none.value[0] > 0.5 ? [{ key: "none", at: [PAID.value, TALL / 2, 0], text: "均未分到", side: "on" } as Mark] : []),
 ]);
 const handles = computed((): Handle[] =>
   names.map((name, i) => ({
@@ -86,14 +86,14 @@ function drag(key: string, value: number) {
 
 <template>
   <figure class="lab" style="--tall: 380px; --tall-phone: 270px">
-    <strong>TaoFlow 净质押流入均值与零下限截断分配</strong>
+    <strong>TaoFlow 按净流入分配与零下限截断</strong>
     <p class="result">
       {{ names[chosen] }}净{{ flow < 0 ? "流出" : "流入" }} {{ Math.abs(flow) }}，<span>分到 <b>{{ Math.round(shares[chosen] * 3600).toLocaleString() }} TAO／天</b></span>
-      <small v-if="flow < 0">负向净流在公式中统一截断为 0，当轮不获配入池 TAO。</small>
+      <small v-if="flow < 0">净流出在公式中按 0 计算，本轮分不到入池 TAO。</small>
       <small v-else-if="shares[chosen]">
-        占正净流总和的 {{ show(shares[chosen]) }}；每净流入 1 TAO 对应获配约 {{ Math.round((shares[chosen] * 3600) / flow) }} TAO 排放。
+        占正净流入总和的 {{ show(shares[chosen]) }}；每净流入 1 TAO 约分到 {{ Math.round((shares[chosen] * 3600) / flow) }} TAO 排放。
       </small>
-      <small v-else>净流入为 0 时当轮亦不获配份额。</small>
+      <small v-else>净流入为 0 时，本轮同样分不到入池 TAO。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -103,7 +103,7 @@ function drag(key: string, value: number) {
       :yaw="-0.16"
       :pitch="0.24"
       :pad="[8, 6, 8]"
-      alt="左侧三柱对应甲、乙、丙每日净资金流：水平基准板为零线，上方柱体为净流入，下方斜纹柱体为净流出；最右侧蓝色堆叠柱体为三网获配份额。"
+      alt="左侧三柱表示甲、乙、丙每日净资金流：隔板为零线，向上为净流入，向下斜纹为净流出；最右侧蓝色叠柱为三网分到的 TAO 份额。"
       @update:lit="point"
       @drag="drag"
     />
@@ -113,7 +113,7 @@ function drag(key: string, value: number) {
       </button>
     </div>
     <figcaption>
-      水平隔板标示零线，上方为每日净流入、下方为每日净流出（单位 TAO／天），右侧蓝色堆叠柱总高为 100%。按零下限、指数 1 及全网日产 3,600 TAO 推算稳态均值（即平滑均值已收敛至每日净流）。
+      隔板为零线，上方为每日净流入、下方为每日净流出（单位 TAO／天），最右叠柱总高 100%。按零下限、指数 1、全网日产 3,600 TAO 计算，设平滑均值已稳定在每日净流水平。
     </figcaption>
   </figure>
 </template>

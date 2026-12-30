@@ -85,14 +85,14 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab allocation">
-    <strong>三个子网的未成熟折扣与三次方价格门槛分配</strong>
+    <strong>未成熟资金折扣与价格门槛</strong>
     <p class="result">
-      <span>丙的有效价格占 {{ show(third.share) }}，获配</span> <b>{{ show(third.finalShare) }}</b>
+      <span>丙的有效价格占 {{ show(third.share) }}，分到</span> <b>{{ show(third.finalShare) }}</b>
       <small v-if="told.share">
-        {{ told.name }}的价格占比为门槛的 {{ (told.share / told.bar).toFixed(2) }} 倍，通过系数 {{ show(told.passed) }}，本区块获配
+        {{ told.name }}的价格占比为门槛的 {{ (told.share / told.bar).toFixed(2) }} 倍，通过系数 {{ show(told.passed) }}，本区块分到
         {{ told.tao.toFixed(5) }} TAO。
       </small>
-      <small v-else>丙的资金全属未成熟状态，有效价格为 0，本区块未获配 TAO。</small>
+      <small v-else>丙的资金全部未成熟，有效价格为 0，本区块分到 0 TAO。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -103,7 +103,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.26"
       :pitch="0.36"
       :pad="[14, 6, 46]"
-      alt="三个子网各设两柱：黑柱代表折扣后的有效价格占比，蓝柱代表归一化后的最终份额，后排横杆标示价格门槛。"
+      alt="三个子网各立两根柱子：黑柱为折扣后的有效价格占比，蓝柱为最终分到的 TAO 份额，后排横杆标出价格门槛。"
       @drag="(_, value) => (immature = value)"
     />
     <Dial v-model="price" name="丙的慢线价格" :min="1" :max="8" :step="0.1" :text="`${(price / 100).toFixed(3)} TAO`" />
@@ -121,7 +121,7 @@ const handles = computed((): Handle[] => [
       <label><input v-model="flowGate" type="checkbox" /> 叠加主网未启用的资金流门槛（甲、乙、丙依次排第 3、2、1 名，中点 2，温度 1）</label>
     </details>
     <figcaption>
-      黑柱表示折扣后有效价格占比，蓝柱表示归一化后的最终 TAO 份额，斜纹段为未成熟资金扣减额。甲、乙慢线价格固定为 0.08 与 0.04 TAO；图示以第 2 名作价格门槛（主网现行取第 48 名，忽略定点舍入）。
+      黑柱为折扣后的有效价格占比，斜纹段为未成熟资金扣掉的部分，蓝柱为归一化后的最终 TAO 份额。甲、乙慢线价格固定为 0.08 与 0.04 TAO；图中以第 2 名作价格门槛（主网现行取第 48 名，忽略定点舍入）。
     </figcaption>
   </figure>
 </template>

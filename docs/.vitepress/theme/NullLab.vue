@@ -76,11 +76,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 250px">
-    <strong>Null 共识下最高质押单票决选与空权重回退均分</strong>
+    <strong>Null 共识：最高质押定矿工与空票均分</strong>
     <p class="result">
       质押 100 对 {{ stake }}，UID {{ chosen }} 当选
-      <small v-if="empty">当选席位未提交有效权重，四个注册 UID 各均分约 125,000 rao；另一席验证者的权重不会替补生效。</small>
-      <small v-else>约 500,000 rao 矿工激励全额划归当选席位指向的 <b>UID {{ chosen + 2 }}</b>{{ stake === 100 ? "；质押相等时编号较小者当选。" : "；验证者分红仍按精细质押比例切分。" }}</small>
+      <small v-if="empty">当选验证者未填有效权重，四个已注册 UID 平分，各得约 125,000 rao；另一名验证者的权重不会递补。</small>
+      <small v-else>约 500,000 rao 矿工激励全归当选验证者投给的 <b>UID {{ chosen + 2 }}</b>{{ stake === 100 ? "；质押相等时 UID 编号小的一方当选。" : "；验证者分红仍按双方精细质押比例分。" }}</small>
     </p>
     <Blocks
       :solids="solids"
@@ -90,13 +90,13 @@ const handles = computed((): Handle[] => [
       :yaw="-0.24"
       :pitch="0.36"
       :pad="[8, 24, 42]"
-      alt="左右两组柱体分别对应两席验证者，每组依次展示其质押额、分红占比、所投权重与对应矿工所得激励；仅质押更高一席的权重生效。"
+      alt="左右两组分别对应两名验证者，每组从左到右为质押额、分红、投出的权重与目标矿工拿到的激励；只有质押更高那名验证者的权重算数。"
       @drag="(_, value) => (stake = value)"
     />
     <div class="choices" role="group" aria-label="当选者的权重行">
-      <button type="button" :aria-pressed="!empty" @click="empty = false">当选席位含有效权重</button>
-      <button type="button" :aria-pressed="empty" @click="empty = true">当选席位无有效权重</button>
+      <button type="button" :aria-pressed="!empty" @click="empty = false">当选者有权重</button>
+      <button type="button" :aria-pressed="empty" @click="empty = true">当选者无权重</button>
     </div>
-    <figcaption>蓝色表示链上实际生效的结算结果，灰色表示未采纳的权重。图示将分红总额与矿工预算等高对齐，数值取自 v602 单元测试近似值（单位 rao）。</figcaption>
+    <figcaption>蓝色为实际生效的结算结果，灰色为未采纳的权重。图中把分红总额与矿工预算画成同一高度，数值取自 v602 单元测试（单位 rao，四舍五入）。</figcaption>
   </figure>
 </template>

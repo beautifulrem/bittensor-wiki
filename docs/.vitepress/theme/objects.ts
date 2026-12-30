@@ -35,7 +35,7 @@ function split(): Thing {
     { name: "子网主", count: 18, x: 2.6, look: { tone: 1 } },
   ];
   return {
-    note: "100 alpha 按默认 41% / 41% / 18% 拆分：矿工 41、验证者 41、子网主 18（单个立方体代表 1 alpha）。",
+    note: "100 枚 alpha 按默认 41% / 41% / 18% 拆分：矿工 41、验证者 41、子网主 18，每小块代表 1 枚。",
     pieces: parts.flatMap(({ count, x, look }) => pile(count, [3, 3], 0.62, x, () => look)),
     marks: parts.map(({ name, count, x, look }) => ({ at: [x, 0, 1], text: `${name} ${count}`, side: "bottom", blue: !!look.blue })),
   };
@@ -46,7 +46,7 @@ function sales(): Thing {
   const X = (i: number) => (i - 3.5) * 0.88;
   const h = (tao: number) => tao * 0.26;
   return {
-    note: "初始储备 100 TAO 与 1,000 alpha，连续八次各卖出 100 alpha：黑柱为按初始现价折算的 10 TAO，蓝柱为扣除滑点后实际换回的 TAO。",
+    note: "初始池内有 100 TAO 与 1,000 alpha，连卖八笔、每笔 100 alpha：黑柱为按开盘价算的 10 TAO，蓝柱为实际换回的 TAO。",
     pieces: got.flatMap((tao, i) => [
       { x: X(i), z: -0.75, w: 0.8, d: 1.2, h: h(10), tell: "按初始现价折算 10 TAO" },
       { x: X(i), z: 0.85, w: 0.8, d: 1.2, h: h(tao), blue: 1, tell: `第 ${i + 1} 次换回 ${tao.toFixed(2)} TAO` },
@@ -67,7 +67,7 @@ function seats(): Thing {
   const at = (uid: number) => ({ x: ((uid % 16) - 7.5) * 0.4, z: (Math.floor(uid / 16) - 7.5) * 0.3 });
   const { x, z } = at(best);
   return {
-    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，SN64 已注册 ${uids} 个 UID，仅 ${paid.length} 个席位获得非零激励，其余灰柱均为零。`,
+    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，SN64 已注册 ${uids} 个 UID，只有 ${paid.length} 个席位拿到激励，其余灰柱都是 0。`,
     pieces: range(uids).map((uid) => {
       const share = shares.get(uid) ?? 0;
       const tell = `UID ${uid} ${share ? `激励占 ${((share / sum) * 100).toFixed(1)}%` : "激励为 0"}`;
@@ -81,7 +81,7 @@ function cliff(): Thing {
   const h = (share: number) => share * 4.6;
   const dividend = (n: number) => settle(n, true, 1, 1).modern[2];
   return {
-    note: `评分矩阵固定，验证者丙的质押占比从 40% 增至 60%：Yuma 3 首轮结算中，49% 质押对应 ${(dividend(49) * 100).toFixed(0)}% 分红，升至 51% 时跃升为 ${(dividend(51) * 100).toFixed(0)}%。`,
+    note: `评分不变，验证者丙的质押占比从 40% 增至 60%：Yuma 3 第一轮结算里，49% 质押分到 ${(dividend(49) * 100).toFixed(0)}%，升到 51% 时跳到 ${(dividend(51) * 100).toFixed(0)}%。`,
     pieces: range(21).flatMap((i) => [
       { x: X(40 + i), z: -0.7, w: 0.31, d: 1.1, h: h((40 + i) / 100), tell: `质押 ${40 + i}%` },
       { x: X(40 + i), z: 0.75, w: 0.31, d: 1.1, h: h(dividend(40 + i)), blue: 1, tell: `质押 ${40 + i}%，分红 ${(dividend(40 + i) * 100).toFixed(0)}%` },
@@ -101,7 +101,7 @@ function queue(): Thing {
   const h = (tao: number) => 0.12 + (tao / first) * 2.7;
   const last = at(47);
   return {
-    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，${list.length} 个非根子网按折算日排放量降序排列，蓝柱标出第 48 名价格门槛位置。`,
+    note: `主网区块 ${network.block.toLocaleString("en-US")} 快照中，${list.length} 个非根子网按折算日排放从高到低排列，蓝柱标出第 48 名价格门槛。`,
     pieces: list.map(({ netuid, name, tao }, i) => ({
       ...at(i),
       w: 0.39,
@@ -119,7 +119,7 @@ function queue(): Thing {
 }
 function gap(): Thing {
   return {
-    note: "主网非根子网名额上限已扩至 160 个，官方子网指南仍滞后记为 128 个，蓝色标出新增的 32 个槽位。",
+    note: "主网非根子网名额上限已扩到 160 个，官方指南仍写 128 个，蓝色为多出的 32 个名额。",
     pieces: pile(160, [8, 4], 0.6, 0, (i) => ({ blue: Number(i >= 128) })),
     marks: [
       { at: [-2.4, 1.2, -1.2], text: "文档 128", side: "left" },
@@ -144,7 +144,7 @@ function eras(): Thing {
     return { name, date, x: (a + b) / 2, w: b - a - 0.05, h: 0.45 + i * 0.6, blue: Number(i === starts.length - 1) };
   });
   return {
-    note: "子网间 TAO 排放分配历经六代规则更替，各阶横宽对应主网生效时长，蓝色为现行带成熟度折扣的价格门槛模型。",
+    note: "子网间 TAO 分配经历六次大改，每段宽度表示主网运行时长，蓝色为现行带成熟度折扣的价格门槛规则。",
     pieces: parts.map(({ name, date, x, w, h, blue }) => ({ x, z: 0, w, d: 2.6, h, blue, tone: blue ? 0 : 0.5, tell: `${name}，${date} 起` })),
     marks: parts.map(({ name, x, h, blue }) => ({ at: [x, h, -1.3], text: name, blue: !!blue })),
   };

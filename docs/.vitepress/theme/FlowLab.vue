@@ -109,9 +109,9 @@ function point(key?: string) {
 
 <template>
   <figure class="lab" style="--tall: 360px; --tall-phone: 215px">
-    <strong>双机制 410 枚矿工预算切分与单名矿工奖励合并</strong>
+    <strong>两套机制切分 410 枚矿工预算</strong>
     <p class="result">
-      矿工 {{ "AB"[who] }} 合计获配 <b>{{ result.total }} 枚</b>
+      矿工 {{ "AB"[who] }} 共分到 <b>{{ result.total }} 枚</b>
       <small>{{ result.how }}</small>
     </p>
     <Blocks
@@ -123,7 +123,7 @@ function point(key?: string) {
       :yaw="0.3"
       :pitch="0.52"
       :pad="[18, 6, 30]"
-      alt="四组柱体分别对应矿工 A、B 在两套机制中获配的 alpha 枚数，柱高等于获配数量，支持按矿工或按机制切换堆叠。"
+      alt="四块柱体分别表示矿工 A、B 在两套机制中分到的 alpha 枚数，可切换按矿工合并或按机制排开。"
       @update:lit="point"
       @drag="(_, value) => (percent = value)"
     />
@@ -132,6 +132,6 @@ function point(key?: string) {
       <button v-for="(name, i) in 'AB'" :key="name" type="button" :aria-pressed="who === i" @click="who = i">矿工 {{ name }}</button>
       <button type="button" class="go" @click="byMiner = !byMiner">{{ byMiner ? "按机制排开" : "合到矿工名下" }}</button>
     </div>
-    <figcaption>柱高对应获配枚数，按矿工或按机制切换堆叠方式不改变四组奖励数额。A、B 在各机制内的得分占比固定，滑杆仅调节两套机制的预算权重。</figcaption>
+    <figcaption>高度表示分到的 alpha 枚数，切换排法不改变四笔数额。A、B 在每套机制内的得分比例固定，滑杆只改两套机制各自的预算占比。</figcaption>
   </figure>
 </template>

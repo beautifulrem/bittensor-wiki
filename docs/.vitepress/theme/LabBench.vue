@@ -36,13 +36,13 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "exit",
     name: "退出",
-    ask: "解质押滑点与回本临界池深",
+    ask: "解质押滑点与回本池深",
     solids: [b(-1, 0, 1.8, 2.4, 2.2, gray), b(1.2, 0, 1.8, 2.4, 0.7, gray), b(1.2, 0, 1.8, 2.4, 0.5, { ...blue, y: 0.72 })],
   },
   {
     id: "issuance",
     name: "减半",
-    ask: "销毁与回收下的减半周期",
+    ask: "销毁与回收下的减半日期",
     solids: [
       b(-1.4, 0, 1.6, 2, 2.4, blue),
       b(-0.3, 0, 0.5, 2, 1.2, blue),
@@ -54,7 +54,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "allocation",
     name: "份额",
-    ask: "未成熟折扣与三次方价格门槛",
+    ask: "未成熟资金折扣与价格门槛",
     solids: [
       b(-1.4, 0, 1.2, 1.8, 2.3, blue),
       b(0, 0, 1.2, 1.8, 0.9, blue),
@@ -66,7 +66,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "yuma",
     name: "Yuma",
-    ask: "半数质押中位数截断与计分",
+    ask: "半数质押截断高分",
     solids: [
       b(-1.3, 0, 1.6, 2, 0.7),
       b(0.1, 0, 1, 2, 0.7),
@@ -77,25 +77,25 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "compare",
     name: "过半",
-    ask: "质押跨过 50% 时的首轮分红差",
+    ask: "质押跨过 50% 时的首轮分红",
     solids: [b(-1.6, 0, 1, 2, 0.5, gray), b(-0.55, 0, 1, 2, 0.8, gray), b(0.55, 0, 1, 2, 2, blue), b(1.6, 0, 1, 2, 2.4, gray)],
   },
   {
     id: "childkey",
     name: "委托",
-    ask: "父子热钥出借权重与分红抽成",
+    ask: "父子热钥借权重与分红抽成",
     solids: [b(-1.1, 0, 1.7, 2, 1.2), b(1.1, 0, 1.7, 2, 0.6, gray), b(1.1, 0, 1.7, 2, 1.2, { y: 0.63 })],
   },
   {
     id: "business",
     name: "经营",
-    ask: "不同排名下的外部订单平衡线",
+    ask: "三档名次子网的月度收支",
     solids: [b(-1.1, 0, 1.6, 2, 2.2), b(1.1, 0, 1.6, 2, 1.1, blue), b(1.1, 0, 1.6, 2, 1, { ...cut, y: 1.12 })],
   },
   {
     id: "sandwich",
     name: "抢跑",
-    ask: "同区块抢先买入的滑点损耗",
+    ask: "同区块三明治抢跑与滑点",
     solids: [
       b(-1.5, 0, 1, 2, 1.6),
       b(0, 0, 1.4, 2, 1.3, blue),
@@ -107,7 +107,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   {
     id: "short",
     name: "做空",
-    ask: "借入卖空七天后的利息与损益",
+    ask: "借入卖空七天的利息与盈亏",
     solids: [b(-0.4, -0.65, 3.2, 1, 1.1, gray), b(-0.8, 0.65, 2.4, 1, 1.1), b(0.8, 0.65, 0.76, 1, 1.1, blue)],
   },
 ];

@@ -133,11 +133,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 240px">
-    <strong>质押迁移后历史债券与分红的多轮收敛</strong>
+    <strong>质押迁移后的债券与分红变化</strong>
     <p class="result">
       第 {{ round }} 轮，丙分到 <b>{{ show(now[version][2]) }}</b>
-      <small v-if="carry">迁移前丙占 20% 质押、分红 {{ show(before) }}；维持相同评分矩阵连续结算后渐近收敛至 {{ show(settled) }}。</small>
-      <small v-else>不带入历史债券时，首轮即达稳态值 {{ show(settled) }}，后续轮次保持不变。</small>
+      <small v-if="carry">迁移前丙占 20% 质押、分红 {{ show(before) }}；评分不变，多轮结算后逐步接近 {{ show(settled) }}。</small>
+      <small v-else>不带入历史债券时，第一轮直接算得 {{ show(settled) }}，此后各轮不变。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -155,7 +155,7 @@ const handles = computed((): Handle[] => [
       <button v-for="{ key, name } in versions" :key="key" type="button" :aria-pressed="version === key" @click="version = key">
         {{ name }}
       </button>
-      <button type="button" class="go" @click="play">{{ playing ? "暂停推演" : "连续推演 50 轮" }}</button>
+      <button type="button" class="go" @click="play">{{ playing ? "暂停" : "连算 50 轮" }}</button>
     </div>
     <Dial v-model="percent" name="丙的质押占比" :min="1" :max="69" :text="percent + '%'" />
     <p class="formula">{{ told }}</p>
@@ -167,10 +167,10 @@ const handles = computed((): Handle[] => [
           β = {{ b * 100 }}%
         </button>
       </div>
-      <p>第 {{ round }} 轮丙在 Yuma 2 中获配 {{ show(now.classic[2]) }}，在 Yuma 3 中获配 {{ show(now.modern[2]) }}；矿工 A 每轮固定获配 {{ show(now.incentive[0]) }}。</p>
+      <p>第 {{ round }} 轮丙在 Yuma 2 中分到 {{ show(now.classic[2]) }}，在 Yuma 3 中分到 {{ show(now.modern[2]) }}；矿工 A 每轮固定分到 {{ show(now.incentive[0]) }}。</p>
     </details>
     <figcaption>
-      按固定更新率 10% 连续推算（忽略定点取整）。每列薄片对应一轮结算，总高为 100%；乙固定占 30% 质押，β 同时作用于历史债券与当轮评分。
+      按固定更新率 10% 逐轮计算，忽略定点取整。每片对应一轮结算，总高 100%；乙固定占 30% 质押，扣除比例 β 同时作用于历史债券与当轮评分。
     </figcaption>
   </figure>
 </template>

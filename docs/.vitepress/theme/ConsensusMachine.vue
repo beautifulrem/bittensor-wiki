@@ -42,13 +42,13 @@ const amount = computed(() => {
 });
 const reason = computed(() => {
   const cap = state.value.caps[E];
-  if (!bought.value) return "四名验证者如实提交权重，无评分超出共识上限。点击验证者按钮或图中柱体可切换合谋席位。";
-  if (bid.value === 10) return "合谋验证者给矿工 E 的权重仍为 10%，与诚实评分一致，矿工份额不变。";
+  if (!bought.value) return "四名验证者按实情打分，没有高分被截断。点击下方按钮或图中各行可切换合谋验证者。";
+  if (bid.value === 10) return "合谋验证者给矿工 E 仍打 10%，与其余验证者一致，矿工份额不变。";
   if (bid.value / 100 > cap)
-    return `合谋验证者给矿工 E 报 ${bid.value}%，共识上限按半数质押截断为 ${whole(cap)}，斜纹超额部分不计入结算。`;
+    return `合谋验证者给矿工 E 报 ${bid.value}%，但质押未过半，共识上限停在 ${whole(cap)}，斜纹标出的高出部分不计入结算。`;
   if (half.value)
     return `合谋质押恰好占 50%，${bid.value}% 报价进入共识，其余 50% 质押仍给 10%，加权后矿工 E 分得 ${share(state.value.incentive[E])}。`;
-  return `合谋质押超过 50% 阈值，${bid.value}% 报价全额计入共识，矿工 E 单轮 tempo 较诚实评分多得 ${(MINER_BUDGET * (state.value.incentive[E] - honest.value)).toFixed(1)} 枚 alpha。`;
+  return `合谋质押超过 50%，${bid.value}% 报价全额计入共识，矿工 E 这一轮比原分多拿 ${(MINER_BUDGET * (state.value.incentive[E] - honest.value)).toFixed(1)} 枚 alpha。`;
 });
 
 // 一张评分表：每列一名矿工，每行一名验证者。每行垫一块灰板，厚度是质押，黑块的高度是分数，被买通的行排到最后面。
@@ -198,7 +198,7 @@ function pick(key?: string) {
       :yaw="0.34"
       :pitch="narrow ? 0.72 : 0.56"
       :pad="narrow ? [38, 16, 40] : [56, 16, 44]"
-      alt="四行对应四名验证者，五列对应五名矿工。行厚代表质押权重，柱高代表提交评分，蓝盖标出共识上限，斜纹部分被截断，前排蓝条长度对应五名矿工的奖励占比。"
+      alt="四行对应四名验证者，五列对应五名矿工。行厚表示质押占比，柱高表示提交评分，蓝盖标出共识上限，斜纹高出部分被截掉，前排蓝条长度表示五名矿工分到的奖励比例。"
       @drag="pull"
       @pick="pick"
     />

@@ -137,7 +137,7 @@ const handles = computed((): Handle[] => [
     min: PAST[0][0],
     max: END,
     step: 10,
-    name: "推演目标日期",
+    name: "目标日期",
     text: `${spell(day.value)}，已发 ${wan(amount.value)}`,
   },
 ]);
@@ -150,7 +150,7 @@ function reset() {
 
 <template>
   <figure class="lab">
-    <strong>TAO 阶梯减半周期与销毁、回收双账本推演</strong>
+    <strong>TAO 减半时间表与销毁、回收对比</strong>
     <p class="result">
       <template v-if="when === Infinity"><span>第{{ TIMES[next] }}次减半</span><b>不再触发</b></template>
       <template v-else><span>第{{ TIMES[next] }}次减半{{ next ? "预计落在" : "发生于" }}</span> <b>{{ spell(when) }}</b></template>
@@ -181,19 +181,19 @@ function reset() {
       <button type="button" class="back" @click="reset">复位</button>
     </div>
     <details>
-      <summary>减半档位与双账本核算公式</summary>
+      <summary>减半档位与两项发行计数的算式</summary>
       <p>
         剩余未发占比为 1 − {{ wan(amount) }} ÷ 2,100 万 = {{ (state.remainingShare * 100).toFixed(2) }}%，取倒数后求以 2 为底的对数得
         {{ state.residual.toFixed(4) }}，向下取整为档位 n = {{ state.stage }}，单块铸造 1 ÷ 2<sup>{{ state.stage }}</sup> =
         {{ state.blockEmission }} TAO。
       </p>
       <p>
-        按此速率折算，流通账本 <code>Balances.TotalIssuance</code> 每日净变动 {{ signed(state.dailyCirculatingNet) }} TAO，减半判定计数
-        <code>SubtensorModule.TotalIssuance</code> 每日净推进 {{ signed(state.dailyIssuanceAdvance) }} TAO。
+        按此速率计算，流通供应量 <code>Balances.TotalIssuance</code> 每日净变动 {{ signed(state.dailyCirculatingNet) }} TAO，决定减半的发行计数
+        <code>SubtensorModule.TotalIssuance</code> 每日增加 {{ signed(state.dailyIssuanceAdvance) }} TAO。
       </p>
     </details>
     <figcaption>
-      斜纹段对应池税与根网注册费等移除的 TAO：销毁模式保留在累计发行计数内，回收模式冲减发行计数并推迟减半。按每日 7,200 块连续推算，起点为 2021-11-02 Nakamoto 创世快照。
+      斜纹段为池税与根网注册费等移除的 TAO：销毁不扣减发行计数，回收会扣减发行计数并推迟减半。按每天 7,200 块计算，起点为 2021-11-02 Nakamoto 创世数据。
     </figcaption>
   </figure>
 </template>

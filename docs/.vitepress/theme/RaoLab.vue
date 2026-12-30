@@ -35,8 +35,8 @@ const tags = computed(() =>
 <template>
   <WalkLab
     v-model="total"
-    title="EVM 18 位精度转回原生 9 位 rao 的截断余数"
-    alt="两个容器各需十格装满，单格代表 1 亿个 EVM 最小单位。满十格标蓝并记为 1 rao，不满十格的斜线余数在换算时舍弃。"
+    title="EVM 18 位精度转回 9 位 rao 的尾数舍弃"
+    alt="两格容器各需十小格装满，每小格代表 1 亿个 EVM 最小单位。凑满十小格标蓝并记入 1 rao，不满十小格的斜纹尾数在换算时舍掉。"
     :to="2 * FULL"
     :step="1"
     name="总共转多少亿个 EVM 最小单位"
@@ -50,7 +50,7 @@ const tags = computed(() =>
     <template #result>
       {{ total }} 亿个最小单位，入账 <b>{{ rao }} rao</b>
       <small>{{
-        !lost ? "无精度截断余数。" : way === ways[0] ? `${lost} 亿个最小单位不足 1 rao，换算时直接向下截断舍弃。` : `拆成两笔后每笔各含 ${lost / 2} 亿尾数，均不足 1 rao，合计舍弃 ${lost} 亿。`
+        !lost ? "正好凑成整 rao，没有舍掉的尾数。" : way === ways[0] ? `零头 ${lost} 亿个最小单位不满 1 rao，换算时直接舍掉。` : `拆成两笔后每笔各有 ${lost / 2} 亿尾数，都不满 1 rao，一共舍掉 ${lost} 亿。`
       }}</small>
     </template>
     <template #controls>
@@ -58,6 +58,6 @@ const tags = computed(() =>
         <button v-for="one in ways" :key="one" type="button" :aria-pressed="way === one" @click="way = one">{{ one }}</button>
       </div>
     </template>
-    单格对应 1 亿个 EVM 最小单位，满十格凑成 1 rao；每笔转账独立向下取整。
+    每小格为 1 亿个 EVM 最小单位，满 10 小格为 1 rao；每笔转账单独向下取整。
   </WalkLab>
 </template>

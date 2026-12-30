@@ -97,18 +97,18 @@ const handles = computed((): Handle[] => [
   },
 ]);
 const reasons: Record<Group, string> = {
-  miner: "由子网拆分向量直接设定，不受累计已发行 alpha 影响。",
-  local: "验证者槽位的 41 枚先按根网权重占比划出基线分红，余下归本地验证者与质押者。",
-  root: "自验证者槽位的 41 枚中按根网权重比例划出；子网累计已发行 alpha 越多，根网分流越少。",
-  owner: "由子网主写入拆分向量，协议上限为 33%。",
+  miner: "由子网拆分向量直接指定，不随已发出的 alpha 数量变化。",
+  local: "验证者名下的 41 枚先按根网权重占比划走根网那份，剩下的归本地验证者与质押者。",
+  root: "从验证者名下的 41 枚中按根网权重占比划出；子网已发出的 alpha 越多，根网分走的越少。",
+  owner: "由子网主在拆分向量中设定，上限为 33%。",
 };
 </script>
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 195px">
-    <strong>新铸 100 枚 alpha 在子网三方与根网基线间的切分</strong>
+    <strong>新铸 100 枚 alpha 的四方分配</strong>
     <p class="result">
-      {{ names[chosen] }}获配 <b>{{ show(share[chosen]) }} 枚</b>
+      {{ names[chosen] }}分到 <b>{{ show(share[chosen]) }} 枚</b>
       <small>{{ reasons[chosen] }}</small>
     </p>
     <Blocks
@@ -120,7 +120,7 @@ const reasons: Record<Group, string> = {
       :yaw="0.26"
       :pitch="0.34"
       :pad="[24, 10, 48]"
-      alt="左侧一摞为新铸出的 100 枚 alpha，右侧四摞对应四方获配份额，单个立方体代表 1 枚。悬停任意立方体时，源头与去向的同属份额同步标蓝。"
+      alt="左边一摞为新铸出的 100 枚 alpha，右边四摞为四方分到的枚数，每小块代表 1 枚。指向任意小块时，源头与去向的对应部分一起变蓝。"
       @drag="(_, value) => (dial = place((41 * ROOT) / value - ROOT))"
     />
     <div class="choices" role="group" aria-label="收益归属方">
@@ -130,7 +130,7 @@ const reasons: Record<Group, string> = {
     </div>
     <Dial v-model="dial" name="子网已发出的 alpha" :max="1" :step="0.005" :text="`${Math.round(issued * 100).toLocaleString()} 万`" :spoken="`${Math.round(issued * 100)} 万枚`" />
     <figcaption>
-      单个立方体代表 1 枚 alpha，每层 10 枚，根网零头在图示中四舍五入为整格。按默认拆分向量与正文公式计算，根网质押取 577 万 TAO；具体子网的实际比例取决于其链上拆分向量。
+      每小块代表 1 枚 alpha，每层 10 枚，根网零头在图中四舍五入为整块。按默认拆分比例与正文算式计算，根网质押取 577 万 TAO；各子网实际比例看其链上拆分向量。
     </figcaption>
   </figure>
 </template>

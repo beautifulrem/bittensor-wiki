@@ -61,12 +61,12 @@ function set(key: string, value: number) {
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 205px">
-    <strong>全网 TAO 配额与子网内部 alpha 预算分账对照</strong>
+    <strong>全网 TAO 份额与子网 alpha 拆分</strong>
     <p class="result">
       子网分到 <b>{{ show((TAO * subnet) / 100) }} TAO</b>，矿工分到 <b>{{ show((ALPHA * miner) / 100) }} 枚 alpha</b>
-      <small v-if="moved === 'subnet'">子网 TAO 份额变动时，矿工侧的 {{ show((ALPHA * miner) / 100) }} 枚 alpha 保持不变；TAO 仅用于注入兑换池或回购，不直接发给矿工。</small>
-      <small v-else-if="moved === 'miner'">矿工内部比例变动时，子网获配的 {{ show((TAO * subnet) / 100) }} TAO 保持不变。</small>
-      <small v-else>全网 TAO 与子网 alpha 分属两本独立预算，拖动任一滑块均不改变另一侧总额。</small>
+      <small v-if="moved === 'subnet'">改动子网 TAO 份额，矿工分到的 {{ show((ALPHA * miner) / 100) }} 枚 alpha 不变；这部分 TAO 只进兑换池或用于买 alpha，不直接发给矿工。</small>
+      <small v-else-if="moved === 'miner'">改动矿工分成比例，子网分到的 {{ show((TAO * subnet) / 100) }} TAO 不变。</small>
+      <small v-else>全网增发 TAO 与子网铸造 alpha 各自独立记账，改动一侧不影响另一侧。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -76,12 +76,12 @@ function set(key: string, value: number) {
       :yaw="0.32"
       :pitch="0.6"
       :pad="[20, 26, 14]"
-      alt="两条长台。前面一条是全网 360 块新发的 180 TAO，后面一条是这个子网铸出的 360 枚 alpha。蓝块是分给子网和矿工的那份。"
+      alt="前后两条灰条分别表示全网单轮新发的 180 TAO 与本子网新铸的 360 枚 alpha，上方蓝条分别表示该子网分到的 TAO 与矿工分到的 alpha。"
       @drag="set"
     />
     <Dial :model-value="subnet" name="子网占全网 TAO" :max="40" :text="subnet + '%'" @update:model-value="set('subnet', $event)" />
     <Dial :model-value="miner" name="矿工占本网 alpha" :max="60" :text="miner + '%'" @update:model-value="set('miner', $event)" />
-    <figcaption>按单轮 360 块（每块发行 0.5 TAO、子网铸造 1 枚 alpha）汇总。前后两座基台分别代表 TAO 与 alpha 两套独立账本，计价单位不同，几何长度不可直接折算。</figcaption>
+    <figcaption>按单轮 360 块（每块新发 0.5 TAO、本子网新铸 1 枚 alpha）计算。前条单位是 TAO，后条单位是 alpha，长短不能直接比较。</figcaption>
   </figure>
 </template>
 

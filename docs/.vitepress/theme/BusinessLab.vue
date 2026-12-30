@@ -42,7 +42,7 @@ const wanting = computed(() => {
   const text = (list: typeof plots.value) => list.map(({ name, need }) => `第 ${name}需 ${usd(Math.ceil(need))}`).join("，");
   const unpaid = plots.value.filter((plot) => !plot.paid);
   const [near, far] = [unpaid.filter(({ need }) => need <= TOP), unpaid.filter(({ need }) => need > TOP)];
-  return [near.length ? text(near) + " 方可双向收支平衡。" : "", far.length ? text(far) + "（超出当前滑杆上限）。" : ""].join("");
+  return [near.length ? text(near) + " 才能让团队与矿工同时打平。" : "", far.length ? text(far) + "（超出滑杆上限）。" : ""].join("");
 });
 const short = ({ ownerNetUsd, minerNetUsd }: (typeof plots.value)[number]) =>
   ownerNetUsd >= 0 ? "矿工亏损" : minerNetUsd >= 0 ? "团队亏损" : "双向亏损";
@@ -126,11 +126,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab">
-    <strong>第 48、60、80 名子网的补贴变现与外部订单平衡线</strong>
+    <strong>第 48、60、80 名子网的月度收支</strong>
     <p class="result">
-      <span>{{ customers ? `客户月付 ${usd(customers)}` : "无外部订单" }}，</span><template v-if="asked.paid"><b>第 80 名亦达收支平衡</b></template
+      <span>{{ customers ? `客户月付 ${usd(customers)}` : "无外部订单" }}，</span><template v-if="asked.paid"><b>第 80 名也已收支打平</b></template
       ><template v-else>第 80 名{{ { 双向亏损: "团队与矿工均亏损", 团队亏损: "团队未回本", 矿工亏损: "矿工未回本" }[short(asked)] }}</template>
-      <small>{{ pointed ?? (wanting || "三档排名的团队与矿工收入均已覆盖月度成本。") }}</small>
+      <small>{{ pointed ?? (wanting || "三个名次的团队与矿工月收入都已覆盖成本。") }}</small>
     </p>
     <Blocks
       v-model:lit="lit"

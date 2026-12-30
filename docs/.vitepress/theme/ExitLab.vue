@@ -96,7 +96,7 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab">
-    <strong>兑换池储备深度对卖出 {{ position.alpha.toFixed(2) }} 枚 alpha 滑点与回本线的影响</strong>
+    <strong>卖出 {{ position.alpha.toFixed(2) }} 枚 alpha 的滑点与回本池深</strong>
     <p class="result">
       换回 <b>{{ position.tao.toFixed(3) }} TAO</b>，<template v-if="Math.abs(gain) < 1e-9">恰好回本</template
       ><template v-else>{{ gain > 0 ? "净增" : "净损" }} {{ Math.abs(gain).toFixed(3) }} TAO</template>
@@ -114,7 +114,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.3"
       :pitch="0.34"
       :pad="[16, 36, 48]"
-      alt="后排单柱对应逐枚卖出的 alpha（蓝段为边际成交价，斜纹为相对现价的滑点损耗），右侧双柱对比当期分红与总滑点，前排长条代表兑换池深度。"
+      alt="后排各柱对应逐枚卖出的 alpha（蓝段为成交价，斜纹为相对现价少换的部分），右侧两柱对比分红与滑点损耗，前排长条表示兑换池储备。"
       @drag="(_, value) => (chosen = value)"
     />
     <Dial v-model="chosen" name="池内 TAO 储备" :min="LEAST" :max="MOST" :text="size" />
@@ -126,7 +126,7 @@ const handles = computed((): Handle[] => [
       <p>
         入场换得 {{ position.initial.toFixed(5) }} 枚；验证者毛分红 50 枚，抽成划出
         {{ position.validatorTakeAlpha.toFixed(2) }} 枚，余下 {{ position.nominatorAlpha.toFixed(2) }} 枚按
-        {{ position.shareDenominator.toFixed(2) }} 份分摊，该质押者获配 {{ position.reward.toFixed(5) }} 枚，持仓合计
+        {{ position.shareDenominator.toFixed(2) }} 份分摊，该质押者分到 {{ position.reward.toFixed(5) }} 枚，持仓合计
         {{ position.alpha.toFixed(5) }} 枚。
       </p>
       <p>
@@ -136,7 +136,7 @@ const handles = computed((): Handle[] => [
       </p>
     </details>
     <figcaption>
-      设该验证者份额池结算前存量 1,000 枚 alpha，兑换池双边等权、退出前边际现价固定为 0.1 TAO / alpha，按单笔全额赎回推算（不含链上交易费与定点取整）。
+      设该验证者份额池结算前有 1,000 枚 alpha，兑换池两边等权、退出前现价固定为 0.1 TAO / alpha，按一次性全部卖出计算，不含链上交易费与定点取整。
     </figcaption>
   </figure>
 </template>

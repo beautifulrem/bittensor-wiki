@@ -84,9 +84,9 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 370px; --tall-phone: 250px">
-    <strong>四代排放规则下截留矿工奖励对子网 TAO 份额的影响</strong>
+    <strong>四版排放规则下的烧毁扣减对比</strong>
     <p class="result">
-      截留 {{ burned }}%，按 {{ chosen.key }}，<span>甲获配 <b>{{ show(shares[chosen.key]) }}</b></span>
+      截留 {{ burned }}%，按 {{ chosen.key }}，<span>甲分到 <b>{{ show(shares[chosen.key]) }}</b></span>
       <small>{{ chosen.how((100 - burned) / 100) }}。</small>
     </p>
     <Blocks
@@ -97,7 +97,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.2"
       :pitch="0.3"
       :pad="[10, 12, 60]"
-      alt="左柱代表甲的矿工奖励（斜纹为截留销毁部分），右侧四柱对应四代排放公式的分配比例，蓝色为甲的份额，灰色为乙的份额。"
+      alt="左柱为甲的矿工奖励（斜纹为截留销毁部分），右侧四柱对应四个运行时版本下甲（蓝）与乙（灰）分到的 TAO 比例。"
       @update:lit="lit = $event"
       @pick="pick"
       @drag="(_, value) => (burned = value)"
@@ -107,7 +107,7 @@ const handles = computed((): Handle[] => [
     </div>
     <Dial v-model="burned" name="甲截留的矿工奖励" :max="100" :text="burned + '%'" />
     <figcaption>
-      设甲、乙平滑价格相等且乙未截留矿工奖励，每根柱体总高为 100%（灰色归乙）。v421 中甲、乙根比例分别取 1/4 与 1/2；v440 价格门槛取 1/3（指数 3）；v505 取消烧毁扣减后两网适用相同门槛并平分份额。
+      设甲、乙平滑价格相同且乙不截留矿工奖励，每柱总高 100%，灰色归乙。v421 中甲、乙根比例分别取 1/4 与 1/2；v440 价格门槛取 1/3（指数 3）；v505 取消烧毁扣减后两网平分份额。
     </figcaption>
   </figure>
 </template>

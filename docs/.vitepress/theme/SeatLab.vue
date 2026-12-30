@@ -63,14 +63,14 @@ const told = computed(() => {
   const then = `下一笔新注册将替换${who(next).trimEnd()}。`;
   if (last === now.value) {
     return lost === last && taken === NEWCOMER
-      ? { text: "", blue: "甲被淘汰，席位转归新节点", more: `UID ${NEWCOMER} 绑定热钥已覆盖，原注册费不予退还。${then}` }
+      ? { text: "", blue: "甲被淘汰，席位转归新节点", more: `UID ${NEWCOMER} 改绑新 hotkey，原注册费不退。${then}` }
       : { text: `UID ${taken} 被淘汰，席位转归新节点`, blue: "", more: `UID 编号保留，历史权重记录清零。${then}` };
   }
-  if (next === NEWCOMER && lost === undefined) return { text: "此时若有新注册，", blue: "淘汰顺位首项为甲", more: "免疫期已满而首次评分尚未结算，甲当前排放记为 0。" };
-  const forecast = { text: `此时若有新注册，淘汰顺位首项为 UID ${next}`, blue: "" };
-  if (lost !== undefined) return { ...forecast, more: `甲已在第 ${hours(lost)} 小时被新节点覆盖替换。` };
-  if (now.value < DAY) return { ...forecast, more: `该席位在已过免疫期的节点中排放最低；甲剩余免疫保护 ${hours(shield.value - now.value)} 小时。` };
-  return { ...forecast, more: shield.value > DAY ? "免疫期完整覆盖至首次评分结算，甲已获得非零排放。" : `甲已获得首次评分，但中途曾经历 ${hours(DAY - shield.value)} 小时的无保护空窗。` };
+  if (next === NEWCOMER && lost === undefined) return { text: "此时若有新注册，", blue: "最先淘汰甲", more: "免疫期已过而首次评分尚未结算，甲当前排放为 0。" };
+  const forecast = { text: `此时若有新注册，最先淘汰 UID ${next}`, blue: "" };
+  if (lost !== undefined) return { ...forecast, more: `甲已在第 ${hours(lost)} 小时被新节点顶替。` };
+  if (now.value < DAY) return { ...forecast, more: `该席位在已过免疫期的节点中排放最低；甲还剩 ${hours(shield.value - now.value)} 小时免疫期。` };
+  return { ...forecast, more: shield.value > DAY ? "免疫期撑到了首次评分结算，甲已拿到排放。" : `甲已拿到首次评分，但中途有 ${hours(DAY - shield.value)} 小时失去免疫保护。` };
 });
 
 const CELL = 0.8;
@@ -146,13 +146,13 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 325px; --tall-phone: 305px">
-    <strong>满员子网在第 {{ hours(now) }} 小时的免疫保护与淘汰顺位</strong>
+    <strong>满员子网的免疫期与淘汰顺序</strong>
     <p class="result">
       {{ told.text }}<b>{{ told.blue }}</b>
       <small v-if="!pointed">{{ told.more }}</small>
-      <small v-else-if="!pointed.uid">UID 0 归属子网主，享有豁免保护而不参与淘汰排序。</small>
+      <small v-else-if="!pointed.uid">UID 0 归子网主，固定豁免，不参与淘汰排序。</small>
       <small v-else>
-        {{ who(pointed.uid).trim() }}：{{ now - pointed.born < shield ? `剩余免疫保护 ${hours(shield + pointed.born - now)} 小时` : "免疫保护已届满" }}，{{ pointed.emission ? "上一轮已有正排放" : "尚未取得首次评分，当前排放为 0" }}。
+        {{ who(pointed.uid).trim() }}：{{ now - pointed.born < shield ? `还剩 ${hours(shield + pointed.born - now)} 小时免疫期` : "已过免疫期" }}，{{ pointed.emission ? "上一轮已有排放" : "还没赶上首次评分，当前排放为 0" }}。
       </small>
     </p>
     <Blocks
@@ -164,7 +164,7 @@ const handles = computed((): Handle[] => [
       :yaw="-0.12"
       :pitch="narrow ? 0.72 : 0.62"
       :pad="[12, 10, 28]"
-      alt="64 个 UID 席位，柱高表示上一轮排放额。蓝色为新注册节点甲，黑色为后续注册节点，向上抬起的为当前第一顺位待淘汰席位；前沿横条标示甲的免疫期。"
+      alt="64 个 UID 席位，柱高表示上一轮排放。蓝色为新注册节点甲，黑色为后续新节点，向上抬起的为最先被淘汰的席位；前排长条标出甲的免疫期。"
       @drag="(_, value) => (now = value)"
     />
     <div class="choices" role="group" aria-label="免疫期长度">

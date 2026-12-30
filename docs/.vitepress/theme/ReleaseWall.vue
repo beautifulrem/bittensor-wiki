@@ -99,7 +99,7 @@ onMounted(() => {
 
 <template>
   <figure class="lab" style="--tall: 300px; --tall-phone: 240px">
-    <strong>subtensor 运行时 {{ releases.length }} 次发布与主网激活记录</strong>
+    <strong>subtensor 运行时的 {{ releases.length }} 次发布记录</strong>
     <p class="result">
       <b>{{ chosen.name }}</b> {{ chosen.date }}&nbsp;发布
       <small>
@@ -119,7 +119,7 @@ onMounted(() => {
       :yaw="-0.16"
       :pitch="0.26"
       :pad="[14, 8, 28]"
-      alt="每列对应一个月，单格代表一次版本发布并按日期自下而上堆叠。向前凸出的为重要版本，斜线表示未在主网激活，蓝色为当前选中版本。"
+      alt="每列为一个月，每格为一次版本发布，按日期从下往上叠放。往前凸出的是重要版本，斜纹表示未上主网，蓝色为当前选中的版本。"
       @update:lit="point"
     />
     <Dial v-model="at" name="版本序号" :max="releases.length - 1" :text="`${at + 1} / ${releases.length}`" :spoken="`${chosen.name}，${chosen.date}`" />
@@ -128,7 +128,7 @@ onMounted(() => {
       <input v-model="asked" type="search" placeholder="版本号或 2026-09-01" aria-label="按版本号或截止日期检索发布记录" @input="find(false)" @change="find(true)" />
     </div>
     <figcaption>
-      每列对应一个月，按发布日期自下而上堆叠；向前凸出块为重要版本，斜纹块表示发布后未在主网激活。标注日期为 GitHub 发布日而非主网生效日（统计截至 2026-12-27）。
+      每列为一个月，按发布日期从下往上排列；凸出的方块为重要版本，斜纹方块表示发布后未在主网启用。日期为 GitHub 发布日，不是主网升级日（截至 2026-12-27）。
     </figcaption>
   </figure>
   <div ref="body" @pointerover="hover"><slot /></div>

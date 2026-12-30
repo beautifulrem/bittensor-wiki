@@ -358,10 +358,10 @@ function jump(to: number) {
     <div class="readout">
       <p class="subnet">{{ nameOf(row) }}</p>
       <p aria-live="polite">
-        折算日排放{{ daily(row) }}。已注册 {{ seats[row] }} 个 UID 中，{{
-          reading.paid > 1 ? `${reading.paid} 个席位获得非零激励，头名占 ${percent(reading.top)}` : "仅 1 个席位获得激励，占比 100%"
+        按单块速率折算每天约{{ daily(row) }}。已注册的 {{ seats[row] }} 个 UID 中，{{
+          reading.paid > 1 ? `${reading.paid} 个席位拿到激励，头名占 ${percent(reading.top)}` : "只有 1 个席位拿到激励，占 100%"
         }}。<template v-if="reading.owned >= 0.0005"
-          >其中 {{ percent(reading.owned) }} 指向子网主关联席位，按子网配置销毁或回收。</template
+          >其中 {{ percent(reading.owned) }} 落入子网主名下席位，按子网设置销毁或回收。</template
         >
       </p>
     </div>
@@ -416,7 +416,7 @@ function jump(to: number) {
     </p>
     <p v-if="failed" class="live">当前设备未启用 WebGL 硬件加速，三维沙盘已省略。</p>
     <p class="source">
-      每座柱体对应一个非根子网（共 {{ subnets.length }} 个），柱高反映单日 TAO 排放量，顶面按各 UID 所得激励比例切分；斜纹区块归属子网主关联席位，其余归属外部矿工。画布支持拖拽旋转与点击放大。数据取自机制 0 在主网区块
+      每根柱子代表一个非根子网（共 {{ subnets.length }} 个），高度表示折算日排放 TAO，顶面按各 UID 拿到的激励比例切开；斜纹切块归子网主名下席位，其余归外部矿工。可拖动画面旋转或点击柱子放大。数据取自机制 0 在主网区块
       {{ network.block.toLocaleString("en-US") }} 的快照。
     </p>
   </div>

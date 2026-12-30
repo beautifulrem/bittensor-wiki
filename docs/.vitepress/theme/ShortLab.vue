@@ -67,9 +67,9 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 310px; --tall-phone: 175px">
-    <strong>借入 5,000 枚 alpha 卖空七天后的买回成本与净损益</strong>
+    <strong>借入 5,000 枚 alpha 卖空七天的盈亏</strong>
     <p class="result">
-      平仓买回耗资 {{ cost }} TAO，<template v-if="net >= 0">净盈利 <b>{{ net.toFixed(2) }} TAO</b></template><template v-else>净亏损 <b>{{ (-net).toFixed(2) }} TAO</b></template>
+      平仓买回花 {{ cost }} TAO，<template v-if="net >= 0">净盈利 <b>{{ net.toFixed(2) }} TAO</b></template><template v-else>净亏损 <b>{{ (-net).toFixed(2) }} TAO</b></template>
       <small>
         {{ SOLD }} − {{ cost }} − 利息 {{ INTEREST.toFixed(2) }} = {{ net < 0 ? "−" : "" }}{{ Math.abs(net).toFixed(2) }}；开仓卖出均价
         {{ (SOLD / COUNT).toFixed(4) }}，平仓买回均价 {{ (cost / COUNT).toFixed(4) }}。
@@ -93,6 +93,6 @@ const handles = computed((): Handle[] => [
         {{ item.name }} {{ item.cost }}
       </button>
     </div>
-    <figcaption>卖出所得、计息本金及两档预设值取自《做空与借贷》算例；七天 18% 年化利息因占比极窄未单独绘出，已直接计入净损益。</figcaption>
+    <figcaption>卖出所得、计息本金与两个预设值取自《做空与借贷》算例；七天 18% 年化利息太窄未单独画出，已计入盈亏。</figcaption>
   </figure>
 </template>

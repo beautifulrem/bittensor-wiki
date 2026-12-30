@@ -6,9 +6,9 @@ import { useNarrow } from "./narrow";
 import type { Handle, Mark, Solid } from "./solids";
 
 const modes = [
-  { name: "CALL", says: "合约", told: "预编译读取到的调用者为合约地址，仅能动用合约自身资产。" },
-  { name: "DELEGATECALL", says: "用户", told: "外层调用者地址被原样透传，预编译将其视作用户本人签名并划转用户资产。" },
-  { name: "452 之后", says: "用户", told: "可代发签名交易的预编译直接拦截委托调用上下文，请求在入口处被拒绝。" },
+  { name: "CALL", says: "合约", told: "预编译读到的调用者是合约地址，只能动用合约名下资产。" },
+  { name: "DELEGATECALL", says: "用户", told: "外层调用者地址原样传给预编译，预编译按用户本人操作转走用户资产。" },
+  { name: "452 之后", says: "用户", told: "涉及资产操作的预编译不再接受 DELEGATECALL，请求在入口直接退回。" },
 ];
 const at = ref(1);
 const mode = computed(() => modes[at.value]);
@@ -89,10 +89,10 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 340px; --tall-phone: 230px">
-    <strong>EVM 委托调用（DELEGATECALL）上下文透传与预编译拦截</strong>
+    <strong>EVM 委托调用与预编译身份校验</strong>
     <p class="result">
       {{ result[0] }}<b>{{ result[1] }}</b>
-      <small>{{ here < 45 ? "此阶段位于外部合约入口，调用者即发起交易的用户本人。" : mode.told }}</small>
+      <small>{{ here < 45 ? "交易刚进入陌生合约，当前调用者是发起交易的用户。" : mode.told }}</small>
     </p>
     <Blocks
       :solids="solids"
@@ -102,13 +102,13 @@ const handles = computed((): Handle[] => [
       :yaw="-0.16"
       :pitch="0.6"
       :pad="[8, 24, 46]"
-      alt="用户、陌生合约与预编译依次排开。移动方块表示本次调用的上下文传递过程，后排两组立方体分别代表用户资产与合约资产。"
+      alt="用户、陌生合约与预编译从左到右排开。移动方块表示调用携带的身份，后排两摞方块分别表示用户资产与合约资产。"
       @drag="drag"
     />
     <div class="choices" role="group" aria-label="预编译调用模式">
       <button v-for="({ name }, i) in modes" :key="name" type="button" :aria-pressed="at === i" @click="send(i)">{{ name }}</button>
       <button type="button" class="go" @click="send()">重放调用过程</button>
     </div>
-    <figcaption>资产柱体数量仅作示意；官方安全公告未报告主网实际被利用的案例。</figcaption>
+    <figcaption>方块数量仅作示意；官方安全公告未披露主网出现实际盗币案例。</figcaption>
   </figure>
 </template>

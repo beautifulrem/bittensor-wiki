@@ -73,17 +73,17 @@ export function unfold(name: string) {
 
 export const sequences: Record<string, Sequence> = {
   "2021-05-kusanagi-halt": {
-    ask: "初代网络 Kusanagi 停摆与主网重启历时",
+    ask: "初代网络 Kusanagi 停摆与重启时间轴",
     start: "2021-11-02",
     spans: [
       { lane: 0, from: "2021-01-03", to: "2021-05 中旬", look: "calm", text: "Kusanagi", say: "初代网络 Kusanagi 运行期" },
-      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "停摆已历 {}，期间无主网出块" },
+      { lane: 0, from: "2021-05 中旬", to: "2021-11-02", look: "harm", text: "停摆约五个半月", short: "停摆", say: "已停摆 {}，期间没有出块" },
       { lane: 1, from: "2021-11-02", to: "2023-03-20", look: "fix", text: "Nakamoto，从区块 0 重新数起", short: "Nakamoto", say: "停机*约五个半月*后，以新链 Nakamoto 重启" },
       { lane: 2, from: "2023-03-20", to: "2023-07-01", look: "fix", text: "Finney", say: "切换至现行主网 Finney" },
     ],
     views: [{ name: "全程", from: "2021-01-03", to: "2023-07-01" }],
     names: { harm: "停摆", fix: "重启后的网络", calm: "第一条网络" },
-    caption: "每行轨道对应一条独立区块链，区块高度各自从零计起。",
+    caption: "每行对应一条独立区块链，区块高度各自从 0 数起。",
   },
   "2023-06-miner-collusion": {
     ask: "2023 年 6 月单块排放三次调整记录",
@@ -100,7 +100,7 @@ export const sequences: Record<string, Sequence> = {
       { name: "全程", from: "06-14", to: "07-07" },
       { name: "6 月 15 日下午", from: "06-15 14:00", to: "06-15 17:30" },
     ],
-    caption: "全程视图下，26 分钟的短暂归零区间仅占极窄刻度，可切换至“6 月 15 日下午”放大核对。",
+    caption: "全程视图里 26 分钟归零只占很窄一条，切到“6 月 15 日下午”可放大查看。",
   },
   "2024-07-pypi-theft": {
     ask: "恶意包上架、盗币与安全模式恢复时间线",
@@ -126,10 +126,10 @@ export const sequences: Record<string, Sequence> = {
       { name: "7 月 12 日至 13 日，两次退出", from: "07-12 18:00", to: "07-13 11:00" },
     ],
     names: { harm: "被盗和限制", wait: "有限开放", fix: "转账恢复" },
-    caption: "标注 TAO 数额的柱体高度对应起诉状所列盗取量，未经法院判决认定。",
+    caption: "标有 TAO 数额的柱高按起诉状所列被盗金额绘制，尚未经法院判决认定。",
   },
   "2026-04-covenant-exit": {
-    ask: "SN3 团队退出至链上易主的过渡周期",
+    ask: "SN3 原团队退出至链上易主的时间线",
     start: "08-14",
     since: ["04-09", "宣布退出后"],
     spans: [
@@ -187,7 +187,7 @@ export const sequences: Record<string, Sequence> = {
       { name: "10 月 14 日，恢复前后", from: "10-14 15:30", to: "10-14 18:30" },
     ],
     names: { harm: "停止提交", wait: "等待揭示", fix: "恢复更新", calm: "沿用旧权重" },
-    caption: "旧权重轨道自首个归档抽样区块起绘。",
+    caption: "旧权重一行从首个归档抽样区块画起。",
   },
   "2026-11-limit-160": {
     ask: "2026 年秋冬季免疫期、名额与价格门槛连续调整",
@@ -206,7 +206,7 @@ export const sequences: Record<string, Sequence> = {
     ],
   },
   "2026-12-shorting-launch": {
-    ask: "借贷模块上线首周的参数调优时间线",
+    ask: "借贷模块上线首周的四项参数调整",
     start: "12-21 23:14",
     spans: [
       { lane: 0, from: "12-15 18:49", to: "12-20 22:08", look: "value", text: "做多利率上限 200%", short: "200%", say: "做多利率上限 *200%*" },
@@ -228,7 +228,7 @@ export const sequences: Record<string, Sequence> = {
       { name: "全程", from: "12-15 18:49", to: "12-23" },
       { name: "12 月 21 日密集调参", from: "12-21 23:06", to: "12-21 23:18" },
     ],
-    caption: "各轨道柱高按本项参数峰值归一化；最小名义额与到期窗口详见正文参数表。",
+    caption: "每行高度按该参数在周内的最大值缩放；最小名义额与到期期限见下方表格。",
   },
   "2026-12-sudo-handover": {
     ask: "sudo 多签移交与连续两次运行时升级",

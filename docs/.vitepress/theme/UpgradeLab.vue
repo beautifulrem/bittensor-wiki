@@ -37,8 +37,8 @@ const tags = computed(() =>
 <template>
   <WalkLab
     v-model="at"
-    title="运行时代码写入块与新版本首次执行块的单块延迟"
-    alt="四根柱体对应相邻四个区块。下半段为该区块实际执行的运行时版本，顶盖为链上存储的代码版本；顶盖在 9,781,144 块变为 v602，实际执行顺延至下一块生效。"
+    title="运行时代码写入与隔块生效"
+    alt="四根柱子对应连续四个区块。下段为该块实际运行的运行时版本，顶盖为块末存下的代码版本；顶盖在 9,781,144 块换成 v602，下一块才按 v602 运行。"
     :to="4"
     :step="1"
     :inset="0.5"
@@ -52,8 +52,8 @@ const tags = computed(() =>
   >
     <template #result>
       第 {{ now.id }} 块执行 <b v-if="now.run === 602">v602</b><template v-else>v601</template>
-      <small>{{ now.run === now.code ? `链上存储的运行时代码同为 v${now.code}。` : `新代码 v${now.code} 已在本块写入存储，自下一区块起正式执行。` }}</small>
+      <small>{{ now.run === now.code ? `块末存着的代码也是 v${now.code}。` : `新代码 v${now.code} 在本块写入存储，下一块开始执行。` }}</small>
     </template>
-    柱体下段为该块实际执行的运行时版本（对应 LastRuntimeUpgrade 读数），顶盖为块末存储的 WASM 代码版本。
+    柱子下段为该块实际执行的版本（对应 LastRuntimeUpgrade），顶盖为块末存着的 WASM 代码版本。
   </WalkLab>
 </template>

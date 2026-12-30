@@ -69,7 +69,7 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 230px">
-    <strong>早期论文模型中极小正分对支持度与奖励占比的放大</strong>
+    <strong>早期论文公式中极小正分对支持度的拉动</strong>
     <p class="result">
       甲给 Y {{ given }}，Y 得 <b>{{ show(pay[1]) }}</b>
       <small v-if="given">给 Y 打正分的质押权重从 40% 升至 100%，Y 的加权排名分从 0.2 变为 {{ +ranks[1].toFixed(4) }}。</small>
@@ -83,12 +83,12 @@ const handles = computed((): Handle[] => [
       :yaw="0.24"
       :pitch="0.42"
       :pad="[8, 22, 44]"
-      alt="三组柱体分别对应矿工 X、Y、Z。柱宽代表评分验证者的质押占比，柱高代表所给分数，蓝色窄柱表示最终获配奖励占比。"
+      alt="三组柱子分别对应矿工 X、Y、Z。柱宽为验证者质押占比，柱高为所给分数，蓝色窄柱为矿工分到的奖励比例。"
       @drag="(_, value) => (given = value)"
     />
     <div class="choices" role="group" aria-label="甲给 Y 的分数">
       <button v-for="n in [0, 0.001, 0.1]" :key="n" type="button" :aria-pressed="given === n" @click="given = n">{{ n ? `给 ${n}` : "不给" }}</button>
     </div>
-    <figcaption>每组左侧为占六成质押的验证者甲，右侧为占四成质押的验证者乙。柱体正面面积对应加权排名分，未打正分时底部垫条呈灰色，蓝色窄柱代表获配矿工奖励比例。</figcaption>
+    <figcaption>每组左边是占六成质押的验证者甲，右边是占四成质押的验证者乙。正面面积对应加权排名分，给 0 分时底部垫条为灰色，蓝色窄柱为分到的矿工奖励比例。</figcaption>
   </figure>
 </template>

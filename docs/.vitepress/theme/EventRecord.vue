@@ -128,7 +128,7 @@ onMounted(() => {
 
 <template>
   <figure class="lab record">
-    <strong>主网历年安全、治理与运行时升级事件编年分布</strong>
+    <strong>主网安全、治理与升级事件时间轴</strong>
     <p class="result" aria-live="polite">
       <small>{{ current.year }}-{{ current.time }}<template v-if="current.type"> · {{ current.type }}</template><a v-if="current.link" :href="current.link">独立复盘</a></small>
       {{ whole(current.text) }}
@@ -159,7 +159,7 @@ onMounted(() => {
         {{ name }} {{ count(name) }}
       </button>
     </div>
-    <figcaption><span class="key"><i></i>设有独立专篇</span><span class="key"><i class="calm"></i>仅载入总表。</span>{{ type === ALL ? `${narrow ? "横宽" : "柱高"}对应期内收录条数。` : "收窄柱体表示非当前筛选类别。" }}</figcaption>
+    <figcaption><span class="key"><i></i>有独立专篇</span><span class="key"><i class="calm"></i>仅列在总表。</span>{{ type === ALL ? `${narrow ? "条长" : "柱高"}表示该时段收录的条数。` : "变细的色块不属于当前筛选类别。" }}</figcaption>
   </figure>
   <LinkedRows class="rows" :on="shown" :hide="(i) => !fits(i, type)" @hover="lit = $event === undefined ? undefined : 'e' + $event" @pick="picked = $event">
     <slot />

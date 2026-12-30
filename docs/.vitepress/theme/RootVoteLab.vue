@@ -69,11 +69,11 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 370px; --tall-phone: 270px">
-    <strong>根网投票中 0.1% 微票对支持度与折算权重的影响</strong>
+    <strong>根网投票中 0.1% 小票对支持度的拉动</strong>
     <p class="result">
       验证者甲占 {{ first }}% 质押，<span>给子网丙 0.1% 正票后折算权重变为 <b>{{ times.toFixed(times < 1.05 ? 2 : times < 10 ? 1 : 0) }} 倍</b></span>
-      <small v-if="first > 50">验证者乙单方仅占 {{ 100 - first }}%（未满半数），甲的 0.1% 微票虽只增加 {{ show(results[1].score - results[0].score, 2) }} 原始分，却把支持度从 {{ show(results[0].support, 0) }} 推升至 100%。</small>
-      <small v-else>验证者乙单方已占 {{ 100 - first }}%（达到或超过半数线），甲再补 0.1% 微票仅把支持度从 {{ show(results[0].support, 0) }} 推至 100%，共识系数增幅有限。</small>
+      <small v-if="first > 50">验证者乙只占 {{ 100 - first }}%（不到一半），甲多给 0.1% 虽然只把原始分提高 {{ show(results[1].score - results[0].score, 2) }}，却把支持度从 {{ show(results[0].support, 0) }} 拉满到 100%。</small>
+      <small v-else>验证者乙已占 {{ 100 - first }}%（达到或过半），甲再给 0.1% 虽然也把支持度从 {{ show(results[0].support, 0) }} 拉到 100%，但共识系数本来就高，折算权重变化不大。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -88,7 +88,7 @@ const handles = computed((): Handle[] => [
     />
     <p class="formula"><span v-for="(group, i) in groups" :key="group.key">{{ sum(i) }}</span></p>
     <figcaption>
-      支持度柱下段为全票投丙的验证者乙质押，上段为验证者甲质押（给 0% 时呈灰色，不计入支持度）。蓝框横杆对应半数线（κ = 0.5，ρ = 10），斜线为乘以共识系数后折损的部分；所得折算权重仍需与其他子网归一化。
+      支持度柱下段为全票投丙的验证者乙质押，上段为验证者甲质押（给 0% 时为灰色，不计入支持度）。蓝框横杆为 50% 线（κ = 0.5，ρ = 10），斜纹为乘共识系数扣掉的部分；折算权重还要与其他子网一起归一化。
     </figcaption>
   </figure>
 </template>

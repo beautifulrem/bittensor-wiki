@@ -91,7 +91,7 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab childkey">
-    <strong>父子热钥（childkey）权重借用、准入门槛与分红抽成</strong>
+    <strong>父子热钥（childkey）权重借用与分账</strong>
     <p class="result">
       借出 {{ f(lent) }}，子热钥乙合计 <b>{{ f(child) }}</b>
       <small v-if="passed">已过 1,000 权重门槛（仍需排入前 K 名许可位）；父热钥甲余下 {{ f(parent) }}，低于门槛。</small>
@@ -116,16 +116,16 @@ const handles = computed((): Handle[] => [
     </div>
     <p class="formula">
       <template v-if="passed">
-        110 × {{ f(lent) }} ÷ {{ f(child) }} = {{ f(fromLent) }}，{{ sameOwner ? "同一 coldkey 免收子热钥抽成" : `子方抽 10% 得 ${f(fee)}` }}。父热钥甲获配
-        {{ f(fromLent - fee) }}，子热钥乙获配 {{ f(GROSS - fromLent + fee) }}。
+        110 × {{ f(lent) }} ÷ {{ f(child) }} = {{ f(fromLent) }}，{{ sameOwner ? "同一 coldkey 免收子热钥抽成" : `子方抽 10% 得 ${f(fee)}` }}。父热钥甲分到
+        {{ f(fromLent - fee) }}，子热钥乙分到 {{ f(GROSS - fromLent + fee) }}。
       </template>
-      <template v-else>子热钥乙至少需借入 700 权重，方可在本例中满足普通许可门槛并参与分红。</template>
+      <template v-else>本例中子热钥乙至少要借入 700 权重，才能达到 1,000 权重门槛并参与分红。</template>
     </p>
     <details>
       <summary>两份分红进入各自质押池后的二次分配</summary>
-      <p>设父热钥甲的验证者抽成为 10%，子热钥乙为 5%，且两侧均无需回补押金，余下份额按持仓比例向全池质押者分配（验证者自有份额同权参与）。</p>
+      <p>设父热钥甲的验证者抽成为 10%，子热钥乙为 5%，且两边都无需回补押金，扣完抽成后按持仓比例分给池内质押者（验证者自持份额同样按比例分）。</p>
       <p v-for="pool in pools" :key="pool.name">
-        {{ pool.name }}池入账 {{ f(pool.gross) }} 枚，验证者抽成 {{ f(pool.gross * pool.take) }}，全池质押者分配
+        {{ pool.name }}池入账 {{ f(pool.gross) }} 枚，验证者抽成 {{ f(pool.gross * pool.take) }}，池内质押者共分
         {{ f(pool.gross * (1 - pool.take)) }}。
       </p>
     </details>

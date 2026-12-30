@@ -119,12 +119,12 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
 
 <template>
   <figure ref="root" class="lab" style="--tall-phone: 260px">
-    <strong>单轮 360 块待发 alpha 逐块累积与到期一次性结算</strong>
+    <strong>单轮 360 块的待发累积与到期结算</strong>
     <p class="result">
       <template v-if="paid">第 360 块触发结算，<b>360 枚一次性划入各方账户</b></template>
       <template v-else><span>第 {{ block }} 块，</span><span>待发池累积 {{ block }} 枚，尚未结算入账</span></template>
-      <small v-if="paid">矿工槽位的 147.6 枚按共识权重切分，矿工甲获配 57.4 枚、矿工乙获配 90.2 枚。</small>
-      <small v-else>已历链上时间 {{ Math.floor((block * 12) / 60) }} 分钟，累计入链权重选票 {{ arrived }} 张。</small>
+      <small v-if="paid">矿工名下的 147.6 枚按共识评分切开，矿工甲分到 57.4 枚，矿工乙分到 90.2 枚。</small>
+      <small v-else>链上已过 {{ Math.floor((block * 12) / 60) }} 分钟，已写入权重选票 {{ arrived }} 张。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -134,12 +134,12 @@ const arrived = computed(() => BALLOTS.filter((when) => block.value >= when + 24
       :yaw="0.3"
       :pitch="0.42"
       :pad="[16, 40, 26]"
-      alt="前排 36 格对应一轮 360 个区块；后排四摞为逐块累积的待发 alpha（每层 30 块），至第 360 块结算时标蓝并拆出各矿工份额；中排矮板代表入链权重选票。"
+      alt="前排 36 格对应一轮 360 块；后排四摞为逐块攒下的待发 alpha（每层 30 块），到第 360 块结算时变蓝并拆出矿工甲、乙各自的份额；中间矮板示意已上链的权重选票。"
       @drag="(_, value) => seek(value)"
     />
     <PlayBar :at="block" :end="TEMPO" :playing="playing" name="轮内区块进度" :text="`${Math.floor((block * 12) / 60)} 分钟`" @seek="seek" @toggle="toggle" />
     <figcaption>
-      动画以 {{ SECONDS }} 秒演示链上 {{ chain }} 分钟（{{ (chain * 60) / SECONDS }} 倍速）；前排每格代表 10 个区块，矮板示意验证者权重入链时点（单块结算名额满载时实际结算块可顺延）。
+      动画用 {{ SECONDS }} 秒走完链上 {{ chain }} 分钟（{{ (chain * 60) / SECONDS }} 倍速）；前排每格代表 10 块，矮板示意验证者权重上链的时刻。若同块待结算子网排满，实际结算会顺延到后续区块。
     </figcaption>
   </figure>
 </template>

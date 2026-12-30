@@ -23,12 +23,12 @@ const bars = computed(() =>
 <template>
   <WalkLab
     v-model="day"
-    title="前次 100 TAO 成交后的子网注册锁定金翻倍与线性回落"
+    title="上次 100 TAO 成交后的子网注册报价回落"
     alt="一排柱子，每根是三小时，高低是报价。前一天半是斜线，不能注册。"
     :to="LAST"
     :step="0.1"
     name="距上次注册天数"
-    :text="`第 ${day} 天，报价 ${Math.round(price(day))} TAO${closed ? '，尚在冷却期' : ''}`"
+    :text="`第 ${day} 天，报价 ${Math.round(price(day))} TAO${closed ? '，仍在冷却期' : ''}`"
     :bars="bars"
     :tags="[
       { at: 0.8, h: price(0.4) / 200, text: '间隔未到，不能注册' },
@@ -40,7 +40,7 @@ const bars = computed(() =>
     <template #result>
       第 {{ day }} 天，报价 <b>{{ Math.round(price(day)) }} TAO</b>
       <small>{{
-        closed ? `距冷却期结束尚差 ${(WAIT - day).toFixed(1)} 天。` : price(day) > 1 ? "此时可按该报价注册，成交后基准报价立即翻倍。" : "已回落至协议最低锁定金 1 TAO。"
+        closed ? `离冷却期结束还差 ${(WAIT - day).toFixed(1)} 天。` : price(day) > 1 ? "此时可按该报价注册，成交后新报价立刻翻倍。" : "已回落到最低锁定金 1 TAO。"
       }}</small>
     </template>
     假设这段时间无人注册，按连续值估算。

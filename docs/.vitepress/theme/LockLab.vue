@@ -39,8 +39,8 @@ const tags = computed(() => {
 <template>
   <WalkLab
     v-model="day"
-    title="100 枚锁仓下的衰减锁与永久锁信念值曲线"
-    alt="两排柱体，每根代表十天。后排为尚在锁仓的枚数，前排为累计信念值。"
+    title="锁仓 100 枚的衰减锁与永久锁信念值"
+    alt="前后两排柱子，每根代表十天。后排为仍在锁仓的枚数，前排为累计信念值。"
     :to="LAST"
     :step="1"
     name="锁仓天数"
@@ -61,6 +61,6 @@ const tags = computed(() => {
         <button v-for="one in kinds" :key="one.name" type="button" :aria-pressed="kind === one" @click="kind = one">{{ one.name }}</button>
       </div>
     </template>
-    指向普通 hotkey，初始信念为零，期间不追加。每根柱体对应十天，灰色表示尚未到达的时段。
+    设锁给普通 hotkey、初始信念值为 0、中途不追加。每根柱子代表 10 天，灰色表示尚未走到的天数。
   </WalkLab>
 </template>

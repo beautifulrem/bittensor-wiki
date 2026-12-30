@@ -23,7 +23,7 @@ const leads = (n: number, paid: number[]) => n > 0 && Math.max(...paid) - n < 1e
 const winners = computed(() => names.filter((_, i) => leads(now.value.paid[i], now.value.paid)));
 const headline = computed(() => {
   const best = show(Math.max(...now.value.paid), 1);
-  return ["无子网获配份额", `${winners.value[0]}居首，占 ${best}`, `${winners.value.join("、")}并列，各占 ${best}`, `三网均分，各占 ${best}`][winners.value.length];
+  return ["三网均分到 0", `${winners.value[0]}居首，占 ${best}`, `${winners.value.join("、")}并列，各占 ${best}`, `三网均分，各占 ${best}`][winners.value.length];
 });
 
 const reads = {
@@ -39,7 +39,7 @@ const shift = computed(() => {
   const before = history.value[at.value - 1].paid;
   const moves = now.value.paid.map((n, i) => n - before[i]);
   const say = (i: number, verb: string) => `${names[i]}从 ${show(before[i], 1)} ${verb}到 ${show(now.value.paid[i], 1)}`;
-  if (!winners.value.length) return "三网净流入均非正值，当轮无有效分配基数。";
+  if (!winners.value.length) return "三网净流入都不大于 0，本轮没有可分配的正净流入。";
   if (Math.max(...moves) < 0.0005) return "与前一代公式计算结果一致。";
   return `规则切换后，${say(moves.indexOf(Math.max(...moves)), "升")}，${say(moves.indexOf(Math.min(...moves)), "降")}。`;
 });
@@ -77,7 +77,7 @@ const told = computed(() => {
   const { said, paid, bar } = now.value;
   const { cut, gated } = era.value;
   const kept = cut && subnets.value[i][cut] ? ` × (1 − ${show(subnets.value[i][cut])})` : "";
-  const gate = gated ? `，门槛 ${show(bar, 1)}，通过系数 ${show(pass(said[i], bar), 1)}，归一后获配 ${show(paid[i], 1)}` : "，直接按占比分配";
+  const gate = gated ? `，门槛 ${show(bar, 1)}，通过系数 ${show(pass(said[i], bar), 1)}，归一化后分到 ${show(paid[i], 1)}` : "，直接按占比分";
   return `${names[i]}：${read.value.unit(subnets.value[i][era.value.read])}${kept}，占 ${show(said[i], 1)}${gate}。`;
 });
 const marks = computed((): Mark[] =>
@@ -122,9 +122,9 @@ const cursor = useSpring(() => [at.value], 420);
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
-    <strong>同一组样本子网在七代排放公式下的份额重排</strong>
+    <strong>同一组子网在七版排放公式下的份额变化</strong>
     <p class="result">
-      <span>按「{{ era.name }}」，</span><span><b>{{ headline }}</b></span>
+      <span>按“{{ era.name }}”，</span><span><b>{{ headline }}</b></span>
       <small>{{ shift }}</small>
     </p>
     <Blocks
@@ -136,7 +136,7 @@ const cursor = useSpring(() => [at.value], 420);
       :yaw="-0.24"
       :pitch="0.34"
       :pad="[8, 14, 44]"
-      alt="三个子网各设两柱：左柱代表当期规则计入的有效占比（斜纹为扣减部分），右柱代表最终获配份额，横杆标示价格门槛。"
+      alt="三个子网各有两柱：左柱为该版规则计入的占比（斜纹为扣掉的部分），右柱为最终分到的份额，横杆为价格门槛。"
       @drag="drag"
     />
     <div
@@ -169,7 +169,7 @@ const cursor = useSpring(() => [at.value], 420);
       <div class="choices"><button type="button" :disabled="!changed" @click="subnets = original()">恢复原例</button></div>
       <p class="note">设三网根比例相同，算例价格门槛取第 2 名（主网先后取第 32、48 名）；底部时期条等宽排列，标注各代公式启用年月。</p>
     </details>
-    <figcaption>基准数值用于同口径跨代对比。每组左柱表示当期公式计入的有效权重占比（斜纹为扣减部分），右柱表示最终获配份额，横杆标示价格门槛；单柱超过 60% 时整组等比缩放。</figcaption>
+    <figcaption>用同一组输入对比七版公式。每组左柱为该版公式计入的占比（斜纹为扣掉的部分），右柱为最终分到的 TAO 份额，横杆标出价格门槛；任一柱超过 60% 时整张图等比缩小。</figcaption>
   </figure>
 </template>
 

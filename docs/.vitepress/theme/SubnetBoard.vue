@@ -47,7 +47,7 @@ const answer = computed(() => {
 
 <template>
   <figure class="lab board">
-    <strong>代表性子网的每日排放、市值与外部矿工头名集中度</strong>
+    <strong>头部与样本子网的排放、市值与头名占比</strong>
     <p class="result">
       <span>{{ row.name }}{{ answer.by }}</span><span><b>{{ answer.says }}</b></span>
       <small aria-live="polite">
@@ -85,7 +85,7 @@ const answer = computed(() => {
         <span class="value">{{ share(one) }}</span>
       </button>
     </TransitionGroup>
-    <figcaption>左列统计整网排放或市值；右列仅统计外部矿工激励（蓝色为头名占比，斜纹表示全部归入子网主关联席位）。Affine 双机制按 9∶1 预算权重绘制，Minos 未公开权重按各半绘制。</figcaption>
+    <figcaption>左列为整个子网的日排放或市值；右列只算外部矿工拿到的激励，蓝色为头名占比，斜纹表示激励全归子网主名下席位。Affine 两套机制按 9∶1 预算权重绘制，Minos 未公开权重按各半绘制。</figcaption>
   </figure>
 </template>
 

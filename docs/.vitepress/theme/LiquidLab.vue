@@ -18,7 +18,7 @@ const percent = (n: number) => Math.round(n * 100) + "%";
 
 <template>
   <figure class="lab diagram">
-    <strong>Liquid Alpha 共识差值 d 对债券更新率的推升曲线</strong>
+    <strong>Liquid Alpha 的共识差值与债券更新率</strong>
     <p class="result">
       {{ at.name }}配置下，更新率区间为 <b>{{ real(0) }}</b> 至 <b>{{ real(1) }}</b>
       <small>上下界参数设为 {{ percent(at.low) }} 与 {{ percent(at.high) }}，斜率 k = {{ at.k }}。</small>
@@ -37,6 +37,6 @@ const percent = (n: number) => Math.round(n * 100) + "%";
     <div class="choices" role="group" aria-label="上下界和斜率">
       <button v-for="setup in setups" :key="setup.name" type="button" :aria-pressed="at === setup" @click="at = setup">{{ setup.name }}</button>
     </div>
-    <figcaption>深色底层对应配置下界，浅灰顶边对应配置上界，蓝色曲线为实际生效更新率（关闭动态调速时固定为 10%）；SN2 与 SN15 参数取自主网区块 9,805,628。</figcaption>
+    <figcaption>深色底边为更新率下界，浅灰顶边为上界，蓝线为实际更新率（关闭 Liquid Alpha 时固定为 10%）；SN2 与 SN15 参数取自主网区块 9,805,628。</figcaption>
   </figure>
 </template>

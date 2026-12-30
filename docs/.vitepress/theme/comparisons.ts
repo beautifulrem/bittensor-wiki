@@ -38,7 +38,7 @@ const WALLETS = ["Talisman", "Taostats", "Crucible", "Nova", "tao.app", "TAO.com
 
 export const comparisons: Record<string, Comparison> = {
   "sn28-weights": {
-    ask: "根网质押并入前后的子网内部权重与全网份额",
+    ask: "根网质押介入后的内部权重与全网份额",
     dial: { name: "根网占内部权重", min: 0, max: 95, step: 1, start: 95, read: (value) => value + "%" },
     tell: (value) => [
       `根网占内部权重的 ${value}%，SN28 仍分到全网的 *1%*`,
@@ -65,7 +65,7 @@ export const comparisons: Record<string, Comparison> = {
         marks: [
           name("own", `本地 ${100 - value}%`, (cut - W / 2) / 2, W * (1 - root)),
           ...(value ? [name("root", `根网 ${value}%`, (cut + W / 2) / 2, W * root)] : []),
-          { key: "net", at: [0, 0, 2.25], text: narrow ? "全网 100 格，后排展示 SN28 内部结构" : "全网 100 格（蓝色 1 格为 SN28），后排展示 SN28 内部权重结构", side: "bottom" },
+          { key: "net", at: [0, 0, 2.25], text: narrow ? "全网 100 格，后排为 SN28 内部权重" : "全网 100 格（蓝格为 SN28），后排为 SN28 内部权重", side: "bottom" },
         ],
         handle: { at: [cut, 1.47, -0.4], along: [-W / 100, 0, 0] },
       };
@@ -74,15 +74,15 @@ export const comparisons: Record<string, Comparison> = {
     tall: [330, 230],
     lines: 2,
     pitch: 0.62,
-    caption: "按算例基准数值绘制。",
+    caption: "按正文算例数值绘制。",
   },
 
   "covenant-emission": {
-    ask: "流量均值跌破零线时的入池 TAO 与参与者 alpha 发放对照",
+    ask: "流量均值转负后的入池 TAO 与参与者 alpha",
     dial: { name: "流量均值", min: -1, max: 1, step: 0.05, start: -0.6, read: (value) => value.toFixed(2).replace("-", "−") },
     tell: (value) => [
-      value > 0 ? "双轨均正常发放，参与者侧每块 *1 枚 alpha*" : "入池 TAO 归零，参与者侧仍维持每块 *1 枚 alpha*",
-      value > 0 ? "入池 TAO 随净流入均值等比增减。" : "三个样本子网均同此规则，个人实收另按 tempo 结算。",
+      value > 0 ? "入池 TAO 与参与者 alpha 正常发放，每块 *1 枚 alpha*" : "入池 TAO 归零，参与者仍分每块 *1 枚 alpha*",
+      value > 0 ? "入池 TAO 随净流入均值按比例增减。" : "三个子网规则相同，个人到手枚数另在 tempo 结算。",
     ],
     goal: (value) => [value],
     draw([flow], value, _, narrow) {
@@ -117,11 +117,11 @@ export const comparisons: Record<string, Comparison> = {
     tall: [350, 250],
     lines: 2,
     pitch: 0.42,
-    caption: "后排表示各子网入池 TAO（斜纹代表停发份额，流量均值为 1 时对应归零前一块读数），前排表示参与者侧固定铸造的 alpha。",
+    caption: "后排为各子网入池 TAO（斜纹表示停发，流量均值为 1 时对应归零前一块的数值），前排为每块发给参与者的 alpha。",
   },
 
   "wallet-outage": {
-    ask: "元数据哈希校验升级期间钱包中断与链上出块对照",
+    ask: "升级遗漏元数据摘要期间的钱包中断与链上出块",
     dial: { name: "09-14，UTC", min: 0, max: 180, step: 1, start: END, read: clock },
     tell(value) {
       if (value < START) return ["约 14:35 前，客户端验签与链上出块均正常", "运行时 456、457 上线后，启用元数据摘要校验的钱包与交易前端无法提交交易。"];
@@ -166,19 +166,19 @@ export const comparisons: Record<string, Comparison> = {
     tall: [320, 260],
     lines: 2,
     pitch: 0.62,
-    caption: "后排每根柱体对应 25 个区块，前排列出点名受影响的 7 个钱包与交易平台。",
+    caption: "后排每根柱子代表 25 块，前排为受影响的 7 款钱包与交易前端。",
   },
 
   "sn7-slash": {
-    ask: "SN7 超时误判漏洞期间的到账结算与押金罚没流向",
+    ask: "SN7 超时误判漏洞下的交割资产与押金去向",
     cases: ["正常判定", "漏洞期间"],
     dial: { name: "兑换结算阶段", min: 0, max: 3, step: 0.05, start: 3, read: (value) => ["兑换开始", "已到账", "已判定", "已结算"][Math.floor(value)] },
     tell(value, n) {
-      const note = n ? "10-20 06:22 至 07:10 的 48 分钟内，已履约兑换被漏洞误标为超时。" : "仅在矿工逾期未交割时罚没押金赔付吃单方。";
+      const note = n ? "10-20 06:22 至 07:10 的 48 分钟内，已到账的兑换被误判为超时。" : "只有矿工超时未交割时，才扣押金赔给用户。";
       if (value < 1) return ["矿工在目标链向吃单方划转资产", note];
       if (value < 2) return ["目标链已到账，等待验证者核验事件", note];
       if (value < 3) return [`验证者将该笔兑换判定为*${n ? "超时" : "完成"}*`, note];
-      return [n ? "资产已到账，履约押金亦被划归*吃单方*" : "资产已到账，履约押金退回*矿工*", note];
+      return [n ? "资产已到账，履约押金也被判给*吃单方*" : "资产已到账，履约押金退回*矿工*", note];
     },
     goal: (value, n) => [value, n * part(value - 2), part(value - 1), value],
     draw([step, moved, judged, rail], value, n) {
@@ -215,11 +215,11 @@ export const comparisons: Record<string, Comparison> = {
     tall: [310, 220],
     lines: 1,
     pitch: 0.58,
-    caption: "柱体数量仅作示意；官方周报未披露被误扣押金总额。",
+    caption: "方块数量仅作示意；官方周报未公布误扣押金总额。",
   },
 
   "limit-gate": {
-    ask: "子网名额扩容至 160 与价格门槛移至第 48 名的影响对照",
+    ask: "名额扩至 160 与价格门槛移至第 48 名",
     cases: ["扩容之前", "名额扩至 160", "门槛移至第 48 名"],
     dial: { name: "本子网占全网", min: 0.2, max: 4, step: 0.1, start: 1, read: (value) => value + "%" },
     tell(value, n) {
@@ -268,7 +268,7 @@ export const comparisons: Record<string, Comparison> = {
     tall: [350, 260],
     lines: 1,
     pitch: 0.46,
-    caption: "蓝色横杆代表门槛占比（两档名次占比为算例设定值）；通过系数仍须与全网子网重新归一化后得出最终排放份额。",
+    caption: "蓝色横杆为门槛占比（两档名次占比取算例假定值）；通过系数还要与全网子网一起归一化，才得到最终排放份额。",
   },
 };
 

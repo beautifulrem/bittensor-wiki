@@ -123,7 +123,7 @@ onMounted(() => (seen.value = opened()));
         :yaw="0"
         :pitch="0.92"
         :pad="[2, 14, 6]"
-        alt="全站文章分布图。每行对应一章，单格对应一篇条目，横宽代表预计阅读时长。"
+        alt="全站文章目录图。每行对应一章，每格对应一篇文章，宽度表示预计阅读时长。"
         @update:lit="lit = $event ?? lit"
         @pointerleave="$event.pointerType === 'mouse' && (lit = undefined)"
         @pick="enter"
@@ -135,7 +135,7 @@ onMounted(() => (seen.value = opened()));
           <p>{{ shown.lead }}</p>
         </template>
         <p v-else>
-          每行对应一章，单格横宽代表文章阅读时长，灰色表示本机尚未访问。现行链上参数<a href="/mechanisms/parameters/">基准为 {{ facts.date }} 主网快照（运行时 {{ facts.version }}）</a>，各篇独立核对日期标于页首资料栏。
+          每行对应一章，每格宽度表示文章阅读时长，灰色表示本机尚未读过。现行链上参数<a href="/mechanisms/parameters/">取自 {{ facts.date }} 主网快照（运行时 {{ facts.version }}）</a>，单篇核对日期标在各页顶部资料栏。
         </p>
       </section>
     </div>

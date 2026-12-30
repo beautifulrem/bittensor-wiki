@@ -52,7 +52,7 @@ const told = computed(() => {
   const i = lit.value?.startsWith("s") ? +lit.value.slice(1) : undefined;
   if (i === undefined) return `规则：${rule.value.how}。`;
   const cost = rule.value.costs[i];
-  return cost ? `成本由低到高第 ${i + 1} 位，约 ${tao(cost)}。` : "该子网池内流通 alpha 不足，无论投入多少 TAO 均无法达到信念门槛。";
+  return cost ? `成本由低到高第 ${i + 1} 位，约 ${tao(cost)}。` : "该子网池内 alpha 不够，花再多 TAO 也凑不满信念门槛。";
 });
 const middle = computed(() => {
   const i = rule.value.costs.findIndex((cost) => cost >= rule.value.median);
@@ -85,7 +85,7 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 280px">
-    <strong>三版信念锁分母与门槛规则下的全网子网接管成本分布</strong>
+    <strong>三版信念锁规则下的子网接管成本</strong>
     <p class="result">
       按 {{ rule.name }}，<span>{{ tao(budget) }} 能接管 <b>{{ within(rule.costs) }} 个</b></span>
       <small>{{ TOTAL }} 个样本子网中有 {{ short }} 个因池内 alpha 不足无法接管，其余子网接管成本中位数为 {{ tao(rule.median) }}。</small>
@@ -107,7 +107,7 @@ const handles = computed((): Handle[] => [
     </div>
     <p class="formula">{{ told }}</p>
     <figcaption>
-      柱高采用对数刻度，每升高三分之一代表成本放大十倍；数据取自区块 8,844,344 的官方成本曲线。各规则分别独立按成本升序重排，同一序号未必对应同一子网。
+      柱高用对数刻度，每高三分之一表示成本变为十倍；数据取自区块 8,844,344 的官方成本曲线。三版规则各自按成本从低到高重排，同一位置未必是同一个子网。
     </figcaption>
   </figure>
 </template>

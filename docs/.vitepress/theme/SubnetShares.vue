@@ -185,7 +185,7 @@ function cancel() {
       :yaw="shape.yaw"
       :pitch="shape.pitch"
       :pad="shape.pad"
-      :alt="`${subnets.length} 个子网按排放份额由大到小排成长条，单段长度对应日排放 TAO 数量。`"
+      :alt="`${subnets.length} 个子网按日排放从大到小排成一条，每段长短对应每天分到的 TAO。`"
       @drag="(_, value) => (chosen = value - 1)"
       @pointerdown.capture="press"
       @pointermove="drag.pointermove"
@@ -210,7 +210,7 @@ function cancel() {
       </li>
     </ol>
     <p class="source">
-      按主网区块 {{ network.block.toLocaleString("en-US") }} 单块速率折算日额。链上排放属于协议增发补贴，不等同于外部客户收入；市值与外部矿工集中度对比见
+      按主网区块 {{ network.block.toLocaleString("en-US") }} 的单块排放折算日额。链上排放是协议增发补贴，不等于外部客户收入；市值与外部矿工占比见
       <a href="/subnets/overview/">头部子网一览</a>。
     </p>
   </section>

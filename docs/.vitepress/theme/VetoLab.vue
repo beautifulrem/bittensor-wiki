@@ -26,8 +26,8 @@ const bars = computed(() =>
 <template>
   <WalkLab
     v-model="at"
-    title="延时代理公告期（第 500 至 600 块）的本人否决窗口与到期竞态执行"
-    alt="两排柱体，每格代表十个区块。后排为本人可否决时段，前排为第 600 块起代理可提交执行的时段。"
+    title="延时代理的 100 块公告期与否决窗口"
+    alt="前后两排柱子，每格代表十个区块。后排为本人可否决的区块，前排为第 600 块起代理可提交执行的区块。"
     :from="FROM"
     :to="LAST"
     :step="1"
@@ -55,7 +55,7 @@ const bars = computed(() =>
             : "代理已消耗该公告提交调用；内层操作是否成功另看目标函数返回事件。"
           : ready
             ? "跨过延迟期后不会自动触发，须由代理显式提交 proxy_announced。"
-            : `距代理可执行高度尚余 ${READY - at} 块。`
+            : `离代理可执行还差 ${READY - at} 块。`
       }}</small>
     </template>
     <template #controls>
@@ -65,6 +65,6 @@ const bars = computed(() =>
         <button v-if="gone" type="button" @click="gone = undefined">重置公告</button>
       </div>
     </template>
-    单格对应十个区块，灰色表示尚未到达的区块。第 700 块仅为图示右界，延迟期满后公告无过期上限。
+    每格代表 10 块，灰色表示还未走到的区块。第 700 块只是图的右边界，延迟期满后公告不会过期。
   </WalkLab>
 </template>

@@ -76,13 +76,13 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 350px; --tall-phone: 230px">
-    <strong>同区块三明治抢跑对质押成交量的滑点损耗</strong>
+    <strong>同区块三明治抢跑与质押滑点</strong>
     <p class="result">
       受害者换出 <b>{{ now.got.toFixed(2) }} alpha</b>
       <small v-if="front">
-        较无抢跑时减少 {{ ((lost / alone) * 100).toFixed(2) }}%；执行该笔质押前，边际现价已被推升至 {{ now.price.toFixed(3) }}。
+        比无人抢跑时少换出 {{ ((lost / alone) * 100).toFixed(2) }}%；受害者成交前，边际现价已被推高到 {{ now.price.toFixed(3) }}。
       </small>
-      <small v-else>攻击者投入为 0 时无抢跑损耗，100 TAO 仅承担自身交易滑点。</small>
+      <small v-else>攻击者投入 0 时无抢跑损耗，100 TAO 只承担自身兑换滑点。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -93,10 +93,10 @@ const handles = computed((): Handle[] => [
       :yaw="-0.26"
       :pitch="0.4"
       :pad="[14, 22, 48]"
-      alt="自左向右依次为同区块内三笔交易：左侧黑柱代表攻击者抢先投入的 TAO，中柱蓝段代表受害者换出的 alpha（斜纹为滑点损耗），右柱代表攻击者回售收回的 TAO（顶部蓝段为套利净利）。"
+      alt="从左到右为同一区块内的三笔交易：左柱为攻击者抢先买入投入的 TAO，中柱蓝段为受害者换出的 alpha（斜纹为被挤掉的差额），右柱为攻击者回售换回的 TAO（顶部蓝段为净利）。"
       @drag="(_, value) => (front = value)"
     />
     <Dial v-model="front" name="攻击者抢买额" :max="MOST" :step="5" :text="`${front} TAO`" />
-    <figcaption>初始等权池储备设为 1,000 TAO 与 10,000 alpha（忽略兑换费与链上交易费）；左右两柱以 TAO 计高，中柱以 alpha 计高，两套纵轴量纲独立。</figcaption>
+    <figcaption>设初始等权池储备为 1,000 TAO 与 10,000 alpha，忽略兑换费与链上交易费。左右两柱单位为 TAO，中柱单位为 alpha，高度不能直接比较。</figcaption>
   </figure>
 </template>

@@ -46,10 +46,10 @@ const handles = computed((): Handle[] => [
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 230px">
-    <strong>同分验证者质押突增首轮的 Yuma 2 与 Yuma 3 分红对比</strong>
+    <strong>质押突增首轮的 Yuma 2 与 Yuma 3 分红</strong>
     <p class="result">
-      甲占 {{ stake }}% 质押，Yuma&nbsp;2 首轮获配 <b>{{ show(shares[1]) }}</b>
-      <small>Yuma 3 在质押迁移当轮即同步调整至 {{ show(shares[2]) }}。</small>
+      甲占 {{ stake }}% 质押，Yuma&nbsp;2 首轮分到 <b>{{ show(shares[1]) }}</b>
+      <small>Yuma 3 在质押变动当轮直接变为 {{ show(shares[2]) }}。</small>
     </p>
     <Blocks
       :solids="solids"
@@ -59,9 +59,9 @@ const handles = computed((): Handle[] => [
       :yaw="-0.2"
       :pitch="0.36"
       :pad="[10, 12, 34]"
-      alt="三根等高柱体：左柱黑段代表甲迁移后的质押占比，中柱与右柱蓝段分别代表甲在 Yuma 2 与 Yuma 3 首轮的分红占比（横线对齐甲的当轮质押）。"
+      alt="三根等高柱子：左柱黑段为甲变动后的质押占比，中柱与右柱蓝段为甲在 Yuma 2 与 Yuma 3 首轮的分红占比，横线对齐甲的当轮质押。"
       @drag="(_, value) => (stake = value)"
     />
-    <figcaption>设甲、乙两席验证者历史评分始终一致，仅改变当轮质押占比。灰色为乙的份额，横线标出甲迁移后的质押比例；若历史评分存在分歧，则首轮分红不直接等于质押占比。</figcaption>
+    <figcaption>设甲、乙两名验证者过往评分始终相同，只改当轮质押占比。灰色为乙的份额，横线标出甲变动后的质押比例；若过往评分不同，Yuma 3 首轮分红也不直接等于质押占比。</figcaption>
   </figure>
 </template>

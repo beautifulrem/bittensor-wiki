@@ -76,16 +76,16 @@ const part = computed(() => {
 
 <template>
   <figure class="lab" style="--tall: 420px; --tall-phone: 290px">
-    <strong>4,096 维伪梯度分块的 Top-K 稀疏传输与本地残差累积</strong>
+    <strong>4,096 维伪梯度的 Top-K 稀疏传输与残差累积</strong>
     <p class="result">
       <template v-if="sent < N">仅传输幅值前 <b>{{ sent.toLocaleString() }} 处</b>，占 {{ part }}</template>
       <template v-else><b>4,096 处</b>全量传输</template>
       <small v-if="pointed !== undefined">
-        该分量幅值为 {{ Math.abs(changes[pointed]).toFixed(4) }}（排第 {{ (ranks[pointed] + 1).toLocaleString() }} 位），{{ ranks[pointed] < sent ? "本轮入选传输" : "留存本地残差" }}。
+        该项绝对值为 {{ Math.abs(changes[pointed]).toFixed(4) }}（排第 {{ (ranks[pointed] + 1).toLocaleString() }} 位），{{ ranks[pointed] < sent ? "本轮发送" : "留在本地残差" }}。
       </small>
-      <small v-else-if="sent === N">全量传输模式下本地无残差留存。</small>
-      <small v-else-if="round === 1">其余 {{ (N - sent).toLocaleString() }} 处留存本地，按 0.95 衰减后并入下一轮更新。</small>
-      <small v-else>第 {{ round }} 轮：前序未传输分量乘 0.95 后并入本地残差，多轮累积后可跨过 Top-K 阈值。</small>
+      <small v-else-if="sent === N">全部发送时本地不留残差。</small>
+      <small v-else-if="round === 1">其余 {{ (N - sent).toLocaleString() }} 处留在本地，乘 0.95 衰减后并入下一轮。</small>
+      <small v-else>第 {{ round }} 轮：此前未发送的项乘 0.95 后叠入本地残差，攒够后也会进入前 K 名发送。</small>
     </p>
     <Blocks
       ref="blocks"
@@ -94,7 +94,7 @@ const part = computed(() => {
       :yaw="-0.5"
       :pitch="0.62"
       :pad="[8, 4, 8]"
-      alt="64 乘 64 网格共 4,096 根柱体，柱高对应单处伪梯度幅值；本轮入选传输的分量标蓝并抬升。"
+      alt="64 乘 64 网格共 4,096 根柱子，柱高表示每处伪梯度的大小；本轮选出发送的项标蓝并抬高。"
       @update:lit="lit = $event"
     />
     <Dial v-model="exponent" name="单轮传输分量数" :max="12" :step="0.25" :text="`${sent.toLocaleString()} 处`" />
@@ -103,7 +103,7 @@ const part = computed(() => {
       <button type="button" class="go" @click="next">训练下一轮</button>
     </div>
     <figcaption>
-      伪梯度幅值按固定随机种子生成，分块维度 4,096 与 Top-64 参数取自 Covenant-72B 训练报告；实际报文还需携带 12-bit 位置索引，入选分量占比不直接等于字节压缩率。
+      伪梯度数值由固定随机种子生成，分块大小 4,096 与 Top-64 参数取自 Covenant-72B 训练报告；实际通信还要附带 12 位位置索引，发送项数占比不直接等于字节压缩率。
     </figcaption>
   </figure>
 </template>

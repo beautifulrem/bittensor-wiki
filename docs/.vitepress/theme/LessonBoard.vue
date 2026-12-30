@@ -98,13 +98,13 @@ function open(key?: string) {
 
 <template>
   <figure class="lab lessons" style="--tall: 370px; --tall-phone: 270px">
-    <strong>按参与角色与事件来源归类的工程经验分布</strong>
+    <strong>按角色与事件来源归类的经验汇总</strong>
     <p class="result">
       <template v-if="event">{{ event }} 归纳出 <b>{{ total }}&nbsp;条经验</b></template>
       <template v-else-if="chosen">面向{{ chosen }}的共 <b>{{ total }}&nbsp;条</b></template>
       <template v-else>{{ events[0][0] }} 关联经验最多，共 <b>{{ events[0][1] }}&nbsp;条</b></template>
       <small v-if="pointed">{{ pointed.text }}（{{ pointed.from.join("、") }}）</small>
-      <small v-else>共 {{ lessons.length }} 条，每格对应一条，柱高表示同一来源关联的条目总数。{{ chosen ? `当前已过滤显示匹配的 ${total} 条。` : "点击单格可定位至正文对应条目。" }}</small>
+      <small v-else>共 {{ lessons.length }} 条，每格一条，高度表示同一来源一共总结了几条。{{ chosen ? `当前筛选出 ${total} 条。` : "点击方块可跳到正文对应条目。" }}</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -114,7 +114,7 @@ function open(key?: string) {
       :yaw="-0.1"
       :pitch="1"
       :pad="[4, 20, 6]"
-      alt="每排对应一类参与角色，每格对应一条经验记录，柱高表示同一来源关联的总条数。悬停单格时同源条目同步标蓝。"
+      alt="每排对应一类角色，每格对应一条经验，高度表示同一来源涉及的总条数。指向某一格时，同一来源的条目一起变蓝。"
       @pick="open"
     />
     <div class="choices" role="group" aria-label="按事件看">

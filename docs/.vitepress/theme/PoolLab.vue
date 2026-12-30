@@ -164,14 +164,14 @@ const outside = computed(() => {
 
 <template>
   <figure class="lab">
-    <strong>加权恒定乘积池的单笔兑换输出与价格滑点</strong>
+    <strong>加权兑换池的单笔换出量与滑点</strong>
     <p class="result">
       <span>{{ buying ? "投入" : "卖出" }} {{ paid }}，换出</span> <b>{{ state.amountOut.toFixed(2) }} {{ unit }}</b>
       <small v-if="trade">
-        成交均价较入场前现价{{ buying ? "高出" : "折让" }} {{ (state.slippage * 100).toFixed(1) }}%；按无滑点现价折算为
-        {{ ideal.toFixed(2) }}，斜纹标示滑点差额 {{ (ideal - state.amountOut).toFixed(2) }}。
+        成交均价比成交前现价{{ buying ? "贵" : "低" }} {{ (state.slippage * 100).toFixed(1) }}%；按现价本可换
+        {{ ideal.toFixed(2) }}，斜纹部分为少拿的 {{ (ideal - state.amountOut).toFixed(2) }}。
       </small>
-      <small v-else>向右拖动曲线角点模拟投入 TAO 买入，向左拖动模拟卖出 alpha。</small>
+      <small v-else>向右拖动曲线角点投入 TAO 买入 alpha，向左拖动卖出 alpha 换 TAO。</small>
     </p>
     <Blocks
       v-model:lit="lit"
@@ -182,7 +182,7 @@ const outside = computed(() => {
       :yaw="-0.5"
       :pitch="0.78"
       :pad="[24, -34, 16]"
-      alt="兑换池储备俯视图。横轴长度为 TAO 储备，纵深长度为 alpha 储备，角点沿恒定加权乘积曲线移动。"
+      alt="兑换池俯视图。横向为池内 TAO 储备，纵向为 alpha 储备，角点沿加权乘积曲线移动。"
       @drag="(_, value) => (trade = value)"
     />
     <Dial v-model="trade" name="卖 alpha ／ 投 TAO" v-bind="range" :text="paid" />
@@ -213,14 +213,14 @@ const outside = computed(() => {
         成交前现价 {{ state.spotBefore.toFixed(5) }} TAO / alpha，整笔均价 {{ state.effectivePrice.toFixed(5) }}，成交后现价
         {{ state.spotAfter.toFixed(5) }}。<template v-if="chargeFee">手续费 {{ state.fee.toFixed(5) }}。</template>
       </p>
-      <p v-if="tax">未计入池税缩表时，同额输入可换出 {{ settle(false).amountOut.toFixed(2) }} {{ unit }}。</p>
+      <p v-if="tax">若未扣池税，投入同样数量可换出 {{ settle(false).amountOut.toFixed(2) }} {{ unit }}。</p>
       <p>
-        池外 2,000 枚 alpha 按当前边际现价估值为 {{ outside.paper.toFixed(2) }} TAO；若单笔全额售回池内，实际仅能换出
+        池外 2,000 枚 alpha 按当前现价算账面值为 {{ outside.paper.toFixed(2) }} TAO；若一次全部卖回池中，实际只能换出
         {{ outside.real.toFixed(2) }} TAO。
       </p>
     </details>
     <figcaption>
-      按固定池权重作连续实数推算，省略链上定点取整与单笔输入上限（输入侧储备的 1,000 倍）；协议逐块配对注资另会动态调整池权重。
+      按固定池权重用连续实数计算，省略链上定点取整与单笔输入上限（输入侧储备的 1,000 倍）；主网逐块配对注资还会改变池权重。
     </figcaption>
   </figure>
 </template>

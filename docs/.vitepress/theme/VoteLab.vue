@@ -86,7 +86,7 @@ async function key(event: KeyboardEvent, id: number) {
 
 <template>
   <figure class="lab">
-    <strong>GRANDPA 分叉子块投票向共同父块汇总的终局判定</strong>
+    <strong>GRANDPA 分叉子块向共同父块汇总选票</strong>
     <p class="result" aria-live="polite">
       <template v-if="enough(sums.A)">父块 A 汇总 {{ sums.A }} 票，<b>{{ enough(sums.B) ? "A 与子块 B 均达终局" : enough(sums.C) ? "A 与子块 C 均达终局" : "仅父块 A 达到终局" }}</b></template>
       <template v-else>父块 A 仅汇总 {{ sums.A }} 票，距终局门槛还差 {{ 9 - sums.A }} 票</template>
@@ -130,7 +130,7 @@ async function key(event: KeyboardEvent, id: number) {
         {{ pick.name }}
       </button>
     </div>
-    <figcaption>单个立方体代表一票，拖拽或点击可改投其他分支。父块 A 一行汇总子块 B、C 两分支的全部选票，不产生额外票数。</figcaption>
+    <figcaption>每小块代表一票，拖动或点击可改投别的分支。父块 A 汇总子块 B、C 两边的全部选票，票数不会凭空多出。</figcaption>
   </figure>
 </template>
 

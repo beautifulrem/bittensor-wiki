@@ -71,7 +71,7 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
     ],
   },
   "2026-08-takeover-cost": {
-    fact: "运行时 v446 误压分母导致子网接管中位成本降至 1,765 TAO，同日紧急发布的 v447 将门槛抬升至 3,915 TAO。",
+    fact: "运行时 v446 改小分母后，子网接管中位成本跌至 1,765 TAO；同日紧急升级 v447，将中位成本拉升至 3,915 TAO。",
     bars: [
       { value: 2182, top: "2,182", foot: "升级前" },
       { value: 1765, top: "1,765", foot: "v446" },
@@ -89,7 +89,7 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
     ],
   },
   "2026-09-wallet-outage": {
-    fact: "运行时升级遗漏元数据哈希构建参数，致使 7 款主流钱包与交易前端在约两小时内无法广播签名交易，底层出块与资金未受损。",
+    fact: "运行时升级遗漏元数据哈希构建参数，7 款主流钱包与交易前端在约两小时内无法提交签名交易，链上出块与资金未受影响。",
     cube: 0.72,
     bars: [{ value: 7, row: 3, top: "交易受阻约两小时", foot: "7 款钱包与前端", look: "lost" }],
   },
@@ -116,7 +116,7 @@ const facts: Record<string, { fact: string; bars: Bar[]; cube?: number }> = {
     ],
   },
   "2026-12-shorting-launch": {
-    fact: "主网开放 alpha 做空后六天内，单子网可做空比例上限由 1% 分三次调升至 20%。",
+    fact: "主网开放 alpha 做空后六天内，单子网可做空比例上限从 1% 分三次上调到 20%。",
     bars: [
       { value: 1, top: "1%", foot: "12-15" },
       { value: 5, top: "5%", foot: "12-16" },
