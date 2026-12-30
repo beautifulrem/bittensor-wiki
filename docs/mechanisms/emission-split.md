@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import SplitLab from "../.vitepress/theme/SplitLab.vue"
-import FlowLab from "../.vitepress/theme/FlowLab.vue"
 </script>
 
 # 子网内部拆分
@@ -25,6 +24,12 @@ subtensor 每个区块为非根子网铸造参与者侧 alpha 预算，按子网
 | gamma | 买入其他子网的 Gamma 积分 | 每个目标至多 10%，最多 16 个目标 |
 
 每次修改都要通过全部约束，违反哪条会返回哪条的错误名。同一子网两次修改至少间隔 360 块（`SubnetEmissionWeightsRateLimit`，链上值）。官方子网指南仍写每周一次，那是 v481 到 v493 的旧值。[^weights]
+
+<figure class="illustration">
+  <strong>六槽位拆分向量与根网基线划扣</strong>
+  <span class="plate"><img src="/images/emission-six-slots.webp" alt="每块参与者侧新铸 alpha 经六槽位拆分向量按最大余数法划入直接销毁、回收、子网主分成、验证者槽位（先扣根网基线份额、余下归本地验证者分红）、矿工激励槽位与跨网 Gamma 积分六条通道。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>销毁与回收在出块当场扣减，其余槽位逐块记入待发账户；根网基线始终优先从验证者槽位顶部划出。</figcaption>
+</figure>
 
 ### 五个固定位置和一张目标表
 
@@ -97,8 +102,6 @@ r = 0.41 × x / (x + A)      x = 根网 TAO × 0.18，A = 该子网池内、池�
 | 矿工预算 | 410 × 60% = 246 | 410 × 40% = 164 | 410 |
 | A | 246 × 75% = 184.5 | 164 × 20% = 32.8 | 217.3 |
 | B | 246 × 25% = 61.5 | 164 × 80% = 131.2 | 192.7 |
-
-<FlowLab />
 
 A 占矿工预算的 53%，占毛额的 21.73%。若只看到机制 0 上的 75%，直接乘 410 会多算 90.2 枚。把五项合起来，`180 + 100 + 310 + 217.3 + 192.7 = 1,000`。
 

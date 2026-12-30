@@ -29,6 +29,12 @@ SN51 链上虽有十余个持有 `ValidatorPermit` 的席位，外部验证者�
 
 节点软件通过配套的 `daturaai/lium-watchtower` 容器自动热更：每 5 分钟轮询 `lium.io/api/watchtower/digest`，核验主验证者私钥对新镜像 `sha256` 摘要的签名后自动拉取切换。新摘要发布后留有 16 个巡检周期（约 4 小时）宽限期：超时未更的空闲节点直接下架停发奖励；正在履约出租的节点不中断租户容器，但必须在退租前完成更新。[^watchtower]
 
+<figure class="illustration">
+  <strong>协调端、算力端与主验证者巡检拓扑</strong>
+  <span class="plate"><img src="/images/lium-patrol-topology.webp" alt="左侧机主经 Provider 协调端或托管门户接入挂载 NVIDIA 显卡、sysbox-runc 与 XFS 配额的 Executor 算力主机；中间团队单一主验证者（UID 3 硬编码公钥）每 15 分钟 SSH 巡检 35 道二值门控并每 6 小时启动一次性容器实测下行带宽；右侧其余许可席位运行 sn51-auditor 拉取结果镜像写链。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>硬件真伪探测与容器内带宽抽检统一由硬编码公钥的主验证者 <code>UID 3</code> 执行，其余验证者通过 <code>sn51-auditor</code> 同步核验结果上链。</figcaption>
+</figure>
+
 ## 租金分账、Gamma 直充与违约扣款
 
 租户实例按秒计费，无最低消费与暂停态（删除即停计，使用默认快速镜像免收启动耗时费），余额每 5 分钟扣减一次。平台支持银行卡、稳定币、TAO、SN51 alpha 及链上 [Gamma 服务积分](../mechanisms/gamma.md)五种充值渠道。执行 `btcli gamma spend --netuid 51` 向 Lium 登记的服务热钥付款后，约 10 个终局块内按 `1 Gamma = 1 美元` 自动入账，支持纯命令行签名换取临时 API 密钥供智能体自主租卡。其他子网在拆分向量中划给 SN51 的跨网 Gamma，默认落在来源网子网主名下，且初始日限额为 `0`；在来源子网主调高限额并实际调用 `spend_gamma` 消费前，这笔额度不会变成 Lium 的已确认营收。[^billing]

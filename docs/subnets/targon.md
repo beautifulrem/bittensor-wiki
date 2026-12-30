@@ -20,6 +20,12 @@ SN4 Targon 是全网排放份额排名第三的机密计算云子网（2026 年 
 
 链上交互仅保留基础寻址与设权：矿工仅在 `7777` 端口运行一个轻量 Go 进程，向质押达标（`min_stake = 1,000`）的验证者返回名下机密节点 IP 列表；验证者自身也必须运行在 AMD SEV-SNP 承载的 `vali-cpu` 机密虚拟机内，拉取矿工硬件证明并经 `tower.targon.com` 核验。激励计算仓库 `manifold-inc/targon` 以 MIT 协议开源，但虚拟机编排层与 `tower.targon.com` 证明及调参后台均为闭源。[^arch]
 
+<figure class="illustration">
+  <strong>三层机密虚拟机与固定池计分控制面</strong>
+  <span class="plate"><img src="/images/targon-tvm-layers.webp" alt="左侧为统一刷入签名 TargonOS 的 8 卡主机，自下而上叠加 CPU 硬件内存加密、NVIDIA PPCIE 总线及显存加密与启动链远程证明释放密钥三层隔离；右侧闭源控制面 tower.targon.com 向 SEV-SNP 验证者下发各硬件池 target_cards、target_price 与 max_price，按固定池预算核算权重并把余量打入销毁席位。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>物理宿主机经三层硬件加密与远程证明隔离租户工作负载，各硬件池的目标卡数与单卡时薪上限则由控制面 <code>tower.targon.com</code> 统一下发。</figcaption>
+</figure>
+
 ## 硬件池定价公式与文档偏差
 
 尽管早期规划过矿工自主挂单的订单簿，现行 `weights.go` 的 `MinerBid` 结构中并无矿工出价字段。验证者每轮设权前从 `tower.targon.com` 拉取各硬件池的三项参数（目标卡数 `target_cards`、目标单卡时薪 `target_price` 与单卡最高时薪 `max_price`，均以美分计），按固定池预算公式计算在线达标卡数 `N` 的单卡时薪：[^formula]

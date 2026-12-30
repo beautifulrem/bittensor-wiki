@@ -18,6 +18,12 @@ SN9 IOTA（Incentivised Orchestrated Training Architecture）是采用**流水�
 | 层间激活压缩 | 插入 32 维残差瓶颈层 + `bf16`，相对 `fp32` 达 **128 倍压缩**（单次传输约 200 KiB） | 采用 **ResBM 8 倍压缩**（单微批次从 88 MB 压至 11 MB，传输耗时已短于单段计算耗时） |
 | 跨副本权重同步 | 轮末停机进入 `MERGING_PARTITIONS`，成对冗余切片做 $\mathcal{O}(1)$ 带宽 **Butterfly All-Reduce** | 引入 **Streaming DiLoCo**，每 50 个本地步后台流式同步伪梯度分片，合并停顿压至总时长 **低于 1%** |
 
+<figure class="illustration">
+  <strong>IOTA 跨副本权重分片成对归约流程</strong>
+  <span class="plate"><img src="/images/papers/iota-butterfly-allreduce.webp" alt="三名同层副本矿工 M1、M2、M3 将本地三色权重分片上传至 S3，按成对重叠组合（M1/2、M1/3、M2/3）拉取并执行分片归约合并，再经 S3 分发回各节点并抽样送交 Validation 核验一致性。" width="1800" height="1060" loading="lazy" decoding="async" /></span>
+  <figcaption>同层数据并行节点将权重切成重叠分片经对象存储成对归约（Butterfly All-Reduce），在压低单机同步带宽的同时供验证端比对冗余分片一致性（来源：Felix Quinque 等，<a href="https://arxiv.org/abs/2507.17766"><code>arXiv:2507.17766</code></a> 图 6，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，原图转换 WebP 并加白边）。</figcaption>
+</figure>
+
 **引用 2026 年 12 月 16 日那篇 30B 预训练报告时，须严格区分实验环境与子网主网产出**：Macrocosmos 在该报告中明确说明，这次从零预训练 NVIDIA Nemotron 3 Nano 30B-A3B（总参数 31.6B、激活参数 3.2B）的实验，全程运行在单一云商 **Verda 芬兰机房**内，动用跨两站点的抢占式（Spot）容器集群（平均 53 张异构显卡，型号从 RTX PRO 6000 到 B300），用于验证 IOTA 软件栈的跨站点容错与流式同步能力，**没有任何 Bittensor 链上矿工参与该次训练**。[^verda]
 
 ## 论文防作弊设计与现网闭源计分

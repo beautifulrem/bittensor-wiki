@@ -20,6 +20,12 @@
 
 早期版本（`v123` 至 `v127`）曾短暂保留过独立的 `Senate` 集体模块，在 `v133` 清理后，提案和计票统一收归 `Triumvirate` 实例存储，`SenateMembers` 仅负责维护拥有投票资格的 12 个 `hotkey` 名单。`ProxyType` 枚举在同期也设有 `Triumvirate`、`Senate` 和 `Governance` 三种专用代理权限。
 
+<figure class="illustration">
+  <strong>早期双院表决与 sudo 直通通道</strong>
+  <span class="plate"><img src="/images/senate-bicameral.webp" alt="上路为 2023 年 3 月至 2025 年 11 月内置的双院治理模块（基金会指定 3 账户的三人执政团垄断提案，前 12 席高质押验证者组成的参议院冷钥代签一席一票、满 7 票通过）；下路为基金会 sudo 管理多签以 Root 权限单块直接升级与调参的通道，双院模块最终于 2025 年 11 月随 v3.2.10-334 移除。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>提案发起权限定于 <code>Triumvirate</code> 三个指定账户，且链级升级与高频调参长期直接走 <code>sudo</code> 多签通道，双院模块在闲置后随 <code>v3.2.10-334</code> 移除。</figcaption>
+</figure>
+
 ## 12 个参议院席位的准入与轮换
 
 Finney 上线初期（`v123`），参议院容量为 10 席，要求验证者占全网总质押超过 `2%`。2023 年 7 月 17 日主网区块 `720,438` 升级至 `v124` 后，席位上限扩至 **12 席**，质押门槛从 `2%` 下调到 `1%`（旧文档站 `docs.bittensor.com/senate` 长期未更新，仍残留“12 席 + 2% 总质押”的过时描述）。[^v124]

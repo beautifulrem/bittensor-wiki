@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import RoundLab from "../.vitepress/theme/RoundLab.vue"
 import SparseLab from "../.vitepress/theme/SparseLab.vue"
 </script>
 
@@ -26,11 +25,15 @@ SN3 Templar 是由原 Covenant AI 团队运营的去中心化大模型预训练�
 
 ## 一轮的内外两次更新
 
-<RoundLab />
-
 ### 节点内多卡并行与 30 步本地更新
 
 每个参训节点标准配置不低于 8 张 B200，模型参数、梯度与优化器状态切分在同机多卡上。各节点从同一全局起点出发，读取分配到的数据分片并用 AdamW 连续执行 30 步本地更新；按每步 192 条序列、每条 2,048 个 token 计算，单节点每轮处理 `30 × 192 × 2,048 = 11,796,480` 个 token，不同节点的数据分片允许存在重叠。[^inner]
+
+<figure class="illustration">
+  <strong>机房内多卡分片与跨机房稀疏伪梯度</strong>
+  <span class="plate"><img src="/images/papers/templar-sparseloco-arch.webp" alt="左侧对比计算阶段（GPU 显存驻留参数、梯度与内层优化器状态，主机内存卸载残差状态 EF State）与通信阶段（两者互换驻留位置）；右侧展示单节点内部多张 B200 显卡采用 FSDP 并行，跨公网的 Peer 0 至 Peer 19 节点间仅按轮传输 SparseLoCo 压缩伪梯度。" width="1702" height="558" loading="lazy" decoding="async" /></span>
+  <figcaption>计算期把误差反馈残差（<code>EF State</code>）卸载至系统内存，单机多张 B200 通过 FSDP 跑完 30 步本地训练后，再换入残差状态向跨机房节点广播 SparseLoCo 压缩更新（来源：Joel Lidin 等，<a href="https://arxiv.org/abs/2603.08163"><code>arXiv:2603.08163</code></a> 图 1，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，原图补白底转换 WebP）。</figcaption>
+</figure>
 
 ### SparseLoCo 稀疏伪梯度压缩与残差保留
 

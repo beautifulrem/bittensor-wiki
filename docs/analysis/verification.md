@@ -97,6 +97,12 @@ Affine 的复现指南记录过一次项目方自查。剔除专门检测能力�
 
 三条路线各有明显取舍，还没有哪一种在主网上证明通用。
 
+<figure class="illustration">
+  <strong>三类链下任务核验路线与信任锚点</strong>
+  <span class="plate"><img src="/images/verification-spectrum.webp" alt="三列并排对比高频探针抽查路线（如 SN51 Lium 的 15 分钟 SSH 巡检配违约重罚）、硬件 TEE 远程证明路线（如 SN64 Chutes 与 SN4 Targon 的 TDX/SEV-SNP 加 GPU 芯片签章）及单席评测配公开记录路线（如 SN3 Teutonic 与 SN120 Affine 的 Null 共识加公开留出集得分明细），三者底部统一汇入仅校验签名与矩阵运算的 Subtensor 链上结算层。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>三类降本路线分别把信任锚点放在中心化探针入口、硬件芯片厂与镜像根密钥，或单席子网主公开的留出集评测账本上；链上运行时本身不重跑链下负载。</figcaption>
+</figure>
+
 ## 作者的判断
 
 评估一个子网的评测可信度时，名义注册的验证者数量，远不如“外部第三方能否无特权离线复算上轮得分”可靠。若数十名 Yuma 验证者仅转发单一闭源控制面的签名得分，实际信任锚点仍集中在项目方网关；反过来，即便子网采用单席决选的 `Null` 共识，只要项目方按轮完整归档输入种子、矿工提交哈希与逐样本损失明细，外部研究者仍可独立验出异常改分或跳步。

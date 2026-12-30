@@ -45,6 +45,12 @@ subtensor 约每 12 秒产出一个区块，足以完成账户余额更新与共
 
 最上层是市场定价与排放调配机制。持币账户向子网兑换池换入或撤出 TAO 会即时改写池内边际现价，但链在切分下一区块新增 TAO 时读取的是指数移动平均慢线（`SubnetMovingPrice`），并依次叠加未成熟资金折扣与第 48 名三次方价格门槛。因此单笔大额买入即便将等权池边际现价推高一倍，由于慢线单块仅微幅移动、而新注入的未成熟 TAO 已占到池内储备近三成，折减后的有效价格在当块反而可能走低，待新增资金逐步成熟且慢线收敛后该子网的 TAO 份额才会回升。
 
+<figure class="illustration">
+  <strong>三层架构与双账本边界</strong>
+  <span class="plate"><img src="/images/overview-three-layers.webp" alt="自上而下依次为市场定价层（兑换池储备、平滑慢线与跨子网 TAO 份额）、链下子网激励市场（矿工 GPU 节点与验证者抽检评分）及链上 Subtensor 区块链（12 秒出块、360 块结算周期与双套独立账本）。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>链下计算服务与评测打分在子网节点间完成，Subtensor 仅接收量化后的 <code>u16</code> 权重向量，并按平滑慢线与共识矩阵分别结算入池 TAO 与参与者侧 alpha。</figcaption>
+</figure>
+
 ## TAO 份额与子网 alpha 算例
 
 全网增发 TAO 与子网铸造 alpha 各自独立记账，互不扣减。设全网每块新发 0.5 TAO，某 GPU 算力子网拿到 2% 份额，它的兑换池每块就分到 `0.5 × 2% = 0.01 TAO`（360 块共 3.6 TAO，只用于配池注资与协议买入）；同一时段内，该子网每块另铸 1 枚本网 alpha 发给内部参与者，按默认 41% 的矿工分成比例算，一轮 360 块全体矿工共分 `360 × 1 × 41% = 147.6` 枚 alpha。

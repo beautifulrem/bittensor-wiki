@@ -25,6 +25,12 @@
 
 篮子的净值按“现在全部卖掉能拿到多少”计算，已经扣掉滑点。浅池不能把账面价值撑高。
 
+<figure class="illustration">
+  <strong>根网本金隔离与多资产篮子结构</strong>
+  <span class="plate"><img src="/images/root-basket-architecture.webp" alt="左侧根网质押者的 TAO 本金留在面值本金池并按 0.18 倍 TaoWeight 折算跨子网投票权重；中间各非根子网每轮将基线 alpha 划入验证者多资产篮子；右侧铸造篮子份额 β，提供 root claim 变现复投根网与 redeem_basket 直接赎回到自由 TAO 余额两条出口。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>根网 TAO 本金不进入任何兑换池；满足全网慢线价格总和门控时，各非根子网划出的基线 alpha 汇入验证者多资产篮子并铸为 <code>β</code> 份额（未达门控则直接回收）。</figcaption>
+</figure>
+
 ### 两种得到 β 的方式
 
 取得 β 份额有两条入口：普通根网质押把本金按 TAO 记账，分红以新增 β 入账（每名验证者各自维护独立篮子，持有甲篮子的 1 β 与乙篮子的 1 β 净值未必相等）；直接买入篮子份额（v441 引入 `stake_into_basket`）则把投入的 TAO 当场换成 β，连同本金一并随篮子净值浮动。空篮子先持有 TAO；v464 按已有持仓的可变现价值分配入金，v468 又把零估值项由整笔失败改为跳过。[^buy]

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { createMarkdownRenderer } from "vitepress";
 import config from "../docs/.vitepress/config.ts";
@@ -21,6 +21,32 @@ test("目录与侧栏恰好收录每篇文章一次", () => {
     );
   const links = sections.flatMap((group) => group.items.map((item) => item.link));
   assert.deepEqual(links.sort(), pages.sort());
+});
+
+test("正文示意图文件齐全且带尺寸与替代文本，单篇试算器不超过一个", () => {
+  const pages = readdirSync("docs", { recursive: true, encoding: "utf8" }).filter(
+    (path) => path.endsWith(".md") && !path.startsWith("."),
+  );
+  let images = 0;
+  for (const path of pages) {
+    const source = readFileSync("docs/" + path, "utf8")
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/`[^`\n]+`/g, "");
+    const labs = source.match(/<[A-Z][A-Za-z]*Lab\b/g) ?? [];
+    assert.ok(labs.length <= 1, `${path} 嵌入了多个试算器：${labs.join(", ")}`);
+    for (const tag of source.match(/<img\b[^>]*>/g) ?? []) {
+      const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
+      const alt = tag.match(/\balt="([^"]+)"/)?.[1]?.trim();
+      const width = Number(tag.match(/\bwidth="(\d+)"/)?.[1]);
+      const height = Number(tag.match(/\bheight="(\d+)"/)?.[1]);
+      assert.ok(src?.startsWith("/images/"), `${path} 图片路径异常：${tag}`);
+      assert.ok(existsSync("docs/public" + src), `${path} 缺少图片文件：${src}`);
+      assert.ok(alt && alt.length >= 10, `${path} 图片缺少完整 alt：${src}`);
+      assert.ok(width > 0 && height > 0, `${path} 图片缺少像素宽高：${src}`);
+      images++;
+    }
+  }
+  assert.ok(images >= 20, `全站正文示意图数量不足：${images}`);
 });
 
 test("匿名脚注与同名数字标签各有独立的往返链接", async () => {

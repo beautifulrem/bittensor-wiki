@@ -24,6 +24,12 @@ import Facts from "../.vitepress/theme/Facts.vue";
 
 早期白皮书草案与部分旧文档曾写“兑换池以 `1 rao`（`10⁻⁹`）极小流动性初始化”；主网正式上线前合入的 PR `#1212` 与 PR `#1274` 已将初始双边储备统一抬升至 1 TAO 与 1 alpha（各 `10⁹` rao，初始边际现价 `1.0 TAO/alpha`，池最低流动性保护线 `DefaultMinimumPoolLiquidity` 设为 `0.01 TAO`），防止首笔极小买单将边际现价推至极端高位。[^migrate]
 
+<figure class="illustration">
+  <strong>区块 4,920,351 账本状态一次性迁移</strong>
+  <span class="plate"><img src="/images/dtao-migration-4920351.webp" alt="左侧为升级前单一 TAO 账本由根网至多 64 席验证者手工打分分配各子网份额；中间经区块 4,920,351 的 v2.0.0 一次性迁移；右侧存量 TAO 质押统一迁入根网 netuid 0（固定 TaoWeight = 0.18），64 个存量子网各以 1 TAO 比 1 alpha 初始储备建池且平滑慢线全部从 0 起步。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption><code>migrate_rao</code> 在同一区块内把存量 TAO 质押迁入根网 <code>netuid 0</code>，并为 64 个存量子网初始化等量双边储备与零起点慢线。</figcaption>
+</figure>
+
 ## 两处常见的历史误读
 
 ### 64 个存量子网统一从零慢线起步

@@ -26,6 +26,12 @@ SN64 先后采用过两代硬件核验方案。早期运行的 **GraVal** 显卡
 
 独立密码学研究者（`zoan.space`）从上游 `tianocore/edk2` 复现编译，逐比特对上了现网飞地固件度量值 `MRTD = 261CE538…` 与显卡绑定关系，证实底层确为真实 TDX 加 Hopper/Blackwell 硬件；同时也指出了三处信任边界：`RTMR1/RTMR3` 仅锚定平台单一的 RSA-4096 根密钥，而校验业务容器镜像的 Cosign/Helm 公钥在启动时动态拉取、位于 `RTMR3` 度量链之外；网页端未部署端到端加密，两个官方客户端加密包装库（`chutes-e2ee-transport`、`e2ee-proxy`），在源码中实际执行的远程证明校验次数均为 `0`。[^zoan]
 
+<figure class="illustration">
+  <strong>中心化推理网关与机密容器信任边界</strong>
+  <span class="plate"><img src="/images/chutes-tee-architecture.webp" alt="外部调用先经非 TEE 路由网关 llm.chutes.ai（全局无盐 MD5 前缀缓存路由并默认剥离普通请求 logprobs），再由矿工 k3s 与 gepetto 控制节点调度至 sek8s 机密工作节点；工作节点内运行 Intel TDX 机密虚拟机与 NVIDIA SPDM 硬件证明，业务容器镜像公钥则位于 RTMR3 硬件度量链之外。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>工作节点底层启用 Intel TDX 与 NVIDIA 硬件证明隔离物理机主，但普通请求仍在非机密网关终结并默认剥离 <code>logprobs</code>（可选客户端加密包装库未执行远程证明校验）。</figcaption>
+</figure>
+
 ## 实例存活计分、`cllmv` 校验与 `logprobs` 剥离
 
 按归档前最后公开的控制面源码 `chutes-api@3b5609f4` 核对，矿工链上权重每整点汇总一次，统计过去 **24 小时滑动窗口**内的实例存活积分，不按实际处理的推理请求数或输出 token 数计件（部分早期资料仍误写为 7 天窗口）：[^scoring]

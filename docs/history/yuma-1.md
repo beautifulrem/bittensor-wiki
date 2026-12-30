@@ -95,6 +95,12 @@ X 和 Y 同分，X 得到的奖励约为 Y 的 2.72 倍。门槛以下的 Y 仍�
 
 两份历史代码都已有 bonds 与指数移动平均（EMA）。因此“第二代引入 EMA”只适合概括某些模型的差异，不能当作首次部署 EMA 的日期。3 月 2 日与 3 月 10 日均为代码仓库提交日。
 
+<figure class="illustration">
+  <strong>半数质押中位数对少数合谋的截断</strong>
+  <span class="plate"><img src="/images/papers/subtensor-consensus-median.webp" alt="Subtensor 早期共识文档中的三联曲线：左起依次展示少数派故意压低诚实多数派权重、按累计质押占比读取 κ 多数派支持上限 w，以及少数派合谋自投高分在 κ 分界处被截断至共识上限。" width="1646" height="512" loading="lazy" decoding="async" /></span>
+  <figcaption>将目标矿工收到的评分按高低排序并累加验证者质押占比后，少数合谋席位报出的自评高分在 <code>κ</code> 半数门槛处被直接削平（来源：Opentensor Foundation，<a href="https://github.com/RaoFoundation/subtensor"><code>RaoFoundation/subtensor</code></a> 共识规范文档，<a href="https://opensource.org/licenses/MIT">MIT 许可</a>，原图补白底转换 WebP）。</figcaption>
+</figure>
+
 ### 三种 trust 指标的度量口径对照
 
 沿用[总览评分表](../mechanisms/yuma.md#三验证者单轮截断算例)重放 3 月 10 日的稀疏实现（设共识门槛为一半，忽略定点截断）：甲、乙、丙均为活跃且有许可的验证者，质押占比依次为 50%、30%、20%，给 A 的票依次为 0.2、0.2、0.9，余量全投 B，两名矿工与三席验证者分占五个独立席位。[^march]

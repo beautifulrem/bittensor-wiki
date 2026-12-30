@@ -157,6 +157,12 @@ for p in proxies:
 4. 挖矿与评测服务器仅存放明文 `hotkey`，并通过哈希锁文件与允许名单管控第三方软件依赖。
 5. 子网主将所有权冷钥迁入 2-of-3 多签，日常超参数调整统一通过 `Owner` 代理发起。
 
+<figure class="illustration">
+  <strong>冷钥、延迟代理与服务器热钥隔离</strong>
+  <span class="plate"><img src="/images/wallets-proxy-defense.webp" alt="从左至右分四层隔离：离线硬件钱包或多签主冷钥 coldkey、带公告延迟且支持冷钥随时调用 reject_announcement 否决的 NonTransfer 代理层、窄权限的 Staking 与 Owner 业务子代理层，以及部署在挖矿与评测服务器上的明文热钥 hotkey。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>通过离线冷钥、带公告延迟的 <code>NonTransfer</code> 代理与窄权限业务子代理逐层收窄签名范围；服务器明文 <code>hotkey</code> 泄露时虽可消耗绑定存款内的 Gamma 或提交异常权重，但无法转走冷钥 TAO 与质押本金。</figcaption>
+</figure>
+
 ## 来源
 
 - 官方：[Wallets](https://www.bittensor.com/docs/concepts/wallets)，[Proxies](https://www.bittensor.com/docs/guides/proxies)，[Protected accounts](https://www.bittensor.com/docs/guides/protected-accounts)，[Post-quantum security](https://www.bittensor.com/docs/guides/post-quantum)，[V500 发布页](https://www.bittensor.com/releases/v500-upgrade)

@@ -104,6 +104,12 @@ v602 执行单笔兑换时依次套用三道计算与截断规则：先在输入
 
 新建子网初期 `A` 极小、根比例接近 1，分到的 TAO 几乎全部走双边注资；待 alpha 累计发行量增长、根比例回落后，更大比例的新增 TAO 转为协议买盘。据 Own Your Mind 统计，2026 年 6 月 1 日至 11 月 9 日全网协议买入累计消耗 383,802 TAO，约占同期非根子网新发 TAO 的三分之二，构成多数子网兑换池的常态买方。[^oym]
 
+<figure class="illustration">
+  <strong>单块 TAO 双边配池与协议买入分流</strong>
+  <span class="plate"><img src="/images/alpha-pool-injection.webp" alt="单块子网 TAO 配额经根比例上限校验后分为两路：配额内 TAO 与新铸 alpha 双边注入加权兑换池并同步微调权重以保持边际现价不变；超出上限的 TAO 执行单边协议买入并将所得 alpha 记入 SubnetProtocolAlpha。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>根比例配池上限把单块新增 TAO 切分为增厚池深的双边注资与推高现价的单边协议买入，买出的 alpha 统一留存协议账户 <code>SubnetProtocolAlpha</code>。</figcaption>
+</figure>
+
 ### 预算变化对配池与买入的影响
 
 以 v602 算例对照：设现价为 `0.10 TAO/alpha`、根比例 `25%`，该子网当块面向参与者新铸 `1` 枚 alpha，则配池上限为 `0.25` 枚 alpha（至多配对 `0.025 TAO`）。固定上述参数、仅调整子网分到的 TAO 预算：

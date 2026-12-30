@@ -35,6 +35,12 @@ btcli evm balance -w <wallet>
 
 若矿工或验证者需要把一个 EVM 地址与自己在某子网的 `hotkey` 关联，需先读取当前区块高度 `block_number`，用 EVM 私钥对 `hotkey_pubkey (32B) ++ keccak256(SCALE_u64(block_number))` 生成 EIP-191 签名，再由 `hotkey` 提交原生交易 `associate_evm_key`（`btcli evm associate --netuid <n>`）。
 
+<figure class="illustration">
+  <strong>原生账户镜像与预编译跨层网关</strong>
+  <span class="plate"><img src="/images/evm-precompile-bridge.webp" alt="左侧为 Substrate 原生层（9 位小数 rao 的 SS58 账户与质押、兑换池、子网参数、Gamma 原生模块），右侧为 Frontier EVM 层（18 位小数 wei 的 H160 账户与 Solidity 合约），中间经单向镜像映射、尾数截断换算及带 v452 调用帧校验的 21 个专属预编译合约双向连通。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>未登记后量子保护别名的 <code>H160</code> 地址通过 <code>blake2_256</code> 派生原生镜像账户并按 <code>1 rao = 10⁹ wei</code> 换算精度；Solidity 合约经 <code>0x800–0x814</code> 预编译读写原生模块时须通过 <code>v452</code> 调用帧校验。</figcaption>
+</figure>
+
 ## 小数位与 Gas 计费
 
 原生 TAO 使用 9 位小数（`1 TAO = 10⁹ rao`），EVM 侧遵循以太坊的 18 位小数（`1 TAO = 10¹⁸ wei`），因此 **`1 rao = 10⁹ wei = 1 gwei`**。从 EVM 最小单位折算到原生单位时整数除以 `10⁹`；预编译函数参数若已声明按 `rao` 传参，则直接填 `rao` 整数，合约转发 `msg.value` 时需先除以 `10⁹`。

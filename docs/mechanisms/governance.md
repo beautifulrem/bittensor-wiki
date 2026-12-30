@@ -36,6 +36,12 @@ subtensor 的链级参数调整与常规运行时升级不设持币者链上公�
 
 GitHub 工作流环境中的人工审批仅控制发布流水线是否继续推进，不计入上述两层链上多签。部署多签挂接的受限代理也只获准发起运行时代码升级调用，无法借该代理直接修改子网名额等业务参数，但内层 `Sudo.Key` 本身仍保有完整根权限。[^proxy]
 
+<figure class="illustration">
+  <strong>两层多签与运行时升级流水线</strong>
+  <span class="plate"><img src="/images/governance-multisig.webp" alt="上路为内层 2-of-3 抗量子多签控制的 Sudo.Key 直接管理全网超参数、出块白名单与安全模式；下路为 GitHub CI 经 srtool 编译 WASM、自动部署开发网与测试网人工审批后，会同 Sudo.Key 组成外层 2-of-2 部署多签向主网写入运行时代码。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>全网参数与安全开关由内层 2-of-3 管理多签直接调用；常规运行时代码升级则须经开发网、测试网推进后由 CI 密钥与 <code>Sudo.Key</code> 共同完成外层 2-of-2 签署。</figcaption>
+</figure>
+
 ## 运行时升级流程
 
 1. 代码合入 `main`，CI 用 srtool 构建一次运行时，产物可复现。

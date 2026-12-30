@@ -20,6 +20,12 @@ import ChildkeyLab from "../.vitepress/theme/ChildkeyLab.vue"
 | 主要风险 | 席位被新节点覆盖淘汰、评分规则变更、alpha 贬值 | 跌出许可名单导致历史 `bonds` 清零 | 子网价格垫底被注销、满一年后遭信念锁接管 | alpha 价格下跌、浅池滑点、子网被注销 |
 | 退出路径 | 停机不退注册费，变现额取决于可用 alpha 与兑换池深度 | 赎回可用质押，受注册押金与信念锁冻结约束 | 可转让所有权；锁定金退还与否取决于历史注册区块 | 子网侧受池深滑点与冻结额约束，根网侧受持有期与借贷锁定约束 |
 
+<figure class="illustration">
+  <strong>冷热密钥隔离与四类子网身份</strong>
+  <span class="plate"><img src="/images/roles-key-hierarchy.webp" alt="左侧为离线冷钥 coldkey 保管本金、质押与所有权并连接质押者份额池；右侧跨越离线与在线权限边界，分为热钥签名的矿工席位、子网验证者（含 childkey 投票权重借用）与子网主三类在线角色。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>资产所有权与资金划转留在离线 <code>coldkey</code>，部署在业务服务器上的 <code>hotkey</code> 仅承担席位在线签名与权重提交；<code>childkey</code> 仅借出投票与分红核算权重，底层代币留存原账户。</figcaption>
+</figure>
+
 ## 矿工
 
 矿工将 `hotkey` 注册至目标子网以获取一个 UID 席位。新建子网默认开放 256 个席位，默认免疫保护期为 5,000 块（约 16.7 小时）。子网满员触发淘汰时，链优先在已过免疫期的老席位中挑选排放最低者替换；若老席位总数不超过保留下限，链就会在仍在免疫期内的新席位中淘汰排放最低的一席，详见 [UID 注册与淘汰](../mechanisms/uid-registration.md#淘汰规则)。

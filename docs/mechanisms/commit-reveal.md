@@ -20,6 +20,12 @@ subtensor 通过两套独立模块处理链上延迟揭示与元数据存证：*
 
 `v1.2.2`（2024-12-16）引入第三代提交揭示（CRv3），用 Drand Quicknet 的基于身份加密（IBE）替代验证者手动发送第二笔交易；`v3.2.4` 与 `v3.2.5`（2025-08）升级为第四代（CRv4），把提交者 `hotkey` 封入密文并将默认协议版本升至 4。[^versions]
 
+<figure class="illustration">
+  <strong>Drand 时间锁加密与自动揭示流程</strong>
+  <span class="plate"><img src="/images/commit-reveal-drand.webp" alt="上路为验证者将 hotkey 与权重向量按目标轮次 round_number 时间锁加密并送入链上 Commits 队列；下路为 Drand Quicknet 每 3 秒产生一轮脉冲经出块节点写入 pallet_drand::Pulses；两路在到期区块 block_step 汇合，自动解密并校验 CRv4 内嵌 hotkey 身份后写入子网权重矩阵。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>验证者仅需提交一次时间锁密文；到期区块收到对应 Drand 脉冲后在 <code>block_step</code> 内自动解密，并核对密文内嵌的 <code>hotkey</code> 阻断重放抄袭。</figcaption>
+</figure>
+
 ### Quicknet 信标参数与脉冲入链
 
 `pallet-drand` 接入 League of Entropy 的 Drand Quicknet 主网（非链式模式，BLS12-381 曲线，`TinyBLS381`：公钥在 G₂ 群占 96 字节，签名在 G₁ 群占 48 字节）。链上默认信标配置写死在 `DefaultBeaconConfig` 中：[^drand-config]

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import ExitLab from "../.vitepress/theme/ExitLab.vue"
-import TerraceLab from "../.vitepress/theme/TerraceLab.vue"
 </script>
 
 # TAO 质押、分红与兑换
@@ -68,7 +67,11 @@ subtensor 约每 12 秒产出一个区块。沿用 [单轮 tempo 的记账与结
 | 根网基线分红 | 360 × 5.4% | 19.44 |
 | 本地验证者分红 | 360 × (41% − 5.4%) | 128.16 |
 
-<TerraceLab />
+<figure class="illustration">
+  <strong>1 TAO 质押、分红与退出全链路</strong>
+  <span class="plate"><img src="/images/one-tao-lifecycle.webp" alt="从左至右分四步展示：1 TAO 入池换得 10 alpha，单轮 360 alpha 按子网主 18%、矿工 41%、根网基线 5.4% 与本地验证者 35.6% 四向切分，验证者扣除 10% 抽成后持仓升至 10.45 alpha，最后对比 100 TAO 深池与 20 TAO 浅池的解质押换回额。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>份额池分红决定持仓 alpha 的增长枚数，退出时的兑换池储备深度决定扣除滑点后的实收 TAO。</figcaption>
+</figure>
 
 四项加起来正好 360 枚：根网的 5.4% 是从验证者那 41% 里面划出来的，不能在 100% 之外另算。
 

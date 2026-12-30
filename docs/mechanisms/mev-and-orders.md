@@ -42,6 +42,12 @@ dTAO 兑换池把每笔质押与撤出变成公开池子里的兑换，交易池
 
 未加密交易在交易池中直接公开了目标子网、买卖方向与金额。开启 MEV Shield 后，链提前公布未来第 `N + 2` 块出块节点的 ML-KEM-768 封装公钥，客户端在本地加密已签名的内层交易后广播外层密文载体；交易池观察者只能看到定长公钥哈希与密文，待目标出块节点轮值构块时，才在本地用解封装私钥还原并同块执行。链同时维护 `CurrentKey`、`PendingKey`、`NextKey` 三把公钥以跨块承接客户端密文。
 
+<figure class="illustration">
+  <strong>MEV Shield 后量子加密交易池流程</strong>
+  <span class="plate"><img src="/images/mev-shield-pipeline.webp" alt="区块 N 读取第 N+2 块出块者公钥 NextKey 在本地封装已签名内层交易；公开交易池中外部观察者仅见外层密文载体 submit_encrypted；到达目标区块 N+2 时轮值出块者用本地私钥调用 try_unshield_tx 解封装并同块配合限价保护成交。" width="1536" height="864" loading="lazy" decoding="async" /></span>
+  <figcaption>交易池阶段隐藏目标子网、方向与金额以阻断三明治抢跑，入块成交阶段仍需配合 <code>limit_price</code> 约束正常市场波动带来的滑点。</figcaption>
+</figure>
+
 ### 三级 ML-KEM-768 密钥轮换流水线
 
 每个区块的出块节点通过 inherent 调用 `announce_next_key(enc_key)` 公布自己的 ML-KEM-768 封装公钥（长度固定 `1,184` 字节），同时按固定四步推进三级密钥流水线：[^shield-rotate]
