@@ -133,7 +133,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
     <span class="empty" style="flex-grow: 2"><i>余 20</i></span>
   </div>
   <div class="axis"><span style="--at: 0">0 TAO</span><span style="--at: 30">30</span><span style="--at: 80">80</span><span style="--at: 100">100 TAO</span></div>
-  <figcaption>左边两段已经用掉 80%。最后一笔填 21 会多用 1 TAO，省略数量又会按原单的 100 TAO 请求。要恰好完成，需明确填 20。</figcaption>
+  <figcaption>前两笔已成交 80 TAO（占 80%）；最后一笔若填 21 会超出 1 TAO，省略数量又会按原单 100 TAO 请求，要恰好结清须明确填 20。</figcaption>
 </figure>
 
 第三笔若填 21，超过余量。若填 0，也不满足正数条件。若省去部分数量，含义是一次执行原始订单的全部金额，已有部分成交的订单不能这样收尾。这三种请求都会触发 `IncorrectPartialFillAmount`。第二笔即使成交价更好，买到了更多 alpha，也不会增加剩余的 20 TAO。

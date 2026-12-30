@@ -26,7 +26,7 @@ Finney 主网区块 `9,805,628`（2026 年 12 月 26 日，运行时 `v602`）�
     <span class="rest" style="flex-grow: 41.88"><i>配池<b>41.88%</b></i></span>
     <span class="paid" style="flex-grow: 58.12"><i>协议买入<b>58.12%</b></i></span>
   </div>
-  <figcaption>分母为全网 `SubnetTaoInEmission` 与 `SubnetExcessTao` 两项之和（`499,999,911 rao`）；单看 SN51，本块分到的 TAO 中约 76.59% 走协议买入。</figcaption>
+  <figcaption>分母为全网 <code>SubnetTaoInEmission</code> 与 <code>SubnetExcessTao</code> 两项之和（499,999,911 rao）；单看 SN51，本块分到的 TAO 中约 76.59% 走协议买入。</figcaption>
 </figure>
 
 “协议买入”（`SubnetExcessTao`）是底层链拿该块分给子网的超额 TAO，自动到该子网兑换池内买入 alpha 并拨入参与者奖励池，与外部客户支付的算力租用收入分属两套独立账目。不能把 SN51 在这一块收到的 `0.06874764 TAO` 当作机房营业收入，也不能假定后续区块的配池与买入比例固定不变。

@@ -69,7 +69,7 @@ const handles = computed((): Handle[] => [
   <figure class="lab" style="--tall: 310px; --tall-phone: 175px">
     <strong>借入 5,000 枚 alpha 卖空七天的盈亏</strong>
     <p class="result">
-      平仓买回花 {{ cost }} TAO，<template v-if="net >= 0">净盈利 <b>{{ net.toFixed(2) }} TAO</b></template><template v-else>净亏损 <b>{{ (-net).toFixed(2) }} TAO</b></template>
+      平仓买回支出 {{ cost }} TAO，<template v-if="net >= 0">净盈利 <b>{{ net.toFixed(2) }} TAO</b></template><template v-else>净亏损 <b>{{ (-net).toFixed(2) }} TAO</b></template>
       <small>
         {{ SOLD }} − {{ cost }} − 利息 {{ INTEREST.toFixed(2) }} = {{ net < 0 ? "−" : "" }}{{ Math.abs(net).toFixed(2) }}；开仓卖出均价
         {{ (SOLD / COUNT).toFixed(4) }}，平仓买回均价 {{ (cost / COUNT).toFixed(4) }}。

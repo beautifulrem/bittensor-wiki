@@ -121,7 +121,7 @@ export const comparisons: Record<string, Comparison> = {
   },
 
   "wallet-outage": {
-    ask: "升级遗漏元数据摘要期间的钱包中断与链上出块",
+    ask: "元数据摘要缺失期间的钱包中断与出块",
     dial: { name: "09-14，UTC", min: 0, max: 180, step: 1, start: END, read: clock },
     tell(value) {
       if (value < START) return ["约 14:35 前，客户端验签与链上出块均正常", "运行时 456、457 上线后，启用元数据摘要校验的钱包与交易前端无法提交交易。"];
@@ -170,7 +170,7 @@ export const comparisons: Record<string, Comparison> = {
   },
 
   "sn7-slash": {
-    ask: "SN7 超时误判漏洞下的交割资产与押金去向",
+    ask: "SN7 超时误判时的交割资产与押金去向",
     cases: ["正常判定", "漏洞期间"],
     dial: { name: "兑换结算阶段", min: 0, max: 3, step: 0.05, start: 3, read: (value) => ["兑换开始", "已到账", "已判定", "已结算"][Math.floor(value)] },
     tell(value, n) {

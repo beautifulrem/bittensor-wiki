@@ -122,7 +122,7 @@ const cursor = useSpring(() => [at.value], 420);
 
 <template>
   <figure class="lab" style="--tall: 330px; --tall-phone: 240px">
-    <strong>同一组子网在七版排放公式下的份额变化</strong>
+    <strong>七版排放公式的子网份额对比</strong>
     <p class="result">
       <span>按“{{ era.name }}”，</span><span><b>{{ headline }}</b></span>
       <small>{{ shift }}</small>

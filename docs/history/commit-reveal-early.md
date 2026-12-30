@@ -71,7 +71,7 @@ commit_hash = BlakeTwo256(who, netuid, uids, values, salt, version_key)
     <span class="said" style="flex-grow: 1"><i>H2</i></span>
   </div>
   <div class="axis"><span style="--at: 0">执行前</span><span style="--at: 33.33">第一笔后</span><span style="--at: 66.67">第二笔后</span></div>
-  <figcaption>从第 2,100 块起标出单槽中保存的哈希摘要：上行先揭示 H1 再写入 H2，顺序正常；下行提前写入 `(H2, 2,100)` 覆写了旧槽，第 2,200 块尝试揭示 H1 时因 `2,100` 的揭示窗口尚未开启而报 `InvalidRevealCommitTempo`（仅限 CRv1）。</figcaption>
+  <figcaption>从第 2,100 块起标出单槽中保存的哈希摘要：上行先揭示 H1 再写入 H2，顺序正常；下行提前写入 <code>(H2, 2,100)</code> 覆写了旧槽，第 2,200 块尝试揭示 H1 时因第 2,100 块批次的揭示窗口尚未开启而报 <code>InvalidRevealCommitTempo</code>（仅限 CRv1）。</figcaption>
 </figure>
 
 子网主若将 `interval` 设为大于 `tempo`（例如 1,000 块对应近 3 个 `tempo`），验证者在整个 1,000 块区间内最多只能提交一次，且进入下一个区间后必须先完成上一批揭示，才能提交下一批，否则新提交会覆盖旧槽。代码中的 `do_reveal_weights` 在 `try_mutate_exists` 内部也没有将已揭示的槽位显式清零，只能依赖下一个区间的 `can_commit` 覆写。

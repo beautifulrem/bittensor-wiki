@@ -170,7 +170,7 @@ export const sequences: Record<string, Sequence> = {
     ],
     views: [{ name: "全程", from: "08-05", to: "11-05" }],
     names: { harm: "可被利用", wait: "已修复，未公开", fix: "已公开" },
-    caption: "左端仅示意修补前的状态，漏洞首次引入时间未经核实。",
+    caption: "起点仅示意修补前的状态，漏洞首次引入时间未经核实。",
   },
   "2026-10-sn100-validator": {
     ask: "SN100 主验证者 121 小时停更与权重揭示恢复",
