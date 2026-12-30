@@ -82,7 +82,7 @@ const labs: { id: Id; name: string; ask: string; solids: Solid[] }[] = [
   },
   {
     id: "childkey",
-    name: "委托",
+    name: "子热钥",
     ask: "父子热钥借权重与分红抽成",
     solids: [b(-1.1, 0, 1.7, 2, 1.2), b(1.1, 0, 1.7, 2, 0.6, gray), b(1.1, 0, 1.7, 2, 1.2, { y: 0.63 })],
   },

@@ -42,7 +42,7 @@ const amount = computed(() => {
 });
 const reason = computed(() => {
   const cap = state.value.caps[E];
-  if (!bought.value) return "四名验证者按实情打分，没有高分被截断。点击下方按钮或图中各行可切换合谋验证者。";
+  if (!bought.value) return "四名验证者按实情打分，没有高分被截断。点击验证者按钮或对应行可切换合谋方。";
   if (bid.value === 10) return "合谋验证者给矿工 E 仍打 10%，与其余验证者一致，矿工份额不变。";
   if (bid.value / 100 > cap)
     return `合谋验证者给矿工 E 报 ${bid.value}%，但质押未过半，共识上限停在 ${whole(cap)}，斜纹标出的高出部分不计入结算。`;

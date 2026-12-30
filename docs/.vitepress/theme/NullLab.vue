@@ -97,6 +97,6 @@ const handles = computed((): Handle[] => [
       <button type="button" :aria-pressed="!empty" @click="empty = false">当选者有权重</button>
       <button type="button" :aria-pressed="empty" @click="empty = true">当选者无权重</button>
     </div>
-    <figcaption>蓝色为实际生效的结算结果，灰色为未采纳的权重。图中把分红总额与矿工预算画成同一高度，数值取自 v602 单元测试（单位 rao，四舍五入）。</figcaption>
+    <figcaption>蓝色为实际生效的结算结果，灰色为未采纳的权重。分红总额与矿工预算按同一高度绘制，数值取自 v602 单元测试（单位 rao，四舍五入）。</figcaption>
   </figure>
 </template>

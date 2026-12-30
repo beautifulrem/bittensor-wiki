@@ -130,7 +130,7 @@ const reasons: Record<Group, string> = {
     </div>
     <Dial v-model="dial" name="子网已发出的 alpha" :max="1" :step="0.005" :text="`${Math.round(issued * 100).toLocaleString()} 万`" :spoken="`${Math.round(issued * 100)} 万枚`" />
     <figcaption>
-      每小块代表 1 枚 alpha，每层 10 枚，根网零头在图中四舍五入为整块。按默认拆分比例与正文算式计算，根网质押取 577 万 TAO；各子网实际比例看其链上拆分向量。
+      每小块代表 1 枚 alpha，每层 10 枚，根网零头按四舍五入显示为整块。按默认拆分比例与正文算式计算，根网质押取 577 万 TAO；各子网实际比例看其链上拆分向量。
     </figcaption>
   </figure>
 </template>

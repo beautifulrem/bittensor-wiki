@@ -129,7 +129,7 @@ const handles = computed((): Handle[] => [
         {{ f(pool.gross * (1 - pool.take)) }}。
       </p>
     </details>
-    <figcaption>质押代币始终留在父热钥甲名下，浅灰段表示借出权重后的原位。毛分红设为 110 枚 alpha，不计根网质押与其他委托关系。</figcaption>
+    <figcaption>质押代币始终留在父热钥甲名下，浅灰段表示借出权重后的原位。毛分红设为 110 枚 alpha，不计根网质押与其他子热钥借用。</figcaption>
   </figure>
 </template>
 

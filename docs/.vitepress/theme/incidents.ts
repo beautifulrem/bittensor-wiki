@@ -228,7 +228,7 @@ export const sequences: Record<string, Sequence> = {
       { name: "全程", from: "12-15 18:49", to: "12-23" },
       { name: "12 月 21 日密集调参", from: "12-21 23:06", to: "12-21 23:18" },
     ],
-    caption: "每行高度按该参数在周内的最大值缩放；最小名义额与到期期限见下方表格。",
+    caption: "每行高度按该参数在首周内的最大值缩放；最小名义额与持仓期限列于事件明细表。",
   },
   "2026-12-sudo-handover": {
     ask: "sudo 多签移交与连续两次运行时升级",
