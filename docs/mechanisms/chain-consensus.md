@@ -17,7 +17,7 @@ subtensor 底层采用授权节点轮转出块（Aura）配合拜占庭容错投
 | 出块签名 | ML-DSA-44（2026-12-17 起） | 抗量子签名 |
 | 智能合约 | Frontier EVM（另挂载 `pallet-contracts`） | EVM 开放使用，见 [EVM](evm.md) |
 
-主网区块 9,805,628 的 `Aura.Authorities` 有 20 个授权公钥。名单不标运营方。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构；Own Your Mind 则沿用旧名称节点由 Opentensor Foundation 运行（现行仓库与官方文档统称 Rao Foundation）。[^nodes]
+主网区块 9,805,628 的 `Aura.Authorities` 共有 20 个授权公钥，链上名单不记录运营主体。Blockworks 将节点运营归给 Rao Foundation，并把它和负责社群事务的 Opentensor Foundation 列为两个机构；Own Your Mind 则沿用旧名称节点由 Opentensor Foundation 运行（现行仓库与官方文档统称 Rao Foundation）。[^nodes]
 
 ## 两种进度
 
@@ -48,7 +48,7 @@ Aura 出块与 GRANDPA 终局分属两套独立流程：若同时有 7 个及以
 | 丙 | 1,002 | 2,003 | 1,002 | 0 |
 
 <figure class="diagram">
-  <strong>四时隙窗口内漏块（2,002）与终局高度集中追平示意</strong>
+  <strong>四时隙内的漏块（2,002）与终局高度追平</strong>
   <b>时隙</b>
   <div class="slabs">
     <span class="rest" style="flex-grow: 1" data-k="0"><i>2,000</i></span>
@@ -68,7 +68,7 @@ Aura 出块与 GRANDPA 终局分属两套独立流程：若同时有 7 个及以
     <span class="paid" style="flex-grow: 3" data-k="0 1 2"><i>998</i></span>
     <span class="paid" style="flex-grow: 1" data-k="3"><i>1,002</i></span>
   </div>
-  <figcaption>上下同一列是同一步。甲、乙、丙分别在第一、三、四列读数。</figcaption>
+  <figcaption>上下同一列对应同一时刻，甲、乙、丙分别在第一、三、四列读取链上高度。</figcaption>
 </figure>
 
 从采样甲到采样乙，时隙起点推进 24 秒而区块高度仅加 1，表明当前主分支缺失时隙 `2,001` 的区块；仅凭当前分支读数无法区分该时隙是轮值节点未出块，还是所产区块落在了未被采纳的分叉支链上，同时已终局高度暂未推进。

@@ -27,7 +27,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
 主动平仓时先保留信念锁仍要求锁住的部分，余下的先付息再还本。假设利息已结清，可卖部分全部卖完只能得到 97 TAO，欠款还差 3 TAO。
 
 <figure class="diagram">
-  <strong>平仓存在 3 TAO 本金缺口时的补款上限校验与回滚</strong>
+  <strong>平仓差 3 TAO 时的补款上限与回滚</strong>
   <b>上限 2，整笔回滚</b>
   <div class="slabs loose">
     <span class="empty" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>要补 3，一格也不扣</span>
@@ -40,7 +40,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
     <span class="empty" style="flex-grow: 2; --n: 2"><i v-for="n in 2"></i>没动用 2</span>
     <u style="--at: 100"></u>
   </div>
-  <figcaption>一格是 1 TAO，竖线是补款上限。旧入口的补款上限为 0。</figcaption>
+  <figcaption>每格代表 1 TAO，竖线标出补款上限；旧平仓接口的补款上限固定为 0。</figcaption>
 </figure>
 
 `close_buy_long_v2` 的补款上限包含这次平仓要补的利息和本金。可支配余额不足，哪怕上限足够也不能结清。抵押借款则是另一条路径，持有人在开仓时已经拿到 TAO，主动平仓要从余额还本金。[^topup]
@@ -57,7 +57,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
 | 最迟处理 | 1,200 + 10,000 + 7,200 − 1 | 18,399 |
 
 <figure class="diagram">
-  <strong>开仓第 1,250 块在 7,200 块批次网格下的到期处理窗口</strong>
+  <strong>第 1,250 块开仓后的到期结算窗口</strong>
   <div class="slabs">
     <span class="rest" style="flex-grow: 10000"><i>等待 10,000 块</i></span>
     <span class="paid" style="flex-grow: 7150"><i>可处理 7,150 块</i></span>
@@ -85,7 +85,7 @@ subtensor 原生借贷仓位共有主动平仓、到期窗口自动结算与子�
 | 另行铸造，储备距离最低保留量只有 12 枚 | 销毁 | 再销 12 枚，剩 8 枚 | 8 |
 
 <figure class="diagram">
-  <strong>100 枚空头到期仅买回 80 枚时三类资金来源的缺口核销对比</strong>
+  <strong>100 枚空头到期只买回 80 枚时的三种缺口处理</strong>
   <b>从池里取出，缺口 0</b>
   <div class="slabs loose">
     <span class="said" style="flex-grow: 80" data-k="back"><i>买回 80</i></span>

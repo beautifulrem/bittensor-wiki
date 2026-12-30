@@ -126,7 +126,7 @@ MEV Shield 只隐藏交易池里的明文内容，不锁定兑换池价格。在
 | 明确成交 20 | 80 | 20 | `Fulfilled`，订单完成 |
 
 <figure class="diagram">
-  <strong>100 TAO 限价单分批成交 30 与 50 后的 20 TAO 尾量核对</strong>
+  <strong>100 TAO 限价单成交 30 与 50 后的剩余 20 TAO</strong>
   <div class="slabs">
     <span class="said" style="flex-grow: 3"><i>第一笔 30</i></span>
     <span class="said" style="flex-grow: 5"><i>第二笔 50</i></span>

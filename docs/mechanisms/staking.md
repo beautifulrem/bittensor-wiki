@@ -4,7 +4,7 @@
 > **核对**：v602，区块 9,805,628（2026-12-26）
 > **相关**：[alpha 与兑换池](alpha-pool.md)、[根网与篮子](root.md)、[信念锁与易主](conviction.md)、[MEV 防护与限价单](mev-and-orders.md)
 
-Bittensor 的链上质押分普通非根子网与根网（`netuid 0`）两套记账路径：质押至普通子网时，运行时先将输入的 TAO 在该网[兑换池](alpha-pool.md)内换为 alpha，并折算为所选验证者份额池（`SharePool`）中的抽象份额；质押至根网时则保留 TAO 本金并按面值进出。实际可撤回的 TAO 数额同时受信念锁、注册押金与借贷占用额度、限价滑点保护阈值以及兑换池实时储备深度约束。
+Bittensor 的链上质押分普通非根子网与根网（`netuid 0`）两套记账路径：质押至普通子网时，运行时先将输入的 TAO 在该网[兑换池](alpha-pool.md)内换为 alpha，并折算为所选验证者份额池（`SharePool`）中的抽象份额；质押至根网时则保留 TAO 本金并按面值进出。实际能取回多少 TAO，同时取决于信念锁、注册押金与借贷冻结额、限价保护设置和兑换池储备深度。
 
 ## 份额池（SharePool）记账 {#分红怎样落到个人账户份额池sharepool}
 
@@ -113,7 +113,7 @@ btcli query quote-unstake --netuid 1 --amount-alpha 50 --json
 申请移动 1,200 枚时，不允许部分成交会整笔失败；允许时把输入截到上限。实际结果还受费用和池子权重影响，多步兑换也可能产生偏差。[^limit]
 
 <figure class="diagram">
-  <strong>跨池移仓申请 1,200 枚超出 1,000 枚限价上限时的两种成交分支</strong>
+  <strong>跨池移仓 1,200 枚超过 1,000 枚限价额时的两种处理</strong>
   <b>不接受部分成交</b>
   <div class="slabs">
     <span class="rest" style="flex-grow: 6"><i>1,200 枚全部留在甲网</i></span>

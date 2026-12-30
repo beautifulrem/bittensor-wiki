@@ -40,7 +40,7 @@ import Plot from "../.vitepress/theme/Plot.vue";
 | 铸造 | `0.72 × 200 = 144` Gamma |
 
 <figure class="diagram">
-  <strong>慢价封顶（0.08 TAO）下销毁 9 枚 alpha 的 Gamma 铸造上限</strong>
+  <strong>慢价封顶（0.08 TAO）时销毁 9 枚 alpha 铸出的 Gamma</strong>
   <Plot :to="0.16" :step="0.005" :start="0.1" :top="288"
     :solids="[{ f: (spot) => 1800 * spot, tone: 'rest' }, { f: (spot) => 1800 * Math.min(spot, 0.08), tone: 'paid' }]"
     :x="[[0, '现价 0'], [0.04, '0.04'], [0.08, '慢价 0.08'], [0.12, '0.12'], [0.16, '0.16 TAO']]"
@@ -115,7 +115,7 @@ Gamma 采用“coldkey 余额 + hotkey 存款”两层存放结构。每个存�
 | 从存款转出 0.12 | 要转出的够大，但剩下 0.03 小于 0.1 | 报 `AmountTooLow`，原有 0.15 不变 |
 | 从存款转出全部 0.15 | 转出后为零，允许清空 | 移走余额并关闭原存款 |
 
-第一行留下的 0.03 只要仍在日额度内，后续买服务时可以一次花清。消费把余额减到零后，所有者即可免费关闭空存款；若尚余 0.03 就直接请求关闭，链会返回 `GammaDepositNotEmpty`。核查存款状态时须区分“消费花空”“全额转空”与“关闭记录”三步。[^dust]
+第一行留下的 0.03 只要仍在日额度内，后续买服务时可以一次花清。消费把余额减到零后，所有者即可免费关闭空存款；若还剩 0.03 就直接请求关闭，链会返回 `GammaDepositNotEmpty`。核查存款状态时要分清“消费花空”“全额转空”与“关闭记录”三步。[^dust]
 
 [^dust]: 源码：[v602 最小金额](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/lib.rs#L348)、[消费、移动与转空](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L604-L702)、[关闭空存款](https://github.com/RaoFoundation/subtensor/blob/v602/pallets/subtensor/src/subnets/gamma.rs#L544-L559)。
 

@@ -58,7 +58,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
 假设整个篮子共 100 β，甲持有 30 β，打算赎回 10 β。甲用掉了自身份额的三分之一，对应取出整个篮子底层资产的十分之一。直接买来的 β 与分红铸出的 β 合并记账。直接赎回不动原有的根网 TAO 本金，也不顺带领取单独记账的递延分红。
 
 <figure class="diagram">
-  <strong>个人持仓扣减比例（1/3）与全篮子底层资产卖出比例（1/10）的对应关系</strong>
+  <strong>个人赎回 1/3 持仓与全篮子卖出 1/10 资产</strong>
   <b>赎回前，全篮子 100 β</b>
   <div class="slabs">
     <span class="said" style="flex-grow: 3; --n: 3"><i v-for="n in 3"></i>甲的 30 β</span>
@@ -79,7 +79,7 @@ btcli tx redeem-basket --hotkey <hotkey> --dry-run
 | TAO | 20 | 2 | 取出 2 TAO |
 | 某子网 alpha | 全卖估值 80 TAO | 8 | 只卖十分之一，若得到 8.4 TAO，给赎回者 8，余下 0.4 留在篮子 |
 
-合计到账 10 TAO；篮子还剩 90 β，其中甲剩 20 β。小笔卖出滑点低于全仓一次性清算，变现额可能高于整项估值的等比切分。非最后一笔赎回按实际变现额与该项应得额取小；赎回全篮子最后一份时才把实际变现额悉数付出（上例忽略费用及取整）。[^cash]
+合计到账 10 TAO；篮子还剩 90 β，其中甲剩 20 β。小笔卖出滑点低于全仓一次性清算，变现额可能高于整项估值的等比切分。非最后一笔赎回按实际变现额与该项应得额取小；赎回全篮子最后一份时才把实际变现额全部付出（上例忽略费用及取整）。[^cash]
 
 看预览（`BetaBasketRuntimeApi.get_basket_redeem_preview`）须区分 `gross_tao`（总估值）、`forfeited_tao_est`（过小而跳过的持仓估值）与 `redeemable_tao`（预计到账）。小额跳过项留在篮子内。若上例要求最低到账 10.1 TAO，实得 10 TAO 不足则整笔回滚；即便最低到账设为 0，直接赎回也不会在零到账时销毁 β。[^preview]
 
